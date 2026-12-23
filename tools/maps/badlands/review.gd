@@ -213,6 +213,7 @@ func _review() -> void:
 			var focus := xf*Vector3(shot[3],1.08,shot[4])
 			exact[shot[0]+"_"+num] = [eye.x,eye.y,eye.z,focus.x,focus.y,focus.z]
 	# Reuse the approved site cameras in the live raid as well.
+	var detail := {}
 	if args.has("interiors"):
 		for key: String in raid.zone.plan.buildings:
 			var lot: Dictionary = raid.zone.plan.buildings[key]
@@ -228,6 +229,7 @@ func _review() -> void:
 				var eye := xf*Vector3(row[0],row[1],row[2])
 				var aim := xf*Vector3(row[3],row[4],row[5])
 				exact[key+"_"+angle] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
+				detail[key+"_"+angle] = exact[key+"_"+angle]
 	views.merge(exact,true)
 	if args.has("peds"):
 		var weather := preload("res://addons/peds/runtime.gd").new()
@@ -240,7 +242,20 @@ func _review() -> void:
 	if args.has("rooms"):
 		var cameras := args[0].path_join("cameras.json")
 		exact = JSON.parse_string(FileAccess.get_file_as_string(cameras))
-		views = exact
+		if args.has("district_review"):
+			exact.merge(detail)
+			exact.merge(Survey.INFRA)
+			exact.merge(Survey.SETTING)
+			var stations := FileAccess.open(args[0].path_join("resolved.json"),FileAccess.WRITE)
+			stations.store_string(JSON.stringify(exact))
+			stations.close()
+		views = exact.duplicate()
+		if args.has("district_review"):
+			# The sector bearing is supplied in XZ. Cast in the live scene
+			# so an eroded shelf or a cut bank can lift the camera.
+			for key: String in views:
+				if key.begins_with("sector_"):
+					exact.erase(key)
 	if args.has("walk"):
 		views = _walk(raid.zone.plan)
 	if args.has("plain"):

@@ -163,9 +163,50 @@ static func stool(block, house: Domestic) -> void:
 	body.add_child(collider)
 	Wear.mark(block,m.xform.origin+Vector3.UP*.013,Vector3(.649,.118,.718),.867,.58)
 
+# A 1960s four-place table. The two cast feet carry a pair of pressed
+# mounting plates. The rolled metal band follows the laminate's corner
+# radius, with the flutes proud of the vulnerable edges.
+static func four_top() -> Mesh:
+	var house := Domestic.new()
+	var m := MeshKit.new()
+	house.m = m
+	for side: float in SIDES:
+		var foot := Vector3(side*.41,0,0)
+		house._turned(STEEL,foot,[Vector2(.251,0),Vector2(.256,.011),Vector2(.255,.026),
+			Vector2(.243,.036),Vector2(.116,.057),Vector2(.084,.073),Vector2(.063,.091),
+			Vector2(.058,.117),Vector2(.053,.12),Vector2(.053,.621),Vector2(.062,.624),
+			Vector2(.064,.655),Vector2(.121,.682),Vector2(.136,.687),Vector2(.136,.699)])
+		house._turned(RUBBER,foot,[Vector2(.253,.002),Vector2(.258,.005),Vector2(.257,.013)])
+		for y in [.112,.627]:
+			m.cyl(DARK,foot+Vector3.UP*y,.06,.006,28)
+		m.box(DARK,foot+Vector3.UP*.705,Vector3(.46,.014,.445),.006)
+	m.box(house.BROWN,Vector3(0,.717,0),Vector3(1.475,.02,.716),.008)
+	var ring := []
+	# Profile entries are radius from the corner center and height.
+	for section: Vector2 in [Vector2(.069,.712),Vector2(.078,.719),
+			Vector2(.082,.725),Vector2(.079,.729),Vector2(.082,.733),
+			Vector2(.079,.737),Vector2(.082,.741),Vector2(.079,.745),
+			Vector2(.082,.749),Vector2(.079,.755),Vector2(.076,.757),Vector2(.073,.765)]:
+		var arc := []
+		for corner in 4:
+			var x := .717 if corner in [0,3] else -.717
+			var z := .348 if corner in [0,1] else -.348
+			for i in 8:
+				var angle := PI*.5*(corner+i/7.)
+				arc.append(Vector3(x+section.x*cos(angle),section.y,z+section.x*sin(angle)))
+		if ring.is_empty():
+			m.poly(DARK,arc,Vector3.DOWN)
+		else:
+			for j in arc.size():
+				var outward: Vector3 = (arc[j]-arc[j-1]).cross(Vector3.DOWN)
+				m.quad(STEEL,ring[j-1],ring[j],arc[j],arc[j-1],outward)
+		ring = arc
+	m.poly("pbr_plastic_white@aged",ring,Vector3.UP)
+	return m.build()
+
 # Stack the returned dishes on the kitchen side, leaving room for hot plates
 # on the sill. Both top levels tie to the same pair of steel wall brackets.
-static func pass_shelf(block, house: Domestic) -> void:
+static func pass_shelf(block, house: Domestic, fittings) -> void:
 	var m := house.m
 	m.push_at(Vector3(2.43-block.a,0,-1.51))
 	m.box(STEEL,Vector3(0,.99,-.119),Vector3(2.42,.068,1.152),.012)
@@ -184,35 +225,13 @@ static func pass_shelf(block, house: Domestic) -> void:
 			var plate := Vector3(side*.836+sin(k)*.005,1.024+k*.018,-.473)
 			house._turned(house.BISQUE,plate,[Vector2(.074,0),Vector2(.08,.009),
 				Vector2(.132,.025),Vector2(.133,.031),Vector2(.112,.03),Vector2(.089,.018),Vector2(.002,.015)])
-		if side<0 or block.serial%2==0:
-			condiments(house,Vector3(side*.976,1.024,.234),side*7.)
-	# An abandoned check with a loose stub. Folded napkin edges stand
-	# proud of the spring-loaded steel dispenser at the end of the pass.
-	m.push_at(Vector3(-.207,1.024,.276),Vector3(0,16,0))
-	m.box(house.PAPER,Vector3(0,.002,0),Vector3(.158,.004,.213))
-	for i in 5:
-		m.box(DARK,Vector3(-.014,.005,i*.019-.048),Vector3(.082,.002,.003))
-	m.tube(RED,Vector3(.056,.01,-.082),Vector3(.051,.01,.07),.004)
-	m.pop()
-	m.push_at(Vector3(.66,1.024,.248),Vector3(0,-12,0))
-	m.box(RUBBER,Vector3(0,.01,0),Vector3(.164,.02,.115),.004)
-	m.box(STEEL,Vector3(0,.097,0),Vector3(.153,.175,.112),.016)
-	m.box(DARK,Vector3(0,.092,.056),Vector3(.119,.123,.009),.004)
-	m.box(house.PAPER,Vector3(0,.104,.061),Vector3(.112,.098,.003))
-	m.box(house.PAPER,Vector3(0,.077,.072),Vector3(.105,.046,.003),0,Vector3(-27,0,0))
-	m.pop()
-	m.pop()
-
-static func condiments(house: Domestic, at: Vector3, angle: float) -> void:
-	var m := house.m
-	m.push_at(at,Vector3(0,angle,0))
-	m.box(STEEL,Vector3(0,.011,0),Vector3(.219,.022,.108),.006)
-	for side: float in SIDES:
-		var p := Vector3(side*.051,.022,0)
-		house._turned(RED if side<0 else house.BISQUE,p,[Vector2(.034,0),Vector2(.036,.007),
-			Vector2(.036,.133),Vector2(.032,.151),Vector2(.019,.157)])
-		m.cyl(RUBBER,p+Vector3.UP*.161,.023,.014,18)
-		m.tube(house.ENAMEL,p+Vector3.UP*.168,p+Vector3.UP*.216,.015,.005,14)
+	# The opening has a raised sill. Keep the return rack entirely on
+	# the kitchen shelf and the takeaway order clear of the heat strip.
+	fittings.cafe("cruet",Vector3(-.95,1.024,.266),1.51)
+	fittings.cafe("napkins",Vector3(.875,1.024,.264),1.77)
+	fittings.cafe("counter_stock",Vector3(.467,1.024,.269),-.04)
+	fittings.cafe("closed_menu",Vector3(-.233,1.024,.28),.135)
+	fittings.cafe("dish_drain",Vector3(-.211,1.024,-.447),-.075)
 	m.pop()
 
 static func prep(block, house: Domestic) -> void:

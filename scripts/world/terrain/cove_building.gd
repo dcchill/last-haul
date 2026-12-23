@@ -325,7 +325,7 @@ func emit(key: String, mesh: Mesh, at: Vector3, size: Vector3, axes: Basis) -> v
 		batches[group] = st
 	batches[group].append_from(mesh,0,Transform3D(axes.scaled_local(size),at))
 
-func solid(tag: String, at: Vector3, size: Vector3, axes := Basis.IDENTITY) -> void:
+func solid(tag: String, at: Vector3, size: Vector3, axes := Basis.IDENTITY) -> CollisionShape3D:
 	if not bodies.has(tag):
 		var body := StaticBody3D.new()
 		body.set_meta("surface",tag)
@@ -337,6 +337,7 @@ func solid(tag: String, at: Vector3, size: Vector3, axes := Basis.IDENTITY) -> v
 	col.shape = shape
 	col.transform = Transform3D(axes,at)
 	bodies[tag].add_child(col)
+	return col
 
 func box(key: String,x: float,y: float,z: float,a: float,b: float,c: float,block := false,axes := Basis.IDENTITY) -> void:
 	var at := Vector3(x,y,z)

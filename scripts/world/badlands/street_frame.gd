@@ -1,25 +1,4 @@
-extends "res://scripts/world/badlands/bend_building.gd"
-## River Bend infill. Street-facing +Z, ground-floor datum at the top of
-## the slab. Large silhouettes stay resident from the opposite canyon rim.
-const Diner := preload("res://scripts/world/badlands/diner.gd")
-const PINE := "pbr_planks_bare@weathered"
-const OAK := "pbr_wood_dark@aged"
-const BLUE := "pbr_metal_painted_blue@weathered"
-const LIME := "pbr_drywall_cream@aged"
-const FLOOR := "pbr_tile_red@dirty"
-const GABLE := "pbr_planks_white@weathered"
-var a: float
-var b: float
-var h: float
-var family: String
-var tenant: String
-var serial: int
-var large: bool
-var home: bool
-var trim: String
-var facing: int
-var coat: Dictionary
-var roof_height: float
+extends "res://scripts/world/badlands/street_finish.gd"
 
 # The upper lights replace a strip of ceiling and roof. Centre the raised
 # volume over the through hall, the diner, or the taller family room.
@@ -211,7 +190,7 @@ func _freight_cover(opening: float,head: float) -> void:
 	m.box(IRON,nose+Vector3(0,-.086,0),Vector3(half*2+.169,.248,.133))
 	m.box(trim,nose+Vector3(0,.08,.08),Vector3(half*2+.197,.637,.122),.008)
 	m.box(GALV,nose+Vector3(0,.409,.074),Vector3(half*2+.254,.042,.215),.004)
-	stencil(nose+Vector3(0,.077,.144),layout.sign,.247)
+	_letters(layout.sign,nose+Vector3(0,.077,.143),opening,.332)
 	for s: float in SIDES:
 		var at := centre+Vector3(s*opening*.31,-.139,0)
 		m.box(IRON,at,Vector3(1.361,.14,.316),.008,slope)
@@ -254,8 +233,7 @@ func _folding_door(width: float,head: float) -> void:
 		m.tube(IRON,Vector3(x,head-.757,b+.426),Vector3(x,hinge+.09,b+run*.82),.062)
 		for i in 4:
 			m.box(OCHRE,Vector3(x,.25+.29*i,b+.414),Vector3(.151,.142,.022))
-	m.box(paint,Vector3(0,hinge+height+.08,b+.203),Vector3(width+.67,.902,.144),.013)
-	stencil(Vector3(0,hinge+height+.092,b+.283),layout.sign,.262)
+	_bay_head(width,hinge,run,paint)
 
 # Pitched Craftsman porch runs from the outer column to the occupied
 # return. A deep tie and tapered posts replace the narrow applied truss.
@@ -442,7 +420,7 @@ func _arcade() -> void:
 	var top := Vector3(0,3.397,b+1.568)
 	panel(face,top,Vector3(5.357,.235,3.07),.013)
 	m.box(trim,top+Vector3(0,.156,1.508),Vector3(5.464,.552,.217),.015)
-	stencil(top+Vector3(0,.158,1.622),layout.sign,minf(.272,4.71/layout.sign.length()))
+	_letters(layout.sign,top+Vector3(0,.158,1.618),5.09,.276)
 	if medical:
 		for size in [Vector3(.456,.146,.033),Vector3(.146,.456,.033)]:
 			m.box(RED,Vector3(2.16,2.034,b+2.63),size,.004)
@@ -488,12 +466,7 @@ func _diner() -> void:
 		m.push_at(Vector3(side*(a+.16),2.947,b*.331),Vector3(0,side*90,0))
 		Diner.sunshade(self,b*.964,1.185,false)
 		m.pop()
-	var center := Vector3(0,3.811,b+2.157)
-	m.box(trim,center,Vector3(7.31,.73,.285),.064)
-	for s: float in SIDES:
-		m.cyl(trim,center+Vector3(s*3.593,0,0),.365,.282,24,Vector3.BACK)
-		m.box(WHITE,center+Vector3(0,.288*s,.148),Vector3(7.063,.027,.021))
-	stencil(center+Vector3.BACK*.151,layout.sign,.304)
+	_cafe_sign()
 	var cook := Vector3(.83-a,0,-3.151)
 	m.box(GALV,cook+Vector3(-.649,1.495,0),Vector3(.037,1.131,1.419),.006)
 	m.box(IRON,cook+Vector3.UP*2.069,Vector3(1.24,.113,1.413),.009)

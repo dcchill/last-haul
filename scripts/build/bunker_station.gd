@@ -105,11 +105,62 @@ func weapons() -> Array:
 				selection.append(gun)
 	return selection
 
+func maintenance_targets() -> Array:
+	var targets := weapons()
+	if tier() >= 2:
+		for part in Profile.stash.stacks():
+			if AROptic.is_ar(part.id):
+				targets.append(part)
+	return targets
+
+## The bench rechecks both the exact hardware and the displayed price.
+## No spare battery item is created. The sealed pack charges in place.
+func service_optic(target: ItemStack, part: ItemStack, repair: bool, quote: int) -> String:
+	if not ready("crafting"):
+		return OUT_OF_REACH
+	if not part or not AROptic.is_ar(part.id) or target not in maintenance_targets() \
+			or (target != part and AROptic.fitted(target) != part):
+		return "Check the optic and its mount."
+	var price := AROptic.repair_price(part) if repair else AROptic.recharge_price(part)
+	if price <= 0 or price != quote:
+		return "Check the current service price."
+	if not Profile.can_afford(price):
+		return "Need %s for service." % UITheme.money(price - Profile.currency)
+	var stash := Profile.stash
+	var entries := stash.entries.duplicate()
+	if repair and AROptic.needs_processor(part):
+		var index := entries.find_custom(func(e): return e.stack.id == AROptic.PROCESSOR)
+		if index == -1:
+			return "Put a photonic processor in the stash."
+		stash.set_block_signals(true)
+		stash.remove(entries[index].stack)
+		stash.set_block_signals(false)
+	var previous := [part.battery, part.optic, part.market_id, part.service.duplicate(true)]
+	Profile.currency -= price
+	if repair:
+		part.optic = 1.0
+	else:
+		part.battery = 1.0
+	Record.work_on(part, "services", "optic_repair" if repair else "recharge")
+	if not Profile.save():
+		Profile.currency += price
+		stash.entries = entries
+		part.battery = previous[0]
+		part.optic = previous[1]
+		part.market_id = previous[2]
+		part.service = previous[3]
+		return WRITE_ERROR
+	Profile.changed.emit()
+	_publish("maintenance")
+	return "%s for %s." % ["Optic repaired" if repair else "Pack charged", UITheme.money(price)]
+
 func service_weapon(gun: ItemStack, supply: ItemStack) -> String:
 	if not ready("crafting"):
 		return OUT_OF_REACH
 	if not gun in weapons() or not supply or not supply.def().has("maintenance") or not Profile.stash.contains(supply):
 		return "Check the weapon and supplies."
+	if AROptic.supply_blocked(gun, supply.def().maintenance.kind):
+		return "Use the optic service controls above."
 	var before := {}
 	for field in ["lube","lube_level","fouling","moisture","temp_c","optic","battery","jam","service","market_id"]:
 		before[field] = gun.service.duplicate(true) if field == "service" else gun.get(field)

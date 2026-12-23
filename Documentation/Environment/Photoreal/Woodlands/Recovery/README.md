@@ -2,7 +2,7 @@
 
 **Accepted for use in Woodlands.** [Compare the six matched pairs](index.html) · [Capture records, timings and controller walks](frames.json) · [Approved store](../../../../Architecture/Benchmark/) · [Credits and rebuilds](../../../../../assets/terrain/cove/CREDITS.md)
 
-The owner rejected the [Phase 2 rollout](../Phase2/README.md) at `70a4e09b`. Leave the General Store and its four original views intact. This page preserves the local trial as tested. The owner requested the rest of Woodlands, including exteriors. See the [current Woodlands pass](../Pass/README.md) for regional deployment, remaining limits and the separate owner decision required before work on Badlands or Whiteout. All protected properties, maps and unrelated gameplay remain outside this recovery.
+The owner rejected the [Phase 2 rollout](../Phase2/README.md) at `70a4e09b`. Leave the General Store and its four original views intact. This page preserves the local trial as tested. The owner requested the rest of Woodlands, including exteriors. See the [current Woodlands pass](../Pass/README.md) for regional deployment, remaining limits and the subsequent owner approval for Badlands. All protected properties, maps and unrelated gameplay remain outside this recovery.
 
 ## Source and site ledger at checkpoint A
 

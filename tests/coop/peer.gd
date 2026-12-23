@@ -2,6 +2,8 @@ extends Node
 var check_dispatch := OS.get_environment("LH_COOP_DISPATCH")=="1"
 var restored_visit := false
 var check_helix := OS.get_environment("LH_COOP_HELIX")=="1"
+var check_ar := OS.get_environment("LH_COOP_AR")=="1"
+var ar_pressed := false
 var river := OS.get_environment("LH_COOP_RIVER")=="1"
 var household := ""
 var goods := ""
@@ -60,6 +62,14 @@ func _ready() -> void:
 		currency = 7294
 	if restart!=2:
 		Profile.new_profile()
+		if check_ar:
+			var part := ItemStack.create(AROptic.SENTINEL if host else AROptic.SPECTRE)
+			part.battery = 0.72
+			part.optic = 0.81
+			part.ar.power = not host
+			if not Profile.stash.add_auto(part) or WeaponParts.fit(Profile.loadout.get_slot("primary"),part,[Profile.stash]) != "":
+				fail("AR attachment")
+				return
 		if river and not host:
 			Profile.character.traits = ["no_leaf_clover"]
 			Profile.character._refresh()
@@ -120,6 +130,8 @@ func _ready() -> void:
 			fail("instability settlement")
 		elif died and (not Profile.loadout.is_empty() or Profile.stats.deaths!=1):
 			fail("offline loss")
+		elif check_ar and not died and not _ar_restored():
+			fail("AR state after settlement")
 		elif river and (not removed or (host and Profile.loadout.count_item(goods)!=saved_goods)):
 			fail("household transfer after reload")
 		elif seats and stage!=3:
@@ -245,6 +257,11 @@ func _process(_dt: float) -> void:
 				print("COOP_HELIX host accepted guest slot once")
 			if frames < 150:
 				return
+			if check_ar and not death_verified and old_peer < 0:
+				var part := AROptic.fitted(guest.weapons.stack)
+				if not part or AROptic.mode(part) != AROptic.SCAN or part.ar.color != 1 or part.ar.labels or part.battery >= 0.72:
+					fail("host AR controls or battery")
+					return
 			if seats and stage<3:
 				_seat_host(guest)
 				return
@@ -326,6 +343,14 @@ func _process(_dt: float) -> void:
 		else:
 			if seats:
 				_seat_guest()
+			if check_ar and not ar_pressed and Coop.world and Coop.world.items.revision > 0:
+				var unit := AROptic.fitted(raid.player.weapons.stack)
+				if not unit:
+					fail("guest sight")
+					return
+				for button in ["mode","color","labels"]:
+					AROptic.press(unit,button)
+				ar_pressed = true
 			if trade and not sent_drop and Coop.world and Coop.world.items.revision>0:
 				var s := raid.player.loadout.find_stack(func(item): return item.id=="med_bandage")
 				if not s:
@@ -335,6 +360,15 @@ func _process(_dt: float) -> void:
 				Coop.world.items.request(s,"drop")
 				sent_drop = true
 			Input.action_press("move_forward")
+
+func _ar_restored() -> bool:
+	var part := AROptic.fitted(Profile.loadout.get_slot("primary"))
+	if not part:
+		return false
+	print("COOP_AR ",part.id," battery ",part.battery," condition ",part.optic," firmware ",part.ar)
+	if host:
+		return part.id == AROptic.SENTINEL and not part.ar.power and part.ar.color == 0 and part.ar.labels and is_equal_approx(part.battery,0.72)
+	return part.id == AROptic.SPECTRE and part.ar.color == 1 and not part.ar.labels and AROptic.mode(part) == AROptic.RECOGNITION and part.battery < 0.72 and part.optic <= 0.81
 
 # Index by the same stable network key on each peer. The guest receives
 # no test messages. It must observe the real host-authoritative removal.

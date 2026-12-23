@@ -14,7 +14,7 @@ const ACTIONS := {
 	"refit":"Loadout changed", "paint":"Repainted", "hit":"Damage sustained",
 	"battery":"Battery replaced", "clean":"Cleaned", "desiccant":"Dried",
 	"lube_cold":"Cold lube applied", "lube_general":"Lubricated",
-	"optic_repair":"Optic repaired", "abandoned":"Left in the field",
+	"optic_repair":"Optic repaired", "recharge":"Optic recharged", "abandoned":"Left in the field",
 	"recovery":"Recovered after abandonment",
 }
 const COMPONENT_WORK := {

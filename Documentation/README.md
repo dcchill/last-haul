@@ -1,5 +1,7 @@
 # Art direction and asset production
 
+For Sentinel and Spectre, follow the [AR optics standard and validation record](AROptics/README.md). It covers the physical sights, display boundaries, power, supply and tests.
+
 For weapon and attachment imports, follow the [virtual scale standard and calibration review](WeaponScale/README.md). Run the catalog guard and the full assembled comparison before accepting changed art.
 
 Use the [regional environment standard](Environment/STANDARD.md) for site and material reviews. The [regional survey](Environment/README.md) records current coverage, matched views, test results and unresolved work.

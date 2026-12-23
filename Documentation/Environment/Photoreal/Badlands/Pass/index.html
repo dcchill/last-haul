@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>River Bend · Last Haul</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--paper:#f0e9da;--sun:#ffc68c;--muted:#b7b6af;--line:#474540}
+body{background:#191a18;color:var(--paper);font:15px/1.45 system-ui,sans-serif;margin:0}
+main{max-width:1660px;padding:clamp(12px,2.7vw,38px);margin:auto}
+header,nav,.bar,footer,.control{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{margin-bottom:22px;justify-content:space-between}
+small,.count{font:600 12px/1.5 ui-monospace,monospace;letter-spacing:.125em;color:var(--sun);text-transform:uppercase}
+h1{font:500 clamp(30px,3.4vw,50px)/1.08 Georgia,serif;margin:.2em 0}
+a{color:var(--paper);text-underline-offset:4px}
+nav a{font-size:14px;text-decoration:none;border-bottom:1px solid var(--line);padding:6px 3px}
+a:hover{color:var(--sun)}
+button,select{border-radius:5px;color:var(--paper);padding:10px 14px;font:inherit;background:#292a27;border:1px solid var(--line);cursor:pointer}
+button[aria-pressed=true]{background:var(--sun);color:#211913;border-color:var(--sun)}
+button:hover,select:hover{border-color:var(--sun)}
+select{min-width:130px;max-width:100%}
+.bar{justify-content:space-between;margin-bottom:12px}
+.control{gap:6px}
+#pick{flex:1}
+#scene{flex:1}
+.stage{position:relative;width:100%;isolation:isolate;background:#121311}
+.stage img{display:block;width:100%;height:auto}
+#original{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:var(--split);border-left:2px solid #ffe4ad;transform:translateX(-50%)}
+#divider:after{content:'↔';font-size:22px;line-height:40px;text-align:center;display:block;position:absolute;top:50%;left:-1px;transform:translate(-50%,-50%);height:40px;width:40px;border-radius:50%;background:#ffdfae;color:#221c15}
+#slider{position:absolute;inset:0;margin:0;opacity:0;width:100%;height:100%;cursor:ew-resize}
+.stage:focus-within{outline:2px solid var(--sun);outline-offset:3px}
+.stage:not(.split) #original,.stage:not(.split) #divider,.stage:not(.split) #slider,.stage:not(.split) span{display:none}
+.stage span{position:absolute;top:10px;background:#181612dc;padding:4px 12px;pointer-events:none}
+#left{left:10px}#right{right:10px}
+footer{color:var(--muted);justify-content:space-between;margin-top:13px}
+#caption{margin:0;max-width:70ch}
+[hidden]{display:none!important}
+@media(min-width:1150px){main{max-width:min(1660px,calc((100vh - 230px)*1.78 + 76px));min-width:1080px}}
+@media(max-width:680px){header{margin-bottom:12px}#pick{flex:1 0 100%}button,select{font-size:14px;padding:9px 10px}#scene{max-width:calc(100% - 90px)}nav{gap:6px}nav a{font-size:13px}.stage span{font-size:12px}#caption{font-size:14px}}
+</style>
+</head>
+<body>
+<main>
+<header><div><small>Last Haul &nbsp; / &nbsp; Badlands</small><h1>River Bend</h1></div>
+<nav><a href="README.md">Field notes</a><a href="routes.csv">Route log</a><a href="../../Woodlands/Pass/index.html">Woodlands standard</a></nav></header>
+<div class="bar">
+<select id="group" aria-label="Review set"><option value="pairs">Matched views</option><option value="fleet">Vehicle trial</option><option value="sheets">Survey sheets</option></select>
+<div id="pick" class="control"><button id="prev" aria-label="Previous view">←</button><select id="scene" aria-label="Location"></select><button id="next" aria-label="Next view">→</button></div>
+<div id="modes" class="control"><button data-mode="before">Before</button><button data-mode="split">Compare</button><button data-mode="after">After</button></div>
+</div>
+<div class="stage" id="stage" style="--split:50%">
+<img id="current" alt=""><img id="original" alt="">
+<div id="divider"></div><span id="left">Before</span><span id="right">After</span>
+<input type="range" id="slider" aria-label="Comparison boundary" min="0" max="100" value="50">
+</div>
+<footer><span id="count" class="count"></span><p id="caption" aria-live="polite"></p><a href="#" id="full">Full resolution ↗</a></footer>
+</main>
+<script src="gallery.js"></script>
+<script>
+const byId=id=>document.getElementById(id);
+const scene=byId('scene'),group=byId('group'),stage=byId('stage'),slider=byId('slider');
+const titles={highway:'Canyon highway',channel:'Dry wash',channel_margin:'Channel margin',window_trail:'Window trail',bank:'River bank',rim:'Rim overlook',mercy_drive:'Mercy approach',lounge:'Mercy cottage',airstrip:'Ellis airfield',command:'West JCC headquarters',curve:'Highway curve',narrows:'The narrows',car_rust:'Oxidized sedan',pickup_truck:'Pickup truck','150_front':'150 · Coffee & Pie','150_rear':'150 · Kitchen yard','150_pass':'150 · Service counter','151_oblique':'151 · Market','163_lounge':'163 · Adobe living room'};
+let mode='after';
+function displayName(key){
+ const name=key.replace('sheets/','').replace('.jpg','').replace(/_clear$/,'');
+ const clean=name.replace(/[_-]/g,' ').replace(/^./,s=>s.toUpperCase());
+ return titles[name]||clean;
+}
+function show(){
+ const sheet=group.value==='sheets',name=scene.value;
+ const frame=sheet?name:(mode==='before'?'before/':'after/')+name+'.jpg';
+ byId('modes').hidden=sheet;
+ byId('current').src=frame;
+ byId('current').alt=displayName(name);
+ byId('full').href=frame;
+ stage.classList.toggle('split',!sheet&&mode==='split');
+ if(!sheet){byId('original').src='before/'+name+'.jpg';byId('original').alt='Baseline of '+displayName(name)}
+ byId('count').textContent=String(scene.selectedIndex+1).padStart(2,'0')+' / '+scene.length;
+ byId('caption').textContent=sheet?'Original survey order, including obstructed views.':group.value==='fleet'?'Same camera before and after fitting one parked vehicle.':mode==='split'?'Drag across the image to compare the same camera and light.':'Godot · Ultra · 1920 × 1080 · 80° field of view';
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+ history.replaceState(null,'','#'+[group.value,name,mode].join('/'));
+}
+function populate(target){
+ scene.replaceChildren(...gallery[group.value].map(k=>new Option(displayName(k),k)));
+ if(gallery[group.value].includes(target))scene.value=target;
+ show();
+}
+function step(dir){scene.selectedIndex=(scene.selectedIndex+scene.length+dir)%scene.length;show()}
+byId('prev').onclick=()=>step(-1);
+byId('next').onclick=()=>step(1);
+slider.oninput=()=>stage.style.setProperty('--split',slider.value+'%');
+group.onchange=()=>populate();
+scene.onchange=show;
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;show()});
+document.addEventListener('keydown',e=>{
+ if(['INPUT','SELECT'].includes(e.target.tagName))return;
+ if(e.key==='ArrowLeft')step(-1);
+ if(e.key==='ArrowRight')step(1);
+});
+const [set,...parts]=location.hash.slice(1).split('/');
+if(Object.hasOwn(gallery,set))group.value=set;
+const requested=parts.pop();
+if(['before','after','split'].includes(requested))mode=requested;
+populate(parts.join('/'));
+</script>
+</body>
+</html>

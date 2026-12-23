@@ -53,6 +53,8 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		insertions.append({"id":id,"name":Manifest.INSERTIONS[id],"pos":Vector3(row[0],row[1],row[2]),"yaw":row[3]})
 	atmosphere = Regional.new(Regional.BEND,conditions_)
 	build_outdoor(rng_,conditions_,insertions[0].id)
+	_basin_shadows()
+	Game.settings_changed.connect(_basin_shadows)
 	map_data.backdrop = load(Manifest.CHART)
 	land.name = "Terrain"
 	add_child(land)
@@ -90,7 +92,9 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		roadside_gear.append(place(ground,kit[2],at+Vector3(pieces[0],0,pieces[1]),-7.))
 		roadside_gear.append(preload("res://scripts/world/badlands/street.gd").roadside(ground,at,station,index))
 		for prop: Array in station.slice(5):
-			roadside_gear.append(place(ground,prop[0],Vector3(at.x+prop[1],prop[4],at.z+prop[2]),prop[3]))
+			var staging := place(ground,prop[0],Vector3(at.x+prop[1],prop[4],at.z+prop[2]),prop[3])
+			frontage.fleet.fit(staging,prop[0])
+			roadside_gear.append(staging)
 	for ins in insertions:
 		var xz: Array = plan.radios["return_"+ins.id]
 		var pin := Vector3(xz[0],ins.pos.y,xz[1])
@@ -111,6 +115,13 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		if is_ancestor_of(lamp):
 			_street.append(lamp)
 	light_for_hour(DayCycle.start_hour(conditions))
+
+func _basin_shadows() -> void:
+	# The two low-resolution cascades otherwise self-shadow on gentle
+	# slopes. Restore the regional bias when changing quality mid-raid.
+	var low := Graphics.level("shadows",3)==0
+	_sun.shadow_bias = .065 if low else .031
+	_sun.shadow_normal_bias = 1.65 if low else 1.15
 
 func _signs() -> void:
 	preload("res://scripts/world/badlands/wayfinding.gd").place(get_node("Districts"),plan.sites,GUIDES)

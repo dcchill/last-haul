@@ -4,6 +4,15 @@ extends RefCounted
 var directory := ""
 var token := ""
 
+static func writer_alive(pid: int) -> bool:
+	if pid == OS.get_process_id():
+		return true
+	# Godot on Linux only tracks child processes. Independent game sessions
+	# are peers. Refuse takeover when the process directory is unavailable.
+	if OS.get_name() == "Linux":
+		return not DirAccess.dir_exists_absolute("/proc/self") or DirAccess.dir_exists_absolute("/proc/%d" % pid)
+	return OS.is_process_running(pid)
+
 func acquire(path: String) -> bool:
 	var target := ProjectSettings.globalize_path(path)+".playing"
 	if target==directory:
@@ -16,7 +25,7 @@ func acquire(path: String) -> bool:
 			return false
 		var old := entries[0]
 		var pid := old.get_slice("-",0).to_int()
-		if pid<=0 or OS.is_process_running(pid) or DirAccess.rename_absolute(target+"/"+old,target+"/"+candidate)!=OK:
+		if pid<=0 or writer_alive(pid) or DirAccess.rename_absolute(target+"/"+old,target+"/"+candidate)!=OK:
 			return false
 	else:
 		var tmp := target+"-"+candidate

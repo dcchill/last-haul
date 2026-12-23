@@ -1,12 +1,9 @@
 shader_type spatial;
 render_mode diffuse_burley;
 #include "res://shaders/regional_clouds.gdshaderinc"
+#include "res://scripts/world/badlands/paving.gdshaderinc"
 varying float elevation;
 uniform float heat = 0.;
-uniform sampler2D pavement : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D cracks : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D grit : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D pebbles : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
 varying vec2 pos;
 
 void vertex() {
@@ -15,67 +12,54 @@ void vertex() {
 }
 
 void fragment() {
-	vec2 road = pos*.294;
-	float crossfall = abs(UV.x);
-	float aa = max(.01, fwidth(UV.x)*.48);
-	float stone = texture(grit, pos*.44).r;
-	float dirt = texture(grit, pos*.072).g;
-	float gravel = texture(grit, pos*1.91).r;
-	float patch = texture(grit, pos*.019).g;
-	vec2 angled = vec2(.74*pos.x+.67*pos.y,.74*pos.y-.67*pos.x);
-	vec3 tar = texture(pavement, road).rgb;
-	tar = mix(tar, texture(pavement, angled*.091).rgb, .46);
-	float ruts = 1.-smoothstep(.1,.52,abs(abs(crossfall-1.73)-.88));
-	float wear = smoothstep(.37,.74,dirt*.32+stone*.34+gravel*.8+tar.r*.71);
-	float edge = 1.-smoothstep(.038,.038+aa,abs(crossfall-3.41));
-	float line = 1.-smoothstep(.054,.054+aa,abs(UV.x));
-	float cycle = abs(mod(UV.y,12.)-6.);
-	line *= 1.-smoothstep(1.71,1.81+min(fwidth(UV.y),1.),cycle);
-	float eroded = .31*stone+.32*dirt+.25*gravel+.67*patch;
-	float runoff = texture(grit, pos*.183+vec2(.63,.12)).b;
-	// Chipped seal and loose aggregate intrude at discontinuous intervals.
-	float spall = smoothstep(.23,.53,patch*.53+dirt*.42+gravel*.38);
-	float broken = crossfall + (eroded-.33)*1.56 + .36*spall;
-	float shoulder = smoothstep(3.76-aa,4.04+aa,broken);
-	if (UV.y < -14.) { shoulder=1.; }
-	float distance_fade = smoothstep(36.,170.,length(VERTEX));
-	vec3 aggregate=vec3(.18,.112,.067)*(.08+.98*stone+.63*dirt+.51*gravel+.51*patch);
-	vec3 coal = (tar*vec3(.25,.275,.30)+vec3(.015,.017,.019))*(.84-.125*ruts+.47*stone+.25*patch);
-	coal = mix(coal,aggregate,smoothstep(3.12,4.57,crossfall+eroded*.35)*.74);
-	float paint = clamp(.07+wear*.75+patch*.12,.07,.94)*(1.-distance_fade);
-	if(UV.y<-.1){ paint=0.; }
-	float abrasion = smoothstep(.14,.43,gravel+.28*dirt);
-	paint *= mix(1.,.39,abrasion*max(ruts,spall));
-	coal = mix(coal,vec3(.48,.44,.39),edge*paint);
-	coal = mix(coal,vec3(.61,.35,.047),line*paint);
-	// Continuous embankment. Break up the bitumen with mineral colour,
-	// keeping the entire gravel fill opaque down to the terrain.
-	float drift = smoothstep(3.25,5.7,broken);
-	aggregate *= (.72+.38*runoff+.58*gravel)*mix(.86,1.32,spall);
-	vec3 loose = texture(grit,angled*.65).rgb;
-	aggregate = mix(aggregate,loose*vec3(.51,.5,.47),drift*.42);
-	aggregate *= mix(.72+1.05*runoff,1.17+.48*stone,smoothstep(4.,5.5,crossfall));
-	// Short unsealed streets have a constant longitudinal UV of -20.
-	// Avoid a uniform ribbon of brown between the pavement and curbs.
-	// Vehicles compact two pairs of lighter, smoother tracks, broken at
-	// the turns and where wash-in covers the wheel paths.
-	float rolled = 0.;
-	if (UV.y < -14.) {
-		float path = abs(abs(crossfall-1.88)-1.08);
-		float wheel = 1.-smoothstep(.07,.51,path+.31*(runoff-.32));
-		rolled = wheel*(.31+.69*smoothstep(.12,.47,patch+gravel*.28));
-		vec3 fines = mix(vec3(.178,.129,.086),vec3(.32,.241,.17),smoothstep(.16,.49,patch));
-		aggregate = mix(aggregate,fines*(.57+stone+.57*dirt),.51+.16*rolled);
-		aggregate *= (.91+.21*rolled)*(.79+.76*gravel);
+	float x=abs(UV.x);
+	float aa=max(.007,fwidth(UV.x)*.47);
+	vec2 along=vec2(.74*pos.x+.67*pos.y,.74*pos.y-.67*pos.x);
+	float scar=texture(earth,along*.074).g;
+	float patch=texture(grit,along*.021).r;
+	float chip=texture(earth,pos*1.76).g;
+	float spill=texture(grit,pos*.39).r;
+	vec2 uv=pos*.69;
+	vec3 asphalt=texture(pavement,uv).rgb;
+	vec3 worn=texture(pavement,along*.221).rgb;
+	float grain=clamp(.45+scar+chip+.32*spill+1.73*patch,.46,1.46);
+	float spall=smoothstep(.29,.59,scar+1.19*patch+.43*chip+.68*spill);
+	float wheel=1.-smoothstep(.09,.51,abs(abs(x-1.78)-.91)+.19*(scar-.17));
+	float broken=x+.62*(grain-.84)+.42*spall+.36*(chip-.17);
+	float shoulder=smoothstep(3.75-aa,3.88+aa,broken);
+	bool unsealed=UV.y< -14.;
+	if(unsealed) shoulder=1.;
+	// Chipped and oxidised seal. Dust is pressed out of wheel tracks.
+	vec3 tar=mix(asphalt,worn,.16)*vec3(.93,1.47,2.14);
+	tar*=clamp(.62+2.52*worn.r+.34*grain-.13*wheel,.58,1.58);
+	float dust=smoothstep(2.93,4.74,broken+.6*spill)*(.21+.45*spall);
+	vec2 slope,ar;
+	vec3 aggregate=shoulder_mix(pos,smoothstep(.25,.68,scar+1.35*patch+.77*chip),slope,ar);
+	float edge_dust=smoothstep(4.1,5.18,x+.5*spill);
+	aggregate*=.49+.42*grain-.13*edge_dust;
+	if(unsealed){
+		float rut=wheel*(1.-.69*spall);
+		aggregate*=.88+.27*rut;
+		slope*=1.-.4*rut;
+		ar.y-=.11*rut;
 	}
-	ALBEDO = mix(coal,aggregate,shoulder)*cloud_shadow(vec3(pos.x,elevation,pos.y));
-	ROUGHNESS = mix(.72-.09*ruts,.91-.16*rolled,shoulder);
-	vec2 bump = mix(texture(cracks,road).rg,texture(pebbles,pos*.44).rg,shoulder)-.5;
-	NORMAL = normalize(NORMAL+(VIEW_MATRIX*vec4(bump.x,0.,-bump.y,0.)).xyz*1.24);
-	// Faint, moving sky glints at grazing angles only. Stay on the
-	// pavement surface so silhouettes and sights are never refracted.
-	float air = heat*(1.-shoulder)*smoothstep(42.,106.,length(VERTEX))*(1.-distance_fade*.64);
-	float eddy = texture(grit,pos*vec2(.21,.058)+vec2(lh_sky_time*.12,0.)).r;
-	EMISSION = vec3(.12,.154,.175)*air*smoothstep(.035,.28,eddy)*smoothstep(.92,1.,1.-abs(dot(NORMAL,VIEW)));
+	tar=mix(tar,aggregate,dust);
+	float edge=1.-smoothstep(.043-aa,.043+aa,abs(x-3.41));
+	float dash=1.-smoothstep(.054-aa,.054+aa,x);
+	dash*=1.-smoothstep(1.71,1.81+min(fwidth(UV.y),1.),abs(mod(UV.y,12.)-6.));
+	float fade=smoothstep(42.,193.,length(VERTEX));
+	float paint=smoothstep(.043,.143,asphalt.r+.39*chip+.43*spill)*(.78-.35*spall)*(1.-fade);
+	if(UV.y<-.1) paint=0.;
+	tar=mix(tar,vec3(.48,.44,.39),edge*paint);
+	tar=mix(tar,vec3(.61,.35,.047),dash*paint);
+	vec2 bump=mix(texture(pavement_n,uv).rg-.5,slope,shoulder);
+	ar=mix(texture(pavement_orm,uv).rg-vec2(0.,.09*wheel),ar,shoulder);
+	ALBEDO=mix(tar,aggregate,shoulder)*cloud_shadow(vec3(pos.x,elevation,pos.y));
+	NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(bump.x,0.,-bump.y,0.)).xyz*1.89);
+	ROUGHNESS=clamp(ar.y,.47,.96);
+	AO=ar.x;
+	float air=heat*(1.-shoulder)*smoothstep(42.,106.,length(VERTEX))*(1.-fade*.64);
+	float eddy=texture(earth,pos*vec2(.21,.058)+vec2(lh_sky_time*.12,0.)).r;
+	EMISSION=vec3(.12,.154,.175)*air*smoothstep(.16,.52,eddy)*smoothstep(.92,1.,1.-abs(dot(NORMAL,VIEW)));
 	SPECULAR=.21;
 }

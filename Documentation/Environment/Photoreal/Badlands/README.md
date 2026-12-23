@@ -1,6 +1,6 @@
 # River Bend roadside properties
 
-Visual acceptance remains open for these 86 placements. The work uses the working tree based on bdd54b433b5373115221bba5dce3bdf185a764fe. The architecture skill used here has SHA-256 `8138e4f178604b2be2465cc20629e2a5d979253af31bb9a4e6af30d9d4595b0b`.
+For the current Badlands work, start with the [River Bend comparison](Pass/index.html) and [field checks](Pass/README.md). The historical survey below covers 86 placements. The work uses the working tree based on bdd54b433b5373115221bba5dce3bdf185a764fe. The architecture skill used here has SHA-256 `8138e4f178604b2be2465cc20629e2a5d979253af31bb9a4e6af30d9d4595b0b`.
 
 ## Existing property and decision
 

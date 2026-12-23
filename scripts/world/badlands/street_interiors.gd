@@ -9,6 +9,8 @@ const STEEL := "pbr_stainless_brushed@aged"
 const WHITE := "pbr_tile_cream@aged"
 const TILE := "pbr_tile_teal@dirty"
 
+const Fittings := preload("res://scripts/world/badlands/river_fittings.gd")
+var fittings: Fittings
 var m: MeshKit
 var house := Domestic.new()
 var shift := Duty.new()
@@ -18,6 +20,7 @@ func dress(block) -> void:
 	var plan: Dictionary = block.layout
 	var serial := int(plan.serial)
 	m = block.m
+	fittings = Fittings.new(block)
 	house.m = m
 	house.host = block
 	house.kit = block.kit
@@ -81,7 +84,7 @@ func dress(block) -> void:
 			Diner.stool(block,house)
 		elif plan.use=="cafe" and key=="bench":
 			Diner.banquette(block,house,variant)
-		elif key!="trunk":
+		elif key!="trunk" and not fittings.install(key,n):
 			block.fitting(key,m.xform)
 		match key:
 			"trunk":
@@ -97,7 +100,7 @@ func dress(block) -> void:
 					shift._lamp(Vector3(-.034,.565,-.054),true)
 					shift._loose("photo_frame",Vector3(.127,.565,.117),-7.)
 				elif plan.use!="cells":
-					house._reading_light(false)
+					house._reading_light(false,block.home and row[2]>0. and serial%4!=0)
 			"coffee_table":
 				if serial%3==0:
 					house._book(Vector3(-.18,.426,0),14,house.accent)
@@ -111,11 +114,10 @@ func dress(block) -> void:
 					if plan.use=="cafe":
 						house._drop_lamp(Vector3(0,block.roof_height-.05,0),block.roof_height-2.48)
 						_practical(block,Vector3(0,2.38,0),.86,4.6,"ffe0ba")
-						# The clinic table dressing includes a second pendant.
-						if variant%3!=0:
-							Diner.condiments(house,Vector3(.614,.765,0),-11.)
 					elif variant%4!=1:
 						clinic._table(n,false)
+			"store_shelf":
+				_aisle_light(block)
 			"stove":
 				if block.home:
 					house._range(serial%5==1)
@@ -169,6 +171,27 @@ func dress(block) -> void:
 				if not plan.searches.any(func(s):return s.index==i and s.role=="surface"):
 					shift._form(Vector3(-.22,.702,0),9,shift.ENAMEL)
 		m.pop()
+
+	fittings.finish()
+
+# A two-tube shop light hung forward of the shelf. The steel hangers
+# terminate at the ceiling, clear of both the stock and the window frame.
+func _aisle_light(block) -> void:
+	var at := Vector3(0,2.579,.913)
+	var height: float = block.roof_height-.05
+	for side: float in [-1.,1.]:
+		var end := at+Vector3.RIGHT*.768*side
+		m.tube(STEEL,end,Vector3(end.x,height,end.z),.006)
+		m.box(house.IRON,end+Vector3.UP*.039,Vector3(.053,.037,.124),.004)
+	m.box(house.IRON,at,Vector3(1.912,.053,.192),.012)
+	m.box(house.ENAMEL,at-Vector3.UP*.034,Vector3(1.943,.017,.257),.006)
+	for side: float in [-1.,1.]:
+		var tube := at+Vector3(0,-.077,side*.065)
+		m.cyl("light_office",tube,.022,1.783,20,Vector3.RIGHT)
+		for end: float in [-1.,1.]:
+			m.cyl(STEEL,tube+Vector3.RIGHT*.891*end,.025,.033,16,Vector3.RIGHT)
+			m.box(house.BISQUE,tube+Vector3(.923*end,.01,0),Vector3(.035,.078,.059),.005)
+	_practical(block,at,.8,3.6,"fff2d1")
 
 func _upper_joinery() -> void:
 	# The native moving doors and the search volume are below the sink.
@@ -320,7 +343,8 @@ func _lunch_service(block) -> void:
 	var a: float = block.a
 	var b: float = block.b
 	var h: float = block.h
-	Diner.pass_shelf(block,house)
+	Diner.pass_shelf(block,house,fittings)
+	_practical(block,Vector3(2.43-a,2.093,-1.14),.68,2.87,"ffe5c1")
 	Diner.prep(block,house)
 	Diner.receiving(block,house)
 	_practical(block,Vector3(2.68-a,1.302,.47-b),.21,2.41,"ffdfa7")

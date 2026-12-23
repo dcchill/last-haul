@@ -167,6 +167,7 @@ func _build_credits() -> void:
 	v.add_child(UITheme.wrapped("IBM Plex Mono by IBM Corp. and Chakra Petch by the Chakra Petch Project Authors. SIL Open Font License 1.1. See assets/ui/type.",UITheme.TEXT,518))
 	v.add_child(UITheme.wrapped("PSX Horror UI Free by heyheythere - https://heyheythere.itch.io/psx-horror-ui-free - CC BY 4.0 (enlarged, with added symbols)", UITheme.TEXT, 540))
 	v.add_child(UITheme.label("Models and animation", 15, UITheme.ACCENT))
+	v.add_child(UITheme.wrapped("Sentinel and Spectre adapted from EOTech XPS2-1 holographic scope by 3DGunsmith on Sketchfab (CC BY 4.0). New housings, sensors, controls, glass and finishes. See assets/weapons/attachments/optics/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("JLTV and MH-6 Little Bird Helicopter by ALI1388 on Sketchfab (CC BY 4.0). Optimized, textured and rigged for Last Haul. Source links in assets/vehicles/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("Tactical Combat Gloves 3D Model by Exactly (CC BY 4.0). Fitted to both player rigs. See assets/survivor/hands/CREDITS.md.", UITheme.TEXT, 518))
 	v.add_child(UITheme.wrapped("P9 adapted from 9mm Pistol | First Person Animations by 1Matzh, with models by Urpo and Blue Spirit (CC BY 4.0). Sources and changes in assets/weapons/pistol/CREDITS.md.", UITheme.TEXT, 518))

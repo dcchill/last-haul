@@ -485,6 +485,8 @@ func _parts() -> void:
 		var item := ItemStack.create(id)
 		var installed: bool = gun not in references and gun.parts.has(slot) and gun.parts[slot].id == id
 		var label := "Installed" if installed else Order.source(id,stock,shops)
+		if Order.Optic.is_ar(id) and (installed or label == "Owned"):
+			label += " · " + Order.condition(gun.parts[slot] if installed else stock[id][0][1])
 		var hint := WeaponParts.returns_hint(trial,slot,item)
 		if hint != "":
 			label += "\n" + hint

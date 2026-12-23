@@ -15,6 +15,8 @@ const SWAP_TIME := 0.32
 const SCOPE_LENS_SHADER := preload("res://scripts/player/scope.gdshader")
 const REFLEX_SHADER := preload("res://scripts/player/reflex.gdshader")
 var _reflex: ShaderMaterial
+const ARDisplay := preload("res://scripts/player/ar_display.gd")
+var ar_display: ARDisplay
 
 var player: Player
 var viewmodel: Node3D
@@ -124,6 +126,8 @@ var aim_held := false
 var _sights_by_weapon := {}
 
 func wants_sights() -> bool:
+	if ar_display:
+		return true
 	return stack != null and _sights_by_weapon.get(stack.get_meta("handle",stack.uid),false)
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -344,6 +348,9 @@ func can_aim() -> bool:
 
 ## Re-checks the optic against the weapon's temperature and battery.
 func update_optic() -> void:
+	if ar_display:
+		optic_powered = AROptic.powered(ar_display.part)
+		return
 	if not has_electronic_optic():
 		optic_powered = true
 		return
@@ -416,6 +423,12 @@ func _fallback_slot() -> String:
 	return ""
 
 func _set_weapon(s: String) -> void:
+	if ar_display:
+		ar_display.blank()
+		AROptic.stow(ar_display.part)
+		ar_display = null
+	elif player.remote:
+		AROptic.stow(AROptic.fitted(stack))
 	aim_held = false
 	rocket_lock.clear()
 	_burst_left = 0
@@ -498,6 +511,10 @@ func _set_weapon(s: String) -> void:
 		_magnifier_rest = _magnifier.transform
 	if has_electronic_optic():
 		_build_reflex()
+		var unit := AROptic.fitted(stack)
+		if unit and _reflex and not player.remote:
+			ar_display = ARDisplay.new(unit, model, _reflex)
+			optic_powered = AROptic.powered(unit)
 	if _scoped() or WeaponParts.riser_magnification(stack) > 1.0:
 		_build_scope_display()
 	var mag := model.get_node_or_null("Mag") as Node3D
@@ -636,12 +653,15 @@ func _build_scope_display() -> void:
 		material = thermal.lens_material(_scope_texture)
 	else:
 		material = ShaderMaterial.new()
-		material.shader = SCOPE_LENS_SHADER
+		if ar_display:
+			ar_display.pair(material)
+		else:
+			material.shader = SCOPE_LENS_SHADER
+			material.set_shader_parameter("magnified_dot", use_dot)
+			if use_dot:
+				material.set_shader_parameter("holographic", _holographic())
+				material.set_shader_parameter("dot_active", dot_sight())
 		material.set_shader_parameter("scope_tex", _scope_texture)
-		material.set_shader_parameter("magnified_dot", use_dot)
-		if use_dot:
-			material.set_shader_parameter("holographic", _holographic())
-			material.set_shader_parameter("dot_active", dot_sight())
 		# After the weapon's grime passes, which otherwise paint the inside of the tube over the lens.
 		material.render_priority = Material.RENDER_PRIORITY_MAX
 	_scope_display.material_override = material
@@ -697,6 +717,9 @@ func interrupt_for_sprint() -> void:
 
 func _process(dt: float) -> void:
 	if player.dead or player.down or player.rescue_scale < 1.0:
+		if ar_display:
+			ar_display.blank()
+			_scope_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 		aim_held = false
 		if viewmodel and (player.down or player.rescue_scale < 1.0):
 			viewmodel.hide()
@@ -728,7 +751,7 @@ func _process(dt: float) -> void:
 		# A burst finishes on its own once started, as long as nothing interrupts it.
 		if _burst_left > 0 and stack != null and state == "idle" and _fire_cd <= 0.0 and not player.sprinting and not player.carrying_bulky() and not (player.traversing() or player.helix.hands_busy()):
 			_try_fire()
-	elif can_act and player.view.third_person:
+	elif can_act and (player.view.third_person or ar_display != null):
 		# Client camera only. Firing, ammo and hits still run on the host.
 		_burst_left = 0
 		_update_aim(dt)
@@ -736,6 +759,12 @@ func _process(dt: float) -> void:
 		_burst_left = 0
 		aim_held = false
 		ads_t = move_toward(ads_t, 0.0, dt * 5.0)
+	if ar_display:
+		# Two units of the same model can have different charge and firmware.
+		if ar_display.part != AROptic.fitted(stack):
+			_set_weapon(slot)
+		if ar_display:
+			ar_display.controls(self, dt, can_act and not is_instance_valid(player._aim_debug))
 	if can_act and stack and Input.is_action_just_pressed("toggle_riser"):
 		_toggle_riser()
 	if _magnifier and _flip != float(_magnifier_out):
@@ -942,6 +971,8 @@ func _fire() -> void:
 		# The weapon's own base damage, scaled onto whatever round is loaded.
 		a = a.duplicate()
 		a["damage"] = float(a.get("damage", 0.0)) * WeaponParts.damage_scale(wdef)
+	if AROptic.fitted(stack):
+		AROptic.on_shot(stack.parts.optic, not player.remote)
 	if ThermalOptic.fitted(stack):
 		ThermalOptic.on_shot(stack)
 	var reach := float(wdef.get("range", 1.0))
@@ -1638,12 +1669,14 @@ func _animate(dt: float) -> void:
 		elif not _handling:
 			grip_hands.reset()
 			grip_hands.left.origin += _arm_l - _arm_l_base
+		if ar_display:
+			ar_display.reach(grip_hands)
 		grip_hands.advance(dt)
 	player.aim_flashlight(model.get_node_or_null("Light") as Node3D if state != "holstering" else null, _side_device().get("light", {}))
 	_update_laser()
 
 func _update_scope_camera(dt := 0.0) -> void:
-	if _reflex:
+	if _reflex and not ar_display:
 		var active := dot_sight() and not _scoped() and not player.ui_open and not player.dead
 		_reflex.set_shader_parameter("dot_active", active)
 		if active:
@@ -1654,9 +1687,12 @@ func _update_scope_camera(dt := 0.0) -> void:
 		_scope_display.visible = open > 0.0
 	_scope_viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if open > 0.0 else SubViewport.UPDATE_DISABLED
 	if open <= 0.0:
+		if ar_display:
+			_reflex.set_shader_parameter("aim_view", player.camera.global_basis.inverse() * _aim_direction())
+			ar_display.update(self, dt)
 		thermal.update(0.0, dt, _scope_camera, _scope_env)
 		return
-	if has_electronic_optic():
+	if has_electronic_optic() and not ar_display:
 		_scope_display.material_override.set_shader_parameter("dot_active", dot_sight())
 	_scope_camera.cull_mask = player.camera.cull_mask & ~PlayerBody.FP_ONLY_LAYER
 	_scope_camera.set_cull_mask_value(2, false)
@@ -1685,6 +1721,9 @@ func _update_scope_camera(dt := 0.0) -> void:
 		_scope_camera.set_frustum(2.0 * _scope_camera.near * half_angle_tan, Vector2.ZERO, _scope_camera.near, _scope_camera.far)
 	else:
 		_scope_camera.set_perspective(clampf(fov, 1.0, 179.0), _scope_camera.near, _scope_camera.far)
+
+	if ar_display:
+		ar_display.update(self, dt)
 
 func _sync_scope_environment() -> void:
 	var world := player.camera.get_world_3d()
@@ -1939,6 +1978,8 @@ func scope_resolution() -> int:
 
 ## The survivor took damage. A thermal optic in hand is jarred by it; falls jar it harder.
 func on_holder_hurt(amount: float, cause: String) -> void:
+	if amount > 0.0 and AROptic.fitted(stack):
+		AROptic.on_holder_hurt(stack.parts.optic, amount, cause == "fall", not player.remote)
 	if stack != null and ThermalOptic.fitted(stack) and amount > 0.0:
 		ThermalOptic.on_holder_hurt(stack, amount, cause == "fall")
 

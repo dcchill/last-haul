@@ -124,6 +124,14 @@ static func small(id: String, rot := false) -> Texture2D:
 static func large(id: String) -> Texture2D:
 	return _tex_at(DIR + "large/" + art_id(id) + ".png", false)
 
+## The stash inspection pane is wider than the small inventory tiles.
+static func inspection(s: ItemStack) -> Texture2D:
+	if AROptic.is_ar(s.id):
+		var detail := _tex_at(DIR + "inspect/" + s.id + ".png", false)
+		if detail:
+			return detail
+	return for_stack(s)
+
 static func _tex_at(path: String, rot: bool) -> Texture2D:
 	var key := path + ("#r" if rot else "")
 	if not _cache.has(key):

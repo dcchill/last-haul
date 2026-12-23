@@ -28,13 +28,14 @@ func begin(plan: Dictionary) -> void:
 	fixed.set_meta("surface","concrete")
 	add_child(fixed)
 
-func solid(p: Vector3,size: Vector3,turn := Vector3.ZERO) -> void:
+func solid(p: Vector3,size: Vector3,turn := Vector3.ZERO) -> CollisionShape3D:
 	var shape := BoxShape3D.new()
 	shape.size = size
 	var node := CollisionShape3D.new()
 	node.shape = shape
 	node.transform = m.xform*Transform3D(Basis.from_euler(turn*PI/180.),p)
 	fixed.add_child(node)
+	return node
 
 func panel(key: String,p: Vector3,size: Vector3,edge := 0.) -> void:
 	m.box(key,p,size,edge)
@@ -113,7 +114,10 @@ func light(p: Vector3,power: float,radius: float,color := "ffeabe") -> void:
 
 func glazing(w: float,h: float,thick: float,panes: int,bars: int,paint := GALV,glass := GLASS) -> void:
 	# Square returns, a folded drip edge, recessed glass and a pressure cap.
-	solid(Vector3(0,h*.5,0),Vector3(w,h,.04))
+	var pane := solid(Vector3(0,h*.5,0),Vector3(w,h,.04))
+	if layout.get("family", "") in ["house", "trade"]:
+		# AR material belongs only to this window on the shared shell collider.
+		pane.set_meta("ar_scan_material", "glass")
 	m.box(paint,Vector3(0,.022,0),Vector3(w+.094,.055,thick+.146),.005)
 	for side: float in SIDES:
 		m.box(IRON,Vector3(0,.066,side*(thick*.5+.058)),Vector3(w,.019,.035),.002)

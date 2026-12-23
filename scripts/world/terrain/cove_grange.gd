@@ -179,7 +179,8 @@ func stalls() -> void:
 				for u in [3.43,6.909]:
 					var p := Vector3(side*u,.156+k*.22,z)
 					lot.tube("iron",p-Vector3.BACK*.063,p+Vector3.BACK*.062,.014,-1,6)
-			lot.solid("wood",Vector3(side*5.27,.71,z),Vector3(4.04,1.42,.11))
+			var divider: CollisionShape3D = lot.solid("wood",Vector3(side*5.27,.71,z),Vector3(4.04,1.42,.11))
+			divider.set_meta("ar_scan_material", "wood")
 			lot.beam("oak",Vector3(side*3.344,.156,z+.087),Vector3(side*7.,1.293,z+.087),.127,.074)
 			# Open half bay alongside the aisle. The trough projects into
 			# the stall, leaving the other 2.4 m accessible.

@@ -363,6 +363,8 @@ static func _commit(s: ItemStack, plan: Dictionary) -> void:
 			changes.append("removed/" + plan.out.front().id)
 		preload("res://scripts/inventory/service_record.gd").work_on(s, "changes", changes[0] if changes.size() == 1 else "fit")
 	for p in plan.out:
+		if AROptic.is_ar(p.id):
+			AROptic.stow(p)
 		p.found_in_raid = p.found_in_raid or s.found_in_raid
 	s.parts = plan.parts
 	s.rail_positions = plan.positions.duplicate(true)

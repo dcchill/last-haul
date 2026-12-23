@@ -7,7 +7,7 @@ description: Design, model, generate, reconstruct, furnish, populate, and visual
 
 Apply this standard to every relevant asset or building task, not just a named architectural overhaul. The player must recognize an authentic human-built place through massing, construction, function, materials, furnishings and possessions, without depending on signs.
 
-Open the [owner-approved visual standard and all four original gameplay views](../../../Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) before any building or environment work. Apply [source replacement](../../../Documentation/Environment/STANDARD.md#source-replacement) to terrain, vegetation, infrastructure and all procedural variants and fallbacks.
+Open the [owner-approved visual standard and all four original gameplay views](../../../Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) and the closest [approved regional gameplay view](../../../Documentation/Environment/Photoreal/Woodlands/Pass/README.md) before any building or environment work. Compare service elevations, interiors, vehicles, field edges, roads and wilderness at player height. Reuse approved parts only where the local function and climate support them. Apply [source replacement](../../../Documentation/Environment/STANDARD.md#source-replacement) to terrain, vegetation, infrastructure and all procedural variants and fallbacks.
 
 ## Non-negotiable rules
 

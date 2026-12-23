@@ -2,6 +2,7 @@ class_name Trading
 extends RefCounted
 ## Shared settlement catalog and synchronous stash transactions.
 
+const Optic := preload("res://scripts/inventory/ar_optic.gd")
 const VENDORS := {
 	"Holt — Quartermaster": [
 		"rifle_ak105", "rifle_aks74u", "part_mag_ak105", "part_mag_aks74u", "ammo_545x39",
@@ -60,6 +61,8 @@ static func stock(shop: String) -> Array:
 	var out := []
 	for vendor in VENDORS:
 		for id in VENDORS[vendor]:
+			if Optic.is_ar(id):
+				continue
 			var cat := ItemDB.category(id)
 			var owner := "RandomGoods"
 			if cat in ["weapon", "ammo"]:
@@ -78,7 +81,7 @@ static func stock(shop: String) -> Array:
 				out.append(id)
 	if shop == "Gunsmith":
 		for id in ItemDB.items:
-			if ItemDB.items[id].has("part") and id not in out:
+			if ItemDB.items[id].has("part") and id not in out and not Optic.is_ar(id):
 				out.append(id)
 	return out
 

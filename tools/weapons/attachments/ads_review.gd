@@ -183,7 +183,12 @@ func _review(s: ItemStack, variant: String, stop: String) -> void:
 	w.thermal.switched_on = true
 	_advance(38)
 	Input.action_press("aim")
-	if chase:
+	if chase and w.ar_display:
+		_advance(20)
+		if actor.view.sights < .999 or not actor.camera.current or not w.ar_display._current:
+			push_error("AR optic did not enter the first-person eye")
+			failures += 1
+	elif chase:
 		_advance(20)
 		if not actor.view.shoulder_aiming() or get_viewport().get_camera_3d() != actor.view.chase:
 			push_error("Shoulder view did not activate")
@@ -222,6 +227,9 @@ func _review(s: ItemStack, variant: String, stop: String) -> void:
 		_advance(3)
 		await _intermediate("lowering")
 	_advance(35)
+	if w.ar_display and (w.ar_display._current or (chase and not actor.view.chase.current)):
+		push_error("Active display or wrong camera after lowering " + s.id)
+		failures += 1
 	if w.ads_t > 0 or w.scope_overlay() > 0 or w._scope_viewport.render_target_update_mode != SubViewport.UPDATE_DISABLED:
 		push_error("Stale scope after lowering " + s.id)
 		failures += 1

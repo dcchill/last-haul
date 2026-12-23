@@ -36,7 +36,8 @@ func _survey() -> void:
 	Game.settings.merge({"show_fps":false,"psx":false,"post_fx":true,"upscaler":0,"fov":80.},true)
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().borderless = true
-	get_window().size = Vector2i(1920,1080)
+	var uhd := region=="badlands" and args.has("uhd")
+	get_window().size = Vector2i(3840,2160) if uhd else Vector2i(1920,1080)
 	get_window().position = Vector2i(-5000,-5000)
 	Graphics.apply(get_tree())
 	ScreenFx.apply()
@@ -142,6 +143,17 @@ func _survey() -> void:
 				archive[key] = [p.x,p.y,p.z,q.x,q.y,q.z]
 		if region == "badlands":
 			archive.merge(JSON.parse_string(FileAccess.get_file_as_string("res://Documentation/Environment/Badlands/after/cameras.json")))
+			# Keep the fixed and seeded review intact. Supplemental River Bend
+			# stations use the same deployed raid and survey settings.
+			if args.has("survey"):
+				var plan: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(folder.path_join("cameras.json")))
+				archive.merge(plan,true)
+				order.assign(plan.keys())
+				selected.clear()
+			elif args.has("select"):
+				for name: String in args.slice(2):
+					if name not in order and (archive.has(name) or ELLIS.STREET.has(name) or BEND.VIEWS.has(name)):
+						order.append(name)
 	if region == "woodlands" and args.has("market"):
 		order = ["general_store_approach","general_store_jamb","general_store_inside","general_store_stock"]
 		selected.clear()

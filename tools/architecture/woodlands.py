@@ -367,7 +367,11 @@ def extend_coverage(rows, structures):
     for page in ["index.html", "README.md", "survey.json"]:
         require((PROOF / page).is_file(), page)
     current = PROOF.parent / "Pass"
-    report = json.loads((current/"frames.json").read_text(encoding="utf8"))
+    manifest = (current/"frames.json").read_bytes()
+    require(hashlib.sha256(manifest.replace(b"\r\n", b"\n")).hexdigest() ==
+            "5bdeebff4951761fcea554f908829261ee8d1cd329c8c93bfc256f354bbe127d",
+            "Preserve the approved Checkpoint B manifest at 44f92dde")
+    report = json.loads(manifest)
     require(report["matched"] == proof["matched"], "Capture positions, light or weather changed")
     sheets = report["sheets"]
     for page in ["index.html", "README.md", "Fleet.md", "Homes.md", "Shops.md"]:
@@ -468,7 +472,7 @@ def extend_coverage(rows, structures):
         review = "Surveyed in Godot. Access and allocation retained. Limits and follow-up in " + prefix + "README.md"
         if title in ("Burned Homestead", "Old Homestead", "Ridge Cabin", "Hunting Shack", "Forestry Shack"):
             review += ". Below-canopy view in " + sheet(title.lower().replace(" ", "_")+"_rake")
-        row[-3:] = ["Woodlands B. " + work, sheet(key), review + " Owner review open."]
+        row[-3:] = ["Woodlands B. " + work, sheet(key), review + " Owner approved Woodlands B at 44f92dde."]
     require(not kits, f"Unrecorded properties {list(kits)}")
     terrain = "scripts/world/terrain/dem_terrain.gd"
     with (PHOTO / "sectors.csv").open(newline="", encoding="utf8") as source:

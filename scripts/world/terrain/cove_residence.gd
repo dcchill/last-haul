@@ -231,7 +231,8 @@ static func veranda(lot) -> void:
 			lot.box("sage",x,.967,lot.d+.128+.127*j,.061,1.938,.118)
 		for y: float in [.106,1.884]:
 			lot.box("cream",x,y,lot.d+.692,.092,.112,1.381)
-		lot.solid("wood",Vector3(x,.955,lot.d+.692),Vector3(.062,1.91,1.381))
+		var screen: CollisionShape3D = lot.solid("wood",Vector3(x,.955,lot.d+.692),Vector3(.062,1.91,1.381))
+		screen.set_meta("ar_scan_material", "wood")
 
 static func basket(lot,x: float,top: float,z: float) -> void:
 	var p := Vector3(x,top-.981,z)

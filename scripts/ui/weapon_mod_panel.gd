@@ -221,6 +221,8 @@ func _list_choices() -> void:
 	var fitted: ItemStack = stack.parts.get(_selected)
 	if fitted != null:
 		_finish_button(fitted)
+		if AROptic.is_ar(fitted.id):
+			_choices.add_child(UITheme.wrapped(AROptic.status(fitted), UITheme.TEXT, 280))
 	if locked(_selected):
 		_choices.add_child(UITheme.wrapped("Needs a bench. Change this in the settlement.", UITheme.DIM, 280))
 		return
@@ -278,6 +280,8 @@ func _choice(s: ItemStack, p: Dictionary) -> void:
 		info += " · %.1fs" % WeaponParts.swap_time(s)
 	_choices.add_child(UITheme.wrapped(info, ItemDB.RARITY_COLOR.get(rarity, UITheme.DIM), 280))
 	var lines := [WeaponStats.describe(p.get("mods", {}))]
+	if AROptic.is_ar(s.id):
+		lines.append(AROptic.status(s))
 	lines.append_array(WeaponStats.describe_conditions(p))
 	if p.has("durability"):
 		lines.append("Wear %d/%d shots%s" % [ceili(s.durability), int(p.durability), " · spent" if WeaponStats.depleted(s) else ""])

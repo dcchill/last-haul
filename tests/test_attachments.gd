@@ -90,6 +90,7 @@ const BRIEF := {
 	"pmag_black": {},
 	"pmag_white": {},
 	"pmag_yellow": {},
+	"ar_sentinel": {"erg": -3}, "ar_spectre": {"erg": -6},
 	"holo_compact": {"erg": -1},
 	"magnifier_3x": {"erg": -4},
 	"magnifier_compact": {"erg": -4},

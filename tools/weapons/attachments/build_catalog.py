@@ -646,6 +646,33 @@ def supplied_parts(parts):
     """
     for slug in retired.split():
         del parts["part_" + slug]
+    # Preserve the shipped AK-105 rail and host restrictions when regenerating
+    # the catalog. Both AR optics inherit the compact holographic mount.
+    for slug in ["holo_compact", "red_dot_micro", "magnifier_3x", "grip_angled",
+                 "grip_vertical", "hand_stop", "grip_stubby", "grip_skeleton",
+                 *(key for key in VARIANTS if key.startswith(("afg_", "vfg_")))]:
+        part = parts["part_" + slug]["part"]
+        part["also"] = ["ak105", *part["also"]]
+    parts["part_ak_zenit_rk3a"]["part"].update(also=["ak105"], hosts=["ak47", "ak105"])
+    for slug in ("stock_m4", "stock_m16"):
+        parts["part_" + slug]["part"]["hosts"] = ["ar15"]
+    # The two AR assemblies have dedicated shell materials and no paint override.
+    for slug, name, maker, value, weight, rarity, erg, desc in [
+        ("ar_sentinel", "AR-1 Sentinel", "Northline Optics", 20000, 0.35, "epic", -3,
+         "Northline holographic sight. The camera marks people, infected and machines it can see."),
+        ("ar_spectre", "AR-2 Spectre", "Eidolon", 95000, 0.55, "experimental", -6,
+         "Eidolon recognition sight. Switch to scan for a rough return through light cover. The cell drains fast.")
+    ]:
+        part = deepcopy(parts["part_holo_compact"]["part"])
+        part.pop("library", None)
+        part.pop("finishes", None)
+        part.update(model="optics/" + slug, mods={"erg": erg}, opens=["magnifier"])
+        modes = ["holographic", "recognition"]
+        if slug == "ar_spectre":
+            modes.append("scan")
+        parts["part_" + slug] = dict(name=name, short=name[:4], category="part", w=2, h=1,
+                                     manufacturer=maker, weight=weight, value=value, rarity=rarity,
+                                     desc=desc, ar_modes=modes, part=part)
     dots = [key for key, entry in parts.items() if entry["part"].get("sight") == "dot"]
     for key in dots:
         parts[key]["part"]["opens"] = ["magnifier"]
@@ -693,7 +720,7 @@ def main():
 
 
 DOC = ROOT / "Documentation/development/Weapon Attachments/CATALOG.md"
-GUNS = {"ak47": "AK-47", "ar15": "AR-15", "galil": "Galil", "vektor": "Vektor", "smg": "Hornet", "bolt": "M700",
+GUNS = {"ak47": "AK-47", "ak105": "AK-105", "ar15": "AR-15", "galil": "Galil", "vektor": "Vektor", "smg": "Hornet", "bolt": "M700",
         "shotgun": "Shotgun", "pistol": "Pistol", "parallax": "Parallax"}
 
 
@@ -734,8 +761,7 @@ def write_doc(parts):
             p = d["part"]
             if p["slot"] != slot:
                 continue
-            guns = ", ".join(p["hosts"]).upper() if "hosts" in p else ", ".join(
-                GUNS[g] for g in [p["platform"]] + p.get("also", []))
+            guns = ", ".join(GUNS.get(g, g.upper()) for g in p.get("hosts", [p["platform"]] + p.get("also", [])))
             lines.append("| %s | `%s` | %s | %s | %.2f | %d | %s | %s |" % (
                 d["name"], item_id, guns, d["rarity"], d["weight"], d["value"], effects(p["mods"]), notes(p)))
         lines.append("")

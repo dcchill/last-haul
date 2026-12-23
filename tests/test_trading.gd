@@ -26,7 +26,9 @@ func test_gunsmith_part_availability() -> void:
 	var smith = preload("res://scripts/gunsmith/order.gd")
 	var offers: Dictionary = smith.offers()
 	for id in ItemDB.items:
-		if ItemDB.items[id].has("part"):
+		if id in ["part_ar_sentinel", "part_ar_spectre"]:
+			t.check(not offers.has(id), id + " has no counter stock")
+		elif ItemDB.items[id].has("part"):
 			t.check(offers.has(id), id + " can be bought through the Gunsmith")
 
 	var id := "part_scope_nv"

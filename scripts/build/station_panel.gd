@@ -106,7 +106,7 @@ static func _archive(box: VBoxContainer, station: Station) -> void:
 			box.add_child(UITheme.wrapped(group.note,UITheme.ACCENT,410))
 
 static func _maintenance(left: VBoxContainer, right: VBoxContainer, ui, station: Station) -> void:
-	var guns := station.weapons()
+	var guns := station.maintenance_targets()
 	left.add_child(UITheme.label("EQUIPPED   /   STASH" if station.tier() > 1 else "EQUIPPED",16,UITheme.ACCENT))
 	if guns.is_empty():
 		left.add_child(UITheme.wrapped("Equip a weapon first." if station.tier() == 1 else "Equip a weapon or put one in the stash.",UITheme.DIM,350))
@@ -122,15 +122,43 @@ static func _maintenance(left: VBoxContainer, right: VBoxContainer, ui, station:
 			ui.station_gun = stack
 			ui._msg_text = ""
 			ui.refresh())
-	left.add_child(UITheme.wrapped(Reliability.readout(gun),UITheme.TEXT,350))
+	var loose := AROptic.is_ar(gun.id)
+	var part := gun if loose else AROptic.fitted(gun)
+	if part:
+		_optic_service(right,ui,station,gun,part)
+	if not loose:
+		left.add_child(UITheme.wrapped(Reliability.readout(gun),UITheme.TEXT,350))
 	left.add_child(UITheme.wrapped(Record.summary(gun.service,true),UITheme.DIM,350))
+	if loose:
+		return
 	right.add_child(UITheme.label("SUPPLIES   /   STASH",16,UITheme.ACCENT))
 	right.add_child(UITheme.wrapped("Cleaning strips lubricant. Check the weapon before applying oil.",UITheme.DIM,410))
 	var any := false
 	for item: ItemStack in Profile.stash.stacks():
-		if item.def().has("maintenance"):
+		if item.def().has("maintenance") and not AROptic.supply_blocked(gun, item.def().maintenance.kind):
 			any = true
 			_item(right,item,"Use   /   %s   ×%d" % [_name(item),item.count],func():
 				ui.say(station.service_weapon(gun,item)))
 	if not any:
-		right.add_child(UITheme.label("No maintenance supplies in the stash.",16,UITheme.WARN))
+		right.add_child(UITheme.label("No compatible supplies in the stash.",16,UITheme.WARN))
+
+static func _optic_service(box: VBoxContainer, ui, station: Station, target: ItemStack, part: ItemStack) -> void:
+	box.add_child(UITheme.label(_name(part).to_upper(),16,UITheme.ACCENT))
+	box.add_child(UITheme.wrapped(AROptic.status(part),UITheme.TEXT,410))
+	box.add_child(UITheme.label("Balance   /   " + UITheme.money(Profile.currency),16,UITheme.DIM))
+	var charge := AROptic.recharge_price(part)
+	if charge > 0:
+		box.add_child(UITheme.button("Recharge   /   " + UITheme.money(charge),func():
+			ui.say(station.service_optic(target,part,false,charge))))
+	var repair := AROptic.repair_price(part)
+	if repair > 0:
+		if AROptic.needs_processor(part):
+			var have := Profile.stash.count_of(AROptic.PROCESSOR)
+			box.add_child(UITheme.wrapped("Repair uses 1 photonic processor. Stash holds %d." % have,UITheme.WARN,410))
+		var confirm := UITheme.button("Confirm repair   /   " + UITheme.money(repair),func():
+			ui.say(station.service_optic(target,part,true,repair)))
+		confirm.hide()
+		box.add_child(UITheme.button("Repair   /   " + UITheme.money(repair),func():
+			confirm.visible = not confirm.visible))
+		box.add_child(confirm)
+	box.add_child(HSeparator.new())

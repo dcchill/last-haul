@@ -2,7 +2,7 @@
 
 Apply the mandatory [architecture and environmental loot standard](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
 
-**Version 5 · Approved 12 December 2026.** The [approved Phase 1 gameplay views](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) set the minimum for built and natural environments. Keep the [original Woodlands survey](../Woodlands/README.md) for context. Use the [Woodlands comparison](../Woodlands/compare.html) for terrain, vegetation and atmospheric depth. The revised [Station 07 gallery](../Woodlands/station07/README.md) supersedes the earlier office and checkpoint views for built assets. The images below are actual Godot frames.
+**Version 6 · Regional reference approved 23 December 2026.** The [approved Woodlands regional pass](../Environment/Photoreal/Woodlands/Pass/README.md) and [original Phase 1 gameplay views](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) set the minimum for built and natural environments. Keep the [original Woodlands survey](../Woodlands/README.md) for context. Use the [Woodlands comparison](../Woodlands/compare.html) for terrain, vegetation and atmospheric depth. The revised [Station 07 gallery](../Woodlands/station07/README.md) supersedes the earlier office and checkpoint views for built assets. The images below are actual Godot frames.
 
 | First-person scale and forest depth | Infrastructure and interior light |
 |---|---|

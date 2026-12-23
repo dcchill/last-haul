@@ -1,5 +1,6 @@
 extends RefCounted
 ## One simulated hour. Money and items held in offers leave the owner's free balance.
+const Optic := preload("res://scripts/inventory/ar_optic.gd")
 const REGIONS := ["Woodlands","Badlands","Everglades"]
 const TABLES := [["house_kitchen","weapon_crate","medical_cabinet","locker"],["vehicle","military_crate","tool_cabinet","loose_ammo"],["research_case","lab_bench","server_rack","pharmacy_shelf"]]
 const JOBS := ["Scav","Veteran","Collector","Merchant","Gunsmith","Reseller","Salvager","Medic","Mechanic","Raider","JCC","Redline"]
@@ -106,7 +107,7 @@ func scavenge(a: Dictionary) -> void:
 	if a.job=="Gunsmith" and a.bag.size()<9:
 		if parts.is_empty():
 			for id in ItemDB.items:
-				if ItemDB.category(id)=="part" and ItemDB.get_def(id).get("value",0)>0:
+				if ItemDB.category(id)=="part" and not Optic.is_ar(id) and ItemDB.get_def(id).get("value",0)>0:
 					parts.append(id)
 		if not parts.is_empty():
 			var part := ItemStack.create(parts[rng.randi()%parts.size()])
@@ -114,7 +115,66 @@ func scavenge(a: Dictionary) -> void:
 			a.bag.push_front(part.to_dict())
 			d.produced += 1
 
+## One chance for the whole relay each hour, independently of population,
+## region count, UI refreshes and the ordinary gunsmith supply.
+static func consignment_roll(state: String, hour: int) -> String:
+	var n := hash([state, hour, "consignment"]) % 3000
+	if n == 0:
+		return Optic.SPECTRE
+	return Optic.SENTINEL if n <= 6 else ""
+
+func consign() -> void:
+	var id := consignment_roll(d.state, int(d.hour))
+	if id == "" or d.book.size() >= LIMIT:
+		return
+	for lot in d.book.values():
+		if lot.kind != "order" and lot.s.id == id:
+			return
+	var sellers := []
+	for a in d.people.values():
+		if a.job in ["JCC", "Collector", "Merchant", "Gunsmith", "Redline"] and d.away.get(a.key, 0) <= d.hour and d.events[a.region] != "Outage":
+			sellers.append(a)
+	if sellers.is_empty():
+		return
+	var seller: Dictionary = sellers[rng.randi_range(0, sellers.size() - 1)]
+	var item := ItemStack.create(id)
+	item.market_id = "relay-" + key()
+	item.optic = rng.randf_range(0.55, 1.0)
+	item.battery = rng.randf_range(0.14, 0.97)
+	var payload := item.to_dict()
+	var ask := roundi(value(payload, seller.region) * clampf(seller.markup, 0.97, 1.04))
+	var lot := offer(seller.key, payload, seller.region, ask, "sale", rng.randi_range(12, 24))
+	lot.claim = item.optic
+	lot.consigned = true
+	lot.description = "Pulled from a field kit. Check the wear."
+	d.produced += 1
+
+## A fitted sight or one packed into a bag carries the same reserve and
+## access rules as a loose unit. A request has no owned item behind it.
+static func optic_terms(s: Dictionary) -> Dictionary:
+	var terms := {"reserve":0, "prototype":false}
+	if Optic.is_ar(s.id):
+		terms.reserve = roundi(ItemDB.buy_price(s.id) * 0.8)
+		terms.prototype = s.id == Optic.SPECTRE
+	for part in s.get("parts", {}).values():
+		if not part is Dictionary or not part.has("id"):
+			continue # A previous version may have preserved an unresolved slot.
+		var fitted := optic_terms(part)
+		terms.reserve += fitted.reserve
+		terms.prototype = terms.prototype or fitted.prototype
+	for entry in s.get("contents", {}).get("entries", []):
+		var nested := optic_terms(entry.item)
+		terms.reserve += nested.reserve
+		terms.prototype = terms.prototype or nested.prototype
+	return terms
+
+func grade(s: Dictionary, claim := -1.0) -> String:
+	var q := quality(s) if claim < 0 else claim
+	return Optic.percent(q) if Optic.is_ar(s.id) else "%d%%" % roundi(100 * q)
+
 func quality(s: Dictionary) -> float:
+	if Optic.is_ar(s.id):
+		return clampf(s.get("optic", 1.0), 0, 1)
 	var spec := ItemDB.get_def(s.id)
 	var full: float = spec.get("armor",spec.get("part",{})).get("durability",0)
 	if full>0:
@@ -122,10 +182,18 @@ func quality(s: Dictionary) -> float:
 	return 1.0-float(s.get("foul",0))*0.55
 
 func value(s: Dictionary,r: int) -> int:
-	var base := ItemStack.from_dict(s).total_value()
 	var factor: float = d.pressure.get(str(r)+ItemDB.category(s.id),1.0)
+	if Optic.is_ar(s.id):
+		var scarcity: float = d.get("scarcity", {}).get(str(r) + s.id, 1.0)
+		var premium := 0.82 + quality(s) * 0.23 + clampf(s.get("bat", 1.0), 0, 1) * 0.02
+		premium += clampf((factor * scarcity - 1.0) * 0.15, -0.04, 0.13)
+		return roundi(ItemDB.buy_price(s.id) * maxf(0.8, premium))
+	var base := ItemStack.from_dict(s).total_value()
 	var rarity: float = {"rare":1.04,"epic":1.07,"legendary":1.12,"experimental":1.16}.get(ItemDB.get_def(s.id).get("rarity",""),1.0)
-	return maxi(1,roundi(base*factor*rarity*d.get("scarcity",{}).get(str(r)+s.id,1.0)*(0.3+quality(s)*0.7)))
+	var estimate := maxi(1,roundi(base*factor*rarity*d.get("scarcity",{}).get(str(r)+s.id,1.0)*(0.3+quality(s)*0.7)))
+	if s.has("parts") or s.has("contents"):
+		return maxi(estimate, optic_terms(s).reserve)
+	return estimate
 
 func key() -> String:
 	d.serial += 1
@@ -134,6 +202,12 @@ func key() -> String:
 func offer(owner: String,s: Dictionary,r: int,price: int,kind: String,duration: int,want := "",now := 0) -> Dictionary:
 	var row := {"key":key(),"owner":owner,"s":s,"r":r,"price":price,"kind":kind,
 		"want":want,"high":"","cap":0,"dark":(owner!="" and d.people[owner].job=="Redline") or ItemDB.category(s.id)=="biological" or ItemDB.get_def(s.id).get("rarity","")=="experimental"}
+	if kind != "order":
+		var terms := optic_terms(s)
+		if terms.reserve > 0:
+			row.reserve = terms.reserve
+			row.price = maxi(row.price, row.reserve)
+			row.dark = row.dark or terms.prototype
 	if kind=="auction":
 		# Unix seconds persist through a save, independent of the slower market clock.
 		if now==0:
@@ -153,11 +227,14 @@ func post(a: Dictionary,now: int) -> void:
 	var roll := rng.randf()
 	var kind := "auction" if roll<0.12 else ("swap" if roll<0.18 and ask>100 else "sale")
 	ask = maxi(1,roundi(ask*d.get("difficulty",1.0)))
+	if Optic.is_ar(s.id):
+		kind = "sale"
+		ask = roundi(value(s, a.region) * clampf(a.markup, 0.97, 1.04))
 	var duration: int = AUCTION_MINUTES[rng.randi_range(0,AUCTION_MINUTES.size()-1)] if kind=="auction" else rng.randi_range(8,36)
 	var row := offer(a.key,s,a.region,ask-50 if kind=="swap" else ask,kind,duration,"med_bandage" if kind=="swap" else "",now)
 
 	row.claim = quality(s)
-	if row.claim<0.95 and rng.randf()<(100-a.rep)/350.0:
+	if not row.has("reserve") and row.claim<0.95 and rng.randf()<(100-a.rep)/350.0:
 		row.claim = minf(1,row.claim+0.2)
 	row.description = ("Clearing stock after a bad run." if a.cash<300 else ("Pulled from a field kit. Check the wear." if row.claim<0.6 else "Surplus from "+REGIONS[a.region]+"."))
 	if s.get("parts",{}).size()>0:
@@ -184,7 +261,7 @@ func tick(world := {}) -> void:
 		var counts := demand if o.kind=="order" else supply
 		counts[k] = counts.get(k,0)+1
 		if o.kind!="auction" and o.owner!="" and o.high=="" and rng.randf()<0.045:
-			o.price = maxi(1,int(o.price*0.93))
+			o.price = maxi(o.get("reserve", 1),int(o.price*0.93))
 			if rng.randf()<0.2:
 				o.end = d.hour
 	for product in sold:
@@ -226,6 +303,7 @@ func tick(world := {}) -> void:
 				shock += clampf(d.get("freight",{}).get(str(r),0.0),-0.12,0.255)
 			var target := clampf(1.0+shock+0.09*demand.get(k,0)-0.035*supply.get(k,0),0.65,1.95)
 			d.pressure[k] = lerpf(d.pressure.get(k,1.0),target,(0.35 if cat in ["medical","ammo"] else 0.14)*d.get("difficulty",1.0))
+	consign()
 	for key in d.get("freight",{}).keys():
 		d.freight[key] *= 0.82
 		if absf(d.freight[key])<0.005:

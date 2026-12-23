@@ -1,6 +1,6 @@
 # Last Haul visual work
 
-The owner rejected the Woodlands Phase 2 rollout. Follow the [building method and release status](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#worked-example-and-release-status) and [corrective ledger](Documentation/Environment/Photoreal/Woodlands/Recovery/README.md). Keep the approved General Store intact.
+The owner approved [Woodlands Checkpoint B](Documentation/Environment/Photoreal/Woodlands/Pass/README.md) at `44f92dde` as the regional visual standard. Open the closest [approved comparison](Documentation/Environment/Photoreal/Woodlands/Pass/index.html) alongside the four original General Store views. Follow the [building method and release status](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#worked-example-and-release-status). Preserve the approved General Store and the original captures.
 
 For every new or revised building, room, property, fixture, kit, landscape, terrain, road, vegetation, infrastructure, generator or placement, first read the [permanent visual standard](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) and open the [four owner-approved Phase 1 gameplay views](Documentation/Architecture/Benchmark). Match or exceed their craftsmanship at playable distance. Replace failed source families through every active LOD and fallback. Qualify an exemplar in Godot before propagation. Run the source checks through `tools/architecture/verify.py` and leave unresolved cases open.
 

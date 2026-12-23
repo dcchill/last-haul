@@ -248,14 +248,14 @@ func _bed(wide: bool) -> void:
 					Vector3.LEFT if i==0 else Vector3.RIGHT)
 		last = row
 
-func _reading_light(bedside: bool) -> void:
+func _reading_light(bedside: bool, parlor := false) -> void:
 	m.push_at(Vector3(-.081,.565,-.063))
 	m.cyl(BROWN,Vector3(0,.011,0),.091,.022,28)
 	_turned(BRASS,Vector3.ZERO,[Vector2(.092,.015),Vector2(.089,.027),Vector2(.04,.037),Vector2(.03,.055)])
 	_turned(TEAL,Vector3.ZERO,[Vector2(.051,.038),Vector2(.076,.062),Vector2(.084,.103),
 		Vector2(.079,.142),Vector2(.049,.188),Vector2(.027,.222),Vector2(.025,.247)])
 	m.cyl(BRASS,Vector3(0,.288,0),.021,.085,20)
-	var powered := bedside and story==1
+	var powered := parlor or (bedside and story==1)
 	m.sphere("light_warm" if powered else "pbr_plastic_white@aged",Vector3(0,.352,0),Vector3(.038,.052,.038),2)
 	_turned(CANVAS,Vector3.ZERO,[Vector2(.155,.279),Vector2(.105,.468),Vector2(.101,.468),Vector2(.151,.279)])
 	for p in [Vector2(.155,.279),Vector2(.105,.46)]:
@@ -264,18 +264,18 @@ func _reading_light(bedside: bool) -> void:
 		m.tube(BRASS,Vector3(0,.257,0),Vector3(s*.098,.465,0),.003)
 	m.cyl(BRASS,Vector3(.052,.251,.005),.002,.166,7)
 	m.sphere(BRASS,Vector3(.052,.168,.005),Vector3(.006,.009,.006))
+	if powered:
+		var light := OmniLight3D.new()
+		light.name = "ReadingLight"
+		light.position = m.xform*Vector3(0,.334,0)
+		light.light_color = Color("ffce8e")
+		light.light_energy = .83
+		light.omni_range = 3.9
+		light.distance_fade_enabled = true
+		light.distance_fade_begin = 24
+		light.distance_fade_length = 9
+		host.add_child(light)
 	if bedside:
-		if powered:
-			var light := OmniLight3D.new()
-			light.name = "ReadingLight"
-			light.position = m.xform*Vector3(0,.334,0)
-			light.light_color = Color("ffce8e")
-			light.light_energy = .83
-			light.omni_range = 3.9
-			light.distance_fade_enabled = true
-			light.distance_fade_begin = 24
-			light.distance_fade_length = 9
-			host.add_child(light)
 		_path(CORD,[Vector3(0,.015,-.068),Vector3(.071,.01,-.169),Vector3(.08,-.026,-.192),
 			Vector3(.098,-.236,-.232),Vector3(.15,-.237,-.313)],.004)
 		_item("kit_inst_socket_009",_at(.15,-.30,rear-m.xform.origin.z+.018))

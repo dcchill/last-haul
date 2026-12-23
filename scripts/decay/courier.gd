@@ -23,6 +23,7 @@ var servicing := false
 var cleared := false
 
 func _ready() -> void:
+	add_to_group("autonomous_machine")
 	set_meta("surface","metal")
 	var shape := CollisionShape3D.new()
 	shape.shape = BoxShape3D.new()
@@ -136,6 +137,8 @@ func extend(length: float,closed: float) -> void:
 
 func apply_ballistic(info: DamageInfo) -> void:
 	health -= info.amount
+	if health <= 0 and is_in_group("autonomous_machine"):
+		remove_from_group("autonomous_machine")
 	rotation.z = 0.24
 
 func clear_path(a: Vector3,b: Vector3) -> bool:

@@ -538,7 +538,7 @@ func _draw_hud() -> void:
 		var fault := Reliability.status(w.stack)
 		if fault!="":
 			lines.append([fault,UITheme.DANGER if w.stack.jam!="" else UITheme.WARN])
-		if w.has_electronic_optic() and not w.optic_powered:
+		if w.has_electronic_optic() and not w.ar_display and not w.optic_powered:
 			lines.append(["Optic off",UITheme.WARN])
 		if w.state in ["inspecting","reloading","clearing"]:
 			lines.append([w.state.capitalize(),UITheme.ACCENT])

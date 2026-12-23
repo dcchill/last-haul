@@ -33,7 +33,7 @@ func _button(title: String, action: Callable) -> Button:
 	return b
 
 func attach(view: Control) -> void:
-	caption.clip_text = true
+	caption.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	add_child(caption)
 	add_child(buttons)
 	back = _button("Closer",step.bind(-1))
@@ -85,7 +85,7 @@ func _update() -> void:
 		label = "Lower"
 	if label=="Cover":
 		label = "Handguard"
-	caption.text = "%s rail  /  %d of %d  ·  Drag to move" % [label,i+1,face.size()]
+	caption.text = "%s rail %d/%d · Drag to move" % [label,i+1,face.size()]
 	back.disabled = locked or i<=0
 	forward.disabled = locked or i>=face.size()-1
 	reset.disabled = locked or active==Rails.nearest(rows,[])

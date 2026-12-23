@@ -873,6 +873,60 @@
   "source": "assets/weapons/ar15/muzzle_factory.glb",
   "visual": "review"
  },
+ "part_ar_sentinel": {
+  "bases": [
+   "[X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0)]"
+  ],
+  "case": null,
+  "confidence": "high for transform only",
+  "disposition": "ALTERNATIVE_ANCHOR",
+  "family": "ar15",
+  "finish": [],
+  "min": [
+   -0.0417637228965759,
+   0.0,
+   -0.0298957023769617
+  ],
+  "model": "optics/ar_sentinel",
+  "ratios": null,
+  "reference": "authored optic mesh and mounted frame",
+  "signature": "part_ar_sentinel",
+  "size": [
+   0.0835274457931519,
+   0.066380001604557,
+   0.0597914047539234
+  ],
+  "slot": "optic",
+  "source": "assets/weapons/attachments/optics/ar_sentinel.glb",
+  "visual": "review"
+ },
+ "part_ar_spectre": {
+  "bases": [
+   "[X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0)]"
+  ],
+  "case": null,
+  "confidence": "high for transform only",
+  "disposition": "ALTERNATIVE_ANCHOR",
+  "family": "ar15",
+  "finish": [],
+  "min": [
+   -0.0417637228965759,
+   0.0,
+   -0.0351375006139278
+  ],
+  "model": "optics/ar_spectre",
+  "ratios": null,
+  "reference": "authored optic mesh and mounted frame",
+  "signature": "part_ar_spectre",
+  "size": [
+   0.0835274457931519,
+   0.0761300027370453,
+   0.0702750086784363
+  ],
+  "slot": "optic",
+  "source": "assets/weapons/attachments/optics/ar_spectre.glb",
+  "visual": "review"
+ },
  "part_barrel_145": {
   "bases": [
    "[X: (-0.0, 0.0, -1.0), Y: (0.0, 1.0, 0.0), Z: (1.0, 0.0, -0.0)]"
@@ -2153,7 +2207,7 @@
   "signature": "part_m249_para_sights",
   "size": [
    0.0644075125455856,
-   0.0281724482774735,
+   0.0281724482774734,
    0.0406292080879211
   ],
   "slot": "rear",
@@ -2422,7 +2476,7 @@
   "reference": "authored magazine mesh and mounted frame",
   "signature": "part_mag_m249",
   "size": [
-   0.0631313025951386,
+   0.0631313025951385,
    0.143518924713135,
    0.186473280191422
   ],
@@ -3099,7 +3153,7 @@
   "signature": "part_scope_thermal_exp",
   "size": [
    0.229499995708466,
-   0.0759000033140183,
+   0.0759000033140182,
    0.0560000091791153
   ],
   "slot": "optic",
@@ -4081,7 +4135,7 @@
   "min": [
    -0.0379427522420883,
    4.65661287307739e-10,
-   -0.0261895321309567
+   -0.0261895321309566
   ],
   "model": "vzor4",
   "ratios": null,

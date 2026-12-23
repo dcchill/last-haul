@@ -43,9 +43,11 @@ var lube := "general"
 var lube_level := 0.7
 var jam := ""
 var battery := 1.0
-## Weapons with an integrated thermal optic: the optic's own condition, 1 = pristine. Separate from
-## the mechanical state above, so a broken optic never stops the rifle firing. See ThermalOptic.
+## On AR attachments both charge and optical condition belong to this exact
+## part. The integrated thermal optic keeps these fields on the rifle.
 var optic := 1.0
+var ar: Dictionary
+var ar_boot := 0.0
 ## Weapons with swappable parts: slot -> ItemStack. See WeaponParts.
 var parts: Dictionary = {}
 ## Keep unrecognized saved records inert. Serialize them back in their original
@@ -59,6 +61,8 @@ static func create(item_id: String, n: int = 1) -> ItemStack:
 	s.uid = _next_uid
 	_next_uid += 1
 	s.id = item_id
+	if AROptic.is_ar(item_id):
+		s.ar = AROptic.settings()
 	var d: Dictionary = ItemDB.get_def(item_id)
 	s.count = clampi(n, 1, max(1, int(d.get("stack", 1))))
 	if d.has("medical"):
@@ -124,6 +128,8 @@ func total_weight() -> float:
 ## Trade value including loaded rounds and contents.
 func total_value() -> int:
 	var v := int(def().get("value", 0)) * count
+	if AROptic.is_ar(id):
+		v = roundi(v * (0.5 + 0.5 * optic)) - AROptic.recharge_price(self)
 	if def().has("medical") and int(def()["medical"].get("uses", 1)) > 1:
 		v = int(v * float(uses) / float(def()["medical"]["uses"]))
 	if def().has("vehicle_part"):
@@ -212,6 +218,11 @@ func to_dict() -> Dictionary:
 		d["pot"] = snappedf(potency, 0.001)
 	if is_thermal_case() or def().get("vehicle_part", {}).get("part", "") == "battery":
 		d["bat"] = snappedf(battery, 0.001)
+	if AROptic.is_ar(id):
+		# Sub-percent drain and shot wear must survive repeated short raids.
+		d["bat"] = battery
+		d["optic"] = optic
+		d["ar"] = AROptic.settings(ar)
 	if not def().has("weapon") and (is_thermal_case() or not ItemThermal.class_of(id).is_empty()):
 		d["tc"] = snappedf(temp_c, 0.1)
 	if def().has("weapon"):
@@ -320,6 +331,8 @@ static func from_dict(d: Dictionary) -> ItemStack:
 	s.lube_level = clampf(float(d.get("lube_lv", s.lube_level)), 0.0, 1.0)
 	s.battery = clampf(float(d.get("bat", s.battery)), 0.0, 1.0)
 	s.optic = clampf(float(d.get("optic", s.optic)), 0.0, 1.0)
+	if AROptic.is_ar(item_id):
+		s.ar = AROptic.settings(d.get("ar"))
 	s.jam = String(d.get("jam", ""))
 	# A saved build is exact: an empty slot stays empty.
 	if WeaponParts.moddable(s) and d.get("parts") is Dictionary:

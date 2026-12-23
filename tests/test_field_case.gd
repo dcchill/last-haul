@@ -118,7 +118,13 @@ func test_field_case_hub() -> void:
 	player._update_interaction(0.0,false)
 	t.eq(player.focus,piece,"player can target the installed case from the aisle")
 	var station := Station.new(piece)
-	var gun := ItemStack.create("rifle_m4_carbine")
+	var gun := ItemStack.create("rifle_m16_service")
+	var optic := ItemStack.create(AROptic.SENTINEL)
+	optic.battery = 0.37
+	optic.optic = 0.82
+	optic.ar.color = 2
+	t.check(Profile.stash.add_auto(optic), "add Sentinel")
+	t.eq(WeaponParts.fit(gun, optic, [Profile.stash]), "", "install display optic")
 	gun.custom_name = "Westbound"
 	gun.found_in_raid = true
 	t.check(Profile.stash.add_auto(gun),"add gun")
@@ -176,6 +182,9 @@ func test_field_case_hub() -> void:
 		t.check(piece._mesh.has_node(slot),"visible "+slot)
 	var mask: Dictionary = hub.party_layout()
 	t.check(mask.case_models.has(iid),"visible to guests")
+	var face: Dictionary = Case.preview(gun).parts.optic
+	t.eq(face.id, optic.id, "visitor sees the installed optic")
+	t.check(not face.has("ar") and not face.has("optic") and not face.has("bat"), "firmware and pack stay private")
 	t.check(not JSON.stringify(mask).contains(gun.market_id) and not JSON.stringify(mask).contains("Westbound"),"private metadata excluded")
 	var guest := BuildState.new()
 	guest.from_dict(mask)
@@ -205,6 +214,7 @@ func test_field_case_hub() -> void:
 		return
 	gun = station.slots().tray
 	t.eq(gun.to_dict(),before_reload,"same weapon with parts and state")
+	t.eq(AROptic.fitted(gun).to_dict(), optic.to_dict(), "display preserves actual optic and firmware")
 	t.check(station.move("tray",gun,false) != "","out of reach")
 	hub.player.global_position = SITE + Vector3(0,.02,1.1)
 	var stash := Profile.stash

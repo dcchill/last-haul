@@ -18,6 +18,8 @@ func assemble(at: Vector3, type: String, supplied: bool) -> void:
 	position = at
 	power = supplied
 	style = type
+	if style in ["SD-4", "Rover", "Turret"]:
+		add_to_group("autonomous_machine")
 	collision_mask = 0
 	set_meta("surface","metal")
 	var shape := Vector3(.72,.49,1.02) if style=="SD-4" else Vector3(.5,.52,.62)
@@ -132,6 +134,8 @@ func apply_ballistic(info: DamageInfo) -> void:
 	if health>0:
 		return
 	intact = false
+	if is_in_group("autonomous_machine"):
+		remove_from_group("autonomous_machine")
 	display(0)
 	Sfx.play_at("extract_beep",global_position,-8,12)
 	if style=="SD-4":

@@ -491,6 +491,7 @@ func _insert() -> void:
 		_spawn_infected()
 		if conditions.get("zone") == "whiteout" and not (headless_test and conditions.get("whiteout_clear", false)):
 			zone.observatory.deploy(self)
+		preload("res://scripts/raid/ar_supply.gd").allocate(self)
 		_spawn_vehicles()
 		if not headless_test or conditions.get("aircraft", false):
 			if conditions.get("zone") == "badlands":

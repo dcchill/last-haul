@@ -52,6 +52,7 @@ const FURNITURE := {
 const CONTACT := {
 	"part_slr_bcm":[-25,26], "part_slr_peq15":[-28,28],
 	"part_slr_edc1":[-15,15], "part_slr_peq_edc":[-28,28],
+	"part_ar_sentinel":[-28,28,52], "part_ar_spectre":[-28,28,52],
 	"part_holo_compact":[-52,30,53], "part_vzor4":[-35,20,39],
 	"part_m249_optic":[-7,58,76], "part_m249_para_optic":[-8,57,75],
 	"part_red_dot_micro":[-40,13,40], "part_reflex_open":[-25,25,25],
@@ -77,6 +78,7 @@ const CONTACT := {
 ## Legacy editor spacing and clearance weights. Never apply to artwork.
 const PAIR := {
 	"part_m249_optic":[85,1.0], "part_m249_para_optic":[85,1.0],
+	"part_ar_sentinel":[82,1.0], "part_ar_spectre":[82,1.0],
 	"part_holo_compact":[105,1.166], "part_reflex_open":[60,0.76],
 	"part_red_dot_micro":[77,0.79], "part_vzor4":[71,0.70],
 }

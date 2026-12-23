@@ -144,5 +144,24 @@ static func schedule(plan: Dictionary) -> Dictionary:
 		lining = material(PLASTER,"ded6bc","73928a")
 	elif plan.use=="chapel":
 		floor_mat = material(FLOORBOARDS,"75412d","ad8351")
-	return {"wall":material(wall[0],wall[1],wall[2]),"trim":wall[3],
+	return {"wall":_outside(wall),"trim":wall[3],
 			"lining":lining,"roof":roof,"floor":floor_mat,"kind":wall[0]}
+
+static func _outside(wall: Array) -> ShaderMaterial:
+	if wall[0] not in [BRICK,EARTH,PLASTER]:
+		return material(wall[0],wall[1],wall[2])
+	var kind := "brick_wall_001" if wall[0]==BRICK else "cracked_concrete_02"
+	var key: String = kind+"/"+wall[1]
+	if not library.has(key):
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://scripts/world/badlands/street_masonry.gdshader")
+		mat.resource_name = "River Bend "+key
+		var path := "res://assets/terrain/cove/market/"+kind
+		mat.set_shader_parameter("diffuse_tex",load(path+"_diffuse.jpg"))
+		mat.set_shader_parameter("normal_tex",load(path+"_nor_gl.jpg"))
+		mat.set_shader_parameter("arm_tex",load(path+"_arm.jpg"))
+		mat.set_shader_parameter("wear_tex",load(PbrLib.WEAR))
+		mat.set_shader_parameter("paint",Color(wall[1]))
+		mat.set_shader_parameter("render_coat",wall[0]!=BRICK)
+		library[key] = mat
+	return library[key]

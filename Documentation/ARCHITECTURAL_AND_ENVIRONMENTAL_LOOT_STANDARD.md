@@ -2,7 +2,7 @@
 
 ## Approved visual standard
 
-The owner-approved Woodlands General Store is the minimum for every future environment, property, interior, furnishing, kit, map, generator, import, prompt and placement. Open all four unchanged gameplay images before authoring. Use the [architecture skill](../.agents/skills/last-haul-architecture/SKILL.md). Interpret the construction and light for each climate and use. Do not duplicate the shop or overwrite its benchmark.
+The [owner-approved Woodlands regional pass](Environment/Photoreal/Woodlands/Pass/index.html) and the original General Store together set the minimum for every future environment, property, interior, furnishing, kit, map, generator, import, prompt and placement. Open all four unchanged gameplay images and the closest regional example before authoring. Use the [architecture skill](../.agents/skills/last-haul-architecture/SKILL.md). Interpret the construction and light for each climate and use. Do not duplicate the shop or overwrite its benchmark.
 
 | Approved view | Required at comparable player distance |
 |---|---|
@@ -21,7 +21,9 @@ Use [`$last-haul-architecture`](../.agents/skills/last-haul-architecture/SKILL.m
 
 ### Worked example and release status
 
-**The owner rejected the Woodlands Phase 2 rollout at `70a4e09b`.** The [corrective source ledger](Environment/Photoreal/Woodlands/Recovery/README.md) identifies the trial installations, rejected families and outstanding work. The owner accepted the six-view checkpoint for use in Woodlands. Review the [regional pass and open checks](Environment/Photoreal/Woodlands/Pass/README.md) before authorizing any other region. Badlands and Whiteout require explicit owner approval. Prior survey sheets document historical deployment only.
+**Approved regional reference, 23 December 2026.** Use [Woodlands Checkpoint B](Environment/Photoreal/Woodlands/Pass/README.md) at `44f92dde`. The owner authorized Badlands. Whiteout has no current rollout authorization. The [trial](Environment/Photoreal/Woodlands/Recovery/README.md) documents how the sources changed. The rejected rollout at `70a4e09b` is historical evidence only. Retain the open test and performance limits alongside the visual approval.
+
+Compare [Main Street](Environment/Photoreal/Woodlands/Pass/after/pharmacy_evening_west.jpg) and the [farm](Environment/Photoreal/Woodlands/Pass/after/hay_barn_approach.jpg) for connecting a property to the street, field or yard. Judge room use and clearance against the [farmhouse](Environment/Photoreal/Woodlands/Pass/after/farmhouse_inside.jpg), [working barn](Environment/Photoreal/Woodlands/Pass/after/hay_barn_inside.jpg) and [lift bay](Environment/Photoreal/Woodlands/Pass/after/motor_service_lift.jpg). Use [paving](Environment/Photoreal/Woodlands/Pass/after/road_03.jpg), [gravel](Environment/Photoreal/Woodlands/Pass/after/road_07.jpg), [understory](Environment/Photoreal/Woodlands/Pass/after/forest.jpg) and [exposed rock](Environment/Photoreal/Woodlands/Pass/after/lookout.jpg) to judge surface scale, natural transitions, contact and distance. Preserve the local climate, construction methods and vegetation in each adaptation.
 
 Use the [Mill Creek record](Environment/Market/README.md) and [editable sources and finishes](../assets/terrain/cove/CREDITS.md) to trace the approved work from `74235c0b`. The General Store's surveyed 10 × 10 m lot selects [cove_store](../scripts/world/terrain/cove_store.gd) and [cove_market](../scripts/world/terrain/cove_market.gd) through `cove_building.gd`. The [storefront](../assets/terrain/cove/market/storefront.glb) and [fittings](../assets/terrain/cove/market.glb) tie the glazing, displays and lights to the shell. [Ground](../shaders/cove_market_ground.gdshaderinc) and [verge](../scripts/world/terrain/store_verge.gd) carry the delivery route across the lot edge. Leave that installation intact.
 

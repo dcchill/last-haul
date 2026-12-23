@@ -1,7 +1,9 @@
 shader_type spatial;
 render_mode diffuse_burley;
-uniform sampler2D pavement : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
-uniform sampler2D cracks : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+#include "res://scripts/world/badlands/paving.gdshaderinc"
+uniform sampler2D pad : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pad_n : hint_normal, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D pad_orm : filter_linear_mipmap, repeat_enable;
 uniform float night = 0.;
 float stripe(float d,float radius) {
 	float edge=clamp(fwidth(d),.012,.68);
@@ -23,12 +25,16 @@ void fragment(){
 	vec2 q=UV-(gravel?vec2(6000.,0.):vec2(0.));
 	vec2 mm=q+vec2(1416.,-520.);
 	float u=abs(mm.x), v=abs(mm.y);
-	vec3 blacktop=texture(pavement,q*.167).rgb;
-	float grunge=texture(pavement,q*.053).r;
-	float soot=smoothstep(570.,790.,v)*(1.-smoothstep(4.6,9.,u))*smoothstep(.04,.28,grunge);
-	vec3 base=(blacktop*.426+vec3(.027,.024,.022))*(.77+1.3*grunge-.35*soot);
-	vec2 seam=abs(fract(q*.166667)-.5)*6.;
-	vec3 hardstand=(vec3(.116,.107,.094)+blacktop*.53)*(1.-.19*stripe(min(seam.x,seam.y),.011));
+	vec2 uv=q*.69;
+	vec3 blacktop=texture(pavement,uv).rgb;
+	vec2 bump=texture(pavement_n,uv).rg-.5;
+	vec2 ar=texture(pavement_orm,uv).rg;
+	float grunge=texture(earth,q*.086).g;
+	// Rubber on the two touchdown zones, varying along the rollout.
+	float track=abs(abs(u-2.31)-.43);
+	float soot=smoothstep(544.,732.,v)*(1.-smoothstep(.09,1.56,track))*smoothstep(.085,.27,grunge);
+	vec3 base=blacktop*vec3(1.01,1.52,2.2)*(.74+1.26*grunge-.31*soot);
+	vec2 seam=abs(fract(q/6.)-.5)*6.;
 	float white=0.,yellow=0.;
 	EMISSION=vec3(0.);
 	if (u<23.01 && !gravel){
@@ -52,7 +58,11 @@ void fragment(){
 		white+=stripe(u-10.,1.1)*(stripe(v-525.,9.)+stripe(v-762.,9.));
 		white+=step(u,19.5)*step(1.9,u)*stripe(v-956.,15.)*step(abs(mod(u,3.25)-1.62),.81);
 	} else if(q.x>-1260.){
-		base=hardstand;
+		vec2 slab=q*.35;
+		float joint=stripe(min(seam.x,seam.y),.012);
+		base=texture(pad,slab).rgb*vec3(.86,.8,.74)*(.73+grunge-.29*joint);
+		bump=texture(pad_n,slab).rg-.5;
+		ar=texture(pad_orm,slab).rg;
 		yellow=stripe(q.x+1215.,.11)*step(abs(q.y-630.),451.);
 		yellow+=stripe(abs(mod(q.y,120.)-60.),.1)*step(q.x,-1149.);
 	} else {
@@ -62,19 +72,19 @@ void fragment(){
 		yellow+=stripe(q.y-660.,.11);
 	}
 	if(q.x>-800.){
-		vec2 pad=q+vec2(620.,-613.);
-		yellow=stripe(length(pad)-20.,.28);
-		white=stripe(abs(pad.x)-4.,1.)*stripe(pad.y,7.)+stripe(pad.x,4.)*stripe(pad.y,1.);
+		vec2 landing=q+vec2(620.,-613.);
+		yellow=stripe(length(landing)-20.,.28);
+		white=stripe(abs(landing.x)-4.,1.)*stripe(landing.y,7.)+stripe(landing.x,4.)*stripe(landing.y,1.);
 	}
 	if(gravel){
-		base=(vec3(.119,.071,.036)+blacktop*.63)*(.68+texture(pavement,q*.93).g*1.67);
+		base=shoulder_mix(q,smoothstep(.07,.32,grunge),bump,ar)*.83;
 		yellow=0.;
 		white=0.;
 	}
 	float wear=.32+.6*smoothstep(.06,.20,blacktop.r+grunge*.4);
 	ALBEDO=mix(mix(base,vec3(.66,.39,.063),clamp(yellow,0.,1.)*wear),vec3(.63,.61,.54),clamp(white,0.,1.)*wear);
-	vec2 bump=texture(cracks,q*.167).rg-.5;
-	NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(bump.x,0.,-bump.y,0.)).xyz*.76);
-	ROUGHNESS=.78;
+	NORMAL=normalize(NORMAL+(VIEW_MATRIX*vec4(bump.x,0.,-bump.y,0.)).xyz*1.65);
+	ROUGHNESS=clamp(ar.y-.09*soot,.49,.97);
+	AO=ar.x;
 	SPECULAR=.21;
 }

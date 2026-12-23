@@ -640,6 +640,9 @@ func _use_in_hub(s: ItemStack) -> void:
 		if target == null:
 			_say("Equip a weapon to service it", "info")
 			return
+		if AROptic.supply_blocked(target, d.maintenance.kind):
+			_say(AROptic.WORKBENCH_HINT, "info")
+			return
 		_say(PlayerCondition.service(target, s, Profile.character), "good")
 		if Profile.character.thrift("service", Profile.character.mod("service_save")):
 			_say("Serviced, with enough left to use again", "good")

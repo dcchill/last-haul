@@ -475,6 +475,16 @@
   "853504bc5424be7a75d1a0e42559f3b4d3117ede20854ad6056aa225766099ee",
   "f6b52590a1c9206255cd4bdc8966aef11fe47c91535d4554410d5958753f494d"
  ],
+ "assets/weapons/attachments/optics/ar_sentinel.glb": [
+  "b8fe96be20aa9afeb6704b7b343b2fdb7b788dc30a8a5f3b7ef854b7cb3a1a24",
+  "b28fccf9bfee7af89cdc346a82c6b5dd2d7dd0c363d6f717adf19f0b82a2a582",
+  "fc220d515492e2fa81e563acbd372df18413cbb4c105b3c7bcda1c2d6dc3cc22"
+ ],
+ "assets/weapons/attachments/optics/ar_spectre.glb": [
+  "21ca849f51893660cc4fd1ea7856826a0dbd495419677ca67d20899f2a4e1fbb",
+  "2ceeec51a1abb0b67a9146e93e08040710bfa3c3db369634315b332675502375",
+  "6a3dd317e24eb973eb6367a45209a7eaf81e819d79e2cf04fe88adb1c8aedf69"
+ ],
  "assets/weapons/attachments/optics/digital_night_vision_scope.glb": [
   "04ec6de01de8d02ec8db8868551e2ec8d2bb0e44e7200045bd2e0455c358a351",
   "da75a70290219d8880369bdd478cebc449ad7de9f4f3a23d577e50fb4b60a3fd",
@@ -1540,6 +1550,36 @@
   "platform": "ar15",
   "slot": "muzzle"
  },
+ "part_ar_sentinel": {
+  "also": [
+   "ak105",
+   "galil",
+   "ak47",
+   "shotgun",
+   "smg",
+   "bolt",
+   "vektor"
+  ],
+  "model": "optics/ar_sentinel",
+  "platform": "ar15",
+  "set": "attachments",
+  "slot": "optic"
+ },
+ "part_ar_spectre": {
+  "also": [
+   "ak105",
+   "galil",
+   "ak47",
+   "shotgun",
+   "smg",
+   "bolt",
+   "vektor"
+  ],
+  "model": "optics/ar_spectre",
+  "platform": "ar15",
+  "set": "attachments",
+  "slot": "optic"
+ },
  "part_barrel_145": {
   "model": "barrel_145",
   "platform": "ar15",
@@ -1956,6 +1996,8 @@
     "part_m249_optic",
     "part_m249_para_optic",
     "part_holo_compact",
+    "part_ar_sentinel",
+    "part_ar_spectre",
     "part_red_dot_micro",
     "part_vzor4"
    ]
@@ -2020,6 +2062,8 @@
     "part_m249_optic",
     "part_m249_para_optic",
     "part_holo_compact",
+    "part_ar_sentinel",
+    "part_ar_spectre",
     "part_red_dot_micro",
     "part_vzor4"
    ]
@@ -2212,6 +2256,8 @@
    "optic": [
     "part_holo_compact",
     "part_red_dot_micro",
+    "part_ar_sentinel",
+    "part_ar_spectre",
     "part_m249_optic",
     "part_m249_para_optic",
     "part_vzor4"

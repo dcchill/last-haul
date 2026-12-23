@@ -12,8 +12,9 @@ import shutil
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / 'Documentation/Environment/Photoreal/Woodlands/Pass'
-OLD = OUT.parent / 'Phase2'
+APPROVED = ROOT / 'Documentation/Environment/Photoreal/Woodlands/Pass'
+OUT = ROOT / '.godot/woodlands-review'
+OLD = APPROVED.parent / 'Phase2'
 BATCHES = 'region plus RAIN time extra slope campus'.split()
 LARGE = '''pharmacy_evening_west hay_barn_approach farmhouse_approach motor_service_approach
 cove_diner_approach roadside_garage_approach chapel_approach valley_bank_evening_west
@@ -135,5 +136,9 @@ if __name__=='__main__':
     cli = argparse.ArgumentParser(description=__doc__)
     cli.add_argument('captures',type=Path)
     cli.add_argument('goal',type=Path)
+    cli.add_argument('--output',type=Path,default=OUT)
     args=cli.parse_args()
+    OUT=args.output.resolve()
+    if OUT == APPROVED or OUT.is_relative_to(APPROVED):
+        cli.error('Choose a separate review folder to preserve the approved Woodlands frames.')
     assemble(args.captures,args.goal)

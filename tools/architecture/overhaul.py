@@ -2,6 +2,7 @@
 import csv
 import json
 import woodlands
+import river_bend
 from pathlib import Path
 
 BASE = Path(__file__).resolve().parents[2] / "Documentation/Environment"
@@ -118,3 +119,4 @@ def extend_coverage(rows, structures):
                                point["role"] + ". No new search budget."])
 
     woodlands.extend_coverage(rows, structures)
+    river_bend.extend_coverage(rows)

@@ -58,7 +58,7 @@ func setup(o: Dictionary,owner: String,choose: Callable,watch: Callable) -> void
 	photo = ItemIcons.for_stack(item)
 	mode = MODES[o.kind]
 	price = dollars(o.price)
-	grade = "%d%%" % roundi(100*DeCay.eco.quality(o.s))
+	grade = DeCay.eco.grade(o.s)
 	if o.kind=="order":
 		price += " ea"
 		grade = "Min %d%%" % roundi(o.get("minimum",0.75)*100)

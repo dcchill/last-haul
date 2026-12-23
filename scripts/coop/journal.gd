@@ -3,6 +3,7 @@ extends RefCounted
 ## boundary throughout the raid. A receipt contains the complete next image,
 ## so replay never re-runs rewards, RNG, or the solo MIA migration.
 const SCHEMA := 1
+const ProfileLock := preload("res://scripts/coop/profile_lock.gd")
 var base := ""
 var record := {}
 var error := ""
@@ -65,7 +66,7 @@ func _compatible_image(profile: Node) -> bool:
 func resume(profile: Node) -> bool:
 	if error!="" or record.get("stage")!="prepared" or not record.get("ticket") is Dictionary or profile.coop_pending:
 		return false
-	if OS.is_process_running(int(record.pid)) or not _compatible_image(profile) or record.image.get("raid_in_progress",true):
+	if ProfileLock.writer_alive(int(record.pid)) or not _compatible_image(profile) or record.image.get("raid_in_progress",true):
 		return false
 	if not profile.claim_save() or not write("prepared",record.raid,record.image,record.ticket):
 		return false
@@ -108,7 +109,7 @@ func recover(profile: Node, own := false) -> bool:
 		return false
 	if record.get("stage") not in ["prepared","committed","abandoning"]:
 		return true
-	if not own and OS.is_process_running(int(record.pid)):
+	if not own and ProfileLock.writer_alive(int(record.pid)):
 		return false
 	var committed: bool = record.stage == "committed"
 	if not _compatible_image(profile) or record.image.get("raid_in_progress", true):

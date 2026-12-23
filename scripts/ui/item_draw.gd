@@ -131,9 +131,35 @@ static func treatment(s: ItemStack) -> String:
 
 const Log := preload("res://scripts/inventory/service_record.gd")
 
+static func _optic_lines(lines: Array, s: ItemStack, detailed := false) -> void:
+	var part := s if AROptic.is_ar(s.id) else AROptic.fitted(s)
+	if not part:
+		return
+	if part != s:
+		lines.append(ItemDB.display_name(part.id))
+	elif detailed:
+		lines.append(part.def().manufacturer)
+	lines.append(AROptic.status(part))
+	if not detailed:
+		return
+	var modes := "Basic · Recognition"
+	if part.id == AROptic.SPECTRE:
+		modes += " · Penetration scan"
+	lines.append(modes)
+	if part.optic < AROptic.SENSOR_LIMIT:
+		lines.append("Display failed" if part.optic <= 0.0 else "Recognition offline")
+	elif AROptic.needs_processor(part):
+		lines.append("Scan offline · Repair needs a photonic processor")
+	lines.append("Recharge and repair at the workbench in your quarters.")
+	if part == s:
+		lines.append("Power [%s] · Mode [%s] · Labels [%s]" % [Game.key_hint("optic_power"), Game.key_hint("optic_mode"), Game.key_hint("ar_labels")])
+		lines.append("Reticle [%s] · Color [%s]" % [Game.key_hint("ar_reticle"), Game.key_hint("ar_color")])
+		lines.append("Brightness [%s] [%s] · Auto [%s]" % [Game.key_hint("magnify_out"), Game.key_hint("magnify_in"), Game.key_hint("ar_auto")])
+
 static func summary(s: ItemStack, loadout: Loadout) -> String:
 	var d := s.def()
 	var lines := ["%s · %d × %d · %.2f kg" % [ItemDB.CATEGORY_LABEL.get(d.category,d.category),d.w,d.h,s.total_weight()]]
+	_optic_lines(lines, s)
 	if not s.service.is_empty():
 		lines.append(Log.summary(s.service))
 	if d.has("weapon"):
@@ -182,6 +208,7 @@ static func describe(s: ItemStack) -> String:
 		lines.append(Log.summary(s.service, true))
 	lines.append("%s · %s · %s" % [ItemDB.CATEGORY_LABEL.get(d.category, d.category), String(d.rarity).capitalize(), "%dx%d" % [int(d.w), int(d.h)]])
 	lines.append("Weight %.2f kg · Value %s (sells for %s)" % [s.total_weight(), UITheme.money(s.total_value()), UITheme.money(int(s.total_value() * 0.6))])
+	_optic_lines(lines, s, true)
 	if d.has("weapon"):
 		var w := WeaponParts.effective(s)
 		var mode: String = {"semi": "Semi-automatic", "auto": "Automatic", "pump": "Bolt-action" if w.get("cycle_sfx") == "bolt" else "Pump-action", "burst": "%d-round burst" % int(w.get("burst", 3))}.get(w.mode, w.mode)

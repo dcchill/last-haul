@@ -12,6 +12,7 @@ const STREET := preload("res://scripts/world/badlands/street.gd")
 
 const Parking := preload("res://scripts/world/badlands/parking.gd")
 var parking: Parking
+var fleet := preload("res://scripts/world/badlands/bend_fleet.gd").new()
 
 func install(zone: Zone, plants: Node3D, plan: Dictionary, paving: Parking) -> void:
 	parking = paving
@@ -28,7 +29,8 @@ func install(zone: Zone, plants: Node3D, plan: Dictionary, paving: Parking) -> v
 	for cell: PackedFloat32Array in groups.values():
 		plants.populate(0,cell)
 	for prop: Array in plan.props:
-		zone.place(self,prop[0],Vector3(prop[1],prop[2],prop[3]),prop[4])
+		var parked := zone.place(self,prop[0],Vector3(prop[1],prop[2],prop[3]),prop[4])
+		fleet.fit(parked,prop[0])
 	for tank: Array in plan.towers:
 		_tower(Vector3(tank[0],tank[1],tank[2]),tank[3])
 	for way: Array in plan.walks:

@@ -5,7 +5,8 @@ const WATER := preload("res://scripts/world/badlands/colorado.gdshader")
 const PLANTS := preload("res://scripts/world/badlands/vegetation.gd")
 const LIBRARY := "res://assets/third_party/polyhaven/"
 const SCANS := ["namaqualand_cliff_01","namaqualand_cliff_02","namaqualand_boulder_02","namaqualand_boulder_05","rock_face_02"]
-const SETS := {"bed":"cliff_side", "split":"rock_boulder_cracked", "earth":"red_mud_stones", "bar":"damp_sand"}
+const Surfaces := preload("res://scripts/world/badlands/bend_surfaces.gd")
+const RIPPLE := preload("res://assets/third_party/polyhaven/damp_sand/damp_sand_normal.jpg")
 const Parking := preload("res://scripts/world/badlands/parking.gd")
 var parking := Parking.new()
 var strip: MeshInstance3D
@@ -83,29 +84,20 @@ static func read_mesh(f: Object, paving: Parking = null, routes := {}) -> ArrayM
 func build(f: Object, clearing := Rect2(), routes := {}, wash_clearance := {}) -> void:
 	stone.shader = ROCK
 	stone.set_shader_parameter("cloud_field",ZoneOutdoor._clouds())
-	stone.set_shader_parameter("grit",preload("res://assets/materials/badlands/dry_ground_rocks_albedo.jpg"))
-	stone.set_shader_parameter("grit_n",preload("res://assets/materials/badlands/dry_ground_rocks_normal.jpg"))
-	for key: String in SETS:
-		var prefix: String = LIBRARY+SETS[key]+"/"+SETS[key]
-		stone.set_shader_parameter(key,load(prefix+"_albedo.jpg"))
-		stone.set_shader_parameter(key+"_n",load(prefix+"_normal.jpg"))
-		stone.set_shader_parameter(key+"_orm",load(prefix+"_orm.jpg"))
+	Surfaces.apply(stone,Surfaces.ROCK)
 	var soil := stone.duplicate() as ShaderMaterial
 	stone.set_shader_parameter("outcrop", true)
 	var paving := parking if routes.has("blocks") else null
 	ground = _instance(read_mesh(f,paving,routes), soil)
 	var water := ShaderMaterial.new()
 	water.shader = WATER
-	water.set_shader_parameter("ripple",stone.get_shader_parameter("bar_n"))
+	water.set_shader_parameter("ripple",RIPPLE)
 	pool = _instance(read_mesh(f),water)
 	pool.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	var tar := ShaderMaterial.new()
 	tar.shader = preload("res://scripts/world/badlands/bend_road.gdshader")
 	tar.set_shader_parameter("cloud_field",ZoneOutdoor._clouds())
-	tar.set_shader_parameter("pavement",preload("res://assets/materials/asphalt/asphalt_albedo.jpg"))
-	tar.set_shader_parameter("cracks",preload("res://assets/materials/asphalt/asphalt_normal.jpg"))
-	tar.set_shader_parameter("grit",preload("res://assets/materials/badlands/gravelly_sand_albedo.jpg"))
-	tar.set_shader_parameter("pebbles",preload("res://assets/materials/badlands/gravelly_sand_normal.jpg"))
+	Surfaces.apply(tar,Surfaces.ROAD)
 	highway = _instance(read_mesh(f,paving),tar)
 	for i in f.get_32():
 		var shelf := _instance(read_mesh(f),stone)
@@ -163,8 +155,10 @@ func build(f: Object, clearing := Rect2(), routes := {}, wash_clearance := {}) -
 	if f.get_position()<f.get_length():
 		var apron := ShaderMaterial.new()
 		apron.shader = preload("res://scripts/world/badlands/ellis_strip.gdshader")
-		apron.set_shader_parameter("pavement",tar.get_shader_parameter("pavement"))
-		apron.set_shader_parameter("cracks",tar.get_shader_parameter("cracks"))
+		Surfaces.apply(apron,Surfaces.ROAD)
+		apron.set_shader_parameter("pad",preload("res://assets/materials/concrete/concrete_albedo.jpg"))
+		apron.set_shader_parameter("pad_n",preload("res://assets/materials/concrete/concrete_normal.jpg"))
+		apron.set_shader_parameter("pad_orm",preload("res://assets/materials/concrete/concrete_orm.jpg"))
 		strip = _instance(read_mesh(f),apron)
 		var plan: Dictionary = routes
 		if plan.is_empty():

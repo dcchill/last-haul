@@ -1,4 +1,6 @@
 extends Node
+const Optic := preload("res://scripts/inventory/ar_optic.gd")
+const Order := preload("res://scripts/gunsmith/order.gd")
 const UI := preload("res://scripts/field_os/ui.gd")
 const Storefront := preload("res://scripts/decay/storefront.gd")
 const Preview := preload("res://scripts/field_os/preview.gd")
@@ -197,6 +199,14 @@ func pickup_status(strip: Control) -> void:
 	if d.pickup.buyer=="":
 		button(strip,"Withdraw lot",send.bind("withdraw"))
 
+func _packed_optics(item: ItemStack, panel: Control) -> void:
+	var unit := item if Optic.is_ar(item.id) else Optic.fitted(item)
+	if unit:
+		page.body(panel, ItemDB.display_name(unit.id) + "   /   " + Order.condition(unit))
+	if item.contents:
+		for nested in item.contents.stacks():
+			_packed_optics(nested, panel)
+
 func inspect(s: ItemStack,panel: Control) -> void:
 	page.head(panel,ItemDB.display_name(s.id)+" ×"+str(s.count))
 	var frame := ColorRect.new()
@@ -212,12 +222,16 @@ func inspect(s: ItemStack,panel: Control) -> void:
 	RenderingServer.frame_post_draw.connect(view._refresh,CONNECT_ONE_SHOT)
 	view.mouse_default_cursor_shape = Control.CURSOR_DRAG
 	var data := s.to_dict()
-	page.body(panel,"%.1f kg    /    Grade %d%%    /    Estimate $%d" % [s.total_weight(),100*DeCay.eco.quality(data),DeCay.eco.value(data,region)])
+	page.body(panel,"%.1f kg    /    Grade %s    /    Estimate $%d" % [s.total_weight(),DeCay.eco.grade(data),DeCay.eco.value(data,region)])
+	if Optic.is_ar(s.id):
+		page.body(panel, "Battery   /   " + Optic.percent(s.battery))
 	if s.contents:
 		for item in s.contents.stacks():
 			page.body(panel,"Inside • %s ×%d" % [ItemDB.display_name(item.id),item.count])
+			_packed_optics(item, panel)
 	for part in s.parts.values():
-		page.body(panel,"Fitted • "+ItemDB.display_name(part.id))
+		var detail := "   /   " + Order.condition(part) if Optic.is_ar(part.id) else ""
+		page.body(panel,"Fitted • "+ItemDB.display_name(part.id) + detail)
 	var line := PackedStringArray()
 	for span in [24,168,720]:
 		var n := 0
@@ -318,7 +332,7 @@ func detail(o: Dictionary) -> void:
 			button(right,"Update price",func(): send("edit",{"key":o.key,"amount":int(edit.text),"hours":int(duration.text)}))
 		return
 	var a: Dictionary = d.people[o.owner]
-	page.body(right,o.get("description","")+" / Advertised grade %d%%" % (100*o.get("claim",1.0)))
+	page.body(right,o.get("description","")+" / Advertised grade "+DeCay.eco.grade(o.s, o.get("claim",1.0)))
 	page.body(right,"%s  •  %s  •  %d/100" % [a.name,a.job,a.rep])
 	if o.kind=="swap":
 		for token in o.want.split(","):
@@ -370,12 +384,12 @@ func detail(o: Dictionary) -> void:
 				col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 				pair.add_child(col)
 				col.add_child(ItemIcons.rect(lot.s.id,Vector2(92,60),ItemStack.from_dict(lot.s)))
-				page.body(col,"%s / $%d / %d%%" % [ItemDB.display_name(lot.s.id),lot.price,100*DeCay.eco.quality(lot.s)])
+				page.body(col,"%s / $%d / %s" % [ItemDB.display_name(lot.s.id),lot.price,DeCay.eco.grade(lot.s)])
 	button(left,"Unpin" if mem.get("compare")==o.key else "Pin for comparison",page.choose.bind("compare","" if mem.get("compare")==o.key else o.key))
 	if ItemDB.category(o.s.id)=="part":
 		var fits := PackedStringArray()
 		var candidate := ItemStack.from_dict(o.s)
-		for gun in preload("res://scripts/gunsmith/order.gd").weapons():
+		for gun in Order.weapons():
 			if WeaponParts.refusal(gun,candidate) == "":
 				fits.append(ItemDB.display_name(gun.id))
 		page.body(left,"Fits current builds / "+(", ".join(fits) if fits.size() else "None owned"))

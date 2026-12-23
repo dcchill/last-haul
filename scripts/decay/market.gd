@@ -180,6 +180,9 @@ func expire(o: Dictionary) -> void:
 	elif o.owner=="":
 		ship(o.s,0)
 		note("Returned to Deliveries • "+ItemDB.display_name(o.s.id))
+	elif o.get("consigned", false):
+		# Unsold special lots return to service, never the automatic repost queue.
+		d.lost += o.s.count
 	else:
 		d.people[o.owner].bag.append(o.s)
 
@@ -189,6 +192,9 @@ func fill(order: Dictionary,dispatched_at := 0) -> void:
 			continue
 		for s in a.bag:
 			if s.id!=order.s.id or eco.quality(s)<order.get("minimum",0.75) or eco.value(s,a.region)>order.price*s.count:
+				continue
+			var terms := eco.optic_terms(s)
+			if terms.reserve > order.price * s.count or (terms.prototype and not underground()):
 				continue
 			var n := mini(s.count,order.s.count)
 			var parcel: Dictionary = s.duplicate(true)
@@ -447,6 +453,11 @@ func change(op: String,x: Dictionary) -> String:
 		var s: ItemStack = x.item
 		if not s or (restricted(s.id) and not underground()) or x.kind not in ["sale","auction","swap"]:
 			return "Invalid lot"
+		var terms := eco.optic_terms(s.to_dict())
+		if terms.prototype and not underground():
+			return "Underground access required for the fitted prototype."
+		if amount < terms.reserve:
+			return "Minimum optic price is $%d." % terms.reserve
 		if x.kind=="swap":
 			var wanted: PackedStringArray = x.want.split(",")
 			if wanted.size()>4:
@@ -480,6 +491,8 @@ func change(op: String,x: Dictionary) -> String:
 			expire(o)
 			return ""
 		if op=="edit" and o.kind!="order":
+			if amount < o.get("reserve", 0):
+				return "Minimum optic price is $%d." % o.reserve
 			if o.kind=="auction" and (x.has("hours") or x.get("minutes",0)!=0):
 				if x.get("minutes",0) not in Economy.AUCTION_MINUTES:
 					return "Choose a 5, 10 or 15 minute auction"

@@ -136,6 +136,8 @@ static func item(data, depth: int) -> bool:
 		return false
 	if def.has("container") != data.has("contents") or weapon.has("slots") != data.has("parts"):
 		return false
+	if AROptic.is_ar(data.id) and not data.has_all(["ar","bat","optic"]):
+		return false
 	for key in data:
 		match key:
 			"count","rounds":
@@ -145,6 +147,9 @@ static func item(data, depth: int) -> bool:
 					return false
 			"dur":
 				if not number(data.dur,0,ItemStack.create(data.id).durability):
+					return false
+			"ar":
+				if not AROptic.is_ar(data.id) or not AROptic.valid_settings(data.ar):
 					return false
 			"pot","wet","foul","lube_lv","bat","optic":
 				if not number(data[key],0,1):

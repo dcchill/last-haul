@@ -331,6 +331,11 @@ func _physics_process(dt: float) -> void:
 		if scene.process_mode == Node.PROCESS_MODE_DISABLED and (Coop.authority() or last_tick >= 0):
 			scene.process_mode = Node.PROCESS_MODE_PAUSABLE
 			scene.player.input_enabled = true
+		if Coop.authority():
+			for slot in actors:
+				var actor: Player = actors[slot]
+				if actor.remote and not actor.dead and not actor.down and not actor.evacuated:
+					AROptic.tick(AROptic.fitted(actor.weapons.stack), dt, false)
 		_display()
 	elif Coop.phase != "bunker":
 		return
@@ -387,10 +392,27 @@ func _read(p: Player) -> Dictionary:
 		"drive":fleet.read(p),
 		"radio":radio,"gps":radio and scene.inventory_ui.svc.positioning(),"comms":Coop.voice.settings()}
 
+## Guests send a button press for the current owner-only weapon handle.
+## Charge, wear and active modes remain authoritative on the host.
+func optic_input(part: ItemStack, action: String) -> void:
+	var weapon: ItemStack = scene.player.weapons.stack
+	if raid and AROptic.fitted(weapon) == part:
+		Coop.request("optic", {"handle":weapon.get_meta("handle",-1), "button":action})
+
+func _optic_press(p: Player, msg: Dictionary) -> void:
+	var weapon := p.weapons.stack
+	if not weapon or p.dead or p.down or p.evacuated or p.evacuating:
+		return
+	if Manifest.integer(msg.get("handle"), weapon.uid, weapon.uid) and msg.get("button") is String:
+		AROptic.press(AROptic.fitted(weapon), msg.button, false)
+
 func _packet(slot: String, msg: Dictionary) -> void:
 	if raid != (Coop.phase == "active"):
 		return
 	if Coop.authority():
+		if raid and msg.op == "optic" and slot != Coop.mine and actors.has(slot):
+			_optic_press(actors[slot], msg)
+			return
 		if raid and msg.op=="distress":
 			_distress(slot)
 			return
@@ -687,15 +709,30 @@ func _vitals(slot: String, p: Player) -> void:
 	var slots := []
 	for e in p.helix.slots:
 		slots.append([e.tier,roundi((scene.elapsed+e.active_t)*100) if e.active_t>0 else 0,roundi((scene.elapsed+e.cooldown_t)*100) if e.cooldown_t>0 else 0,e.get("serial",0),e.get("shield",0),e.cooldown])
-	Coop.send_to(slot,{"op":"vitals","raid":Coop.raid_id,"time":scene.elapsed,"climate":scene.thermal.sim_time,
+	var packet := {"op":"vitals","raid":Coop.raid_id,"time":scene.elapsed,"climate":scene.thermal.sim_time,
 		"shots":p.weapons.shots_fired,
 		"body":[s.energy,s.hydration,p.condition.oxygen,p.condition.bleeding,p.thermal.body.core_c,p.thermal.wetness,p.stamina],
-		"injuries":s.injuries,"infection":s.infection,"slots":slots,"fatigue":p.helix.afters.map(func(a): return [a.family,a.t]),"strain":[s.genome.instability,s.genome.crisis,p.helix.last_stand_used],"slow":budget.overloaded},2)
+		"injuries":s.injuries,"infection":s.infection,"slots":slots,"fatigue":p.helix.afters.map(func(a): return [a.family,a.t]),"strain":[s.genome.instability,s.genome.crisis,p.helix.last_stand_used],"slow":budget.overloaded}
+	var part := AROptic.fitted(p.weapons.stack)
+	if part:
+		packet.optic = [p.weapons.stack.uid, part.battery, part.optic, part.ar.mode, part.ar.power]
+	Coop.send_to(slot,packet,2)
 
 func _receive_vitals(p: Player, msg: Dictionary) -> void:
 	if msg.time < p.get_meta("last_vitals",-1.0):
 		return
 	p.set_meta("last_vitals",msg.time)
+	var state = msg.get("optic")
+	if state is Array and state.size() == 5:
+		var weapon := p.weapons.stack
+		var part := AROptic.fitted(weapon)
+		if part and Manifest.integer(state[0], 1, 2147483647) and weapon.get_meta("handle",-1) == state[0] \
+				and Manifest.number(state[1], 0, 1) and Manifest.number(state[2], 0, 1) \
+				and Manifest.integer(state[3], 0, AROptic.SCAN) and state[4] is bool:
+			part.battery = state[1]
+			part.optic = state[2]
+			part.ar.mode = int(state[3])
+			part.ar.power = state[4]
 	p.set_meta("verified_shots",int(msg.get("shots",0)))
 	Profile.genome.instability = msg.strain[0]
 	Profile.genome.crisis = msg.strain[1]

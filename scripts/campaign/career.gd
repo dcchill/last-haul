@@ -1,6 +1,7 @@
 extends RefCounted
 ## Applied inside Profile's existing save transaction. There is no campaign
 ## clock. A new admission, never a menu refresh, advances the local serial.
+const Optic := preload("res://scripts/inventory/ar_optic.gd")
 const Orders := preload("res://scripts/campaign/orders.gd")
 const Story := preload("res://scripts/campaign/inquiries.gd")
 const COMMANDS := ["East","Central","West"]
@@ -16,7 +17,7 @@ const EVENT_NOTES := {
 static func fresh() -> Dictionary:
 	return {"schema":1,"last":0,"ticket":"","away":"","command":"","pins":[],"regions":{},"reports":[],"journal":[],
 		"jobs":0,"order":"","cooldown":{},"standing":{"East":0,"West":0,"Central":0,"JCC":0},
-		"mail":[],"surveys":{},"decisions":{},"operation":"","stage":0,"ending":"",
+		"mail":[],"surveys":{},"decisions":{},"operation":"","stage":0,"ending":"","issue_ticket":"",
 		"private_report":false,"milestones":{},"recovered":0,"trips":{},"letters":{}}
 
 static func restore(raw: Variant, serial: int) -> Dictionary:
@@ -43,6 +44,8 @@ static func restore(raw: Variant, serial: int) -> Dictionary:
 	if c.ending!="" or not Story.FINALS.has(c.operation):
 		c.operation = ""
 		c.stage = 0
+	elif c.stage == 2 and c.issue_ticket == "":
+		c.issue_ticket = c.ticket
 	for key in c.decisions.keys():
 		if not Story.CASES.has(key) or not Story.CASES[key].choices.any(func(choice): return choice[0]==c.decisions[key]):
 			c.decisions.erase(key)
@@ -175,6 +178,9 @@ static func _assignment(p, result: Dictionary, zone: String, host: bool) -> void
 		if host:
 			route(p,zone,-1,"One Nation   /   "+final_job.title+" cleared.",false)
 		c.stage += 1
+		if c.stage == 2 and c.issue_ticket == "":
+			# Keep the same roll even if the player takes another trip before signing.
+			c.issue_ticket = c.ticket if c.ticket != "" else Coop.random_id()
 		result.dispatch = "One Nation   /   "+final_job.title+" filed. "+("Review the final order in Operations." if c.stage==2 else "Check the return leg in Operations.")
 		report(c,p.raid_counter,result.dispatch)
 		return
@@ -256,8 +262,17 @@ static func settle(p, result: Dictionary, host: bool) -> void:
 	if c.journal.size()>32:
 		c.journal.pop_back()
 
-## Bunker actions modify only career and existing market pressure. Roll both
-## back in place if writing fails. No action here can grant an item or money.
+## Only a signed joint operation can release a single surplus sight. The
+## first completed operation's ticket is already saved, so retries cannot reroll it.
+static func surplus(ending: String, ticket: String) -> String:
+	if ending not in ["restore", "transfer", "peace"] or ticket == "":
+		return ""
+	var roll := hash(["joint issue", ticket]) % 100
+	if roll == 0:
+		return Optic.SPECTRE
+	return Optic.SENTINEL if roll <= 8 else ""
+
+## Save the issued item, signature and freight changes as one transaction.
 static func perform(p, action: String, key: String, choice := -1) -> String:
 	if p.raid_in_progress or p.coop_pending or Coop.active():
 		return "Return to your own bunker first."
@@ -267,13 +282,25 @@ static func perform(p, action: String, key: String, choice := -1) -> String:
 	var why := _change(p,action,key,choice)
 	if why!="":
 		return why
-	if not p.save():
+	var issued: ItemStack
+	if action == "sign":
+		var id := surplus(key, before.issue_ticket)
+		if id != "":
+			issued = ItemStack.create(id)
+			preload("res://scripts/inventory/service_record.gd").received(issued, "issue")
+			if not p.stash.add_auto(issued):
+				why = "Clear space in the stash for " + ItemDB.display_name(id) + " before signing."
+			else:
+				report(p.career, p.raid_counter, "Quartermaster   /   " + ItemDB.display_name(id) + " delivered to the stash.")
+	if why != "" or not p.save():
+		if issued:
+			p.stash.remove(issued)
 		p.career = before
 		if existed:
 			p.decay.freight = freight
 		else:
 			p.decay.erase("freight")
-		return "Couldn’t file changes. Check save storage."
+		return why if why != "" else "Couldn’t file changes. Check save storage."
 	p.changed.emit()
 	return ""
 

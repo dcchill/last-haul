@@ -334,27 +334,10 @@ func _loading() -> void:
 	if _motor_bay():
 		_folding_door(w,door)
 	else:
-		_sliding_door(w,door)
+		_slide_set(w,door)
 		if family=="depot" or tenant in ["shed","stores","salvage"]:
 			_freight_cover(w,door)
 	_trusses(w)
-
-func _sliding_door(w: float,door: float) -> void:
-	for s: float in SIDES:
-		var span := a-w*.5-.31
-		var x := s*(w*.5+.17+span*.5)
-		m.box(trim,Vector3(x,door*.5,b+.287),Vector3(span,door,.138),.01)
-		for j in ceili(door/.416):
-			m.box(IRON,Vector3(x,.134+j*.416,b+.362),Vector3(span,.026,.029))
-		m.box(GALV,Vector3(s*(w*.5+.167),door*.5,b+.421),Vector3(.145,door,.134),.007)
-		for y in [.32,.62,.92]:
-			m.box(OCHRE,Vector3(s*(w*.5+.167),y,b+.496),Vector3(.145,.17,.02))
-	var wall_h := h-door
-	m.box(IRON,Vector3(0,door+.091,b+.26),Vector3(a*2+.336,.18,.32))
-	if family=="depot" or tenant in ["shed","stores","salvage"]:
-		return
-	m.box(trim,Vector3(0,door+wall_h*.587,b+.193),Vector3(a*2+.32,wall_h*.649,.154),.013)
-	stencil(Vector3(0,door+wall_h*.575,b+.274),layout.sign,clampf(wall_h*.256,.221,.585))
 
 func _trusses(w: float) -> void:
 	var beams := ceili(b*.4)
@@ -412,7 +395,9 @@ func _veranda() -> void:
 				m.box(OAK,Vector3(x,.911,b+2.32),Vector3(span,.078,.141),.009)
 				solid(Vector3(x,.451,b+2.32),Vector3(span,.926,.122))
 	else:
-		if family=="trade" and layout.site!=0:
+		if tenant=="motel":
+			_court_sign()
+		elif family=="trade" and layout.site!=0:
 			_store_sign()
 		else:
 			var sign_y := h-.197 if family=="trade" else end
@@ -426,13 +411,9 @@ func _veranda() -> void:
 			for s: float in SIDES:
 				m.box(WHITE,Vector3(0,sign_y+s*.328,sign_z+.063),Vector3(width-.09,.026,.01))
 			stencil(Vector3(0,sign_y,sign_z+.071),layout.sign,minf(.357,width*.97/layout.sign.length()))
-	if tenant in ["cafe","barber","pharmacy"]:
-		var panels := ceili((right-left)/.47)
-		var fold := (right-left)/panels
-		for j in panels:
-			var x := left+fold*(j+.5)
-			m.box(WHITE if j%2==0 else trim,Vector3(x,end-.084,b+2.911),Vector3(fold,.19,.02))
-	elif tenant in ["market","post","laundry"]:
+	if tenant in ["barber","pharmacy","laundry"]:
+		_hem(Vector3(centre,end+.066,b+2.925),right-left,ceili((right-left)/.434))
+	elif tenant in ["market","post"]:
 		for y in [-.071,.066]:
 			m.box(WHITE,Vector3(centre,end+y,b+2.899),Vector3(right-left,.024,.023),.003)
 
@@ -448,16 +429,7 @@ func _store_sign() -> void:
 			m.cyl(GALV,plate+Vector3(side*.389,0,.025),.008,.009,8,Vector3.BACK)
 		stencil(plate+Vector3.BACK*.028,layout.sign,.047)
 		return
-	var width := clampf(layout.sign.length()*.217+.47,2.96,5.56)
-	var pos := Vector3(0,h-.258,b+2.61)
-	m.box(trim,pos,Vector3(width,.532,.162),.012)
-	for side: float in SIDES:
-		var foot := Vector3(side*.994,2.84,b+2.53)
-		m.box(IRON,foot,Vector3(.197,.065,.346),.005)
-		m.box(IRON,foot+Vector3.UP*.282,Vector3(.076,.579,.082),.004)
-		m.tube(GALV,foot+Vector3(0,.475,0),foot+Vector3(0,0,-.748),.024)
-		m.box(GALV,pos+Vector3(0,side*.253,.021),Vector3(width+.043,.041,.164),.005)
-	stencil(pos+Vector3.BACK*.085,layout.sign,minf(.236,width*.89/layout.sign.length()))
+	_shop_sign()
 	if tenant=="barber":
 		_barber_pole()
 
@@ -493,13 +465,7 @@ func _joinery() -> void:
 				_order_window(w,height)
 			elif gap[4]=="glass":
 				var wet: bool = home and ((wall[0]=="z" and wall[1]>0. and gap[0]<0.) or (wall[0]=="x" and wall[1]<0. and gap[0]>0.))
-				glazing(w,height,t,ceili(w/1.36),3 if tenant=="chapel" else 2 if large or family=="trade" else 1,trim,"pbr_glass_frosted@aged" if wet or tenant=="chapel" else GLASS)
-				m.box(GALV,Vector3(0,height+.09,t*.5+.12),Vector3(w+.24,.071,.33),.005,Vector3(11.,0,0))
-				if home and tenant=="ranch" and w>1.4 and wall[1]<=b:
-					for s: float in SIDES:
-						m.box(trim,Vector3(s*(w*.5+.254),height*.5,.205),Vector3(.417,height,.067))
-						for i in 11:
-							m.box(OAK,Vector3(s*(w*.5+.254),.09+i*.101,.245),Vector3(.363,.043,.041))
+				_sash(w,height,t,gap[2],wall[0]=="x" and wall[5]>0.,wet)
 			elif gap[4]!="slider":
 				jamb(w,height,t,OAK if gap[4]=="arch" else trim)
 				if gap[4]=="entry" and (home or family=="hall"):
@@ -511,6 +477,10 @@ func _joinery() -> void:
 			m.pop()
 
 func _services() -> void:
+	if home:
+		_doorstep()
+	elif family=="trade":
+		_sconce(Vector3(-1.164,2.346,b+.192),trim)
 	# Rain head, downpipe straps, cast shoe and electrical service.
 	var x := a+.346
 	var z := b-.51
@@ -722,18 +692,7 @@ func _extension(wing: Dictionary) -> void:
 			for j in 9:
 				m.box(PINE,Vector3(0,h-.084,d+.216+j*.082),Vector3(w+.166,.044,.059),.004)
 		elif tenant!="cafe":
-			var length := 1.16
-			for s: float in SIDES:
-				var anchor := Vector3(s*(w*.5-.21),3.487,d+.172)
-				m.box(GALV,anchor,Vector3(.108,.169,.055),.006)
-				m.tube(IRON,anchor,anchor+Vector3(0,-.838,1.037),.018)
-			var canvas := tenant in ["cafe","barber","pharmacy"]
-			for j in 11:
-				var x := (j-5.)*(w+.368)/11.
-				var color := WHITE if canvas and j%2==1 else trim
-				m.box(color,Vector3(x,2.87,d+.68),Vector3((w+.368)/11.,.049,length),0,Vector3(19,0,0))
-				m.box(color,Vector3(x,2.588,d+1.219),Vector3((w+.368)/11.,.198,.04),.002)
-			m.box(IRON,Vector3(0,2.671,d+1.18),Vector3(w+.385,.066,.08),.004)
+			_awning(w+.368,d)
 	else:
 		var half := w*.5+.281
 		var rise := half*(.31 if tenant=="ranch" else .47)
@@ -847,26 +806,10 @@ func _chapel() -> void:
 		m.box(WHITE,at+Vector3(0,1.05,.113),Vector3(1.345,.15,.094),.007)
 
 func _works() -> void:
-	if not _motor_bay():
-		_sliding_hardware()
 	if not _is_machine_shop():
 		_roof_extract()
 	if family=="hangar" or tenant in ["motors","repair","garage","plant","salvage"]:
 		_hoist()
-
-func _sliding_hardware() -> void:
-	# Stacked sliding leaves, bearing rollers, hoist track and roof extract.
-	var gap: Array = layout.walls[0][6][0]
-	var head: float = gap[3]
-	var width: float = gap[1]
-	for s: float in SIDES:
-		for i in 4:
-			var x: float = s*(width*.5+.49+i*(a-width*.5-.59)/4.)
-			m.box(GALV,Vector3(x,head*.5,b+.404),Vector3(.067,head,.12),.006)
-			m.cyl(IRON,Vector3(x,head+.05,b+.479),.116,.083,14,Vector3.BACK)
-		var at := Vector3(s*width*.366,head+.69,b+.45)
-		m.box(IRON,at,Vector3(.719,.11,.579),.007,Vector3(18,0,0))
-		m.box(WHITE,at-Vector3.UP*.066,Vector3(.591,.034,.396),.002,Vector3(18,0,0))
 
 func _roof_extract() -> void:
 	var length := b*1.71

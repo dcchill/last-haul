@@ -518,7 +518,7 @@ func _draw_preview(c: Control) -> void:
 	c.draw_style_box(UITheme.stylebox("ExaminePanel"), box)
 	if _last_shown == null:
 		return
-	var tex := ItemIcons.for_stack(_last_shown)
+	var tex := ItemIcons.inspection(_last_shown)
 	if tex:
 		ItemDraw.draw_icon(c, tex, box)
 

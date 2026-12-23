@@ -1,5 +1,6 @@
 extends RefCounted
 ## Quotes contain references only. Re-plan against live inventory on every confirmation.
+const Optic := preload("res://scripts/inventory/ar_optic.gd")
 const PAINT := ["", "olive", "tan", "black", "worn", "woodland", "redline"]
 var iid: String
 var pending := ""
@@ -160,9 +161,18 @@ static func inventory() -> Dictionary:
 				stock[s.id].append([g,s])
 	return stock
 
+static func condition(item: ItemStack) -> String:
+	return "%s condition · %s charge" % [Optic.percent(item.optic), Optic.percent(item.battery)]
+
 static func source(id: String, stock: Dictionary, shops: Dictionary) -> String:
 	if not stock.get(id, []).is_empty():
 		return "Owned"
+	if Optic.is_ar(id):
+		var lot := DeCay.part_offer(id, [])
+		if lot.is_empty():
+			return "No counter stock or accessible DeCay offer"
+		var unit := ItemStack.from_dict(lot.s)
+		return "DeCay · $%d delivered\n%s" % [lot.price + DeCay.freight(lot), condition(unit)]
 	if not shops.has(id):
 		return "Raid / special acquisition"
 	var o: Dictionary = shops[id]
@@ -239,10 +249,14 @@ func plan(guns: Array, d: Dictionary, budget: int, reference_only := false, mark
 							r.last_eta = maxi(r.last_eta,DeCay.eta(lot))
 							label = "deCay $%d + $%d freight / %d min" % [lot.price,DeCay.freight(lot),DeCay.eta(lot)]
 							s = ItemStack.from_dict(lot.s)
+					elif Optic.is_ar(id):
+						r.error = "%s has no counter stock. Bring one in or use Quote deCay." % ItemDB.display_name(id)
 					elif not shops.has(id) or shops[id].lock != "":
 						r.error = "Unavailable parts"
 					else:
 						r.subtotal += shops[id].price
+			if Optic.is_ar(id) and (purchased or label in ["Owned", "Installed"]):
+				label += " · " + condition(s)
 			var line := "%s   /   %s" % [ItemDB.display_name(id), label]
 			if purchased:
 				purchases.append(line)

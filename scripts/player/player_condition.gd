@@ -313,6 +313,8 @@ func can_use(stack: ItemStack) -> String:
 	if d.has("consumable"):
 		return Consumables.blocked(d)
 	if d.has("maintenance"):
+		if AROptic.supply_blocked(player.weapons.stack, d.maintenance.kind):
+			return AROptic.WORKBENCH_HINT
 		return "" if player.weapons.stack != null else "Draw a weapon to service it"
 	return "Can't use this"
 
@@ -405,6 +407,11 @@ func _update_item_use(dt: float) -> void:
 	var d := s.def()
 	if d.has("maintenance"):
 		if _service_target != null and player.loadout.holds(_service_target):
+			if AROptic.supply_blocked(_service_target, d.maintenance.kind):
+				_service_target = null
+				notice.emit(AROptic.WORKBENCH_HINT, "info")
+				player.weapons.raise_after_item()
+				return
 			var msg := service(_service_target, s, player.character)
 			if player.character.thrift("service", ch("service_save")):
 				msg += ". Enough left to use again"

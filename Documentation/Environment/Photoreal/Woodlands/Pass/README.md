@@ -2,7 +2,7 @@
 
 [Compare the new gameplay views](index.html) · [Original approved store](../../../../Architecture/Benchmark/) · [Accepted local trial](../Recovery/README.md) · [Capture data](frames.json) · [Properties](../../../../Architecture/coverage.csv) · [Routes and structures](../../../../Architecture/structures.csv)
 
-**Owner review open, 23 December 2026.** The owner accepted the six trial views and requested the rest of Woodlands, including exteriors. The next decision is whether this regional pass meets the standard. Badlands and Whiteout remain on hold pending explicit approval.
+**Owner approved, 23 December 2026.** This pass at `44f92dde` is the regional visual standard. Preserve the captures and use separate records for later work. The owner authorized Badlands. The performance, visibility and gameplay limits below remain open.
 
 Start with [Pharmacy at 16:21](index.html#pharmacy_evening_west), [Farmhouse approach](index.html#farmhouse_approach), [inside Hay Barn](index.html#hay_barn_inside), [Motor Service](index.html#motor_service_lift), [the forest](index.html#forest) and [Road 07](index.html#road_07). The viewer compares the 16 supplied rejections from `70a4e09b` with original Godot captures. Thirteen further views show other approaches, details and travel. The comparison uses the same camera and light settings at each pair. No retouching or grading was applied.
 
@@ -98,7 +98,7 @@ for name, run in json.loads(review.read_text())["runs"].items():
     subprocess.run(command + ["res://tools/environment/regional.tscn", "--",
                               str(directory), *run["args"]], check=True)
 PY
-python tools/environment/woodlands_review.py "$CAPTURES" "$GOAL"
+python tools/environment/woodlands_review.py "$CAPTURES" "$GOAL" --output .godot/woodlands-review
 python tools/architecture/verify.py --phase2-from 0cb14b49
 python tools/assets/check_catalog.py
 "${GODOT:-godot}" --headless --path . --script res://tests/check_compile.gd

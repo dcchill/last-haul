@@ -12,7 +12,7 @@ func test_service_weapon_route() -> void:
 	Profile.new_profile()
 	var old := Profile.to_dict()
 	old.version = 11
-	old.loadout.primary = ItemStack.create("rifle_m4_carbine").to_dict()
+	old.loadout.primary = ItemStack.create("rifle_m16_service").to_dict()
 	Profile.from_dict(old)
 	var gun := Profile.loadout.get_slot("primary")
 	t.check(gun.service.is_empty() and gun.market_id == "", "no invented legacy origin")
@@ -240,10 +240,17 @@ func test_service_coop_aircraft_hold() -> void:
 	var kit := ItemStack.create("med_kit")
 	Coop.Escrow._mark(kit, "2")
 	t.check(mixed.contents.add_auto(kit), "unsettled contents inside a bag")
-	var gun := ItemStack.create("rifle_m4_carbine")
+	var gun := ItemStack.create("rifle_m16_service")
 	Coop.Escrow._mark(gun.parts.barrel,"2")
 	t.check(Coop.Escrow.pending(gun,Coop.mine,Coop.receipts), "fitted guest parts keep a claim")
 	Coop.Escrow._mark(gun,"1")
+	var optic := ItemStack.create(AROptic.SPECTRE)
+	t.check(Profile.stash.add_auto(optic), "guest optic")
+	t.eq(WeaponParts.fit(gun, optic, [Profile.stash]), "", "mount guest optic")
+	Coop.Escrow._mark(optic,"2")
+	t.check(Coop.Escrow.pending(gun,Coop.mine,Coop.receipts), "the installed Spectre retains guest ownership")
+	Coop.Escrow._mark(gun,"1")
+	t.check(not Coop.Escrow.pending(gun,Coop.mine,Coop.receipts), "host now owns all fitted equipment")
 	gun.rounds = 1
 	gun.round_origins = ["2"]
 	t.check(Coop.Escrow.pending(gun,Coop.mine,Coop.receipts), "a guest round keeps its claim")

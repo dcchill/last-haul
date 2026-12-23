@@ -10,6 +10,7 @@ func install(builder, p: Vector3, span: Vector3) -> void:
 	zone = builder.host.get_parent()
 	position = p
 	set_meta("surface","glass")
+	set_meta("ar_scan_panel", true) # Replaceable pane only. Steel frames and bulkheads remain opaque.
 	collision_mask = 0
 	Interactables.tag(self,self)
 	Zone.add_boxes(self,[[Vector3.ZERO,span]],Transform3D.IDENTITY)

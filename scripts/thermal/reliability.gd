@@ -109,7 +109,7 @@ static func heat_spread(s: ItemStack) -> float:
 		return 0.0
 	return _heat_level(s, p) * float(cfg().heat_spread_max)
 
-## Electronic sights need no battery: they always work.
+## Ordinary electronic sights always work. AR attachments manage their own power.
 static func optic_on(_s: ItemStack, _was_on: bool) -> bool:
 	return true
 
@@ -142,6 +142,8 @@ static func readout(s: ItemStack, ammo_mult := 1.0) -> String:
 ## Applies a maintenance item to a weapon. Returns player-facing text. `strip` scales the
 ## lubricant that cleaning takes off.
 static func apply_maintenance(kind: String, s: ItemStack, item: ItemStack = null, strip := 1.0) -> String:
+	if AROptic.supply_blocked(s, kind) or AROptic.is_ar(s.id):
+		return AROptic.WORKBENCH_HINT
 	var c := cfg()
 	var title := ItemDB.display_name(s.id)
 	match kind:
@@ -181,6 +183,8 @@ static func settle_between_raids(s: ItemStack) -> void:
 	s.jam = ""
 	if s.is_thermal_case():
 		s.battery = 1.0  # coolers recharge at the settlement
+	if AROptic.is_ar(s.id):
+		AROptic.stow(s)
 	if s.contents != null:
 		for e in s.contents.entries:
 			settle_between_raids(e.stack)

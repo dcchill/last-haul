@@ -281,6 +281,21 @@ def numbers(r):
     return [len(sources)-loose,loose,sum(items(sources).values())]
 
 
+# A successful draw in scripts/raid/ar_supply.gd uses just one of these
+# existing sources. Keep the physical count and the normal table audit intact.
+OPTIC_SOURCES = {
+    ("badlands","Districts/command"): ("bl_west", ("Steel Locker","Crate Mil"), "Sentinel in the steel locker or military crate"),
+    ("badlands","Districts/custody"): ("bl_isolation", ("Intake",), "either sight in locked Intake"),
+    ("everglades","Buildings/Warehouse/Gulf Cold Storage"): ("high_security", ("Sealed Depot Container",), "Sentinel in the sealed depot container"),
+    ("whiteout","B2-04"): ("high_security", ("military locker",), "Sentinel in a military locker"),
+    ("whiteout","B2-08"): ("high_security", ("military locker",), "Sentinel in a military locker"),
+    ("whiteout","B2-09"): ("wo_restricted", ("research case",), "either sight in a research case or Sentinel on a contract guard"),
+    ("whiteout","C01"): ("wo_restricted", ("research case",), "either sight in a research case"),
+    ("whiteout","E01"): ("high_security", ("military locker",), "Sentinel in a military locker or on a contract guard"),
+    ("whiteout","B03"): ("", (), "either sight on the Overseer"),
+}
+
+
 def ledgers(land):
     rows=[["map","instance","title","archetype","access","before_volumes","program","before_search","before_loose",
            "before_quantity","after_search","after_loose","after_quantity","locks","supports","status","scope","source","position"]]
@@ -330,6 +345,12 @@ def ledgers(land):
             if relocated:
                 state="refitted"
                 reason+=f" {relocated} additional loose placements from existing stock."
+            if (zone,name) in OPTIC_SOURCES:
+                table,holders,_=OPTIC_SOURCES[zone,name]
+                for holder in holders:
+                    require(any(len(s)==5 and s[1]==table and s[0].endswith(holder)
+                                and (table!="bl_isolation" or s[4]) for s in r["sources"]),
+                            f"{zone}/{name} missing optic source {holder}")
             require(kind and access and reason and state in {"refitted","protected","retained","reviewed","alias"},f"{name} unclassified")
             status[state]+=1
             src=r["scene"].removeprefix("res://")
@@ -342,6 +363,7 @@ def ledgers(land):
         summary.append([zone,sum(status.values()),status["refitted"],status["protected"]+status["retained"]+status["reviewed"],
                         status["alias"],0,old["searches"],new["searches"],old["loose"],new["loose"],new["probes"],
                         new["starts"],new["exits"],new["seed"]])
+    require(OPTIC_SOURCES.keys() <= {(r[0],r[1]) for r in rows[1:]}, "Missing AR supply site")
     typology=defaultdict(list)
     for row in rows[1:]:
         if row[15]!="alias":
@@ -362,6 +384,9 @@ def ledgers(land):
     phase2.extend_coverage(rows,land)
     overhaul.extend_coverage(rows,extra)
     for row in rows[1:]:
+        source=OPTIC_SOURCES.get((row[0],row[1]))
+        if source:
+            row[16]+=f" Shared raid allocation can place {source[2]}."
         if row[0]=="bunker" and row[3]=="quarters":
             row[-3:]=["Optional field case and restored stations. No generated stock",
                       "../Replayability/Bunker.md",
@@ -421,6 +446,14 @@ def policies():
         source=(ROOT/name).read_text(encoding="utf8")
         require("last-haul-architecture/SKILL.md" in source and "references/quality-gate.md" in source,
                 f"Missing architecture skill or quality gate in {name}")
+    approved = ROOT/"Documentation/Environment/Photoreal/Woodlands/Pass"
+    for path in (ROOT/"AGENTS.md", ROOT/"Documentation"/STANDARD,
+                 ROOT/"Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md",
+                 ROOT/"Documentation/Environment/STANDARD.md", ROOT/".agents/skills/last-haul-architecture/SKILL.md"):
+        links = re.findall(r'\]\(([^)]+)\)', path.read_text(encoding="utf8"))
+        require(any((path.parent/link.split("#")[0]).resolve() in
+                    {approved/"README.md", approved/"index.html"} for link in links),
+                f"{path.name} missing approved Woodlands regional comparison")
     for source in (HERE/"instructions.txt").read_text().splitlines():
         path=ROOT/source
         body=path.read_text(encoding="utf-8")
