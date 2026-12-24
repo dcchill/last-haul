@@ -123,7 +123,8 @@ func light_for_hour(hour: float) -> void:
 			_dispatch.set_rain(atmosphere.wet)
 
 func update_visited(pos: Vector3) -> void:
-	if district and Rect2(-2520,-64,346,440).has_point(Vector2(pos.x,pos.z)):
+	if district and district.discovery_area.has_point(Vector2(pos.x,pos.z)) \
+			and not Rect2(-2172,248,57,85).has_point(Vector2(pos.x,pos.z)):
 		district.index.update_visited(pos)
 		current_building = district.index.current_building
 		if current_building >= 0:

@@ -1,41 +1,18 @@
 extends Node
-## Trim only ground tiles. No span, pier, ramp, rail or survey boundary is packed.
-const Source := preload("res://scripts/world/puas/east_streets.gd")
+## Bake only local ground faces, the three named damage roots and floor plans.
+## No street, span, pier or fitting is read from Richmond's highway scene.
 const Layout := preload("res://scripts/world/puas/runtime.gd")
 const Binding := preload("res://scripts/world/puas/city_bindings.gd")
 const Data := preload("res://data/puas/woodlands/district.json")
 const OUT := "res://assets/puas/woodlands/"
 var terrain := DemTerrain.new()
-var edge := PackedVector2Array()
 var packet := Node3D.new()
-var anchor := Layout.point(Data.data.anchor)
-var frame := Transform3D(Basis(Vector3.UP,deg_to_rad(Data.data.yaw)),anchor).translated_local(-Layout.point(Data.data.source))
-var distances := {}
-var groves: Array[Vector3] = []
-var world: PhysicsDirectSpaceState3D
-
-
-func margin(p: Vector3) -> float:
-	var v := Vector2(p.x-anchor.x,p.z-anchor.z)
-	if distances.has(v):
-		return distances[v]
-	var d := INF
-	for i in edge.size():
-		d = minf(d,v.distance_to(Geometry2D.get_closest_point_to_segment(v,edge[i-1],edge[i])))
-	if not Geometry2D.is_point_in_polygon(v,edge):
-		d = -d
-	for grove in groves:
-		# Feather at the back of vacant lots without changing foundation grades.
-		var offset := Vector2(p.x-grove.x,p.z-grove.z)
-		d = minf(d,3.*(offset.length()-grove.y+.9*sin(offset.angle()*3.)))
-	distances[v] = d
-	return d
 
 
 func _ready() -> void:
 	get_tree().create_timer(180.).timeout.connect(get_tree().quit.bind(1))
-	for pair: Array in Data.data.edge:
-		edge.append(Vector2(pair[0],pair[1]))
+	var local: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/cove_streets.json"))
+	assert(local.layout==FileAccess.get_sha256(Data.resource_path),"Run the site survey before baking")
 	terrain.load_data()
 	for key: String in Data.data.properties:
 		var path := "res://assets/puas/downtown/"+("east/" if key.begins_with("east_") else "")+key+".json"
@@ -44,13 +21,19 @@ func _ready() -> void:
 			continue
 		var host := Node3D.new()
 		add_child(host)
-		host.transform = frame * Transform3D(Basis(Vector3.UP,deg_to_rad(plan.yaw)),Layout.point(plan.origin))
+		var pose: Array = Data.data.placements[key]
+		var source := Transform3D(Basis(Vector3.UP,deg_to_rad(plan.yaw)),Layout.point(plan.origin))
+		host.transform = Transform3D(Basis(Vector3.UP,deg_to_rad(pose[3])),Layout.point(pose))
+		var frame := host.transform * source.affine_inverse()
 		for sheet: Dictionary in Binding._charts(plan):
 			sheet.path = OUT+sheet.path.get_file()
 			assert(Binding._bake_plan(host,plan,sheet,frame),key)
 		host.free()
 	var cuts := PackedVector3Array()
 	var placements := {}
+	for cut: Array in local.cuts:
+		cuts.append(Layout.point(cut))
+	var axes := Basis(Vector3.UP,deg_to_rad(128.65))
 	var damage: Node3D = load("res://assets/puas/downtown/baked/east_damage.scn").instantiate()
 	add_child(damage)
 	for child in damage.get_children():
@@ -61,7 +44,7 @@ func _ready() -> void:
 			body.free()
 	await get_tree().physics_frame
 	await get_tree().physics_frame
-	world = damage.get_world_3d().direct_space_state
+	var world := damage.get_world_3d().direct_space_state
 	for scar: Dictionary in preload("res://data/puas/richmond/blasts.json").data:
 		var label: String = scar.id.capitalize()
 		if not Data.data.ruins.has(label):
@@ -77,15 +60,14 @@ func _ready() -> void:
 			assert(rim_hit)
 			rim += rim_hit.position.y/32.
 		center.y = rim
-		var offset := dst-frame*center
-		placements[label] = frame.basis.inverse()*offset
+		placements[label] = Transform3D(axes,dst-axes*center)
 		for x in range(int(dst.x)-44,int(dst.x)+45,4):
 			for z in range(floori(dst.z/4)*4-44,floori(dst.z/4)*4+45,4):
 				var grid := Vector3(x,dst.y,z)
 				var d := grid.distance_to(dst)/radius
 				if d>=1.22:
 					continue
-				var probe := center+frame.basis.inverse()*(grid-dst)
+				var probe := center+axes.inverse()*(grid-dst)
 				var hit := world.intersect_ray(PhysicsRayQueryParameters3D.create(probe+Vector3.UP*50,probe-Vector3.UP*20,1))
 				if hit:
 					grid.y = hit.position.y+dst.y-rim
@@ -93,45 +75,24 @@ func _ready() -> void:
 					cuts.append(grid)
 	damage.free()
 	packet.set_meta("ruins",placements)
-	var original: Node3D = load(Source.PATH).instantiate()
-	var donor := Source.new()
-	assert(donor._replace_tiles(original))
-	donor.free()
-	# Probe the actual street deck without any elevated collision or rubble.
-	for child in original.get_children():
-		if not child.name.begins_with("Tile_"):
-			child.free()
-	add_child(original)
-	original.transform = frame
-	await get_tree().physics_frame
-	await get_tree().physics_frame
-	world = original.get_world_3d().direct_space_state
 	packet.name = "LocalStreets"
-	for x in range(-2520,-2160,4):
-		for z in range(-64,388,4):
-			var p := Vector3(x,300,z)
-			var d := margin(p)
-			if d <= 0:
-				continue
-			var hit := world.intersect_ray(PhysicsRayQueryParameters3D.create(p,p-Vector3.UP*130,1))
-			var level: float = hit.position.y-.52 if hit else 220.
-			if not hit:
-				assert(Vector2(x+2437,z-129).length()<26.,str(p))
-			p.y = lerpf(terrain.height_at(x,z),level,smoothstep(1.,19.,d))
-			cuts.append(p)
-	terrain.grade_streets(cuts)
+	for id: String in local.tiles:
+		build_tile(id,local.tiles[id],local.vertices)
+	add_child(packet)
+	await get_tree().physics_frame
+	await get_tree().physics_frame
 	var grade := Resource.new()
 	grade.set_meta("cuts",cuts)
+	grade.set_meta("mask",local.mask)
 	var fittings := []
-	for row: Array in original.get_meta("fittings"):
-		if margin(frame*Vector3(row[1],row[2],row[3])) > 23.:
-			fittings.append(row)
+	for row: Array in local.fittings:
+		var p := Vector3(row[1],290,row[2])
+		var hit := world.intersect_ray(PhysicsRayQueryParameters3D.create(p,p-Vector3.UP*110,1))
+		assert(hit and hit.normal.y>.8,str(row))
+		var n: Vector3 = hit.normal
+		fittings.append([row[0],p.x,hit.position.y,p.z,row[3],-n.x/n.y,-n.z/n.y])
 	packet.set_meta("fittings",fittings)
-	for pad: Array in Data.data.groves:
-		groves.append(Vector3(pad[0],pad[2],pad[1]))
-	distances.clear()
-	for tile: MeshInstance3D in original.get_children():
-		trim(tile)
+	remove_child(packet)
 	print("STREETS ",packet.get_child_count()," tiles ",cuts.size()," samples ",fittings.size()," fixtures")
 	assert(packet.get_child_count()>0)
 	grade.set_meta("layout",FileAccess.get_sha256(Data.resource_path))
@@ -147,52 +108,44 @@ func _ready() -> void:
 	get_tree().quit()
 
 
-func trim(tile: MeshInstance3D) -> void:
-	var area := frame * tile.get_aabb()
-	if not area.intersects(AABB(Vector3(-2510,180,-58),Vector3(340,90,440))):
-		return
+func build_tile(id: String, surfaces: Dictionary, vertices: Array) -> void:
 	var mesh := ArrayMesh.new()
-	for slot in tile.mesh.get_surface_count():
-		var src := tile.mesh.surface_get_arrays(slot)
-		var vertices: PackedVector3Array = src[Mesh.ARRAY_VERTEX]
-		var indices: PackedInt32Array = src[Mesh.ARRAY_INDEX]
-		var margins := PackedFloat32Array()
-		for v in vertices:
-			margins.append(margin(frame*v))
-		var kept := PackedInt32Array()
+	var batches := {}
+	for name_: String in surfaces:
+		var finish := "asphalt" if name_ in ["yellow","white"] else name_
+		var data: Array = batches.get_or_add(finish,[PackedVector3Array(),PackedVector2Array(),PackedInt32Array()])
 		var mapping := {}
+		var paint := 2. if name_=="white" else (1. if name_=="yellow" else 0.)
+		for i in surfaces[name_]:
+			if not mapping.has(i):
+				var point: Array = vertices[int(i)]
+				mapping[i] = data[0].size()
+				data[0].append(Layout.point(point))
+				data[1].append(Vector2(paint,point[3]))
+			data[2].append(mapping[i])
+	for finish: String in batches:
+		var data: Array = batches[finish]
+		var normals := PackedVector3Array()
+		normals.resize(data[0].size())
+		var indices: PackedInt32Array = data[2]
+		var xyz: PackedVector3Array = data[0]
 		for i in range(0,indices.size(),3):
-			if minf(margins[indices[i]],minf(margins[indices[i+1]],margins[indices[i+2]]))<0.:
-				continue
-			for j in range(i,i+3):
-				kept.append(mapping.get_or_add(indices[j],mapping.size()))
-		if kept.is_empty():
-			continue
-		var xyz := PackedVector3Array()
-		var normal := PackedVector3Array()
-		var uv := PackedVector2Array()
-		for i: int in mapping:
-			var v := vertices[i]
-			var p := frame*v
-			# Bury the last strip in the same graded DEM used by physics.
-			if margins[i]<21.:
-				var h := terrain.height_at(p.x,p.z)-anchor.y
-				v.y = lerpf(h+clampf((margins[i]-5.)*.05,-.24,.12),v.y,smoothstep(13.,21.,margins[i]))
-			xyz.append(v)
-			normal.append(src[Mesh.ARRAY_NORMAL][i])
-			uv.append(src[Mesh.ARRAY_TEX_UV][i])
+			var a := xyz[indices[i]]
+			var n := (xyz[indices[i+2]]-a).cross(xyz[indices[i+1]]-a).normalized()
+			for j in 3:
+				normals[indices[i+j]] += n
+		for i in normals.size():
+			normals[i] = normals[i].normalized()
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = xyz
-		arrays[Mesh.ARRAY_NORMAL] = normal
-		arrays[Mesh.ARRAY_TEX_UV] = uv
-		arrays[Mesh.ARRAY_INDEX] = kept
+		arrays[Mesh.ARRAY_NORMAL] = normals
+		arrays[Mesh.ARRAY_TEX_UV] = data[1]
+		arrays[Mesh.ARRAY_INDEX] = indices
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES,arrays)
-		mesh.surface_set_name(mesh.get_surface_count()-1,tile.mesh.surface_get_name(slot))
-	if mesh.get_surface_count()==0:
-		return
+		mesh.surface_set_name(mesh.get_surface_count()-1,finish)
 	var part := MeshInstance3D.new()
-	part.name = tile.name
+	part.name = id
 	part.mesh = mesh
 	packet.add_child(part)
 	part.owner = packet

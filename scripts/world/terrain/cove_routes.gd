@@ -16,7 +16,7 @@ func scan(city: Node3D, buildings: Dictionary, compiling: bool) -> String:
 		return ""
 	var terrain: DemTerrain = city.owner_zone.terrain
 	var stripes := PackedVector3Array()
-	for lane: Array in Data.data.links:
+	for lane: Array in Data.data.links + Data.data.regional:
 		for i in range(1,lane.size()):
 			var a := Vector2(lane[i-1][0],lane[i-1][1])
 			var b := Vector2(lane[i][0],lane[i][1])
@@ -59,7 +59,7 @@ class Valley extends "res://scripts/raid/raid_routes.gd":
 	# Join the ordinary terrain sampler and the local Recast tiles without
 	# snapping remote forest destinations onto a city street.
 	var enabled := false
-	const EXTENT := Rect2(-2610,-100,520,560)
+	const EXTENT := Rect2(-2670,-225,630,685)
 
 	func _on_street(map: RID, at: Vector3) -> bool:
 		return enabled and EXTENT.has_point(Vector2(at.x,at.z)) \

@@ -40,7 +40,7 @@ func _ready() -> void:
 	thermal.setup(conditions,zone.thermal_rooms)
 	var eye := Camera3D.new()
 	add_child(eye)
-	eye.position = Vector3(-2270,224,204)
+	eye.position = Vector3(-2334,227,99)
 	eye.current = true
 	zone.terrain._show_ground(Vector2(eye.position.x,eye.position.z),DemTerrain.SPLIT)
 	zone.terrain._ensure_solid(eye.position,1,100)

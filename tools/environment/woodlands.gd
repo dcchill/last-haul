@@ -82,6 +82,62 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 			"crossing":[-2270,223.63,303,-2270,223.,193],
 			"core":[-2143,223.5,325,-2144,223.,266]
 		}
+		if args.has("town"):
+			poses.merge({
+				"town_plan":[-2340,608,168,-2340,221,155],
+				"deane_corner":[-2334,227.34,99,-2345,227.9,116],
+				"shops":[-2336,226.5,144,-2345,226.,168],
+				"cafe":[-2337,226.3,171,-2345,226.7,171],
+				"inside":[-2349,226.41,171,-2353,226.1,168],
+				"delivery":[-2385,226.9,141,-2363,227.,130],
+				"avenue":[-2334,225.1,196,-2334,226.,115],
+				"tjunction":[-2140,223.7,195,-2220,223.,196],
+				"ridge":[-2534,231.5,52,-2487,233.,2],
+				"arrival":[-2337,222.8,388,-2334,222.,299],
+				"historic":[-2141,223.7,240,-2145,223.,300],
+				"upper":[-2349,230.28,169,-2340,228.1,171],
+				"housing":[-2274,222.8,305,-2287,224.,321],
+				"street":[-2280,224.2,100,-2334,226.,99],
+				"court":[-2269,224.9,134,-2272,223.,194],
+				"rear":[-2383,226.3,154,-2369,227.,155],
+				"western":[-2495,223.55,196,-2410,224.,196],
+				"works":[-2355,228.65,25,-2374,230.,48],
+			},true)
+			# The road deck sits slightly above the four-metre ground grid.
+			for key in ["street","court","western","works","rear","housing","arrival","ridge","tjunction"]:
+				var v: Array = poses[key]
+				v[1] = zone.terrain.height_at(v[0],v[2])+1.88
+				v[4] = zone.terrain.height_at(v[3],v[5])+1.6
+			for key in ["Mill","Warehouse","Shops"]:
+				var centre: Array = zone.district.Data.data.ruins[key]
+				var x: float = centre[0]+(34 if key=="Mill" else -27)
+				var z: float = centre[1]+17
+				poses[key.to_lower()+"_site"] = [x,zone.terrain.height_at(x,z)+1.65,z,
+					centre[0],zone.terrain.height_at(centre[0],centre[1])+2.,centre[1]]
+			# Off-axis views of portals hidden by a vehicle, tree or wide facade
+			# in the systematic central frontage survey.
+			var entries := {"main_1795":-1.42,"east_cary_wick":-1.56,"franklin_pot":-4.14,
+				"east_main_davis":19.16,"east_main_freshet":-22.7,"east_s13_finch":-11.31,"main_1809":3.82}
+			for key: String in entries:
+				var pose: Transform3D = zone.lots[key].inverse.affine_inverse()
+				var eye := pose * Vector3(entries[key]-1.5,1.23,4.1)
+				var aim := pose * Vector3(entries[key],1.49,0.)
+				poses[key+"_door"] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
+			for key: String in ["cary_moss","cary_bonded"]:
+				if not zone.lots.has(key):
+					continue
+				var pose: Transform3D = zone.lots[key].inverse.affine_inverse()
+				var u := -4.57 if key=="cary_moss" else -9.67
+				var eye := pose * Vector3(u+.15,1.61,-1.5)
+				var aim := pose * Vector3(0.,1.23,-6.5)
+				poses[key+"_sales"] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
+				eye = pose * Vector3(u+1.,1.55-(1.044 if key=="cary_moss" else 1.864),7.2)
+				aim = pose * Vector3(u,.95,0.)
+				poses[key+"_ramp"] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
+			var dispatch: Transform3D = zone.lots.main_1809.inverse.affine_inverse()
+			var at := dispatch * Vector3(-4.55,1.29,-16.4)
+			var to := dispatch * Vector3(-3.27,1.,-11.3)
+			poses["dispatch"] = [at.x,at.y,at.z,to.x,to.y,to.z]
 		archive.merge(poses,true)
 		order.append_array(poses.keys())
 	for id: String in EXTRA:

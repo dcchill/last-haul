@@ -136,19 +136,34 @@ def extend_coverage(rows):
             and set(receipt["charts"]) == {"res://"+p.relative_to(ROOT).as_posix()
                                            for p in built.glob("*_plan.res")},
             "Recheck the Woodlands deployment with district-report")
-    require(placement["properties"] == district["properties"] == [r["id"] for r in records]
+    source_ids = json.loads((ROOT/"data/puas/richmond/stage.json").read_text())["properties"]
+    require(placement["properties"] == district["properties"]+["cary_bonded","cary_moss"]
+            and placement["properties"] == [r["id"] for r in records]
+            and sorted(source_ids)==sorted(r["source"] for r in records)
+            and set(receipt["sites"])==set(placement["properties"])
             and len(set(placement["properties"])) == len(records), "West End census mismatch")
-    angle = math.radians(placement["yaw"])
-    def placed(x, y, z):
-        a, b, c = (v-o for v, o in zip((x,y,z), placement["source"]))
-        return [round(t+v,4) for t,v in zip(placement["anchor"],
-                (a*math.cos(angle)+c*math.sin(angle),b,c*math.cos(angle)-a*math.sin(angle)))]
+    require(list(placement["placements"]) == placement["properties"]
+            and len(placement["grey"]) == 157
+            and sum(pin[6] for pin in placement["grey"].values()) == 111
+            and not set(placement["grey"]).intersection(placement["properties"]),
+            "Woodlands trial volumes must remain separate from the 51 surveyed buildings")
+    require(receipt.get("layout") == sha256((ROOT/"data/puas/woodlands/district.json").read_bytes()).hexdigest(),
+            "Recheck navigation and FIELD OS against this layout")
+    for key,pin in placement["grey"].items():
+        study = dict(map="woodlands", instance="WestEnd/LocalStreets/Infill/"+key,
+                     title="Infill beside "+pin[7], archetype="residential mass" if pin[6] else "block mass",
+                     source="scripts/world/terrain/cove_infill.gd", position=pin[:2],
+                     access="inaccessible", after_search=0, after_loose=0, locks=0, supports=0,
+                     status="greybox", scope="Scale and route trial only. No production credit.",
+                     regional_evidence="Richmond/woodlands/town/README.md",
+                     regional_review="Open. Solid placeholder, no interior or gameplay allocation.")
+        rows.append([study.get(col,"") for col in rows[0]])
 
     def deployed(row, position):
         spec = dict(row, map="woodlands", instance="WestEnd/"+row["instance"],
                     source="scripts/world/terrain/cove_district.gd", position=position, after_search=0,
                     scope="Woodlands exploration. Storage and Deane mission active only in disposable practice.",
-                    status="open", regional_evidence="Richmond/woodlands/README.md",
+                    status="open", regional_evidence="Richmond/woodlands/town/README.md",
                     regional_review="Review individual approaches, rooms, terrain seams and streaming tails.")
         rows.append([spec.get(col,"") for col in rows[0]])
 
@@ -167,8 +182,15 @@ def extend_coverage(rows):
                     installed_storage=" | ".join(s["room"]+" / "+s["kind"] for s in sockets),
                     regional_work=parcel["construction"], regional_evidence="Richmond/east/condition/README.md",
                     regional_review="Open. See parcel and room condition register.")
-        rows.append([east.get(col,"") for col in rows[0]])
-        position = placed(*parcel["origin"])
+        if key in district["properties"]:
+            rows.append([east.get(col,"") for col in rows[0]])
+        site = receipt["sites"][key]
+        require(set(site["aprons"])=={a["portal"] for a in parcel["aprons"]}
+                and all(abs(v)<=.17 for v in site["aprons"].values())
+                and ("spawn" not in parcel or site.get("street_gap",2)<=1.)
+                and (DOCS/"woodlands"/record["frontage"]).is_file(),
+                "Missing Woodlands approach evidence "+key)
+        position = placement["placements"][key][:3]
         observed = receipt["buildings"][key]
         require(observed["access"]==parcel["access"]
                 and set(observed["rooms"])=={r["id"] for r in parcel["rooms"] if r["reachable"]}
@@ -190,7 +212,7 @@ def extend_coverage(rows):
                 "Stale Woodlands source "+key)
         require(record["access"]==parcel["access"] and int(record["searches"])==len(sockets)
                 and int(record["seed"])==parcel["seed"] and record["plan"]==path.relative_to(ROOT).as_posix()
-                and abs(float(record["turn"])-placement["yaw"]-parcel["yaw"])<.0001
+                and abs(float(record["turn"])-placement["placements"][key][3])<.0001
                 and all(abs(x-y)<.0001 for x,y in zip(position,json.loads(record["destination"]),strict=True)),
                 "Stale Woodlands placement "+key)
         for level in parcel["floors"]:
@@ -208,7 +230,7 @@ def extend_coverage(rows):
                     regional_work=site["detail"], regional_evidence="Richmond/east/blasts/README.md",
                     regional_review="Open. Static ruins, no interiors or loot.")
         rows.append([ruin.get(col,"") for col in rows[0]])
-        deployed(ruin, placement["ruins"].get(site["id"].capitalize(),placed(site["x"],0,site["z"])[::2]))
+        deployed(ruin, placement["ruins"][site["id"].capitalize()])
 
 
 if __name__ == "__main__":

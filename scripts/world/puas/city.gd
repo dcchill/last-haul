@@ -168,7 +168,7 @@ func _market(host: Node3D) -> bool:
 	return true
 
 
-func _place(id: String, library: Node3D, eastern: bool) -> bool:
+func _place(id: String, library: Node3D, eastern: bool, placement: Array = []) -> bool:
 	var model := PATH+id
 	var stem := PATH+"east/"+id if id.begins_with("east_") and ResourceLoader.exists(PATH+"east/"+id+".json") else model
 	var plan: Dictionary = load(stem+".json").data
@@ -183,8 +183,9 @@ func _place(id: String, library: Node3D, eastern: bool) -> bool:
 	host.name = id
 	if eastern:
 		preload("city_history.gd").assign(host,plan)
-	host.position = Layout.point(plan.origin)
-	host.rotation.y = deg_to_rad(plan.yaw)
+	# Register cells and fittings in their final frame the first time.
+	host.position = Layout.point(plan.origin if placement.is_empty() else placement)
+	host.rotation.y = deg_to_rad(plan.yaw if placement.is_empty() else placement[3])
 	add_child(host)
 	var ok: bool
 	if _lod:

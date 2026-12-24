@@ -1,5 +1,11 @@
 # Woodlands · West End
 
+**[Current town layout, inventory and Godot review](town/README.md)** covers the 49 relocated properties and two recovered shops. The [placement ledger](manifest.csv) and [runtime census](runtime.json) track the current build.
+
+## Earlier migration study
+
+The following notes and views document the first 49-property layout. Its placement, road bake, counts and measurements are historical. Use the linked town review above for the current build and reproduction steps.
+
 The [Woodlands deployment](../../../../scripts/world/zone_woodlands.gd) now carries all 49 [Eastern Downtown](../east/README.md) properties and three separate blast sites west of historic Main Street. Walk west from the north end of the trading street or approach from the south at East Main. The old center, wilderness, existing insertions and raid boundary remain in place.
 
 **Review remains open.** Exploration keeps four insertions, no populated loot, no encounter spawns and no extractions. The [Franklin practice](../../../../scenes/puas/woodlands_practice.tscn) exercises the migrated gameplay on the same Woodlands terrain using a disposable profile. Run it from the imported project with `flatpak run org.godotengine.Godot --path . res://scenes/puas/woodlands_practice.tscn`. Leave through the radio after the assignment or use Abandon. Progress ends when practice closes.

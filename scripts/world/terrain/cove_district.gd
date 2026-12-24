@@ -12,9 +12,9 @@ const Network := preload("cove_routes.gd")
 const OUT := "res://assets/puas/woodlands/"
 const PILOT := ["main_1783","main_1785","main_1787","main_1789","main_1791","main_1793","main_1795","main_1799","main_1801"]
 var index := District.new()
+var discovery_area := Rect2()
 var city: City
 var owner_zone: Zone
-var frame := Transform3D(Basis(Vector3.UP,deg_to_rad(Data.data.yaw)),Layout.point(Data.data.anchor)).translated_local(-Layout.point(Data.data.source))
 var pending := []
 var frontages := []
 var palette: Node3D
@@ -43,52 +43,33 @@ func build(zone: Zone, terrain: DemTerrain) -> bool:
 	var raid := zone.get_parent() as Raid
 	if raid:
 		raid.routes = Network.Valley.new()
-	transform = frame
 	var grade := load(OUT+"grade.res")
 	if OS.has_feature("editor") and grade.get_meta("layout")!=FileAccess.get_sha256(Data.resource_path):
 		push_error("Rebake Woodlands streets after a district change")
 		return false
 	var cuts: PackedVector3Array = grade.get_meta("cuts")
 	terrain.grade_streets(cuts)
-	var spans := {}
-	for cut in cuts:
-		var p := Vector2(cut.x,cut.z)
-		var strip := Vector2(p.y,0)
-		if p.x < -2510.:
-			strip.y = 1
-		elif p.x > -2220. and p.y < 72.:
-			strip.y = 2
-		spans[strip] = spans.get(strip,Rect2(p,Vector2.ZERO)).expand(p)
-	for strip: Rect2 in spans.values():
-		var grass: Array[Rect2] = [strip.grow(2.1)]
-		for pad: Array in Data.data.groves:
-			var dz := absf(strip.position.y-pad[1])+2.1
-			var radius: float = pad[2]-1.2
-			if dz>=radius:
-				continue
-			var half := sqrt(radius*radius-dz*dz)
-			var opening := Rect2(pad[0]-half,strip.position.y-3,2*half,6)
-			for patch in grass.duplicate():
-				if patch.intersects(opening):
-					grass.erase(patch)
-					if patch.position.x<opening.position.x:
-						grass.append(Rect2(patch.position,Vector2(opening.position.x-patch.position.x,patch.size.y)))
-					if patch.end.x>opening.end.x:
-						grass.append(Rect2(opening.end.x,patch.position.y,patch.end.x-opening.end.x,patch.size.y))
-		for patch in grass:
-			terrain.reserve_plot(patch)
-		terrain.reserve_plot(strip.grow(5.),true)
-	for pad: Array in Data.data.groves:
-		var center := Vector2(pad[0],pad[1])
-		var rng := RandomNumberGenerator.new()
-		rng.seed = hash(center)
-		for i in range(1+int(pad[2]/4)):
-			var spot: Vector2 = center + Vector2.from_angle(i*2.4)*sqrt(i)*pad[2]*.28
-			terrain.plant_tree(spot,[0,2,3,4][rng.randi_range(0,3)],rng.randf_range(.84,1.6),rng.randf_range(0,TAU))
-		for i in range(int(pad[2]*pad[2]*.6)):
-			var spot: Vector2 = center+Vector2.from_angle(rng.randf_range(0,TAU))*sqrt(rng.randf())*(pad[2]-1.5)
-			terrain.add_regrowth(spot,rng.randi_range(0,3),rng.randf_range(.78,1.54),rng.randf_range(0,TAU))
+	# Follow the physical strips, preserving vegetation between the streets.
+	for run: Array in grade.get_meta("mask"):
+		var strip := Rect2(run[0],run[1]-1.,run[2],2.)
+		terrain.reserve_plot(strip.grow(.52))
+		terrain.reserve_plot(strip.grow(3.),true)
+	for scar: Dictionary in preload("res://data/puas/richmond/blasts.json").data:
+		var at: Array = Data.data.ruins[scar.id.capitalize()]
+		terrain.reserve_plot(Rect2(at[0],at[1],0,0).grow(scar.radius*1.25))
+	for pin: Array in Data.data.grey.values():
+		var rect := Rect2(-pin[2]/2.,-pin[3]/2.,pin[2],pin[3])
+		var xf := Transform2D(-deg_to_rad(pin[4]),Vector2(pin[0],pin[1]))
+		var poly := xf * PackedVector2Array([rect.position,Vector2(rect.end.x,rect.position.y),
+			rect.end,Vector2(rect.position.x,rect.end.y)])
+		terrain.reserve_plot((xf*rect).grow(.55))
+		terrain.reserve_plot((xf*rect).grow(2.5),true)
+		zone.map_data.shapes.append({"points":poly,"filled":true,"color":Color("777d78"),"width":1.})
 	for row: Array in Data.data.roads:
+		# The deck stops at the regional ribbon. Keep both tie-ins clear
+		# of trunks up to the centreline, including the unpaved shoulder.
+		for end in [row[1].front(),row[1].back()]:
+			terrain.reserve_plot(Rect2(end[0],end[1],0,0).grow(row[0]*.5+2.1),true)
 		_lane(row[1],row[0],null)
 	for line: Array in Data.data.links:
 		_lane(line,5.,terrain)
@@ -96,17 +77,19 @@ func build(zone: Zone, terrain: DemTerrain) -> bool:
 	index.thermal_rooms = zone.thermal_rooms
 	index.interior_rooms = zone.interior_rooms
 	for pair in Data.data.edge:
-		index.ring.append(Vector2(pair[0]+Data.data.anchor[0],pair[1]+Data.data.anchor[2]))
+		index.ring.append(Vector2(pair[0],pair[1]))
 	index.ring.append(index.ring[0])
 	for key: String in properties():
 		var path := City.PATH+("east/" if key.begins_with("east_") else "")+key+".json"
 		var p: Dictionary = load(path).data.duplicate(true)
 		var host := Node3D.new()
 		add_child(host)
-		host.transform = Transform3D(Basis(Vector3.UP,deg_to_rad(p.yaw)),Layout.point(p.origin))
-		var v := host.global_position
-		p.origin = [v.x,v.y,v.z]
-		p.yaw += Data.data.yaw
+		var pose: Array = Data.data.placements[key]
+		var source := Transform3D(Basis(Vector3.UP,deg_to_rad(p.yaw)),Layout.point(p.origin))
+		host.transform = Transform3D(Basis(Vector3.UP,deg_to_rad(pose[3])),Layout.point(pose))
+		var frame := host.transform * source.affine_inverse()
+		p.origin = pose.slice(0,3)
+		p.yaw = pose[3]
 		for point: Array in p.site.footprint:
 			var at := frame*Vector3(point[0],0,point[1])
 			point[0] = at.x
@@ -116,6 +99,8 @@ func build(zone: Zone, terrain: DemTerrain) -> bool:
 		if not ok:
 			push_error("Invalid district parcel "+key)
 			return false
+		var envelope: Rect2 = index.lots[key].envelope
+		discovery_area = discovery_area.merge(envelope) if discovery_area.has_area() else envelope
 	return true
 
 
@@ -137,13 +122,16 @@ func _streets() -> bool:
 	for node in ruins.get_children():
 		if node.name.begins_with("Tile_"):
 			node.free()
-		elif node.name!=&"Shops":
-			node.position = streets.get_meta("ruins")[str(node.name)]
+		else:
+			node.transform = streets.get_meta("ruins")[str(node.name)]
 	# Keep the three rubble bowls out of actor spawning and route sampling.
 	for body in ruins.find_children("*","StaticBody3D",true,false):
 		if body.is_in_group("city_surface"):
 			body.remove_from_group("city_surface")
 	streets.add_child(ruins)
+	var blocks := preload("cove_infill.gd").new()
+	streets.add_child(blocks)
+	blocks.install(owner_zone.terrain,Data.data.grey)
 	return true
 
 
@@ -162,7 +150,7 @@ func _process(_dt: float) -> void:
 	if not cam:
 		return
 	var p := cam.global_position
-	var distance := Vector2(p.x+2300,p.z-175).length()
+	var distance := Vector2(p.x+2340,p.z-155).length()
 	if unloading.size():
 		var lot: String = unloading.pop_back()
 		var wear := owner_zone.get_node_or_null("Wear_"+lot)
@@ -260,7 +248,7 @@ func _retire() -> void:
 
 
 func _add_lot(key: String) -> bool:
-	if not city._place(key,palette,true):
+	if not city._place(key,palette,true,Data.data.placements[key]):
 		return false
 	var row: Dictionary = city.buildings[key]
 	var host: Node3D = row.host
