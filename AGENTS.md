@@ -1,3 +1,9 @@
+# Repository and asset management
+
+Follow the [Git batching guide](Documentation/Git.md) for generated assets, review captures and other large changes. Inspect the working tree and outgoing history before staging. Stage named paths, preserve other development work and keep required Godot imports with their sources. Leave caches and temporary exports out of Git.
+
+Before an authorized push, fetch the target and run `python3 .githooks/pre-push --check origin/main HEAD` with the actual target and tip. Aim for 500 MiB or less per push. Push one logical batch at a time and verify the remote SHA before continuing. Keep recovery refs local. Preserve published history. Check LFS usage, bandwidth and budget before uploading and obtain owner approval for costs or migration.
+
 # Last Haul visual work
 
 The owner approved [Woodlands Checkpoint B](Documentation/Environment/Photoreal/Woodlands/Pass/README.md) at `44f92dde` as the regional visual standard. Open the closest [approved comparison](Documentation/Environment/Photoreal/Woodlands/Pass/index.html) alongside the four original General Store views. Follow the [building method and release status](Documentation/ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#worked-example-and-release-status). Preserve the approved General Store and the original captures.
