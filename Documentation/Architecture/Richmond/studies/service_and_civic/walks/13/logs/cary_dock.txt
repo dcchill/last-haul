@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":26,"id":"cary_dock","nav_ms":161,"polygons":60583,"regions":99,"rooms":125,"spawn":"(-271.3727, 14.929, 31.66796)","storage":68}
+CITY cary_dock pass=false locked=true open=false
+CITY credential credential/cary_dock_service from=cary_linden/till target=cary_dock/shop source_door=false
+CITY cary_dock pass=true locked=false open=false
+CITY door shop open=true route_m=1.88
+CITY stairs (-5.723206, -0.015754, -8.452377) to (-5.723358, 4.328914, -16.41248)
+CITY door contracts_gate open=true route_m=1.9
+CITY door contracts_gate open=false route_m=0.72
+CITY stairs (-5.737595, 4.328221, -16.50757) to (-5.723465, -0.015561, -8.451523)
+PUAS storage cary_dock/cabinet stacks=0 first and third person
+PUAS storage cary_dock/winding stacks=1 first and third person
+PUAS storage cary_dock/spares stacks=1 first and third person
+CITY door shop open=false route_m=0.79
+CITY program cary_dock rooms=["intake", "hall", "gallery", "testing", "contracts", "work", "parts"] crossings=["shop", "hall_door", "gallery_gate", "contracts_gate", "rewind", "trays"]
+CITY WALK PASS {"checks":340,"door_transitions":4,"id":"cary_dock","metres":199.4,"nav_polygons":60583,"nav_sync_ms":161,"source_units":{"ind_wire":1,"mat_cement":1},"stacks":2,"storage_views":6}

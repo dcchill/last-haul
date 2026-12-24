@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":11,"id":"cary_linden","nav_ms":110,"polygons":53024,"regions":99,"rooms":74,"spawn":"(-253.8287, 14.1224, 34.28928)","storage":33}
+CITY stairs (2.360489, 0.000151, -4.270142) to (2.357849, 3.676087, -11.95976)
+CITY door accounts open=true route_m=1.9
+PUAS storage cary_linden/ledger stacks=0 first and third person
+CITY door accounts open=false route_m=0.68
+CITY stairs (2.357391, 3.676446, -12.05841) to (2.357819, 0.000989, -4.372528)
+PUAS storage cary_linden/pantry stacks=1 first and third person
+PUAS storage cary_linden/cartons stacks=1 first and third person
+CITY program cary_linden rooms=["dining", "hall", "return", "banquet", "parlor", "wash", "office", "kitchen"] crossings=["entry", "vestibule", "turn", "reading", "lavatory", "accounts", "swing"]
+CITY WALK PASS {"checks":169,"door_transitions":2,"id":"cary_linden","metres":112.51,"nav_polygons":53024,"nav_sync_ms":110,"source_units":{"drink_electrolyte":2,"drink_water":2},"stacks":2,"storage_views":6}

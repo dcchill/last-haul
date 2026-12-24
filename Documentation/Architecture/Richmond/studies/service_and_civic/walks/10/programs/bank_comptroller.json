@@ -1,0 +1,206 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "civic_chambers",
+  "brief": {
+    "id": "bank_comptroller",
+    "title": "Bond Registry",
+    "parcel": "way/113038418",
+    "seed": 488665,
+    "trade": "bonds",
+    "credential": {
+      "source": "bank_court",
+      "fixture": "registry",
+      "pass": "Bond Registry slip"
+    }
+  },
+  "frame": {
+    "origin": [
+      -260.954423,
+      34.024,
+      -225.008247
+    ],
+    "yaw": -37.7869072,
+    "parcel_id": "way/113038418",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "2b15f9e7c848db2e504006f49be3cfca7220cceb2009273a6c006e131a818bb9",
+    "width": 28.91738,
+    "depth": 5.0,
+    "level_depth_m": 5.0,
+    "total_depth_m": 18.15656,
+    "site": {
+      "id": "way/113038418",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 1,
+      "raw_edge_xz": [
+        [
+          -272.733,
+          -233.824
+        ],
+        [
+          -249.692,
+          -215.96
+        ]
+      ],
+      "frontage": {
+        "road": "way/572933872",
+        "street": "Bank Street",
+        "use": "residential",
+        "wall_xyz": [
+          -257.29,
+          31.58,
+          -221.851
+        ],
+        "curb_xyz": [
+          -263.649,
+          31.319,
+          -213.918
+        ],
+        "gap_m": 10.167,
+        "rise_m": 0.261
+      },
+      "reversed": false,
+      "shift_m": 0.13273,
+      "setback_m": 0.25,
+      "front_segments": [
+        1
+      ],
+      "footprint": [
+        [
+          -272.381054,
+          -233.867469
+        ],
+        [
+          -249.527792,
+          -216.149025
+        ],
+        [
+          -246.464159,
+          -220.1005
+        ],
+        [
+          -269.317422,
+          -237.818944
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        31.1891,
+        33.94369
+      ],
+      "corners_y_m": [
+        32.53659,
+        31.1891,
+        31.65385,
+        33.94369
+      ],
+      "rise_per_m_x": -0.06289,
+      "rise_per_m_inward": 0.18719,
+      "floor_clearance_m": [
+        0.08031,
+        2.8349
+      ]
+    },
+    "entry": {
+      "road": "way/572933872",
+      "street": "Bank Street",
+      "gap_m": 10.11566,
+      "kind": "stair",
+      "offset_m": -13.43869,
+      "length_m": 5.0,
+      "landing_m": 0.9,
+      "drop_m": 2.088,
+      "toe_m": [
+        -0.07974,
+        -0.02144
+      ],
+      "slope": 0.50927,
+      "floor_y_m": 34.024,
+      "level_depth_m": 5.0,
+      "max_walk_step_m": 0.05046,
+      "span_m": 1.84,
+      "standard_slope": false,
+      "door_xz_m": [
+        -13.43869,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -13.43869,
+        0.45
+      ],
+      "landing_xyz": [
+        -271.85068,
+        34.024,
+        -232.886855
+      ],
+      "ray_xyz": [
+        [
+          -271.574953,
+          34.024,
+          -233.242488
+        ],
+        [
+          -277.773086,
+          31.994123038668853,
+          -225.248132
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "no street",
+      "left": "no street",
+      "right": "blocked by way/113038449"
+    },
+    "upper_extension": {
+      "required": true,
+      "feasible": true,
+      "rise_m": 4.2,
+      "depth_m": 13.15656,
+      "floor_y_m": 38.224,
+      "full_depth_floor_y_m": 35.774,
+      "footprint": [
+        [
+          -272.381054,
+          -233.867469
+        ],
+        [
+          -249.527792,
+          -216.149025
+        ],
+        [
+          -238.402787,
+          -230.498064
+        ],
+        [
+          -261.256049,
+          -248.216509
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 2.23058,
+      "minimum_rise_m": 2.05
+    },
+    "issues": [
+      "stair design",
+      "extended approach",
+      "split floor",
+      "undercroft review",
+      "secondary mass review"
+    ],
+    "proposal": {
+      "district": "Financial",
+      "group": "Bank and Governor",
+      "family": "civic_chambers",
+      "proposed_storeys": 4,
+      "proposed_access": "conditional",
+      "need": "credential_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": ""
+    },
+    "party_walls": []
+  },
+  "frame_sha256": "08d63ef6350f551b1f4faed27479a2f8950470e9d64c44f0841dab18fc244016"
+}

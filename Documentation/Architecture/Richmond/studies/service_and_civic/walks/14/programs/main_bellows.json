@@ -1,0 +1,247 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "main_bellows",
+    "title": "Rawls Bellows",
+    "parcel": "way/365615566",
+    "seed": 715510,
+    "trade": "motors",
+    "fit": {
+      "upper_rise": 4.227
+    },
+    "credential": {
+      "source": "main_1809",
+      "fixture": "register",
+      "pass": "Bellows order"
+    },
+    "bench": "bellows"
+  },
+  "frame": {
+    "origin": [
+      361.481242,
+      13.088,
+      374.447223
+    ],
+    "yaw": -39.364331,
+    "parcel_id": "way/365615566",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "f3cb301fc26ed40725d779dfd06908b07aa13cf1776b689319d55d78bf2ceb4d",
+    "width": 6.0582,
+    "depth": 42.0,
+    "level_depth_m": 42.0,
+    "total_depth_m": 42.0,
+    "site": {
+      "id": "way/365615566",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          358.85,
+          372.612
+        ],
+        [
+          364.133,
+          376.946
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374951",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          361.375,
+          12.339,
+          374.684
+        ],
+        "curb_xyz": [
+          359.414,
+          12.277,
+          377.125
+        ],
+        "gap_m": 3.131,
+        "rise_m": 0.062
+      },
+      "reversed": false,
+      "shift_m": -0.21836,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          359.139358,
+          372.526018
+        ],
+        [
+          363.823126,
+          376.368428
+        ],
+        [
+          390.461598,
+          343.897028
+        ],
+        [
+          385.77783,
+          340.054618
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        12.25515,
+        13.00789
+      ],
+      "corners_y_m": [
+        12.25515,
+        12.40005,
+        12.6334,
+        12.54675
+      ],
+      "rise_per_m_x": 0.01911,
+      "rise_per_m_inward": 0.00625,
+      "floor_clearance_m": [
+        0.08011,
+        0.83285
+      ]
+    },
+    "entry": {
+      "road": "way/120374951",
+      "street": "East Main Street",
+      "gap_m": 3.37948,
+      "kind": "slab",
+      "offset_m": 0.22323,
+      "length_m": 2.75,
+      "landing_m": 0.0,
+      "drop_m": 0.777,
+      "toe_m": [
+        -0.06277,
+        -0.02165
+      ],
+      "slope": 0.28255,
+      "floor_y_m": 13.088,
+      "level_depth_m": 42.0,
+      "max_walk_step_m": 0.02802,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        0.22323,
+        -0.15
+      ],
+      "landing_xz_m": [
+        0.22323,
+        0.0
+      ],
+      "landing_xyz": [
+        361.653827,
+        13.088,
+        374.588806
+      ],
+      "ray_xyz": [
+        [
+          361.653827,
+          13.088,
+          374.588806
+        ],
+        [
+          359.510395,
+          12.281173711145936,
+          377.201579
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/323692738",
+        "street": null,
+        "gap_m": 6.31936
+      },
+      "left": "blocked by way/365615562",
+      "right": "blocked by way/365615569"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.227,
+      "depth_m": 0.0,
+      "floor_y_m": 17.315,
+      "full_depth_floor_y_m": 13.088,
+      "footprint": [
+        [
+          359.139358,
+          372.526018
+        ],
+        [
+          363.823126,
+          376.368428
+        ],
+        [
+          390.461598,
+          343.897028
+        ],
+        [
+          385.77783,
+          340.054618
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 4.00711,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "East",
+      "group": "19th to 21st",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "conditional",
+      "need": "key_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/365615565"
+    },
+    "party_walls": [
+      {
+        "owner": "way/365615565",
+        "owner_edge": 1,
+        "edge": 4,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.609375,
+            -17.279118
+          ],
+          [
+            -3.198277,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -17.279118,
+            0
+          ],
+          "overlap_m": 17.279118,
+          "end_gaps_m": [
+            0.580275,
+            0.17504
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -17.279118,
+            0
+          ],
+          "overlap_m": 17.279118,
+          "end_gaps_m": [
+            0.580275,
+            0.17504
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "ac6283ee0b73fe8ddfc0c6a793cdff6333605f1cfaa323fd0495c916f5a6eb93"
+}

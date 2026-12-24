@@ -1,0 +1,211 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "main_winches",
+    "title": "Gull Winch Works",
+    "parcel": "way/225586216",
+    "seed": 717932,
+    "trade": "motors",
+    "fit": {
+      "upper_rise": 4.181
+    },
+    "bench": "capstan"
+  },
+  "frame": {
+    "origin": [
+      -80.819543,
+      11.991,
+      45.763639
+    ],
+    "yaw": 140.663146,
+    "parcel_id": "way/225586216",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "8cdfd5f4246e2324d0c9fb7d1ae3a470d73b990d97232507101357d4d9e4906b",
+    "width": 17.34186,
+    "depth": 27.66074,
+    "level_depth_m": 27.66074,
+    "total_depth_m": 27.66074,
+    "site": {
+      "id": "way/225586216",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 4,
+      "raw_edge_xz": [
+        [
+          -72.562,
+          52.208
+        ],
+        [
+          -87.742,
+          39.767
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374950",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          -80.152,
+          11.567,
+          45.987
+        ],
+        "curb_xyz": [
+          -76.63,
+          11.277,
+          41.691
+        ],
+        "gap_m": 5.556,
+        "rise_m": 0.29
+      },
+      "reversed": false,
+      "shift_m": 0.6582,
+      "setback_m": 0.25,
+      "front_segments": [
+        4
+      ],
+      "footprint": [
+        [
+          -74.113163,
+          51.259955
+        ],
+        [
+          -87.525923,
+          40.267323
+        ],
+        [
+          -105.059472,
+          61.661042
+        ],
+        [
+          -91.646711,
+          72.653674
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        10.26914,
+        11.91091
+      ],
+      "corners_y_m": [
+        11.24934,
+        11.76077,
+        10.93479,
+        10.26914
+      ],
+      "rise_per_m_x": 0.03394,
+      "rise_per_m_inward": -0.03265,
+      "floor_clearance_m": [
+        0.08009,
+        1.72186
+      ]
+    },
+    "entry": {
+      "road": "way/120374950",
+      "street": "East Main Street",
+      "gap_m": 5.97259,
+      "kind": "slab",
+      "offset_m": 7.65093,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.413,
+      "toe_m": [
+        -0.08289,
+        -0.02101
+      ],
+      "slope": 0.13767,
+      "floor_y_m": 11.991,
+      "level_depth_m": 27.66074,
+      "max_walk_step_m": 0.01368,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        7.65093,
+        -0.15
+      ],
+      "landing_xz_m": [
+        7.65093,
+        0.0
+      ],
+      "landing_xyz": [
+        -86.737022,
+        11.991,
+        40.913879
+      ],
+      "ray_xyz": [
+        [
+          -86.737022,
+          11.991,
+          40.913879
+        ],
+        [
+          -82.951126,
+          11.5390501189736,
+          36.294483
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/323660149",
+        "street": "Lombardy Alley",
+        "gap_m": 4.71392
+      },
+      "left": {
+        "road": "way/823304411",
+        "street": null,
+        "gap_m": 15.20043
+      },
+      "right": {
+        "road": "way/1065959574",
+        "street": null,
+        "gap_m": 10.6582
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.181,
+      "depth_m": 0.0,
+      "floor_y_m": 16.172,
+      "full_depth_floor_y_m": 11.991,
+      "footprint": [
+        [
+          -74.113163,
+          51.259955
+        ],
+        [
+          -87.525923,
+          40.267323
+        ],
+        [
+          -105.059472,
+          61.661042
+        ],
+        [
+          -91.646711,
+          72.653674
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.96109,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Slip",
+      "group": "Slip returns",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": ""
+    },
+    "party_walls": []
+  },
+  "frame_sha256": "96966828bb10d267fe72a9d2d9f860b16bc6c847d34e6e74d514dd2d84d63766"
+}

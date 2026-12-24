@@ -1,0 +1,221 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "s18_plating",
+    "title": "Croft Turbines",
+    "parcel": "way/207696493",
+    "seed": 717240,
+    "trade": "motors",
+    "fit": {
+      "upper_rise": 4.2,
+      "flight": true
+    },
+    "credential": {
+      "source": "main_1821",
+      "fixture": "till",
+      "pass": "Turbine release"
+    },
+    "bench": "rotors"
+  },
+  "frame": {
+    "origin": [
+      219.3952,
+      9.669,
+      342.20729
+    ],
+    "yaw": -129.5769721,
+    "parcel_id": "way/207696493",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "da95d289b34a8633754d2b3b2127f152c254f9cc1b853ee32a930db098326ed5",
+    "width": 22.31531,
+    "depth": 19.73857,
+    "level_depth_m": 19.73857,
+    "total_depth_m": 19.73857,
+    "site": {
+      "id": "way/207696493",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 3,
+      "raw_edge_xz": [
+        [
+          226.422,
+          333.314
+        ],
+        [
+          211.926,
+          350.851
+        ]
+      ],
+      "frontage": {
+        "road": "way/6040922",
+        "street": "South 18th Street",
+        "use": "residential",
+        "wall_xyz": [
+          219.202,
+          7.806,
+          342.048
+        ],
+        "curb_xyz": [
+          213.128,
+          7.559,
+          337.027
+        ],
+        "gap_m": 7.881,
+        "rise_m": 0.246
+      },
+      "reversed": false,
+      "shift_m": -0.044745,
+      "setback_m": 0.25,
+      "front_segments": [
+        3
+      ],
+      "footprint": [
+        [
+          226.503901,
+          333.607311
+        ],
+        [
+          212.286499,
+          350.807269
+        ],
+        [
+          227.500384,
+          363.382993
+        ],
+        [
+          241.717786,
+          346.183036
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        7.34382,
+        9.58869
+      ],
+      "corners_y_m": [
+        8.18273,
+        7.34382,
+        7.5867,
+        9.58869
+      ],
+      "rise_per_m_x": -0.06365,
+      "rise_per_m_inward": 0.04177,
+      "floor_clearance_m": [
+        0.08031,
+        2.32518
+      ]
+    },
+    "entry": {
+      "road": "way/6040922",
+      "street": "South 18th Street",
+      "gap_m": 8.23348,
+      "kind": "stair",
+      "offset_m": -9.60409,
+      "length_m": 5.0,
+      "landing_m": 0.9,
+      "drop_m": 1.91,
+      "toe_m": [
+        -0.08229,
+        -0.02167
+      ],
+      "slope": 0.46585,
+      "floor_y_m": 9.669,
+      "level_depth_m": 19.73857,
+      "max_walk_step_m": 0.04617,
+      "span_m": 1.84,
+      "standard_slope": false,
+      "door_xz_m": [
+        -9.60409,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -9.60409,
+        0.45
+      ],
+      "landing_xyz": [
+        225.167256,
+        9.669,
+        334.51805
+      ],
+      "ray_xyz": [
+        [
+          225.514103,
+          9.669,
+          334.804752
+        ],
+        [
+          219.167988,
+          7.799552363014044,
+          329.559084
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/749357732",
+        "street": null,
+        "gap_m": 4.71333
+      },
+      "left": {
+        "road": "way/749357732",
+        "street": null,
+        "gap_m": 11.77337
+      },
+      "right": {
+        "road": "way/1582520811",
+        "street": null,
+        "gap_m": 0.84189
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0,
+      "floor_y_m": 13.869,
+      "full_depth_floor_y_m": 9.669,
+      "footprint": [
+        [
+          226.503901,
+          333.607311
+        ],
+        [
+          212.286499,
+          350.807269
+        ],
+        [
+          227.500384,
+          363.382993
+        ],
+        [
+          241.717786,
+          346.183036
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98031,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "extended approach",
+      "undercroft review",
+      "stair design"
+    ],
+    "proposal": {
+      "district": "Service",
+      "group": "Tracks and East Cary",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "conditional",
+      "need": "key_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": ""
+    },
+    "party_walls": []
+  },
+  "frame_sha256": "80d34b420d9c26aea221312f270a49b4871ea6245f98af7d92afad545fc25763"
+}

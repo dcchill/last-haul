@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":26,"id":"franklin_mill","nav_ms":201,"polygons":60583,"regions":99,"rooms":125,"spawn":"(439.1448, 13.74205, 303.8397)","storage":68}
+PUAS storage franklin_mill/depot stacks=0 first and third person
+CITY door records open=true route_m=1.9
+PUAS storage franklin_mill/drawers stacks=1 first and third person
+CITY door records open=false route_m=0.7
+PUAS storage franklin_mill/tools stacks=0 first and third person
+CITY program franklin_mill rooms=["showroom", "archive", "studio"] crossings=["entry", "records", "works"]
+CITY WALK PASS {"checks":256,"door_transitions":2,"id":"franklin_mill","metres":76.44,"nav_polygons":60583,"nav_sync_ms":201,"source_units":{"mat_hardware":6},"stacks":1,"storage_views":6}

@@ -1,0 +1,243 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "loft_conversion",
+  "brief": {
+    "id": "cary_roll",
+    "title": "Rollins Cutting Room",
+    "parcel": "way/225274634",
+    "seed": 717413,
+    "trade": "patterns",
+    "rise": 3.817,
+    "lease": 15.432,
+    "pitch": 3.982
+  },
+  "frame": {
+    "origin": [
+      -313.305579,
+      18.459,
+      1.344092
+    ],
+    "yaw": 141.4654267,
+    "parcel_id": "way/225274634",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "7f6b0b769056080e4a1af2d50293f579d7e04789a0d08c70691cdd43c678ae4b",
+    "width": 38.80815,
+    "depth": 28.52862,
+    "level_depth_m": 28.52862,
+    "total_depth_m": 28.52862,
+    "site": {
+      "id": "way/225274634",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 2,
+      "raw_edge_xz": [
+        [
+          -297.724,
+          13.434
+        ],
+        [
+          -328.464,
+          -11.048
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374946",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -313.129,
+          17.504,
+          1.165
+        ],
+        "curb_xyz": [
+          -311.797,
+          17.427,
+          -0.497
+        ],
+        "gap_m": 2.13,
+        "rise_m": 0.077
+      },
+      "reversed": false,
+      "shift_m": 0.071375,
+      "setback_m": 0.25,
+      "front_segments": [
+        2
+      ],
+      "footprint": [
+        [
+          -298.127083,
+          13.432574
+        ],
+        [
+          -328.484075,
+          -10.74439
+        ],
+        [
+          -346.257027,
+          11.57162
+        ],
+        [
+          -315.900036,
+          35.748584
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        15.29528,
+        18.37872
+      ],
+      "corners_y_m": [
+        16.46948,
+        18.37872,
+        15.30777,
+        17.06647
+      ],
+      "rise_per_m_x": 0.00194,
+      "rise_per_m_inward": -0.04336,
+      "floor_clearance_m": [
+        0.08028,
+        3.16372
+      ]
+    },
+    "entry": {
+      "road": "way/120374946",
+      "street": "East Cary Street",
+      "gap_m": 2.66744,
+      "kind": "slab",
+      "offset_m": 17.41649,
+      "length_m": 2.0,
+      "landing_m": 0.0,
+      "drop_m": 0.127,
+      "toe_m": [
+        -0.09107,
+        -0.02105
+      ],
+      "slope": 0.0635,
+      "floor_y_m": 18.459,
+      "level_depth_m": 28.52862,
+      "max_walk_step_m": 0.00626,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        17.41649,
+        -0.15
+      ],
+      "landing_xz_m": [
+        17.41649,
+        0.0
+      ],
+      "landing_xyz": [
+        -326.929321,
+        18.459,
+        -9.506151
+      ],
+      "ray_xyz": [
+        [
+          -326.929321,
+          18.459,
+          -9.506151
+        ],
+        [
+          -325.267542,
+          18.294420750317848,
+          -11.592709
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/225274639",
+      "left": {
+        "road": "way/426853679",
+        "street": "Shockoe Slip",
+        "gap_m": 7.04953
+      },
+      "right": "blocked by way/225102328"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 22.659,
+      "full_depth_floor_y_m": 18.459,
+      "footprint": [
+        [
+          -298.127083,
+          13.432574
+        ],
+        [
+          -328.484075,
+          -10.74439
+        ],
+        [
+          -346.257027,
+          11.57162
+        ],
+        [
+          -315.900036,
+          35.748584
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98028,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Slip returns",
+      "family": "loft_conversion",
+      "proposed_storeys": 4,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225274633"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225274633",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "east",
+        "local_xz": [
+          [
+            19.577517,
+            0.25
+          ],
+          [
+            19.758034,
+            -28.678053
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -28.52862,
+            0
+          ],
+          "overlap_m": 28.52862,
+          "end_gaps_m": [
+            0.353027,
+            0.175002
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -28.52862,
+            0
+          ],
+          "overlap_m": 28.52862,
+          "end_gaps_m": [
+            0.353027,
+            0.175002
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "3015b864799e801a2c416fb5c887a84e2909503725ac2278c8dc19d4495d5fa4"
+}

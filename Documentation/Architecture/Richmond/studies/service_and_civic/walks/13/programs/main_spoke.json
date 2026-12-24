@@ -1,0 +1,280 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "main_spoke",
+    "title": "Wye & Spoke",
+    "parcel": "way/207696515",
+    "seed": 716029,
+    "trade": "dynamo",
+    "fit": {
+      "upper_rise": 4.311
+    },
+    "bench": "transit"
+  },
+  "frame": {
+    "origin": [
+      194.566332,
+      7.528,
+      267.426041
+    ],
+    "yaw": 140.6539257,
+    "parcel_id": "way/207696515",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "fad99f39434deb2d2841ee6839f7b7deba44a112e0193b718263cd544cc41498",
+    "width": 9.22837,
+    "depth": 23.49566,
+    "level_depth_m": 23.49566,
+    "total_depth_m": 23.49566,
+    "site": {
+      "id": "way/207696515",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          198.504,
+          270.331
+        ],
+        [
+          191.022,
+          264.197
+        ]
+      ],
+      "frontage": {
+        "road": "way/47969575",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          194.763,
+          7.262,
+          267.264
+        ],
+        "curb_xyz": [
+          195.631,
+          7.182,
+          266.214
+        ],
+        "gap_m": 1.362,
+        "rise_m": 0.08
+      },
+      "reversed": false,
+      "shift_m": 0.049355,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          198.134623,
+          270.351448
+        ],
+        [
+          190.998041,
+          264.500634
+        ],
+        [
+          176.101724,
+          282.670548
+        ],
+        [
+          183.238305,
+          288.521361
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        6.93099,
+        7.44749
+      ],
+      "corners_y_m": [
+        7.36352,
+        7.19943,
+        6.93099,
+        7.44749
+      ],
+      "rise_per_m_x": -0.03687,
+      "rise_per_m_inward": -0.00393,
+      "floor_clearance_m": [
+        0.08051,
+        0.59701
+      ]
+    },
+    "entry": {
+      "road": "way/47969575",
+      "street": "East Main Street",
+      "gap_m": 1.6429,
+      "kind": "slab",
+      "offset_m": -3.59418,
+      "length_m": 1.0,
+      "landing_m": 0.0,
+      "drop_m": 0.217,
+      "toe_m": [
+        -0.05932,
+        -0.02109
+      ],
+      "slope": 0.217,
+      "floor_y_m": 7.528,
+      "level_depth_m": 23.49566,
+      "max_walk_step_m": 0.02093,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -3.59418,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -3.59418,
+        0.0
+      ],
+      "landing_xyz": [
+        197.345821,
+        7.528,
+        269.704762
+      ],
+      "ray_xyz": [
+        [
+          197.345821,
+          7.528,
+          269.704762
+        ],
+        [
+          198.387425,
+          7.2545308684139025,
+          268.434257
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/1560094357",
+        "street": null,
+        "gap_m": 29.46615
+      },
+      "left": "blocked by way/207696502",
+      "right": "blocked by way/207696489"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.311,
+      "depth_m": 0.0,
+      "floor_y_m": 11.839,
+      "full_depth_floor_y_m": 7.528,
+      "footprint": [
+        [
+          198.134623,
+          270.351448
+        ],
+        [
+          190.998041,
+          264.500634
+        ],
+        [
+          176.101724,
+          282.670548
+        ],
+        [
+          183.238305,
+          288.521361
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 4.09151,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Market",
+      "group": "Market arcades",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "full",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "way/207696498 way/207703625",
+      "shared_edge": "way/207696499 way/207696502"
+    },
+    "party_walls": [
+      {
+        "owner": "way/207696499",
+        "owner_edge": 4,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            4.788162,
+            0.249999
+          ],
+          [
+            4.886462,
+            -23.64576
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.49566,
+            0
+          ],
+          "overlap_m": 23.49566,
+          "end_gaps_m": [
+            0.27166,
+            0.175005
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.49566,
+            0
+          ],
+          "overlap_m": 23.49566,
+          "end_gaps_m": [
+            0.27166,
+            0.175005
+          ]
+        }
+      },
+      {
+        "owner": "way/207696502",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -4.788572,
+            -23.64576
+          ],
+          [
+            -4.886872,
+            0.249999
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.49566,
+            0
+          ],
+          "overlap_m": 23.49566,
+          "end_gaps_m": [
+            0.175004,
+            0.271659
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.49566,
+            0
+          ],
+          "overlap_m": 23.49566,
+          "end_gaps_m": [
+            0.175004,
+            0.271659
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "025f8ae4990fa16d79042a53ac17cd964d16ffbe321c2810d77893b848270b86"
+}

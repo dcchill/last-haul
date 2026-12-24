@@ -1,0 +1,2767 @@
+{
+  "origin": [
+    -268.985814,
+    25.054,
+    -114.274251
+  ],
+  "yaw": 143.3426044,
+  "parcel_id": "way/224759548",
+  "survey_sha256": "d2e4353b009d5625aed382810314894ea5aed17114a854d1aca8db94637e36d2",
+  "width": 4.92228,
+  "depth": 51.83792,
+  "radius": 0,
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "site": {
+    "id": "way/224759548",
+    "fixture": false,
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "edge": 5,
+    "raw_edge_xz": [
+      [
+        -264.275,
+        -111.08
+      ],
+      [
+        -270.937,
+        -116.038
+      ]
+    ],
+    "frontage": {
+      "road": "way/120374949",
+      "street": "East Main Street",
+      "use": "primary",
+      "wall_xyz": [
+        -267.762,
+        24.745,
+        -113.675
+      ],
+      "curb_xyz": [
+        -266.21,
+        24.654,
+        -115.524
+      ],
+      "gap_m": 2.414,
+      "rise_m": 0.092
+    },
+    "reversed": false,
+    "shift_m": 1.53394,
+    "setback_m": 0.25,
+    "front_segments": [
+      5
+    ],
+    "footprint": [
+      [
+        -267.011439,
+        -112.80488
+      ],
+      [
+        -270.960189,
+        -115.743622
+      ],
+      [
+        -301.90892,
+        -74.158216
+      ],
+      [
+        -297.960169,
+        -71.219473
+      ]
+    ]
+  },
+  "id": "main_watt",
+  "seed": 717759,
+  "title": "Watt Meter Clinic",
+  "access": "conditional",
+  "archetype": "workshop/1",
+  "usage": "industrial",
+  "history": "A narrow shop calibrated panel meters on a row of salvaged benches.",
+  "construction": "Masonry shear walls, capped timber posts and an iron transfer beam over each shutter.",
+  "roof": "Raised office parapet, seamed rear repair roof with two banks of ventilators.",
+  "party": {
+    "east": "way/224759553",
+    "west": "way/224759549"
+  },
+  "rooms": [
+    {
+      "id": "intake",
+      "floor": "street",
+      "use": "workshop",
+      "rect": [
+        -2.16114,
+        -8.88,
+        2.16114,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "hall",
+      "floor": "street",
+      "use": "stair_hall",
+      "rect": [
+        -2.16114,
+        -19.023,
+        -0.85714,
+        -9.040000000000001
+      ],
+      "reachable": false
+    },
+    {
+      "id": "work",
+      "floor": "street",
+      "use": "repair",
+      "rect": [
+        -0.69714,
+        -19.023,
+        2.16114,
+        -9.040000000000001
+      ],
+      "reachable": true
+    },
+    {
+      "id": "parts",
+      "floor": "street",
+      "use": "stockroom",
+      "rect": [
+        -2.16114,
+        -34.5001,
+        2.16114,
+        -19.183
+      ],
+      "reachable": true
+    },
+    {
+      "id": "shipping",
+      "floor": "street",
+      "use": "packing_room",
+      "rect": [
+        -2.16114,
+        -51.53792,
+        2.16114,
+        -34.6601
+      ],
+      "reachable": true
+    },
+    {
+      "id": "contracts",
+      "floor": "loft",
+      "use": "office",
+      "rect": [
+        -2.16114,
+        -8.88,
+        2.16114,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "gallery",
+      "floor": "loft",
+      "use": "landing",
+      "rect": [
+        -2.16114,
+        -19.023,
+        -0.85714,
+        -16.754
+      ],
+      "reachable": false
+    },
+    {
+      "id": "testing",
+      "floor": "loft",
+      "use": "test_bench",
+      "rect": [
+        -0.69714,
+        -19.023,
+        2.16114,
+        -9.040000000000001
+      ],
+      "reachable": false
+    },
+    {
+      "id": "records",
+      "floor": "attic",
+      "use": "archive",
+      "rect": [
+        -2.16114,
+        -19.023,
+        2.16114,
+        -0.3
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -2.46114,
+        -51.83792,
+        2.46114,
+        0
+      ],
+      "height": 4.153
+    },
+    {
+      "id": "loft",
+      "rect": [
+        -2.46114,
+        -19.323,
+        2.46114,
+        0
+      ],
+      "height": 3.486
+    },
+    {
+      "id": "attic",
+      "rect": [
+        -2.46114,
+        -19.323,
+        2.46114,
+        0
+      ],
+      "height": 3.537
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.153,
+      "clear": 3.853
+    },
+    {
+      "id": "loft",
+      "y": 4.153,
+      "height": 3.486,
+      "clear": 3.186
+    },
+    {
+      "id": "attic",
+      "y": 7.639,
+      "height": 3.537,
+      "clear": 3.237
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 4.92228,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -51.83792,
+      "span": 4.92228,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 2.46114,
+      "z": -25.91896,
+      "span": 51.237919999999995,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -2.46114,
+      "z": -25.91896,
+      "span": 51.237919999999995,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_screen",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -8.88,
+      "span": 4.32228,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_string",
+      "floor": "street",
+      "face": "east",
+      "x": -0.69714,
+      "z": -14.031500000000001,
+      "span": 9.982999999999999,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_reserve",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -19.023,
+      "span": 4.32228,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_freight",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -34.5001,
+      "span": 4.32228,
+      "thickness": 0.16
+    },
+    {
+      "id": "loft_front",
+      "floor": "loft",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 4.92228,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_rear",
+      "floor": "loft",
+      "face": "rear",
+      "x": 0,
+      "z": -19.323,
+      "span": 4.92228,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_east",
+      "floor": "loft",
+      "face": "east",
+      "x": 2.46114,
+      "z": -9.6615,
+      "span": 18.723,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_west",
+      "floor": "loft",
+      "face": "west",
+      "x": -2.46114,
+      "z": -9.6615,
+      "span": 18.723,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_accounts",
+      "floor": "loft",
+      "face": "front",
+      "x": 0,
+      "z": -8.88,
+      "span": 4.32228,
+      "thickness": 0.16
+    },
+    {
+      "id": "loft_string",
+      "floor": "loft",
+      "face": "east",
+      "x": -0.69714,
+      "z": -14.031500000000001,
+      "span": 9.982999999999999,
+      "thickness": 0.16
+    },
+    {
+      "id": "attic_front",
+      "floor": "attic",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 4.92228,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_rear",
+      "floor": "attic",
+      "face": "rear",
+      "x": 0,
+      "z": -19.323,
+      "span": 4.92228,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_east",
+      "floor": "attic",
+      "face": "east",
+      "x": 2.46114,
+      "z": -9.6615,
+      "span": 18.723,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_west",
+      "floor": "attic",
+      "face": "west",
+      "x": -2.46114,
+      "z": -9.6615,
+      "span": 18.723,
+      "thickness": 0.3
+    }
+  ],
+  "openings": [
+    {
+      "id": "hall_door",
+      "floor": "street",
+      "run": "street_screen",
+      "wall": "front",
+      "a": "intake",
+      "b": "hall",
+      "at": [
+        -1.50914,
+        0,
+        -8.96
+      ],
+      "u": -1.50914,
+      "width": 1.151,
+      "height": 2.303,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "rewind",
+      "floor": "street",
+      "run": "street_screen",
+      "wall": "front",
+      "a": "intake",
+      "b": "work",
+      "at": [
+        0.732,
+        0,
+        -8.96
+      ],
+      "u": 0.732,
+      "width": 1.596,
+      "height": 2.434,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "trays",
+      "floor": "street",
+      "run": "street_reserve",
+      "wall": "front",
+      "a": "work",
+      "b": "parts",
+      "at": [
+        0.732,
+        0,
+        -19.103
+      ],
+      "u": 0.732,
+      "width": 1.468,
+      "height": 2.52,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "freight_gate",
+      "floor": "street",
+      "run": "street_freight",
+      "wall": "front",
+      "a": "parts",
+      "b": "shipping",
+      "at": [
+        -0.86,
+        0,
+        -34.5801
+      ],
+      "u": -0.86,
+      "width": 1.527,
+      "height": 2.375,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "shipping_rear_sash_0",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "shipping",
+      "at": [
+        -1.08057,
+        2.244,
+        -51.68792
+      ],
+      "u": 1.08057,
+      "width": 1.561,
+      "height": 1.087,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "shipping_rear_sash_1",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "shipping",
+      "at": [
+        1.08057,
+        2.244,
+        -51.68792
+      ],
+      "u": -1.08057,
+      "width": 1.561,
+      "height": 1.087,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "gallery_gate",
+      "floor": "loft",
+      "run": "loft_string",
+      "wall": "east",
+      "a": "testing",
+      "b": "gallery",
+      "at": [
+        -0.77714,
+        4.153,
+        -17.897
+      ],
+      "u": 3.8655,
+      "width": 1.338,
+      "height": 2.42,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "contracts_gate",
+      "floor": "loft",
+      "run": "loft_accounts",
+      "wall": "front",
+      "a": "contracts",
+      "b": "testing",
+      "at": [
+        0.732,
+        4.153,
+        -8.96
+      ],
+      "u": 0.732,
+      "width": 1.272,
+      "height": 2.346,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "contracts_front_arch_0",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "contracts",
+      "at": [
+        -1.08057,
+        5.09,
+        -0.15
+      ],
+      "u": -1.08057,
+      "width": 1.561,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "contracts_front_sash_1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "contracts",
+      "at": [
+        1.08057,
+        5.09,
+        -0.15
+      ],
+      "u": 1.08057,
+      "width": 1.561,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "testing_rear_arch_0",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "testing",
+      "at": [
+        0.732,
+        5.09,
+        -19.173
+      ],
+      "u": -0.732,
+      "width": 1.561,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "gallery_rear_arch_0",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "gallery",
+      "at": [
+        -1.50914,
+        5.09,
+        -19.173
+      ],
+      "u": 1.50914,
+      "width": 0.8330000000000001,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "records_front_arch_0",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "records",
+      "at": [
+        -1.08057,
+        8.576,
+        -0.15
+      ],
+      "u": -1.08057,
+      "width": 1.561,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "records_front_sash_1",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "records",
+      "at": [
+        1.08057,
+        8.576,
+        -0.15
+      ],
+      "u": 1.08057,
+      "width": 1.561,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "records_rear_arch_0",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "records",
+      "at": [
+        -1.08057,
+        8.576,
+        -19.173
+      ],
+      "u": 1.08057,
+      "width": 1.561,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "records_rear_sash_1",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "records",
+      "at": [
+        1.08057,
+        8.576,
+        -19.173
+      ],
+      "u": -1.08057,
+      "width": 1.561,
+      "height": 1.905,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "shop",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "intake",
+      "at": [
+        1.44114,
+        0,
+        -0.15
+      ],
+      "u": 1.44114,
+      "width": 1.274,
+      "height": 2.39,
+      "kind": "door",
+      "state": "conditional",
+      "reader": [
+        0.50814,
+        1.391,
+        0.127
+      ],
+      "condition": "main_watt_service"
+    },
+    {
+      "id": "shutter_0",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "intake",
+      "at": [
+        -0.922,
+        0,
+        -0.15
+      ],
+      "u": -0.922,
+      "width": 2.20228,
+      "height": 3.33,
+      "kind": "door",
+      "state": "sealed"
+    }
+  ],
+  "fixtures": [
+    {
+      "room": "intake",
+      "id": "dispatch",
+      "kind": "desk",
+      "asset": "joinery/service_desk",
+      "at": [
+        1.5791400000000002,
+        0,
+        -4.590000000000001
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        2.45,
+        1.035,
+        0.92
+      ],
+      "center": [
+        0,
+        0.5175,
+        0
+      ],
+      "terminal": [
+        -0.218,
+        1.366,
+        0.012
+      ],
+      "operator": [
+        0.30114,
+        -4.808
+      ]
+    },
+    {
+      "room": "intake",
+      "id": "dial",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        2.14414,
+        1.831,
+        -5.737000000000001
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "intake",
+      "id": "bench",
+      "kind": "bench",
+      "asset": "valley_props/bench",
+      "at": [
+        -1.74414,
+        0,
+        -4.590000000000001
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.8,
+        0.87,
+        0.568
+      ],
+      "center": [
+        0,
+        0.435,
+        -0.018
+      ]
+    },
+    {
+      "room": "intake",
+      "id": "picture",
+      "kind": "landscape",
+      "asset": "homestead/landscape",
+      "at": [
+        -2.1431400000000003,
+        1.644,
+        -4.590000000000001
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "intake",
+      "id": "intake_lamp_4",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -1.73
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": true
+    },
+    {
+      "room": "intake",
+      "id": "intake_lamp_5",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -4.59
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "intake",
+      "id": "intake_lamp_6",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -7.449999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "work",
+      "id": "winding",
+      "kind": "industrial_workbench",
+      "asset": "joinery/winding_bench",
+      "at": [
+        1.4461400000000002,
+        0,
+        -13.238000000000001
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        2.78,
+        0.91,
+        1.08
+      ],
+      "center": [
+        0,
+        0.455,
+        0
+      ]
+    },
+    {
+      "room": "work",
+      "id": "cabinet",
+      "kind": "tool_chest",
+      "asset": "valley_props/tool_chest",
+      "at": [
+        1.74014,
+        0,
+        -10.788
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        1.133,
+        1.238,
+        0.587
+      ],
+      "center": [
+        0,
+        0.619,
+        0.0245
+      ]
+    },
+    {
+      "room": "work",
+      "id": "safety",
+      "kind": "lockout_station",
+      "asset": "valley_props/lockout_station",
+      "at": [
+        2.15714,
+        1.681,
+        -10.802000000000001
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "work",
+      "id": "electrics",
+      "kind": "electrical_box",
+      "asset": "valley_props/electrical_box",
+      "at": [
+        1.99614,
+        1.247,
+        -15.257000000000001
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "work",
+      "id": "spool",
+      "kind": "cable_spool_unwound",
+      "asset": "valley_props/cable_spool_unwound",
+      "at": [
+        1.64514,
+        0,
+        -15.228000000000002
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.568,
+        0.442,
+        0.568
+      ],
+      "center": [
+        0,
+        0.221,
+        0
+      ]
+    },
+    {
+      "room": "work",
+      "id": "vise",
+      "kind": "industrial_workbench",
+      "asset": "valley_props/industrial_workbench",
+      "at": [
+        1.69914,
+        0,
+        -17.469
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        1.81,
+        1.9,
+        0.78
+      ],
+      "center": [
+        0,
+        0.95,
+        0
+      ]
+    },
+    {
+      "room": "work",
+      "id": "peg",
+      "kind": "pegboard",
+      "asset": "homestead/pegboard",
+      "at": [
+        -0.68814,
+        2.178,
+        -14.400000000000002
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "work",
+      "id": "stores",
+      "kind": "steel_locker_damaged",
+      "asset": "valley_props/steel_locker_damaged",
+      "at": [
+        -0.31414,
+        0,
+        -17.483999999999998
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.9,
+        1.95,
+        0.582
+      ],
+      "center": [
+        0,
+        0.975,
+        0.041
+      ]
+    },
+    {
+      "room": "work",
+      "id": "work_lamp_15",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.7320000000000001,
+        3.536,
+        -10.703833333333334
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": true
+    },
+    {
+      "room": "work",
+      "id": "work_lamp_16",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.7320000000000001,
+        3.536,
+        -14.031500000000001
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "work",
+      "id": "work_lamp_17",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.7320000000000001,
+        3.536,
+        -17.359166666666667
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "parts",
+      "id": "spares",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -20.941
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_rack_0",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -23.078
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_rack_1",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -25.168
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_rack_2",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -27.258
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_rack_3",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -29.348
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_rack_4",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -31.438
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "drum",
+      "kind": "barrel",
+      "asset": "valley_props/barrel",
+      "at": [
+        1.67314,
+        0,
+        -20.318
+      ],
+      "yaw": -6,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.594,
+        0.917,
+        0.594
+      ],
+      "center": [
+        0,
+        0.4585,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "fan",
+      "kind": "stepladder",
+      "asset": "valley_props/stepladder",
+      "at": [
+        1.58914,
+        0,
+        -21.605
+      ],
+      "yaw": 7,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.585,
+        1.55,
+        0.923
+      ],
+      "center": [
+        0,
+        0.775,
+        -0.026
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_skid_0",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -23.404
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_skid_1",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -24.944
+      ],
+      "yaw": 91,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_skid_2",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -26.484
+      ],
+      "yaw": 92,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_skid_3",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -28.024
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_skid_4",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -29.564
+      ],
+      "yaw": 91,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_skid_5",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -31.104
+      ],
+      "yaw": 92,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_skid_6",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -32.644
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "parts",
+      "id": "parts_lamp_33",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -21.0976375
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": true
+    },
+    {
+      "room": "parts",
+      "id": "parts_lamp_34",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -24.9269125
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "parts",
+      "id": "parts_lamp_35",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -28.756187500000003
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "parts",
+      "id": "parts_lamp_36",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -32.585462500000006
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "shipping",
+      "id": "crates",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -36.4181
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_rack_0",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -38.5551
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_rack_1",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -40.6451
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_rack_2",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -42.7351
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_rack_3",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -44.825100000000006
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_rack_4",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -46.9151
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_rack_5",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.72014,
+        0,
+        -49.0051
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/tool_box",
+          -0.437,
+          1.9441,
+          0.008,
+          3
+        ],
+        [
+          "merchants/supply_carton",
+          0.546,
+          1.9435,
+          0.003,
+          -8
+        ],
+        [
+          "merchants/supply_carton",
+          0.172,
+          1.9435,
+          -0.038,
+          3
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "manifest",
+      "kind": "shopbench",
+      "asset": "valley_props/shopbench",
+      "at": [
+        1.6641400000000002,
+        0,
+        -36.6871
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "merchants/supply_carton",
+          -0.951,
+          0.9,
+          -0.154,
+          0
+        ],
+        [
+          "merchants/supply_carton",
+          -0.557,
+          0.9,
+          -0.154,
+          2
+        ],
+        [
+          "merchants/supply_carton",
+          -0.163,
+          0.9,
+          -0.154,
+          4
+        ],
+        [
+          "homestead/loose_pages",
+          0.231,
+          0.9,
+          0.11,
+          -7
+        ],
+        [
+          "valley_props/torn_shipping_envelope",
+          0.739,
+          0.902,
+          0.022,
+          13
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.45,
+        0.9,
+        0.82
+      ],
+      "center": [
+        0,
+        0.45,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_0",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -38.8811
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_1",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -40.4211
+      ],
+      "yaw": 91,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_2",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -41.9611
+      ],
+      "yaw": 92,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_3",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -43.5011
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_4",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -45.0411
+      ],
+      "yaw": 91,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_5",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -46.581100000000006
+      ],
+      "yaw": 92,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_6",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -48.121100000000006
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_skid_7",
+      "kind": "crate",
+      "asset": "valley_props/crate",
+      "at": [
+        1.3781400000000001,
+        0,
+        -49.661100000000005
+      ],
+      "yaw": 91,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.213,
+        1.195,
+        1.042
+      ],
+      "center": [
+        0,
+        0.5975,
+        0
+      ]
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_lamp_53",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -36.347882
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": true
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_lamp_54",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -39.723445999999996
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_lamp_55",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -43.09901
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_lamp_56",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -46.474574
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    },
+    {
+      "room": "shipping",
+      "id": "shipping_lamp_57",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.536,
+        -49.850138
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.853,
+      "shadow": false
+    }
+  ],
+  "searches": [
+    {
+      "id": "cabinet",
+      "fixture": "cabinet",
+      "kind": "tool_chest",
+      "room": "work",
+      "role": "issue",
+      "yaw": -90,
+      "at": [
+        1.42214,
+        0.85057,
+        -10.788
+      ],
+      "size": [
+        0.63,
+        0.128,
+        0.1
+      ],
+      "stand": [
+        0.50214,
+        -10.788
+      ]
+    },
+    {
+      "id": "winding",
+      "fixture": "winding",
+      "kind": "industrial_workbench",
+      "room": "work",
+      "role": "service",
+      "yaw": -90,
+      "at": [
+        0.88814,
+        0.716,
+        -14.043
+      ],
+      "size": [
+        0.553,
+        0.134,
+        0.1
+      ],
+      "stand": [
+        -0.03186,
+        -14.043
+      ]
+    },
+    {
+      "id": "spares",
+      "fixture": "spares",
+      "kind": "shelf_metal",
+      "room": "parts",
+      "role": "stock",
+      "yaw": 90,
+      "at": [
+        -1.40614,
+        0.97,
+        -21.397
+      ],
+      "size": [
+        0.473,
+        0.339,
+        0.1
+      ],
+      "stand": [
+        -0.48614,
+        -21.397
+      ]
+    }
+  ],
+  "objectives": [],
+  "overrides": {},
+  "condition": "main_watt_service",
+  "loot_table": "tool_cabinet",
+  "aprons": [
+    {
+      "portal": "shop",
+      "span": 1.84,
+      "length": 2.0,
+      "drop": 0.192,
+      "landing": 0
+    }
+  ],
+  "stairs": [
+    {
+      "id": "private",
+      "state": "sealed",
+      "floors": [
+        "street",
+        "loft"
+      ],
+      "rect": [
+        -2.16114,
+        -16.754,
+        -0.85714,
+        -10.423
+      ]
+    },
+    {
+      "id": "lease",
+      "state": "sealed",
+      "floors": [
+        "loft",
+        "attic"
+      ],
+      "rect": [
+        -2.16114,
+        -18.912,
+        -0.68414,
+        -12.729
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      1.44114,
+      2.743,
+      0.445
+    ]
+  ],
+  "plant": {
+    "grade": {
+      "terrain_m": [
+        21.40808,
+        24.97365
+      ],
+      "corners_y_m": [
+        24.64633,
+        24.97365,
+        21.73678,
+        21.40808
+      ],
+      "rise_per_m_x": 0.06664,
+      "rise_per_m_inward": -0.06246,
+      "floor_clearance_m": [
+        0.08035,
+        3.64592
+      ]
+    },
+    "trade": "starters",
+    "ink": "cast",
+    "sign": "METERS",
+    "order": 19,
+    "call": [
+      "VAN 6",
+      "LIGHTS",
+      "DIAL",
+      "ZERO"
+    ],
+    "returns": {
+      "rear": {
+        "road": "way/323660157",
+        "street": null,
+        "gap_m": 1.44283
+      },
+      "left": "blocked by way/224759549",
+      "right": "blocked by way/224759546"
+    },
+    "posts": [],
+    "beams": [
+      [
+        -2.16114,
+        2.16114,
+        -3.1599999999999997
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -6.02
+      ],
+      [
+        -0.69714,
+        2.16114,
+        -12.367666666666667
+      ],
+      [
+        -0.69714,
+        2.16114,
+        -15.695333333333334
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -23.012275000000002
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -26.84155
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -30.670825
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -38.035664
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -41.411228
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -44.786792
+      ],
+      [
+        -2.16114,
+        2.16114,
+        -48.162356
+      ]
+    ],
+    "bench": "meters",
+    "gate": "panel",
+    "tool": "switchgear",
+    "hand": 1,
+    "axis": 1.44114,
+    "type": "bench loft",
+    "loft": 19.323,
+    "split": -8.88,
+    "finish": -19.023
+  },
+  "spawn": [
+    1.44114,
+    -0.192,
+    2.29
+  ],
+  "credential": {
+    "source": "main_davis",
+    "fixture": "manager",
+    "pass": "Calibration receipt"
+  },
+  "notices": [
+    {
+      "id": "service",
+      "room": "intake",
+      "at": [
+        2.15714,
+        1.966,
+        -4.590000000000001
+      ],
+      "yaw": -90,
+      "cards": [
+        [
+          "VAN 6",
+          "ONSITE",
+          "12 NOON"
+        ],
+        [
+          "DIAL",
+          "SHIP",
+          "FRIDAY"
+        ],
+        [
+          "LIGHTS",
+          "ORDER",
+          "19"
+        ],
+        [
+          "ZERO",
+          "TOOLS",
+          "LOG"
+        ]
+      ],
+      "label": "WATT METER CLINIC"
+    },
+    {
+      "id": "ticket",
+      "room": "work",
+      "at": [
+        2.15714,
+        1.975,
+        -13.394000000000002
+      ],
+      "yaw": -90,
+      "cards": [
+        [
+          "METERS",
+          "NEW WIRE",
+          "TEST"
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "id": "parts_tag",
+      "room": "parts",
+      "at": [
+        -2.15714,
+        1.562,
+        -19.65
+      ],
+      "yaw": 90,
+      "cards": [
+        [
+          "WIRE",
+          "NO 14",
+          "LOW"
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "id": "freight_call",
+      "room": "shipping",
+      "at": [
+        2.15714,
+        1.675,
+        -36.7671
+      ],
+      "yaw": -90,
+      "cards": [
+        [
+          "CASES",
+          "DELIVER",
+          "STORE"
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "id": "shipping_tag",
+      "room": "shipping",
+      "at": [
+        -2.15714,
+        1.562,
+        -35.1271
+      ],
+      "yaw": 90,
+      "cards": [
+        [
+          "WIRE",
+          "NO 14",
+          "LOW"
+        ]
+      ],
+      "label": ""
+    }
+  ],
+  "views": {
+    "street": [
+      3.1761399999999997,
+      1.4080000000000001,
+      9.2,
+      0.037,
+      4.895088,
+      -0.244,
+      67
+    ],
+    "approach": [
+      0.76814,
+      1.5420000000000003,
+      3.601,
+      1.44114,
+      1.72,
+      -0.051,
+      69
+    ],
+    "front": [
+      -0.194,
+      1.4080000000000001,
+      8.122,
+      0,
+      5.230368,
+      -0.14,
+      62
+    ],
+    "west": [
+      -7.03214,
+      12.866,
+      -41.9887152,
+      -2.22114,
+      6.213856000000001,
+      -25.037715359999996,
+      71
+    ],
+    "east": [
+      7.1741399999999995,
+      13.14,
+      -5.08011616,
+      2.1201399999999997,
+      5.47624,
+      -21.305385119999997,
+      71
+    ],
+    "rear": [
+      2.18303118,
+      12.540000000000001,
+      -59.53792,
+      0.123,
+      3.02,
+      -51.219919999999995,
+      65
+    ],
+    "roof": [
+      4.04365302,
+      51.350388,
+      -4.71725072,
+      0.124,
+      9.176,
+      -25.91896,
+      71
+    ],
+    "shutter": [
+      -0.51,
+      1.544,
+      1.743,
+      -0.922,
+      1.321,
+      0.006,
+      58
+    ],
+    "reader": [
+      0.23814000000000002,
+      1.095,
+      1.142,
+      0.50814,
+      1.391,
+      0.127,
+      61
+    ],
+    "intake": [
+      0.0,
+      1.617,
+      -1.271,
+      1.5791400000000002,
+      1.14,
+      -4.590000000000001,
+      73
+    ],
+    "work": [
+      0.732,
+      1.617,
+      -10.011000000000001,
+      1.4461400000000002,
+      1.14,
+      -13.238000000000001,
+      73
+    ],
+    "parts": [
+      0.0,
+      1.617,
+      -20.154,
+      -1.72014,
+      1.14,
+      -20.941,
+      73
+    ],
+    "shipping": [
+      0.0,
+      1.617,
+      -35.631099999999996,
+      1.6641400000000002,
+      1.14,
+      -36.6871,
+      73
+    ],
+    "switchgear": [
+      -0.21486,
+      1.517,
+      -13.597,
+      1.4461400000000002,
+      1.178,
+      -13.238000000000001,
+      56
+    ],
+    "dispatch": [
+      -0.08186,
+      1.517,
+      -4.949,
+      1.5791400000000002,
+      1.258,
+      -4.590000000000001,
+      56
+    ],
+    "order": [
+      0.32514,
+      1.321,
+      -14.259,
+      1.20014,
+      0.942,
+      -14.397,
+      47
+    ]
+  },
+  "survey_frame": "96d93e761c6440f9541a9f0dec773fb64845102d5454f138c6f82f5e86f680b5"
+}

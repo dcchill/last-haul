@@ -1,0 +1,212 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "civic_chambers",
+  "brief": {
+    "id": "main_meridian",
+    "title": "Aldermen Hall",
+    "parcel": "way/113029215",
+    "seed": 488867,
+    "trade": "chamber",
+    "credential": {
+      "source": "bank_court",
+      "fixture": "registry",
+      "pass": "Aldermen Hall slip"
+    }
+  },
+  "frame": {
+    "origin": [
+      -378.212109,
+      31.33,
+      -230.738199
+    ],
+    "yaw": -38.5898204,
+    "parcel_id": "way/113029215",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "4894ae61e26bfebb765b1b466b9eb28a7f956eacb546c99e90ae7ec52822ce02",
+    "width": 76.16387,
+    "depth": 8.0,
+    "level_depth_m": 8.0,
+    "total_depth_m": 46.51742,
+    "site": {
+      "id": "way/113029215",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          -408.426,
+          -254.529
+        ],
+        [
+          -348.466,
+          -206.681
+        ]
+      ],
+      "frontage": {
+        "road": "way/115950647",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          -378.374,
+          30.296,
+          -230.547
+        ],
+        "curb_xyz": [
+          -383.324,
+          29.579,
+          -224.343
+        ],
+        "gap_m": 7.937,
+        "rise_m": 0.717
+      },
+      "reversed": false,
+      "shift_m": 0.099735,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          -407.978141,
+          -254.491453
+        ],
+        [
+          -348.446077,
+          -206.984945
+        ],
+        [
+          -343.456151,
+          -213.237995
+        ],
+        [
+          -402.988216,
+          -260.744504
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        29.41708,
+        31.24983
+      ],
+      "corners_y_m": [
+        30.20001,
+        29.46893,
+        29.42116,
+        31.12741
+      ],
+      "rise_per_m_x": -0.016,
+      "rise_per_m_inward": 0.05498,
+      "floor_clearance_m": [
+        0.08017,
+        1.91292
+      ]
+    },
+    "entry": {
+      "road": "way/115950647",
+      "street": "East Main Street",
+      "gap_m": 8.25153,
+      "kind": "slab",
+      "offset_m": -37.06193,
+      "length_m": 5.0,
+      "landing_m": 0.0,
+      "drop_m": 1.439,
+      "toe_m": [
+        -0.02796,
+        -0.02131
+      ],
+      "slope": 0.2878,
+      "floor_y_m": 31.33,
+      "level_depth_m": 8.0,
+      "max_walk_step_m": 0.02858,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -37.06193,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -37.06193,
+        0.0
+      ],
+      "landing_xyz": [
+        -407.180874,
+        31.33,
+        -253.855234
+      ],
+      "ray_xyz": [
+        [
+          -407.180874,
+          31.33,
+          -253.855234
+        ],
+        [
+          -412.327689,
+          29.90076972039103,
+          -247.40558
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/572933872",
+        "street": "Bank Street",
+        "gap_m": 8.74648
+      },
+      "left": {
+        "road": "way/6034384",
+        "street": "North 10th Street",
+        "gap_m": 13.12436
+      },
+      "right": "blocked by way/301428794"
+    },
+    "upper_extension": {
+      "required": true,
+      "feasible": true,
+      "rise_m": 4.2,
+      "depth_m": 38.51742,
+      "floor_y_m": 35.53,
+      "full_depth_floor_y_m": 34.535,
+      "footprint": [
+        [
+          -407.978141,
+          -254.491453
+        ],
+        [
+          -348.446077,
+          -206.984945
+        ],
+        [
+          -319.431267,
+          -243.344416
+        ],
+        [
+          -378.963332,
+          -290.850925
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 0.77528,
+      "minimum_rise_m": 3.505
+    },
+    "issues": [
+      "extended approach",
+      "split floor",
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Financial",
+      "group": "Bank and Governor",
+      "family": "civic_chambers",
+      "proposed_storeys": 5,
+      "proposed_access": "conditional",
+      "need": "credential_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": ""
+    },
+    "party_walls": []
+  },
+  "frame_sha256": "2e9a95bc2e408b0eb267c6eb2888949ce9863da205fe9cd585d1a85f1ae9cb21"
+}

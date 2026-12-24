@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":26,"id":"main_watt","nav_ms":146,"polygons":60583,"regions":99,"rooms":125,"spawn":"(-268.7747, 25.0494, -116.9717)","storage":68}
+CITY main_watt pass=false locked=true open=false
+CITY credential credential/main_watt_service from=main_davis/manager target=main_watt/shop source_door=false
+CITY main_watt pass=true locked=false open=false
+CITY door shop open=true route_m=1.9
+PUAS storage main_watt/cabinet stacks=0 first and third person
+PUAS storage main_watt/winding stacks=1 first and third person
+PUAS storage main_watt/spares stacks=1 first and third person
+CITY door shop open=false route_m=2.67
+CITY program main_watt rooms=["intake", "work", "parts", "shipping"] crossings=["shop", "rewind", "trays", "freight_gate"]
+CITY WALK PASS {"checks":297,"door_transitions":2,"id":"main_watt","metres":147.86,"nav_polygons":60583,"nav_sync_ms":146,"source_units":{"ind_gears":1,"salvage_windshield_wiper":1},"stacks":2,"storage_views":6}

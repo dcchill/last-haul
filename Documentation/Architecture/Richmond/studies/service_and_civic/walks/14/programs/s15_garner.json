@@ -1,0 +1,251 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "s15_garner",
+    "title": "Garner Winding",
+    "parcel": "way/225586220",
+    "seed": 717067,
+    "trade": "dynamo",
+    "fit": {
+      "upper_rise": 4.26
+    },
+    "credential": {
+      "source": "main_1783",
+      "fixture": "dispatch",
+      "pass": "Armature slip"
+    },
+    "bench": "windings"
+  },
+  "frame": {
+    "origin": [
+      -32.249713,
+      7.644,
+      164.404166
+    ],
+    "yaw": -129.67572,
+    "parcel_id": "way/225586220",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "86415b47c71d37d8c88a10ba270c6a72eb924fe481163a13714ba07d74e3b8f6",
+    "width": 7.41046,
+    "depth": 30.67207,
+    "level_depth_m": 30.67207,
+    "total_depth_m": 30.67207,
+    "site": {
+      "id": "way/225586220",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 3,
+      "raw_edge_xz": [
+        [
+          -29.701,
+          160.94
+        ],
+        [
+          -34.931,
+          167.245
+        ]
+      ],
+      "frontage": {
+        "road": "way/6040380",
+        "street": "South 15th Street",
+        "use": "residential",
+        "wall_xyz": [
+          -32.316,
+          7.438,
+          164.093
+        ],
+        "curb_xyz": [
+          -33.975,
+          7.376,
+          162.716
+        ],
+        "gap_m": 2.156,
+        "rise_m": 0.062
+      },
+      "reversed": false,
+      "shift_m": 0.19756,
+      "setback_m": 0.25,
+      "front_segments": [
+        3
+      ],
+      "footprint": [
+        [
+          -29.88414,
+          161.552361
+        ],
+        [
+          -34.615286,
+          167.255971
+        ],
+        [
+          -11.007909,
+          186.8383
+        ],
+        [
+          -6.276762,
+          181.13469
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        6.43722,
+        7.56333
+      ],
+      "corners_y_m": [
+        7.50969,
+        7.40536,
+        6.49816,
+        6.43722
+      ],
+      "rise_per_m_x": -0.00293,
+      "rise_per_m_inward": -0.03227,
+      "floor_clearance_m": [
+        0.08067,
+        1.20678
+      ]
+    },
+    "entry": {
+      "road": "way/6040380",
+      "street": "South 15th Street",
+      "gap_m": 2.42144,
+      "kind": "slab",
+      "offset_m": -2.68523,
+      "length_m": 1.75,
+      "landing_m": 0.0,
+      "drop_m": 0.163,
+      "toe_m": [
+        -0.03918,
+        -0.02178
+      ],
+      "slope": 0.09314,
+      "floor_y_m": 7.644,
+      "level_depth_m": 30.67207,
+      "max_walk_step_m": 0.00901,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -2.68523,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -2.68523,
+        0.0
+      ],
+      "landing_xyz": [
+        -30.53535,
+        7.644,
+        162.337425
+      ],
+      "ray_xyz": [
+        [
+          -30.53535,
+          7.644,
+          162.337425
+        ],
+        [
+          -32.39906,
+          7.407139657225542,
+          160.791476
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/749749035",
+        "street": null,
+        "gap_m": 11.99368
+      },
+      "left": "blocked by way/225586218",
+      "right": {
+        "road": "way/749749035",
+        "street": null,
+        "gap_m": 6.28275
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.26,
+      "depth_m": 0.0,
+      "floor_y_m": 11.904,
+      "full_depth_floor_y_m": 7.644,
+      "footprint": [
+        [
+          -29.88414,
+          161.552361
+        ],
+        [
+          -34.615286,
+          167.255971
+        ],
+        [
+          -11.007909,
+          186.8383
+        ],
+        [
+          -6.276762,
+          181.13469
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 4.04067,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Service",
+      "group": "Tracks and East Cary",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "conditional",
+      "need": "key_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225586219"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225586219",
+        "owner_edge": 0,
+        "edge": 2,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.871925,
+            -31.294852
+          ],
+          [
+            -4.29347,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -30.67207,
+            0
+          ],
+          "overlap_m": 30.67207,
+          "end_gaps_m": [
+            0.175017,
+            0.584899
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -30.67207,
+            0
+          ],
+          "overlap_m": 30.67207,
+          "end_gaps_m": [
+            0.175017,
+            0.584899
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "66002d00f16335e79fed1fbc4f8a3a8857cc550ddfb28a42f941f3520a76798c"
+}

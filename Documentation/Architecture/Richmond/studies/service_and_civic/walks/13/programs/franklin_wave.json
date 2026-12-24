@@ -1,0 +1,305 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "loft_conversion",
+  "brief": {
+    "id": "franklin_wave",
+    "title": "Bathymetry Office",
+    "parcel": "way/207703634",
+    "seed": 716894,
+    "trade": "charts",
+    "rise": 3.702,
+    "lease": 15.226,
+    "pitch": 4.189,
+    "credential": {
+      "source": "main_1785",
+      "fixture": "till",
+      "pass": "Tidal survey pass"
+    }
+  },
+  "frame": {
+    "origin": [
+      194.611323,
+      6.581,
+      110.432563
+    ],
+    "yaw": 140.675346,
+    "parcel_id": "way/207703634",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "d22c1c6389f3aefc7d778f810ca6c3ef5d5360b299fb7ced838be1739605a2ce",
+    "width": 15.23383,
+    "depth": 44.99884,
+    "level_depth_m": 44.99884,
+    "total_depth_m": 44.99884,
+    "site": {
+      "id": "way/207703634",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 3,
+      "raw_edge_xz": [
+        [
+          208.296,
+          121.32
+        ],
+        [
+          188.743,
+          105.302
+        ]
+      ],
+      "frontage": {
+        "road": "way/94668486",
+        "street": "East Franklin Street",
+        "use": "residential",
+        "wall_xyz": [
+          198.521,
+          5.493,
+          113.313
+        ],
+        "curb_xyz": [
+          202.49,
+          5.521,
+          108.51
+        ],
+        "gap_m": 6.23,
+        "rise_m": -0.027
+      },
+      "reversed": false,
+      "shift_m": 4.847345,
+      "setback_m": 0.25,
+      "front_segments": [
+        3
+      ],
+      "footprint": [
+        [
+          200.503522,
+          115.259507
+        ],
+        [
+          188.719124,
+          105.605619
+        ],
+        [
+          160.202739,
+          140.415264
+        ],
+        [
+          171.987136,
+          150.069152
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        4.33833,
+        6.50018
+      ],
+      "corners_y_m": [
+        5.4221,
+        5.81431,
+        5.52222,
+        4.34024
+      ],
+      "rise_per_m_x": 0.05167,
+      "rise_per_m_inward": -0.01527,
+      "floor_clearance_m": [
+        0.08082,
+        2.24267
+      ]
+    },
+    "entry": {
+      "road": "way/94668486",
+      "street": "East Franklin Street",
+      "gap_m": 6.30639,
+      "kind": "slab",
+      "offset_m": 6.10825,
+      "length_m": 4.75,
+      "landing_m": 0.0,
+      "drop_m": 0.922,
+      "toe_m": [
+        -0.03887,
+        -0.02182
+      ],
+      "slope": 0.19411,
+      "floor_y_m": 6.581,
+      "level_depth_m": 44.99884,
+      "max_walk_step_m": 0.0194,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        6.10825,
+        -0.15
+      ],
+      "landing_xz_m": [
+        6.10825,
+        0.0
+      ],
+      "landing_xyz": [
+        189.886179,
+        6.581,
+        106.561681
+      ],
+      "ray_xyz": [
+        [
+          189.886179,
+          6.581,
+          106.561681
+        ],
+        [
+          193.882625,
+          5.722176461842655,
+          101.683262
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "no street",
+      "left": "blocked by way/207703619",
+      "right": {
+        "road": "way/207703650",
+        "street": null,
+        "gap_m": 9.26263
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 10.781,
+      "full_depth_floor_y_m": 6.581,
+      "footprint": [
+        [
+          200.503522,
+          115.259507
+        ],
+        [
+          188.719124,
+          105.605619
+        ],
+        [
+          160.202739,
+          140.415264
+        ],
+        [
+          171.987136,
+          150.069152
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98082,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "extended approach",
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Service",
+      "group": "Tracks and East Cary",
+      "family": "loft_conversion",
+      "proposed_storeys": 4,
+      "proposed_access": "conditional",
+      "need": "key_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/207703619 way/207703645"
+    },
+    "party_walls": [
+      {
+        "owner": "way/207703619",
+        "owner_edge": 1,
+        "edge": 2,
+        "wall": "west",
+        "local_xz": [
+          [
+            -17.379419,
+            -25.908349
+          ],
+          [
+            -17.485542,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -25.908349,
+            0
+          ],
+          "overlap_m": 25.908349,
+          "end_gaps_m": [
+            9.762504,
+            9.867613
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -25.908349,
+            0
+          ],
+          "overlap_m": 25.908349,
+          "end_gaps_m": [
+            9.762504,
+            9.867613
+          ]
+        }
+      },
+      {
+        "owner": "way/207703645",
+        "owner_edge": 2,
+        "edge": 0,
+        "wall": "west",
+        "local_xz": [
+          [
+            -7.79123,
+            -45.151875
+          ],
+          [
+            -7.877193,
+            -25.910536
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -44.99884,
+            -25.910536
+          ],
+          "overlap_m": 19.088304,
+          "end_gaps_m": [
+            0.174999,
+            0.260278
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -44.99884,
+            -25.910536
+          ],
+          "overlap_m": 19.088304,
+          "end_gaps_m": [
+            0.174999,
+            0.260278
+          ]
+        }
+      },
+      {
+        "owner": "way/207703645",
+        "owner_edge": 1,
+        "edge": 1,
+        "wall": "rear",
+        "local_xz": [
+          [
+            -7.877193,
+            -25.910536
+          ],
+          [
+            -17.379419,
+            -25.908349
+          ]
+        ],
+        "ground": null,
+        "full_depth": null
+      }
+    ]
+  },
+  "frame_sha256": "9e1bfe2750ca16221f9b2ac992be00326026fecdbef264f185e24554e8aa2464"
+}

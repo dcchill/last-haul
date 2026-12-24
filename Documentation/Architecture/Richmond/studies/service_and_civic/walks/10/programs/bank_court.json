@@ -1,0 +1,411 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "civic_chambers",
+  "brief": {
+    "id": "bank_court",
+    "title": "Records Court",
+    "parcel": "way/301428794",
+    "seed": 488766,
+    "trade": "archive"
+  },
+  "frame": {
+    "origin": [
+      -284.54325,
+      32.746,
+      -217.137622
+    ],
+    "yaw": 141.798584,
+    "parcel_id": "way/301428794",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "850b3fd6a2670687f9f023be6acd309c648ddc6fff3a7136e0a9b860b7a28e16",
+    "width": 73.62963,
+    "depth": 21.00382,
+    "level_depth_m": 21.00382,
+    "total_depth_m": 21.00382,
+    "site": {
+      "id": "way/301428794",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 6,
+      "raw_edge_xz": [
+        [
+          -255.255,
+          -194.407
+        ],
+        [
+          -313.456,
+          -240.209
+        ]
+      ],
+      "frontage": {
+        "road": "way/572933872",
+        "street": "Bank Street",
+        "use": "residential",
+        "wall_xyz": [
+          -284.432,
+          31.829,
+          -217.368
+        ],
+        "curb_xyz": [
+          -280.032,
+          32.015,
+          -222.959
+        ],
+        "gap_m": 7.115,
+        "rise_m": -0.185
+      },
+      "reversed": false,
+      "shift_m": 0.042175,
+      "setback_m": 0.25,
+      "front_segments": [
+        6
+      ],
+      "footprint": [
+        [
+          -255.612637,
+          -194.370316
+        ],
+        [
+          -313.473863,
+          -239.904928
+        ],
+        [
+          -326.46321,
+          -223.399252
+        ],
+        [
+          -268.601983,
+          -177.864641
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        28.32681,
+        32.66552
+      ],
+      "corners_y_m": [
+        30.08646,
+        32.10052,
+        29.56428,
+        28.89558
+      ],
+      "rise_per_m_x": 0.01822,
+      "rise_per_m_inward": -0.08872,
+      "floor_clearance_m": [
+        0.08048,
+        4.41919
+      ]
+    },
+    "entry": {
+      "road": "way/572933872",
+      "street": "Bank Street",
+      "gap_m": 7.55773,
+      "kind": "slab",
+      "offset_m": 20.72331,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.193,
+      "toe_m": [
+        -0.08598,
+        -0.02108
+      ],
+      "slope": 0.06433,
+      "floor_y_m": 32.746,
+      "level_depth_m": 21.00382,
+      "max_walk_step_m": 0.00931,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        20.72331,
+        -0.15
+      ],
+      "landing_xz_m": [
+        20.72331,
+        0.0
+      ],
+      "landing_xyz": [
+        -300.828489,
+        32.746,
+        -229.953493
+      ],
+      "ray_xyz": [
+        [
+          -300.828489,
+          32.746,
+          -229.953493
+        ],
+        [
+          -296.154579,
+          32.75869436997644,
+          -235.892672
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/264523639",
+      "left": {
+        "road": "way/6038068",
+        "street": "North 12th Street",
+        "gap_m": 2.31947
+      },
+      "right": "blocked by way/113029215"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 36.946,
+      "full_depth_floor_y_m": 32.746,
+      "footprint": [
+        [
+          -255.612637,
+          -194.370316
+        ],
+        [
+          -313.473863,
+          -239.904928
+        ],
+        [
+          -326.46321,
+          -223.399252
+        ],
+        [
+          -268.601983,
+          -177.864641
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98048,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review",
+      "secondary mass review"
+    ],
+    "proposal": {
+      "district": "Financial",
+      "group": "Bank and Governor",
+      "family": "civic_chambers",
+      "proposed_storeys": 5,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/264523639 way/301428793"
+    },
+    "party_walls": [
+      {
+        "owner": "way/264523639",
+        "owner_edge": 2,
+        "edge": 0,
+        "wall": "rear",
+        "local_xz": [
+          [
+            6.084298,
+            -21.180249
+          ],
+          [
+            -10.790247,
+            -21.153924
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -10.790247,
+            6.084298
+          ],
+          "overlap_m": 16.874545,
+          "end_gaps_m": [
+            0.150104,
+            0.176429
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -10.790247,
+            6.084298
+          ],
+          "overlap_m": 16.874545,
+          "end_gaps_m": [
+            0.150104,
+            0.176429
+          ]
+        }
+      },
+      {
+        "owner": "way/264523639",
+        "owner_edge": 3,
+        "edge": 9,
+        "wall": "west",
+        "local_xz": [
+          [
+            6.14686,
+            -48.715938
+          ],
+          [
+            6.084298,
+            -21.180249
+          ]
+        ],
+        "ground": null,
+        "full_depth": null
+      },
+      {
+        "owner": "way/301428793",
+        "owner_edge": 7,
+        "edge": 1,
+        "wall": "rear",
+        "local_xz": [
+          [
+            -10.790247,
+            -21.153924
+          ],
+          [
+            -16.296255,
+            -21.202192
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -16.296255,
+            -10.790247
+          ],
+          "overlap_m": 5.506008,
+          "end_gaps_m": [
+            0.198372,
+            0.150104
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -16.296255,
+            -10.790247
+          ],
+          "overlap_m": 5.506008,
+          "end_gaps_m": [
+            0.198372,
+            0.150104
+          ]
+        }
+      },
+      {
+        "owner": "way/301428793",
+        "owner_edge": 6,
+        "edge": 2,
+        "wall": "rear",
+        "local_xz": [
+          [
+            -16.296255,
+            -21.202192
+          ],
+          [
+            -23.581099,
+            -21.19691
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.581099,
+            -16.296255
+          ],
+          "overlap_m": 7.284844,
+          "end_gaps_m": [
+            0.19309,
+            0.198372
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.581099,
+            -16.296255
+          ],
+          "overlap_m": 7.284844,
+          "end_gaps_m": [
+            0.19309,
+            0.198372
+          ]
+        }
+      },
+      {
+        "owner": "way/301428793",
+        "owner_edge": 5,
+        "edge": 3,
+        "wall": "rear",
+        "local_xz": [
+          [
+            -23.581099,
+            -21.19691
+          ],
+          [
+            -29.469052,
+            -21.19529
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -29.469052,
+            -23.581099
+          ],
+          "overlap_m": 5.887953,
+          "end_gaps_m": [
+            0.19147,
+            0.19309
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -29.469052,
+            -23.581099
+          ],
+          "overlap_m": 5.887953,
+          "end_gaps_m": [
+            0.19147,
+            0.19309
+          ]
+        }
+      },
+      {
+        "owner": "way/301428793",
+        "owner_edge": 4,
+        "edge": 4,
+        "wall": "rear",
+        "local_xz": [
+          [
+            -29.469052,
+            -21.19529
+          ],
+          [
+            -36.989065,
+            -21.194545
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -36.814815,
+            -29.469052
+          ],
+          "overlap_m": 7.345763,
+          "end_gaps_m": [
+            0.190742,
+            0.19147
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -36.814815,
+            -29.469052
+          ],
+          "overlap_m": 7.345763,
+          "end_gaps_m": [
+            0.190742,
+            0.19147
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "e2ce34f3ac00e2b52b9e2a3b6047b01937d1bb809d78a6901e2438ea19596bed"
+}

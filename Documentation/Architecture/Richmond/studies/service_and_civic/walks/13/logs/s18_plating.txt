@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":26,"id":"s18_plating","nav_ms":146,"polygons":60583,"regions":99,"rooms":125,"spawn":"(221.4367, 7.899818, 331.4344)","storage":68}
+CITY s18_plating pass=false locked=true open=false
+CITY credential credential/s18_plating_service from=main_1821/till target=s18_plating/shop source_door=false
+CITY s18_plating pass=true locked=false open=false
+CITY door shop open=true route_m=1.91
+CITY stairs (10.033, -0.015636, -6.959229) to (10.03316, 4.184361, -14.49323)
+CITY door contracts_gate open=true route_m=1.9
+CITY door contracts_gate open=false route_m=0.75
+CITY stairs (10.05649, 4.183999, -14.58557) to (10.03329, -0.015053, -6.95578)
+PUAS storage s18_plating/cabinet stacks=0 first and third person
+PUAS storage s18_plating/winding stacks=1 first and third person
+PUAS storage s18_plating/spares stacks=0 first and third person
+CITY door shop open=false route_m=0.87
+CITY program s18_plating rooms=["intake", "hall", "gallery", "testing", "contracts", "work", "parts"] crossings=["shop", "hall_door", "gallery_gate", "contracts_gate", "rewind", "trays"]
+CITY WALK PASS {"checks":358,"door_transitions":4,"id":"s18_plating","metres":349.06,"nav_polygons":60583,"nav_sync_ms":146,"source_units":{"ind_wire":1},"stacks":1,"storage_views":6}

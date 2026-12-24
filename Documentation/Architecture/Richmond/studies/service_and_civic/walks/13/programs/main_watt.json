@@ -1,0 +1,364 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "main_watt",
+    "title": "Watt Meter Clinic",
+    "parcel": "way/224759548",
+    "seed": 717759,
+    "trade": "starters",
+    "fit": {
+      "upper_rise": 4.153
+    },
+    "credential": {
+      "source": "main_davis",
+      "fixture": "manager",
+      "pass": "Calibration receipt"
+    },
+    "bench": "meters"
+  },
+  "frame": {
+    "origin": [
+      -268.985814,
+      25.054,
+      -114.274251
+    ],
+    "yaw": 143.3426044,
+    "parcel_id": "way/224759548",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "d2e4353b009d5625aed382810314894ea5aed17114a854d1aca8db94637e36d2",
+    "width": 4.92228,
+    "depth": 51.83792,
+    "level_depth_m": 51.83792,
+    "total_depth_m": 51.83792,
+    "site": {
+      "id": "way/224759548",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 5,
+      "raw_edge_xz": [
+        [
+          -264.275,
+          -111.08
+        ],
+        [
+          -270.937,
+          -116.038
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374949",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          -267.762,
+          24.745,
+          -113.675
+        ],
+        "curb_xyz": [
+          -266.21,
+          24.654,
+          -115.524
+        ],
+        "gap_m": 2.414,
+        "rise_m": 0.092
+      },
+      "reversed": false,
+      "shift_m": 1.53394,
+      "setback_m": 0.25,
+      "front_segments": [
+        5
+      ],
+      "footprint": [
+        [
+          -267.011439,
+          -112.80488
+        ],
+        [
+          -270.960189,
+          -115.743622
+        ],
+        [
+          -301.90892,
+          -74.158216
+        ],
+        [
+          -297.960169,
+          -71.219473
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        21.40808,
+        24.97365
+      ],
+      "corners_y_m": [
+        24.64633,
+        24.97365,
+        21.73678,
+        21.40808
+      ],
+      "rise_per_m_x": 0.06664,
+      "rise_per_m_inward": -0.06246,
+      "floor_clearance_m": [
+        0.08035,
+        3.64592
+      ]
+    },
+    "entry": {
+      "road": "way/120374949",
+      "street": "East Main Street",
+      "gap_m": 2.71125,
+      "kind": "slab",
+      "offset_m": 1.44114,
+      "length_m": 2.0,
+      "landing_m": 0.0,
+      "drop_m": 0.192,
+      "toe_m": [
+        -0.14632,
+        -0.02105
+      ],
+      "slope": 0.096,
+      "floor_y_m": 25.054,
+      "level_depth_m": 51.83792,
+      "max_walk_step_m": 0.00928,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        1.44114,
+        -0.15
+      ],
+      "landing_xz_m": [
+        1.44114,
+        0.0
+      ],
+      "landing_xyz": [
+        -270.141925,
+        25.054,
+        -115.134653
+      ],
+      "ray_xyz": [
+        [
+          -270.141925,
+          25.054,
+          -115.134653
+        ],
+        [
+          -268.523231,
+          24.859270865105547,
+          -117.309672
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/323660157",
+        "street": null,
+        "gap_m": 1.44283
+      },
+      "left": "blocked by way/224759549",
+      "right": "blocked by way/224759546"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.153,
+      "depth_m": 0.0,
+      "floor_y_m": 29.207,
+      "full_depth_floor_y_m": 25.054,
+      "footprint": [
+        [
+          -267.011439,
+          -112.80488
+        ],
+        [
+          -270.960189,
+          -115.743622
+        ],
+        [
+          -301.90892,
+          -74.158216
+        ],
+        [
+          -297.960169,
+          -71.219473
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.93335,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review",
+      "secondary mass review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Slip returns",
+      "family": "workshop",
+      "proposed_storeys": 3,
+      "proposed_access": "conditional",
+      "need": "key_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/224759547 way/224759549 way/224759552 way/224759553"
+    },
+    "party_walls": [
+      {
+        "owner": "way/224759547",
+        "owner_edge": 1,
+        "edge": 6,
+        "wall": "east",
+        "local_xz": [
+          [
+            2.618289,
+            0.25
+          ],
+          [
+            4.564822,
+            -26.421164
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -26.421164,
+            0
+          ],
+          "overlap_m": 26.421164,
+          "end_gaps_m": [
+            2.103682,
+            0.175395
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -26.421164,
+            0
+          ],
+          "overlap_m": 26.421164,
+          "end_gaps_m": [
+            2.103682,
+            0.175395
+          ]
+        }
+      },
+      {
+        "owner": "way/224759549",
+        "owner_edge": 5,
+        "edge": 4,
+        "wall": "west",
+        "local_xz": [
+          [
+            -2.780308,
+            -47.754153
+          ],
+          [
+            -5.686168,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -47.754153,
+            0
+          ],
+          "overlap_m": 47.754153,
+          "end_gaps_m": [
+            0.319168,
+            3.209895
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -47.754153,
+            0
+          ],
+          "overlap_m": 47.754153,
+          "end_gaps_m": [
+            0.319168,
+            3.209895
+          ]
+        }
+      },
+      {
+        "owner": "way/224759552",
+        "owner_edge": 1,
+        "edge": 0,
+        "wall": "east",
+        "local_xz": [
+          [
+            4.564822,
+            -26.421164
+          ],
+          [
+            4.980747,
+            -39.072708
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -39.072708,
+            -26.421164
+          ],
+          "overlap_m": 12.651544,
+          "end_gaps_m": [
+            2.519607,
+            2.103682
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -39.072708,
+            -26.421164
+          ],
+          "overlap_m": 12.651544,
+          "end_gaps_m": [
+            2.519607,
+            2.103682
+          ]
+        }
+      },
+      {
+        "owner": "way/224759553",
+        "owner_edge": 2,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            4.980747,
+            -39.072708
+          ],
+          [
+            5.399036,
+            -51.984046
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -51.83792,
+            -39.072708
+          ],
+          "overlap_m": 12.765212,
+          "end_gaps_m": [
+            2.933162,
+            2.519607
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -51.83792,
+            -39.072708
+          ],
+          "overlap_m": 12.765212,
+          "end_gaps_m": [
+            2.933162,
+            2.519607
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "96d93e761c6440f9541a9f0dec773fb64845102d5454f138c6f82f5e86f680b5"
+}

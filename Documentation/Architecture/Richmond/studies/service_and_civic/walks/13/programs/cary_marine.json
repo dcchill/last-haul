@@ -1,0 +1,202 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "cary_marine",
+    "title": "Lyle Marine",
+    "parcel": "way/207771779",
+    "seed": 716375,
+    "trade": "motors",
+    "fit": {
+      "upper_rise": 4.148
+    },
+    "bench": "tow"
+  },
+  "frame": {
+    "origin": [
+      118.587133,
+      6.49,
+      333.540276
+    ],
+    "yaw": -40.192312,
+    "parcel_id": "way/207771779",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "d0a27bbd66d4cdd18accd4500fe1680e5c4ff0680d9e6bb6de0beca1424adbf7",
+    "width": 19.14045,
+    "depth": 14.34945,
+    "level_depth_m": 14.34945,
+    "total_depth_m": 14.34945,
+    "site": {
+      "id": "way/207771779",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 2,
+      "raw_edge_xz": [
+        [
+          110.985,
+          327.445
+        ],
+        [
+          126.156,
+          340.262
+        ]
+      ],
+      "frontage": {
+        "road": "way/6032666",
+        "street": "East Cary Street",
+        "use": "residential",
+        "wall_xyz": [
+          118.468,
+          5.934,
+          333.767
+        ],
+        "curb_xyz": [
+          116.134,
+          5.022,
+          336.53
+        ],
+        "gap_m": 3.617,
+        "rise_m": 0.912
+      },
+      "reversed": false,
+      "shift_m": -0.189435,
+      "setback_m": 0.25,
+      "front_segments": [
+        2
+      ],
+      "footprint": [
+        [
+          111.276604,
+          327.364082
+        ],
+        [
+          125.897662,
+          339.71647
+        ],
+        [
+          135.158154,
+          328.755175
+        ],
+        [
+          120.537096,
+          316.402786
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        5.12151,
+        6.40964
+      ],
+      "corners_y_m": [
+        5.66937,
+        5.86825,
+        6.36589,
+        5.28817
+      ],
+      "rise_per_m_x": 0.03335,
+      "rise_per_m_inward": 0.00406,
+      "floor_clearance_m": [
+        0.08036,
+        1.36849
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": {
+        "road": "way/779502434",
+        "street": null,
+        "gap_m": 5.41878
+      },
+      "left": {
+        "road": "way/6034896",
+        "street": "South 17th Street",
+        "gap_m": 12.539
+      },
+      "right": "blocked by way/266954828"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.148,
+      "depth_m": 0.0,
+      "floor_y_m": 10.638,
+      "full_depth_floor_y_m": 6.49,
+      "footprint": [
+        [
+          111.276604,
+          327.364082
+        ],
+        [
+          125.897662,
+          339.71647
+        ],
+        [
+          135.158154,
+          328.755175
+        ],
+        [
+          120.537096,
+          316.402786
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.92836,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Service",
+      "group": "Tracks and East Cary",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/266954828"
+    },
+    "party_walls": [
+      {
+        "owner": "way/266954828",
+        "owner_edge": 3,
+        "edge": 3,
+        "wall": "east",
+        "local_xz": [
+          [
+            10.119626,
+            0.250001
+          ],
+          [
+            9.74146,
+            -14.498272
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -14.34945,
+            0
+          ],
+          "overlap_m": 14.34945,
+          "end_gaps_m": [
+            0.175051,
+            0.542991
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -14.34945,
+            0
+          ],
+          "overlap_m": 14.34945,
+          "end_gaps_m": [
+            0.175051,
+            0.542991
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "a5c49e8c005df200a8c9823635b585c98c39077891b5f86a0a2bf08d95b5fd76"
+}

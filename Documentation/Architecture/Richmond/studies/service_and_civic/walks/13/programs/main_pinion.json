@@ -1,0 +1,202 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "main_pinion",
+    "title": "Petty Gear",
+    "parcel": "way/365615562",
+    "seed": 715337,
+    "trade": "starters",
+    "fit": {
+      "upper_rise": 4.199
+    },
+    "bench": "pinion"
+  },
+  "frame": {
+    "origin": [
+      340.775068,
+      12.314,
+      357.910373
+    ],
+    "yaw": -38.5394605,
+    "parcel_id": "way/365615562",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "940317148100514a56bce5d800f76d661ba3c21e291f7b8e0af1da06c63d92b9",
+    "width": 5.653,
+    "depth": 35.50056,
+    "level_depth_m": 35.50056,
+    "total_depth_m": 35.50056,
+    "site": {
+      "id": "way/365615562",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          338.14,
+          356.131
+        ],
+        [
+          342.967,
+          359.976
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374951",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          340.553,
+          11.752,
+          358.053
+        ],
+        "curb_xyz": [
+          338.649,
+          11.624,
+          360.423
+        ],
+        "gap_m": 3.04,
+        "rise_m": 0.128
+      },
+      "reversed": false,
+      "shift_m": 0.08413,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          338.564238,
+          356.149312
+        ],
+        [
+          342.985898,
+          359.671434
+        ],
+        [
+          365.104645,
+          331.903633
+        ],
+        [
+          360.682986,
+          328.381511
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        11.68975,
+        12.23385
+      ],
+      "corners_y_m": [
+        11.68975,
+        11.81676,
+        12.07134,
+        12.01605
+      ],
+      "rise_per_m_x": 0.01612,
+      "rise_per_m_inward": 0.00818,
+      "floor_clearance_m": [
+        0.08015,
+        0.62425
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": {
+        "road": "way/323692738",
+        "street": null,
+        "gap_m": 12.68768
+      },
+      "left": {
+        "road": "way/6034193",
+        "street": "North 19th Street",
+        "gap_m": 8.69723
+      },
+      "right": "blocked by way/365615563"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.199,
+      "depth_m": 0.0,
+      "floor_y_m": 16.513,
+      "full_depth_floor_y_m": 12.314,
+      "footprint": [
+        [
+          338.564238,
+          356.149312
+        ],
+        [
+          342.985898,
+          359.671434
+        ],
+        [
+          365.104645,
+          331.903633
+        ],
+        [
+          360.682986,
+          328.381511
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.97915,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "East",
+      "group": "19th to 21st",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/365615563"
+    },
+    "party_walls": [
+      {
+        "owner": "way/365615563",
+        "owner_edge": 6,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            3.00148,
+            0.25
+          ],
+          [
+            3.003821,
+            -28.672347
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -28.672347,
+            0
+          ],
+          "overlap_m": 28.672347,
+          "end_gaps_m": [
+            0.177321,
+            0.175
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -28.672347,
+            0
+          ],
+          "overlap_m": 28.672347,
+          "end_gaps_m": [
+            0.177321,
+            0.175
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "2212d637bbc8f9432a5d92bd7bbfdc83673103cf288a798275acf0957e6495ce"
+}

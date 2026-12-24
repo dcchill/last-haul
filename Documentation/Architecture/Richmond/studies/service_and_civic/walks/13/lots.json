@@ -1,0 +1,1564 @@
+{
+  "schema": "puas-richmond-lot-audit/1",
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23",
+  "tools": {
+    "tools/architecture/puas/lots.py": "8ea8c8dfbd902b1fff28a6da1ca1ae7a78c1aa8dea1f8d794720f8b24a760e7f",
+    "tools/architecture/puas/streets_audit.py": "1a779ab92731cb188ba949db0d806c3d8592572990ce5fa0c3cc643e371e8413"
+  },
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "placements": [
+    {
+      "id": "ambler_power",
+      "parcel": "way/207715510",
+      "files": {
+        "assets/puas/downtown/ambler_power.json": "037cb44a6fb7977f8edc0088e7d3d3655a009c2444b5f844c2c59ce3343b9770",
+        "assets/puas/downtown/ambler_power.assembly.json": "a807dce0994f552329a78e9c7587d4e23f4a0d8f3d39e30f136d52968460df5f",
+        "assets/puas/downtown/ambler_power.glb": "3ca076ac9699a3f4ce81033ddf696f3c16954dc1f1ecf4e064146012a04e76c1"
+      },
+      "faces": 215638,
+      "solids": 194,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.41375,
+        8.18659
+      ],
+      "floor_clearance_m": [
+        0.08041,
+        1.85325
+      ],
+      "nearest_street_m": 1.14018,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        274.0,
+        18.3209
+      ],
+      "support": [
+        {
+          "solid": 184,
+          "above_surface_m": [
+            0.06441,
+            1.83725
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.13933,
+          "toe_above_paving_m": [
+            -0.05864,
+            -0.02164
+          ],
+          "apron_solid": 187,
+          "way": "way/6034159",
+          "street": "Ambler Street",
+          "wall_to_street_m": 4.2075,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01393
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "cary_cloth",
+      "parcel": "way/207771792",
+      "files": {
+        "assets/puas/downtown/cary_cloth.json": "f9a646d2d505140b4d29352fc44d6330dac1523110742507593f20a70e39d8ce",
+        "assets/puas/downtown/cary_cloth.assembly.json": "f42923a51ee7b2cfecad55d130fd0605e7d0f112bb5b6e06d93197a3b995b1e2",
+        "assets/puas/downtown/cary_cloth.glb": "aeae683a9ef6665c57cd3a69b3d673ecc8cef42a7b9ff90c15777d3ed975169b"
+      },
+      "faces": 263136,
+      "solids": 742,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        8.28097,
+        11.25129
+      ],
+      "floor_clearance_m": [
+        0.08071,
+        3.05103
+      ],
+      "nearest_street_m": 4.6912,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        344.2728,
+        452.0
+      ],
+      "support": [
+        {
+          "solid": 650,
+          "above_surface_m": [
+            0.08071,
+            3.05103
+          ],
+          "minimum_embedment_m": 0.378
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "cary_dock",
+      "parcel": "way/225102322",
+      "files": {
+        "assets/puas/downtown/cary_dock.json": "9895bcea82bb5a7fc2a85fc02ebc4f61abdb0355089ea97255a09e7fe3648934",
+        "assets/puas/downtown/cary_dock.assembly.json": "7d3b2db21817f98a792c198979ddcbb59e87b85d363c99e8bd822a2da9b45648",
+        "assets/puas/downtown/cary_dock.glb": "fffb636b26fc8cc51d3063ffc7cda9d7289bec5c75483f86b5d8359d21483983"
+      },
+      "faces": 160306,
+      "solids": 111,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        12.05273,
+        15.60521
+      ],
+      "floor_clearance_m": [
+        0.08079,
+        3.63327
+      ],
+      "nearest_street_m": 4.78586,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -279.5903,
+        40.0
+      ],
+      "support": [
+        {
+          "solid": 101,
+          "above_surface_m": [
+            0.06479,
+            3.61727
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.29169,
+          "toe_above_paving_m": [
+            -0.13636,
+            -0.02125
+          ],
+          "apron_solid": 107,
+          "way": "way/426853680",
+          "street": "East Cary Street",
+          "wall_to_street_m": 4.80794,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02916
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "cary_linden",
+      "parcel": "way/225102310",
+      "files": {
+        "assets/puas/downtown/cary_linden.json": "73a5b4188ee2eeeea59643c71b5131e5735239c11296c1784a85de37ea633456",
+        "assets/puas/downtown/cary_linden.assembly.json": "9d9a76c7df7e5645c3a07304850e7b4436c2b5092a53133254b8e00bbd5f066c",
+        "assets/puas/downtown/cary_linden.glb": "0e28f71c090eced3e5ed8aea195d4563aa4868e6d4f92c677839037e8dcb6de0"
+      },
+      "faces": 136113,
+      "solids": 55,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        13.793,
+        14.55035
+      ],
+      "floor_clearance_m": [
+        0.08065,
+        0.838
+      ],
+      "nearest_street_m": 4.36511,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -240.885,
+        15.9397
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.08065,
+            0.838
+          ],
+          "minimum_embedment_m": 0.147
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.22333,
+          "toe_above_paving_m": [
+            -0.10989,
+            -0.0236
+          ],
+          "apron_solid": 53,
+          "way": "way/426853680",
+          "street": "East Cary Street",
+          "wall_to_street_m": 4.37545,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02217
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "cary_marine",
+      "parcel": "way/207771779",
+      "files": {
+        "assets/puas/downtown/cary_marine.json": "49495431414beef67578f9905365d864dc8676ffc433411ee2b9f87524756f7e",
+        "assets/puas/downtown/cary_marine.assembly.json": "3632147885d7f30f2b1f51cd372bfd0177aa8ae39f5b96aedafb61faae752734",
+        "assets/puas/downtown/cary_marine.glb": "c610323756b0b876487167d7ce67ce7244230659d106c887a8dbf624c1c41664"
+      },
+      "faces": 102376,
+      "solids": 148,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        5.12151,
+        6.40964
+      ],
+      "floor_clearance_m": [
+        0.08036,
+        1.36849
+      ],
+      "nearest_street_m": 3.71033,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        134.1667,
+        327.9175
+      ],
+      "support": [
+        {
+          "solid": 127,
+          "above_surface_m": [
+            0.06436,
+            1.35249
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "cary_roll",
+      "parcel": "way/225274634",
+      "files": {
+        "assets/puas/downtown/cary_roll.json": "22f29ddbc1c18476d2ce8c7b01acde50240dcbd668bde392de54b483b323ff3a",
+        "assets/puas/downtown/cary_roll.assembly.json": "01435071c36e5c2fd12fa902aa8863c2e5085af2433637779d57f67153bffa70",
+        "assets/puas/downtown/cary_roll.glb": "3cdff19ee2a9824fa66432dc2e86cd5fbcaa73fa7d4c4da9788df834a3cdfab5"
+      },
+      "faces": 283279,
+      "solids": 465,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        15.29528,
+        18.37872
+      ],
+      "floor_clearance_m": [
+        0.08028,
+        3.16372
+      ],
+      "nearest_street_m": 2.06129,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -328.4841,
+        -10.7444
+      ],
+      "support": [
+        {
+          "solid": 419,
+          "above_surface_m": [
+            0.08028,
+            3.16372
+          ],
+          "minimum_embedment_m": 0.317
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.0635,
+          "toe_above_paving_m": [
+            -0.09107,
+            -0.02105
+          ],
+          "apron_solid": 424,
+          "way": "way/120374946",
+          "street": "East Cary Street",
+          "wall_to_street_m": 2.66744,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.00626
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "cary_tracer",
+      "parcel": "way/207771798",
+      "files": {
+        "assets/puas/downtown/cary_tracer.json": "d16afedee3b62cf5c1e9e0949f48f085aadddef84790d121c4a577c4bcdcf5d5",
+        "assets/puas/downtown/cary_tracer.assembly.json": "fc1d521ef5ebfc6e11c8e1b8a642597e54488931929d17ae15b0fe8ee56cfdd8",
+        "assets/puas/downtown/cary_tracer.glb": "ac93da73b7495e1d032a022fb3d8351afb3f900decbb97dea92814fd6d4f1c05"
+      },
+      "faces": 238971,
+      "solids": 410,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.81961,
+        8.76978
+      ],
+      "floor_clearance_m": [
+        0.08022,
+        1.03039
+      ],
+      "nearest_street_m": 5.00928,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        282.437,
+        449.9409
+      ],
+      "support": [
+        {
+          "solid": 331,
+          "above_surface_m": [
+            0.08022,
+            1.03039
+          ],
+          "minimum_embedment_m": 0.378
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.29486,
+          "toe_above_paving_m": [
+            -0.02956,
+            -0.02122
+          ],
+          "apron_solid": 398,
+          "way": "way/6032666",
+          "street": "East Cary Street",
+          "wall_to_street_m": 5.05288,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02917
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "franklin_loom",
+      "parcel": "way/207771785",
+      "files": {
+        "assets/puas/downtown/franklin_loom.json": "2968ae90c1855ea9ce3f7c8354f6f5b44dca30cb596c34e4fb818ad35dcf82bc",
+        "assets/puas/downtown/franklin_loom.assembly.json": "91532b54b4312bee30ae15caa4ab4fe970b67362af2a5aac06410b7f40938358",
+        "assets/puas/downtown/franklin_loom.glb": "4a1c1271f62715c99410fb9d2399a6ef6ec0aee11dc742f6c031e023bc549582"
+      },
+      "faces": 255333,
+      "solids": 398,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        13.77396,
+        15.181
+      ],
+      "floor_clearance_m": [
+        0.08,
+        1.48704
+      ],
+      "nearest_street_m": 5.878,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        498.3466,
+        355.442
+      ],
+      "support": [
+        {
+          "solid": 351,
+          "above_surface_m": [
+            0.08,
+            1.48704
+          ],
+          "minimum_embedment_m": 0.317
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.04867,
+          "toe_above_paving_m": [
+            -0.09411,
+            -0.02174
+          ],
+          "apron_solid": 356,
+          "way": "way/207703618",
+          "street": "East Franklin Street",
+          "wall_to_street_m": 5.90781,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.00774
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "franklin_mill",
+      "parcel": "way/207771797",
+      "files": {
+        "assets/puas/downtown/franklin_mill.json": "8422de27614ff3b705e4bdc16873b72a5ca563f7abefea20a2f0c8a035bd421b",
+        "assets/puas/downtown/franklin_mill.assembly.json": "6b7afd78b79faa6214d47f81e690fa9ee20271506efb3c941029d8e491f98f56",
+        "assets/puas/downtown/franklin_mill.glb": "b30f829e2b2fde06563181a8b57e391afd984843072bfb226cf14979e4d67f6b"
+      },
+      "faces": 500359,
+      "solids": 1107,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        12.11723,
+        13.72781
+      ],
+      "floor_clearance_m": [
+        0.08019,
+        1.69077
+      ],
+      "nearest_street_m": 2.22102,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        436.8952,
+        308.1922
+      ],
+      "support": [
+        {
+          "solid": 1035,
+          "above_surface_m": [
+            0.08019,
+            1.69077
+          ],
+          "minimum_embedment_m": 0.317
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.06267,
+          "toe_above_paving_m": [
+            -0.04011,
+            -0.02181
+          ],
+          "apron_solid": 1041,
+          "way": "way/207703618",
+          "street": "East Franklin Street",
+          "wall_to_street_m": 7.00745,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01069
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "franklin_wave",
+      "parcel": "way/207703634",
+      "files": {
+        "assets/puas/downtown/franklin_wave.json": "be3968569c2463c5066ab4fb14d233fbcdc501b890822b0829cc10ff989f4d1d",
+        "assets/puas/downtown/franklin_wave.assembly.json": "87f72d84a5b9608ed497bd5487e86e92709d43229f48cdd7ff7b433b265fa718",
+        "assets/puas/downtown/franklin_wave.glb": "3cc57a637e84ea068f4a55d9fe74246101d69978fe65227781a4cdb9d44b578b"
+      },
+      "faces": 227019,
+      "solids": 307,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        4.33833,
+        6.50018
+      ],
+      "floor_clearance_m": [
+        0.08082,
+        2.24267
+      ],
+      "nearest_street_m": 6.2812,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        175.2887,
+        122.0
+      ],
+      "support": [
+        {
+          "solid": 279,
+          "above_surface_m": [
+            0.08082,
+            2.24267
+          ],
+          "minimum_embedment_m": 0.378
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.19411,
+          "toe_above_paving_m": [
+            -0.03887,
+            -0.02182
+          ],
+          "apron_solid": 295,
+          "way": "way/94668486",
+          "street": "East Franklin Street",
+          "wall_to_street_m": 6.30639,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.0194
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1783",
+      "parcel": "way/207703642",
+      "files": {
+        "assets/puas/downtown/main_1783.json": "b922cfa69af941195beb09fff43d55c10e8a7ce5a6057fb3a0d824480e051baa",
+        "assets/puas/downtown/main_1783.assembly.json": "714161d869c3e2b43d3f5fcec4f288b8c11b76d0a2f0f62e529ce50d0395d5ef",
+        "assets/puas/downtown/main_1783.glb": "58977be62ae697ab2ebb0775f2d2f248f0630a551345b1af376b224276895bd2"
+      },
+      "faces": 245450,
+      "solids": 100,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.12413,
+        6.62697
+      ],
+      "floor_clearance_m": [
+        0.73803,
+        1.24087
+      ],
+      "nearest_street_m": 5.27284,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        192.6294,
+        234.6294
+      ],
+      "support": [
+        {
+          "solid": 77,
+          "above_surface_m": [
+            0.72703,
+            1.22987
+          ],
+          "minimum_embedment_m": 0.24413
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "porch",
+          "issues": [],
+          "apron_grade": 0.51942,
+          "toe_above_paving_m": [
+            -0.06624,
+            -0.01827
+          ],
+          "landing_m": 1.542,
+          "apron_solid": 84,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.35124,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.0514
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1785",
+      "parcel": "way/207703630",
+      "files": {
+        "assets/puas/downtown/main_1785.json": "cd1d37ec7b3e3ca073c5389fc7cdeca8683e3d224ef4f66b19d33c699462230a",
+        "assets/puas/downtown/main_1785.assembly.json": "8e8e2e9a1933eebb1d33cdc23de472fbf78974851ec539526e750ac8cf6d972d",
+        "assets/puas/downtown/main_1785.glb": "03639d9da84715d4f5d2a60c04458da4c05f624aa874be5a1a5c3b95385573e5"
+      },
+      "faces": 148505,
+      "solids": 76,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.61031,
+        7.06657
+      ],
+      "floor_clearance_m": [
+        0.07343,
+        0.52969
+      ],
+      "nearest_street_m": 5.39778,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        200.192,
+        242.0
+      ],
+      "support": [
+        {
+          "solid": 60,
+          "above_surface_m": [
+            0.06343,
+            0.51969
+          ],
+          "minimum_embedment_m": 0.48031
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.21489,
+          "toe_above_paving_m": [
+            -0.09664,
+            -0.02176
+          ],
+          "apron_solid": 69,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.46179,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02131
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1809",
+      "parcel": "way/207696506",
+      "files": {
+        "assets/puas/downtown/main_1809.json": "22896f07bb6d868c9e237fe6ba05fdcad2f9478579098c7104e8d734ce7f9b73",
+        "assets/puas/downtown/main_1809.assembly.json": "3065ece3c5f9cb585c1cc82ada9df499b0b6ca88c712dea711d5df2676876416",
+        "assets/puas/downtown/main_1809.glb": "7a336c638b0ef326c9113d1bfd4d4cef3a7a3dbc0bf49505e3acd58dc5f81612"
+      },
+      "faces": 109187,
+      "solids": 108,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        9.71878,
+        10.42851
+      ],
+      "floor_clearance_m": [
+        0.10649,
+        0.81622
+      ],
+      "nearest_street_m": 4.62645,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        290.2742,
+        301.2478
+      ],
+      "support": [
+        {
+          "solid": 87,
+          "above_surface_m": [
+            0.08949,
+            0.79922
+          ],
+          "minimum_embedment_m": 0.37878
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.31032,
+          "toe_above_paving_m": [
+            -0.06625,
+            -0.01587
+          ],
+          "apron_solid": 102,
+          "way": "way/1453510177",
+          "street": "East Main Street",
+          "wall_to_street_m": 4.64563,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.03062
+        },
+        {
+          "portal": "lane",
+          "issues": [],
+          "apron_grade": 0.15,
+          "toe_above_paving_m": [
+            -0.10865,
+            -0.05227
+          ],
+          "apron_solid": 105,
+          "way": "way/207696521",
+          "street": null,
+          "wall_to_street_m": 13.27942,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01497
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1821",
+      "parcel": "way/207696505",
+      "files": {
+        "assets/puas/downtown/main_1821.json": "eaa518835c146bb581bd5e8919645cfaefd002e823affc7bb4c0ea65b4d582d5",
+        "assets/puas/downtown/main_1821.assembly.json": "222afa82f4bdbfa5c9c3b07c85acdb288fe5cac0190b5ded8243afa6f619bb8e",
+        "assets/puas/downtown/main_1821.glb": "924efd08d5b8848e0286b3379907e85ac49574294fc62f05e5a13354f17b1f94"
+      },
+      "faces": 230546,
+      "solids": 131,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        9.04548,
+        9.5282
+      ],
+      "floor_clearance_m": [
+        0.0818,
+        0.56452
+      ],
+      "nearest_street_m": 4.81144,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        274.1535,
+        288.1535
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.0693,
+            0.55202
+          ],
+          "minimum_embedment_m": 0.39098
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.23182,
+          "toe_above_paving_m": [
+            -0.11049,
+            -0.02843
+          ],
+          "apron_solid": 119,
+          "way": "way/1453510177",
+          "street": "East Main Street",
+          "wall_to_street_m": 4.8475,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.0229
+        },
+        {
+          "portal": "delivery",
+          "issues": [],
+          "apron_grade": 0.24486,
+          "toe_above_paving_m": [
+            -0.03591,
+            -0.02732
+          ],
+          "apron_solid": 120,
+          "way": "way/6037408",
+          "street": "North 18th Street",
+          "wall_to_street_m": 7.30138,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02446
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_bellows",
+      "parcel": "way/365615566",
+      "files": {
+        "assets/puas/downtown/main_bellows.json": "1b30f34c7cb53da93de18e40794b483c201a916078c52d0f13ed82d5abf9caec",
+        "assets/puas/downtown/main_bellows.assembly.json": "a455f1cf64f836ddec11ddc8aefdefb1bbc3a340c494df33c1df798d183071fe",
+        "assets/puas/downtown/main_bellows.glb": "b2dbf81af280f93368b7a2490671903141baab3b18b5d6d7501b0869e3cb9425"
+      },
+      "faces": 134814,
+      "solids": 73,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        12.25515,
+        13.00789
+      ],
+      "floor_clearance_m": [
+        0.08011,
+        0.83285
+      ],
+      "nearest_street_m": 3.3521,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        376.0,
+        360.0
+      ],
+      "support": [
+        {
+          "solid": 64,
+          "above_surface_m": [
+            0.06411,
+            0.81685
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.28255,
+          "toe_above_paving_m": [
+            -0.06277,
+            -0.02165
+          ],
+          "apron_solid": 70,
+          "way": "way/120374951",
+          "street": "East Main Street",
+          "wall_to_street_m": 3.37948,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02801
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_davis",
+      "parcel": "way/224759549",
+      "files": {
+        "assets/puas/downtown/main_davis.json": "f70f1aef57110b81c9f7ef99b5ea10dfe7278dfdcde0d2cf9aa62101064ba7a8",
+        "assets/puas/downtown/main_davis.assembly.json": "d75abff8212eef4b84067ac85c10ad7aaee27ddd7d0a4b3e484fd11adf615708",
+        "assets/puas/downtown/main_davis.glb": "4e56255744f96343297723eeb2f7a3a25b1e7a72d274d3fd809acf4cb0fa263a"
+      },
+      "faces": 252321,
+      "solids": 279,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        20.55602,
+        24.43989
+      ],
+      "floor_clearance_m": [
+        0.08011,
+        3.96398
+      ],
+      "nearest_street_m": 2.61592,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -264.0504,
+        -110.5591
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.08011,
+            3.96398
+          ],
+          "minimum_embedment_m": 0.15
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.115,
+          "toe_above_paving_m": [
+            -0.13843,
+            -0.02269
+          ],
+          "apron_solid": 278,
+          "way": "way/120374949",
+          "street": "East Main Street",
+          "wall_to_street_m": 2.67013,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01134
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_gage",
+      "parcel": "way/207696490",
+      "files": {
+        "assets/puas/downtown/main_gage.json": "00d11998ab826f3578e078c73ee672b6b1516b0803f4379e38144453e9d4b50a",
+        "assets/puas/downtown/main_gage.assembly.json": "bdeb96a3871ac77c822ff215cbbc26ef970aad84e7b6869325bb5e71b7055e52",
+        "assets/puas/downtown/main_gage.glb": "def513376346c27cbff05a6d09108a36cc246787af6560b3cb5590605b68d0aa"
+      },
+      "faces": 166629,
+      "solids": 66,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        5.80198,
+        6.48796
+      ],
+      "floor_clearance_m": [
+        0.08004,
+        0.76602
+      ],
+      "nearest_street_m": 1.32133,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        171.9959,
+        250.0
+      ],
+      "support": [
+        {
+          "solid": 57,
+          "above_surface_m": [
+            0.06404,
+            0.75002
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.22667,
+          "toe_above_paving_m": [
+            -0.08601,
+            -0.02177
+          ],
+          "apron_solid": 63,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 1.36386,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02201
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_keene",
+      "parcel": "way/207696498",
+      "files": {
+        "assets/puas/downtown/main_keene.json": "29815344bf1707b9b8d774994fd5133080a73c9fb860d2d2bc488c65d3b88c19",
+        "assets/puas/downtown/main_keene.assembly.json": "047a0eb077fecd1dfc482685d9d28281b6a6bb0099a822b4a6b281b1f2ef355f",
+        "assets/puas/downtown/main_keene.glb": "fca7fb7bfb99072fbcacce7e4ac593ac134595caac1fcbb310386d426067c193"
+      },
+      "faces": 116848,
+      "solids": 96,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.01442,
+        6.83075
+      ],
+      "floor_clearance_m": [
+        0.08025,
+        0.89658
+      ],
+      "nearest_street_m": 1.37392,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        180.3253,
+        256.3216
+      ],
+      "support": [
+        {
+          "solid": 88,
+          "above_surface_m": [
+            0.06425,
+            0.88058
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.25467,
+          "toe_above_paving_m": [
+            -0.08059,
+            -0.0217
+          ],
+          "apron_solid": 91,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 1.44941,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02456
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_pinion",
+      "parcel": "way/365615562",
+      "files": {
+        "assets/puas/downtown/main_pinion.json": "234f78eab9ddfbb964dad3fa65f380cb796f53fb25a735caebc861c88e1bf8d5",
+        "assets/puas/downtown/main_pinion.assembly.json": "3531c02c26a41f9c8dc0f61928c2a983b5aa4000b11820fc8b1c50252e5aa234",
+        "assets/puas/downtown/main_pinion.glb": "0c68e345499e098f3d5268b83c33b72113eb859b65338ece363cf0362fc5f605"
+      },
+      "faces": 52108,
+      "solids": 64,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        11.68975,
+        12.23385
+      ],
+      "floor_clearance_m": [
+        0.08015,
+        0.62425
+      ],
+      "nearest_street_m": 3.27691,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        355.4692,
+        344.0
+      ],
+      "support": [
+        {
+          "solid": 43,
+          "above_surface_m": [
+            0.06415,
+            0.60825
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "main_spoke",
+      "parcel": "way/207696515",
+      "files": {
+        "assets/puas/downtown/main_spoke.json": "e2f8889f6a87b2b9fee9f1d3351cd228cc274ae09f3bbc8d50ae2982ad6c200c",
+        "assets/puas/downtown/main_spoke.assembly.json": "4df7867459555a2fc85b055083ed5646e33150ee3e6efb86170c25760c075f6a",
+        "assets/puas/downtown/main_spoke.glb": "e6c789aa6e39c524f7f848ca2a2059335fa711cf9c338d51e80c56f1c0f3f0d8"
+      },
+      "faces": 182709,
+      "solids": 91,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.93099,
+        7.44749
+      ],
+      "floor_clearance_m": [
+        0.08051,
+        0.59701
+      ],
+      "nearest_street_m": 1.57463,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        183.2383,
+        288.5214
+      ],
+      "support": [
+        {
+          "solid": 81,
+          "above_surface_m": [
+            0.06451,
+            0.58101
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.217,
+          "toe_above_paving_m": [
+            -0.05932,
+            -0.02109
+          ],
+          "apron_solid": 87,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 1.6429,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02093
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_watt",
+      "parcel": "way/224759548",
+      "files": {
+        "assets/puas/downtown/main_watt.json": "506dd9a39fd1fb7d6ba1c6a4727bc1855bae43376f8dd6adbd3c8046865ec92e",
+        "assets/puas/downtown/main_watt.assembly.json": "558cd57d33e6ddcc97a69b25ee54808a5fece4099758b742312663a06f2ac6ac",
+        "assets/puas/downtown/main_watt.glb": "6d4252db58e1c5224212f72f0fbb564c1fe7308a31089aab19fa5f92dbe41f80"
+      },
+      "faces": 119227,
+      "solids": 87,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        21.40808,
+        24.97365
+      ],
+      "floor_clearance_m": [
+        0.08035,
+        3.64592
+      ],
+      "nearest_street_m": 1.42076,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -270.9602,
+        -115.7436
+      ],
+      "support": [
+        {
+          "solid": 79,
+          "above_surface_m": [
+            0.06435,
+            3.62992
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.096,
+          "toe_above_paving_m": [
+            -0.14632,
+            -0.02105
+          ],
+          "apron_solid": 83,
+          "way": "way/120374949",
+          "street": "East Main Street",
+          "wall_to_street_m": 2.71125,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.00928
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_winches",
+      "parcel": "way/225586216",
+      "files": {
+        "assets/puas/downtown/main_winches.json": "be824a2d7c18528dac27b4637255bdc2bebcccf54a5f83c881d1890585a747f5",
+        "assets/puas/downtown/main_winches.assembly.json": "5282935a382f56a894f69a580a765f8e3357bbd2c0ad19d506179056b1b9ac58",
+        "assets/puas/downtown/main_winches.glb": "62c70a9485eb7bef0e582bba937c7c8f97e61b6108b4d0fac18ed02a848d1a2d"
+      },
+      "faces": 209567,
+      "solids": 138,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        10.26914,
+        11.91091
+      ],
+      "floor_clearance_m": [
+        0.08009,
+        1.72186
+      ],
+      "nearest_street_m": 4.6499,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -92.0,
+        45.7264
+      ],
+      "support": [
+        {
+          "solid": 128,
+          "above_surface_m": [
+            0.06409,
+            1.70586
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.13767,
+          "toe_above_paving_m": [
+            -0.08289,
+            -0.02101
+          ],
+          "apron_solid": 131,
+          "way": "way/120374950",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.97259,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01368
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "s12_dyer",
+      "parcel": "way/224759553",
+      "files": {
+        "assets/puas/downtown/s12_dyer.json": "f2bafcf548738b21c8ebb8d39b9e84c32f9af63ab6b601b519150b855493e523",
+        "assets/puas/downtown/s12_dyer.assembly.json": "61fbdf30dc9f86ea2268a9b9a35a30dd45fead0bbcd202e2a88c6d5818ccee2d",
+        "assets/puas/downtown/s12_dyer.glb": "66a2cb88c92bb4752448556d03415bd1b0c36bc319bf1f867a0e655b40aee64a"
+      },
+      "faces": 158408,
+      "solids": 133,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        21.96734,
+        24.29826
+      ],
+      "floor_clearance_m": [
+        0.08074,
+        2.41166
+      ],
+      "nearest_street_m": 0.32784,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -313.0553,
+        -99.7925
+      ],
+      "support": [
+        {
+          "solid": 124,
+          "above_surface_m": [
+            0.06474,
+            2.39566
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.05633,
+          "toe_above_paving_m": [
+            -0.14288,
+            -0.02105
+          ],
+          "apron_solid": 128,
+          "way": "way/6032893",
+          "street": "South 12th Street",
+          "wall_to_street_m": 6.37922,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.0083
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "s15_garner",
+      "parcel": "way/225586220",
+      "files": {
+        "assets/puas/downtown/s15_garner.json": "f3cdd83e5d39083611eadf70e9af79711f7ff9021d6bbdeb3e1b00baed1441f1",
+        "assets/puas/downtown/s15_garner.assembly.json": "3e13bd99dfb815c0e9d52a57929cd5eaffcc38ec54c2cc404f543ad9ad4b2414",
+        "assets/puas/downtown/s15_garner.glb": "46a1d5270120cb2bef2945e239c73a383e5f0ef1f3c48e42d7bfd7e25fd78f1d"
+      },
+      "faces": 171312,
+      "solids": 74,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.43722,
+        7.56333
+      ],
+      "floor_clearance_m": [
+        0.08067,
+        1.20678
+      ],
+      "nearest_street_m": 2.37876,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -28.0,
+        163.1153
+      ],
+      "support": [
+        {
+          "solid": 65,
+          "above_surface_m": [
+            0.06467,
+            1.19078
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.09314,
+          "toe_above_paving_m": [
+            -0.03918,
+            -0.02178
+          ],
+          "apron_solid": 71,
+          "way": "way/6040380",
+          "street": "South 15th Street",
+          "wall_to_street_m": 2.42144,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.00901
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "s18_plating",
+      "parcel": "way/207696493",
+      "files": {
+        "assets/puas/downtown/s18_plating.json": "2fb08bea377184bf91733ababe55605165ed6a9bd91d1fc6a87d79e37c911d0d",
+        "assets/puas/downtown/s18_plating.assembly.json": "b78dca1074c6d01fa34e32d3e27379f0763e92d34f5c84a91f0900af527a2e71",
+        "assets/puas/downtown/s18_plating.glb": "90aa10f5da3840633d36a19f200c11ebbdfc99728f673619f5a20e3798944880"
+      },
+      "faces": 258610,
+      "solids": 164,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.34382,
+        9.58869
+      ],
+      "floor_clearance_m": [
+        0.08031,
+        2.32518
+      ],
+      "nearest_street_m": 0.53189,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        241.7178,
+        346.183
+      ],
+      "support": [
+        {
+          "solid": 149,
+          "above_surface_m": [
+            0.06431,
+            2.30918
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.46585,
+          "toe_above_paving_m": [
+            -0.08229,
+            -0.02167
+          ],
+          "landing_m": 0.9,
+          "apron_solid": 157,
+          "way": "way/6040922",
+          "street": "South 18th Street",
+          "wall_to_street_m": 8.23348,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.04617
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "virginia_relay",
+      "parcel": "way/225274641",
+      "files": {
+        "assets/puas/downtown/virginia_relay.json": "7f1f310d23a9e7f2f1da0ff344b067b6f166cce9fbeda914d80f9ad79bd3eadf",
+        "assets/puas/downtown/virginia_relay.assembly.json": "a59f3fa1ca938b0068a244ffc50eb085d38fe0d95d453cd42b5a7ac54444ba26",
+        "assets/puas/downtown/virginia_relay.glb": "d0af6c0a8844de435bdb99cce509be8bc42ce243882c1019030231dfb76d164b"
+      },
+      "faces": 168977,
+      "solids": 103,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        10.32706,
+        11.08021
+      ],
+      "floor_clearance_m": [
+        0.08079,
+        0.83394
+      ],
+      "nearest_street_m": 2.6493,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -217.5713,
+        84.1356
+      ],
+      "support": [
+        {
+          "solid": 93,
+          "above_surface_m": [
+            0.06479,
+            0.81794
+          ],
+          "minimum_embedment_m": 0.335
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.0504,
+          "toe_above_paving_m": [
+            -0.10324,
+            -0.02117
+          ],
+          "apron_solid": 99,
+          "way": "way/185937480",
+          "street": "Virginia Street",
+          "wall_to_street_m": 3.56683,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.00532
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "adjacent": [
+    {
+      "a": "main_1783",
+      "b": "main_1785",
+      "footprint_gap_m": 0.25956,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_davis",
+      "b": "main_watt",
+      "footprint_gap_m": 0.54458,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_gage",
+      "b": "main_keene",
+      "footprint_gap_m": 0.44465,
+      "separate_vertical_layers": [],
+      "issues": []
+    }
+  ],
+  "unresolved": 0
+}

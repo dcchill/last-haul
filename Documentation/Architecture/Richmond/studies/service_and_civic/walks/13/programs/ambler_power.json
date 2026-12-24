@@ -1,0 +1,209 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "ambler_power",
+    "title": "Ambler Switchgear",
+    "parcel": "way/207715510",
+    "seed": 716202,
+    "trade": "motors",
+    "fit": {
+      "upper_rise": 4.339
+    },
+    "bench": "switchboard"
+  },
+  "frame": {
+    "origin": [
+      249.896776,
+      8.267,
+      16.420082
+    ],
+    "yaw": -128.4362884,
+    "parcel_id": "way/207715510",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "5ec6ae1d6728badec0c3b5af0fb568c0f09d9f38f661c318ecfe6443227de01a",
+    "width": 26.98936,
+    "depth": 21.57283,
+    "level_depth_m": 21.57283,
+    "total_depth_m": 21.57283,
+    "site": {
+      "id": "way/207715510",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 2,
+      "raw_edge_xz": [
+        [
+          258.198,
+          5.558
+        ],
+        [
+          241.151,
+          27.038
+        ]
+      ],
+      "frontage": {
+        "road": "way/6034159",
+        "street": "Ambler Street",
+        "use": "residential",
+        "wall_xyz": [
+          249.702,
+          7.549,
+          16.263
+        ],
+        "curb_xyz": [
+          246.568,
+          7.609,
+          13.776
+        ],
+        "gap_m": 4.001,
+        "rise_m": -0.06
+      },
+      "reversed": false,
+      "shift_m": -0.04255,
+      "setback_m": 0.25,
+      "front_segments": [
+        2
+      ],
+      "footprint": [
+        [
+          258.285663,
+          5.849701
+        ],
+        [
+          241.507889,
+          26.990463
+        ],
+        [
+          258.405884,
+          40.401084
+        ],
+        [
+          275.183658,
+          19.260321
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        6.41375,
+        8.18659
+      ],
+      "corners_y_m": [
+        7.96437,
+        7.23708,
+        6.44399,
+        8.16746
+      ],
+      "rise_per_m_x": -0.0454,
+      "rise_per_m_inward": -0.01367,
+      "floor_clearance_m": [
+        0.08041,
+        1.85325
+      ]
+    },
+    "entry": {
+      "road": "way/6034159",
+      "street": "Ambler Street",
+      "gap_m": 4.2075,
+      "kind": "slab",
+      "offset_m": -12.47468,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.418,
+      "toe_m": [
+        -0.05864,
+        -0.02164
+      ],
+      "slope": 0.13933,
+      "floor_y_m": 8.267,
+      "level_depth_m": 21.57283,
+      "max_walk_step_m": 0.01393,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -12.47468,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -12.47468,
+        0.0
+      ],
+      "landing_xyz": [
+        257.651586,
+        8.267,
+        6.648666
+      ],
+      "ray_xyz": [
+        [
+          257.651586,
+          8.267,
+          6.648666
+        ],
+        [
+          254.355852,
+          7.893502825463781,
+          4.033099
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/822722128",
+        "street": null,
+        "gap_m": 1.33629
+      },
+      "left": {
+        "road": "way/6037320",
+        "street": "East Grace Street",
+        "gap_m": 5.73367
+      },
+      "right": "oblique way/1023481485"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.339,
+      "depth_m": 0.0,
+      "floor_y_m": 12.606,
+      "full_depth_floor_y_m": 8.267,
+      "footprint": [
+        [
+          258.285663,
+          5.849701
+        ],
+        [
+          241.507889,
+          26.990463
+        ],
+        [
+          258.405884,
+          40.401084
+        ],
+        [
+          275.183658,
+          19.260321
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 4.11941,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Service",
+      "group": "Tracks and East Cary",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": ""
+    },
+    "party_walls": []
+  },
+  "frame_sha256": "be47a4d1657527c253d1f2671bff346fe969fbe056aeb4ba550fc38240965b12"
+}

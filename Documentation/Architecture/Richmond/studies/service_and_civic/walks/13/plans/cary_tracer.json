@@ -1,0 +1,2780 @@
+{
+  "origin": [
+    268.565293,
+    8.85,
+    454.19119
+  ],
+  "yaw": -38.7688018,
+  "parcel_id": "way/207771798",
+  "survey_sha256": "8bac82c717693a65dfacbdbc681cb658bb92fd1a770fa546649f683ad04f3494",
+  "width": 16.30805,
+  "depth": 12.0,
+  "radius": 0,
+  "schema": "puas/2",
+  "id": "cary_tracer",
+  "title": "Reach Blueprints",
+  "seed": 716548,
+  "former": {
+    "entry": 2.21401,
+    "hand": -1,
+    "face": "wash",
+    "foot": 1.4083899999999998,
+    "dock": 1.44739,
+    "pattern": "atlas",
+    "depth": 67.15855,
+    "wing": true,
+    "pitch": 3.949,
+    "rear": -11.7
+  },
+  "site": {
+    "id": "way/207771798",
+    "fixture": false,
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "edge": 4,
+    "raw_edge_xz": [
+      [
+        261.716,
+        449.011
+      ],
+      [
+        274.902,
+        459.601
+      ]
+    ],
+    "frontage": {
+      "road": "way/6032666",
+      "street": "East Cary Street",
+      "use": "residential",
+      "wall_xyz": [
+        268.309,
+        7.922,
+        454.306
+      ],
+      "curb_xyz": [
+        265.278,
+        7.775,
+        458.052
+      ],
+      "gap_m": 4.819,
+      "rise_m": 0.147
+    },
+    "reversed": false,
+    "shift_m": 0.127935,
+    "setback_m": 0.25,
+    "front_segments": [
+      4
+    ],
+    "footprint": [
+      [
+        262.207771,
+        449.085308
+      ],
+      [
+        274.922815,
+        459.297072
+      ],
+      [
+        282.436968,
+        449.940924
+      ],
+      [
+        269.721923,
+        439.729159
+      ]
+    ]
+  },
+  "trade": "charts",
+  "review_only": true,
+  "fixture": false,
+  "usage": "commercial",
+  "access": "partial",
+  "archetype": "loft_conversion/1",
+  "condition": "",
+  "history": "Survey crews drew replacement charts on the lower floor. The deep wing stayed private.",
+  "party": {
+    "east": "way/207771780"
+  },
+  "construction": "Brick press house with a closed service stair and bolted floor carriers",
+  "roof": "Partly screened pitched metal deck and glazed service lantern",
+  "loot_table": "tool_cabinet",
+  "rooms": [
+    {
+      "id": "showroom",
+      "floor": "street",
+      "use": "management",
+      "rect": [
+        0.08,
+        -6.652,
+        7.854025000000001,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "archive",
+      "floor": "street",
+      "use": "stockroom",
+      "rect": [
+        0.08,
+        -11.7,
+        7.854025000000001,
+        -6.812
+      ],
+      "reachable": true
+    },
+    {
+      "id": "studio",
+      "floor": "street",
+      "use": "studio",
+      "rect": [
+        -7.854025000000001,
+        -11.7,
+        -0.08,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "loft_rooms",
+      "floor": "loft",
+      "use": "private_flat",
+      "rect": [
+        -7.854025000000001,
+        -66.85855000000001,
+        7.854025000000001,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "lease_rooms",
+      "floor": "lease",
+      "use": "private_flat",
+      "rect": [
+        -7.854025000000001,
+        -66.85855000000001,
+        7.854025000000001,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "attic_rooms",
+      "floor": "attic",
+      "use": "private_flat",
+      "rect": [
+        -7.854025000000001,
+        -66.85855000000001,
+        7.854025000000001,
+        -0.3
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -8.154025,
+        -12.0,
+        8.154025,
+        0
+      ],
+      "height": 4.2
+    },
+    {
+      "id": "loft",
+      "rect": [
+        -8.154025,
+        -67.15855,
+        8.154025,
+        0
+      ],
+      "height": 3.917
+    },
+    {
+      "id": "lease",
+      "rect": [
+        -8.154025,
+        -67.15855,
+        8.154025,
+        0
+      ],
+      "height": 3.917
+    },
+    {
+      "id": "attic",
+      "rect": [
+        -8.154025,
+        -67.15855,
+        8.154025,
+        0
+      ],
+      "height": 3.917
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.2,
+      "clear": 3.9
+    },
+    {
+      "id": "loft",
+      "y": 4.2,
+      "height": 3.917,
+      "clear": 3.617
+    },
+    {
+      "id": "lease",
+      "y": 8.117,
+      "height": 3.917,
+      "clear": 3.617
+    },
+    {
+      "id": "attic",
+      "y": 12.034,
+      "height": 3.917,
+      "clear": 3.617
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -12.0,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 8.154025,
+      "z": -6.0,
+      "span": 11.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -8.154025,
+      "z": -6.0,
+      "span": 11.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_spine",
+      "floor": "street",
+      "face": "east",
+      "x": 0.08,
+      "z": -6.0,
+      "span": 11.399999999999999,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_cross",
+      "floor": "street",
+      "face": "front",
+      "x": 3.9670125000000005,
+      "z": -6.652,
+      "span": 7.774025000000001,
+      "thickness": 0.16
+    },
+    {
+      "id": "loft_front",
+      "floor": "loft",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_rear",
+      "floor": "loft",
+      "face": "rear",
+      "x": 0,
+      "z": -67.15855,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_east",
+      "floor": "loft",
+      "face": "east",
+      "x": 8.154025,
+      "z": -33.579275,
+      "span": 66.55855000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_west",
+      "floor": "loft",
+      "face": "west",
+      "x": -8.154025,
+      "z": -33.579275,
+      "span": 66.55855000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "lease_front",
+      "floor": "lease",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "lease_rear",
+      "floor": "lease",
+      "face": "rear",
+      "x": 0,
+      "z": -67.15855,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "lease_east",
+      "floor": "lease",
+      "face": "east",
+      "x": 8.154025,
+      "z": -33.579275,
+      "span": 66.55855000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "lease_west",
+      "floor": "lease",
+      "face": "west",
+      "x": -8.154025,
+      "z": -33.579275,
+      "span": 66.55855000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_front",
+      "floor": "attic",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_rear",
+      "floor": "attic",
+      "face": "rear",
+      "x": 0,
+      "z": -67.15855,
+      "span": 16.30805,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_east",
+      "floor": "attic",
+      "face": "east",
+      "x": 8.154025,
+      "z": -33.579275,
+      "span": 66.55855000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_west",
+      "floor": "attic",
+      "face": "west",
+      "x": -8.154025,
+      "z": -33.579275,
+      "span": 66.55855000000001,
+      "thickness": 0.3
+    }
+  ],
+  "openings": [
+    {
+      "id": "works",
+      "floor": "street",
+      "run": "street_spine",
+      "wall": "east",
+      "a": "showroom",
+      "b": "studio",
+      "at": [
+        0.0,
+        0,
+        -4.143
+      ],
+      "u": -1.857,
+      "width": 1.589,
+      "height": 2.321,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "records",
+      "floor": "street",
+      "run": "street_cross",
+      "wall": "front",
+      "a": "showroom",
+      "b": "archive",
+      "at": [
+        6.68802,
+        0,
+        -6.732
+      ],
+      "u": 2.72101,
+      "width": 1.221,
+      "height": 2.366,
+      "kind": "door",
+      "state": "operable"
+    },
+    {
+      "id": "entry",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "showroom",
+      "at": [
+        2.21401,
+        0,
+        -0.15
+      ],
+      "u": 2.21401,
+      "width": 1.243,
+      "height": 2.426,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "freight",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "studio",
+      "at": [
+        -5.30403,
+        0,
+        -0.15
+      ],
+      "u": -5.30403,
+      "width": 2.875,
+      "height": 3.162,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "proof",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "studio",
+      "at": [
+        -1.663,
+        1.066,
+        -0.15
+      ],
+      "u": -1.663,
+      "width": 1.611,
+      "height": 2.16,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_front_0",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -5.89052,
+        5.16,
+        -0.15
+      ],
+      "u": -5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_front_1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -1.96351,
+        5.16,
+        -0.15
+      ],
+      "u": -1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_front_2",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        1.96351,
+        5.16,
+        -0.15
+      ],
+      "u": 1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_front_3",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        5.89052,
+        5.16,
+        -0.15
+      ],
+      "u": 5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_rear_0",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -5.89052,
+        5.16,
+        -67.00855
+      ],
+      "u": 5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_rear_1",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -1.96351,
+        5.16,
+        -67.00855
+      ],
+      "u": 1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_rear_2",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        1.96351,
+        5.16,
+        -67.00855
+      ],
+      "u": -1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_rear_3",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        5.89052,
+        5.16,
+        -67.00855
+      ],
+      "u": -5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_0",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -64.90095
+      ],
+      "u": -31.32167,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_1",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -60.98574
+      ],
+      "u": -27.40646,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_2",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -57.07053
+      ],
+      "u": -23.49125,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_3",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -53.15532
+      ],
+      "u": -19.57604,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_4",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -49.24012
+      ],
+      "u": -15.66084,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_5",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -45.32491
+      ],
+      "u": -11.74563,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_6",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -41.40969
+      ],
+      "u": -7.83042,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_7",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -37.49449
+      ],
+      "u": -3.91521,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_8",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -33.57928
+      ],
+      "u": 0.0,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_9",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -29.66407
+      ],
+      "u": 3.91521,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_10",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -25.74886
+      ],
+      "u": 7.83042,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_11",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -21.83365
+      ],
+      "u": 11.74563,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_12",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -17.91844
+      ],
+      "u": 15.66084,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_13",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -14.00324
+      ],
+      "u": 19.57604,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_14",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -10.08803
+      ],
+      "u": 23.49125,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_15",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -6.17282
+      ],
+      "u": 27.40646,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_west_16",
+      "floor": "loft",
+      "run": "loft_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "loft_rooms",
+      "at": [
+        -8.00403,
+        5.16,
+        -2.25761
+      ],
+      "u": 31.32167,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_front_0",
+      "floor": "lease",
+      "run": "lease_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -5.89052,
+        9.077,
+        -0.15
+      ],
+      "u": -5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_front_1",
+      "floor": "lease",
+      "run": "lease_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -1.96351,
+        9.077,
+        -0.15
+      ],
+      "u": -1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_front_2",
+      "floor": "lease",
+      "run": "lease_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        1.96351,
+        9.077,
+        -0.15
+      ],
+      "u": 1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_front_3",
+      "floor": "lease",
+      "run": "lease_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        5.89052,
+        9.077,
+        -0.15
+      ],
+      "u": 5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_rear_0",
+      "floor": "lease",
+      "run": "lease_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -5.89052,
+        9.077,
+        -67.00855
+      ],
+      "u": 5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_rear_1",
+      "floor": "lease",
+      "run": "lease_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -1.96351,
+        9.077,
+        -67.00855
+      ],
+      "u": 1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_rear_2",
+      "floor": "lease",
+      "run": "lease_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        1.96351,
+        9.077,
+        -67.00855
+      ],
+      "u": -1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_rear_3",
+      "floor": "lease",
+      "run": "lease_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        5.89052,
+        9.077,
+        -67.00855
+      ],
+      "u": -5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_0",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -64.90095
+      ],
+      "u": -31.32167,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_1",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -60.98574
+      ],
+      "u": -27.40646,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_2",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -57.07053
+      ],
+      "u": -23.49125,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_3",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -53.15532
+      ],
+      "u": -19.57604,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_4",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -49.24012
+      ],
+      "u": -15.66084,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_5",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -45.32491
+      ],
+      "u": -11.74563,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_6",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -41.40969
+      ],
+      "u": -7.83042,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_7",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -37.49449
+      ],
+      "u": -3.91521,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_8",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -33.57928
+      ],
+      "u": 0.0,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_9",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -29.66407
+      ],
+      "u": 3.91521,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_10",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -25.74886
+      ],
+      "u": 7.83042,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_11",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -21.83365
+      ],
+      "u": 11.74563,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_12",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -17.91844
+      ],
+      "u": 15.66084,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_13",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -14.00324
+      ],
+      "u": 19.57604,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_14",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -10.08803
+      ],
+      "u": 23.49125,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_15",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -6.17282
+      ],
+      "u": 27.40646,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lease_west_16",
+      "floor": "lease",
+      "run": "lease_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "lease_rooms",
+      "at": [
+        -8.00403,
+        9.077,
+        -2.25761
+      ],
+      "u": 31.32167,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_front_0",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -5.89052,
+        12.994,
+        -0.15
+      ],
+      "u": -5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_front_1",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -1.96351,
+        12.994,
+        -0.15
+      ],
+      "u": -1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_front_2",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        1.96351,
+        12.994,
+        -0.15
+      ],
+      "u": 1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_front_3",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        5.89052,
+        12.994,
+        -0.15
+      ],
+      "u": 5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_rear_0",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -5.89052,
+        12.994,
+        -67.00855
+      ],
+      "u": 5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_rear_1",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -1.96351,
+        12.994,
+        -67.00855
+      ],
+      "u": 1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_rear_2",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        1.96351,
+        12.994,
+        -67.00855
+      ],
+      "u": -1.96351,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_rear_3",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        5.89052,
+        12.994,
+        -67.00855
+      ],
+      "u": -5.89052,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_0",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -64.90095
+      ],
+      "u": -31.32167,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_1",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -60.98574
+      ],
+      "u": -27.40646,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_2",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -57.07053
+      ],
+      "u": -23.49125,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_3",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -53.15532
+      ],
+      "u": -19.57604,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_4",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -49.24012
+      ],
+      "u": -15.66084,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_5",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -45.32491
+      ],
+      "u": -11.74563,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_6",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -41.40969
+      ],
+      "u": -7.83042,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_7",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -37.49449
+      ],
+      "u": -3.91521,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_8",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -33.57928
+      ],
+      "u": 0.0,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_9",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -29.66407
+      ],
+      "u": 3.91521,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_10",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -25.74886
+      ],
+      "u": 7.83042,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_11",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -21.83365
+      ],
+      "u": 11.74563,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_12",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -17.91844
+      ],
+      "u": 15.66084,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_13",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -14.00324
+      ],
+      "u": 19.57604,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_14",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -10.08803
+      ],
+      "u": 23.49125,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_15",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -6.17282
+      ],
+      "u": 27.40646,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_west_16",
+      "floor": "attic",
+      "run": "attic_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "attic_rooms",
+      "at": [
+        -8.00403,
+        12.994,
+        -2.25761
+      ],
+      "u": 31.32167,
+      "width": 1.464,
+      "height": 1.84,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "fixtures": [
+    {
+      "room": "showroom",
+      "id": "depot",
+      "kind": "desk",
+      "asset": "joinery/warehouse_desk",
+      "at": [
+        2.796,
+        0,
+        -5.996
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        3.274,
+        1.014,
+        0.949
+      ],
+      "center": [
+        0,
+        0.507,
+        0
+      ],
+      "terminal": [
+        -0.543,
+        1.328,
+        0.09
+      ],
+      "operator": [
+        2.253,
+        -4.62
+      ]
+    },
+    {
+      "room": "showroom",
+      "id": "radio",
+      "kind": "portable_radio",
+      "asset": "valley_props/portable_radio",
+      "at": [
+        4.077,
+        1.014,
+        -6.246
+      ],
+      "yaw": 9,
+      "stock": []
+    },
+    {
+      "room": "showroom",
+      "id": "bench",
+      "kind": "bench",
+      "asset": "valley_props/bench",
+      "at": [
+        7.404025000000001,
+        0,
+        -3.418
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.8,
+        0.87,
+        0.568
+      ],
+      "center": [
+        0,
+        0.435,
+        -0.018
+      ]
+    },
+    {
+      "room": "showroom",
+      "id": "dial",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        0.095,
+        2.106,
+        -1.907
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "showroom",
+      "id": "showroom_lamp_4",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        1.916,
+        2.363,
+        -1.864
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "showroom",
+      "id": "showroom_lamp_5",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        1.916,
+        2.363,
+        -4.833
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": true
+    },
+    {
+      "room": "showroom",
+      "id": "showroom_lamp_6",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        6.231025000000001,
+        2.363,
+        -1.864
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "showroom",
+      "id": "showroom_lamp_7",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        6.231025000000001,
+        2.363,
+        -4.833
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "archive",
+      "id": "drawers",
+      "kind": "rack_pallet",
+      "asset": "joinery/racking",
+      "at": [
+        5.840025000000001,
+        0,
+        -11.043999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        2.866,
+        2.087,
+        0.953
+      ],
+      "center": [
+        0,
+        1.0435,
+        0
+      ]
+    },
+    {
+      "room": "archive",
+      "id": "returns",
+      "kind": "rack_pallet",
+      "asset": "joinery/racking",
+      "at": [
+        2.432,
+        0,
+        -11.043999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        2.866,
+        2.087,
+        0.953
+      ],
+      "center": [
+        0,
+        1.0435,
+        0
+      ]
+    },
+    {
+      "room": "archive",
+      "id": "plates",
+      "kind": "rack_pallet",
+      "asset": "joinery/racking",
+      "at": [
+        2.577,
+        0,
+        -7.473
+      ],
+      "yaw": 180,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        2.866,
+        2.087,
+        0.953
+      ],
+      "center": [
+        0,
+        1.0435,
+        0
+      ]
+    },
+    {
+      "room": "archive",
+      "id": "archive_lamp_11",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.826,
+        3.583,
+        -10.229999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "archive",
+      "id": "archive_lamp_12",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.826,
+        3.583,
+        -8.119
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": true
+    },
+    {
+      "room": "archive",
+      "id": "archive_lamp_13",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        6.213025000000001,
+        3.583,
+        -10.229999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "archive",
+      "id": "archive_lamp_14",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        6.213025000000001,
+        3.583,
+        -8.119
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "studio",
+      "id": "west_sheet",
+      "kind": "pattern_table",
+      "asset": "joinery/pattern_table",
+      "at": [
+        -2.241,
+        0,
+        -2.327
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        3.459,
+        0.975,
+        1.799
+      ],
+      "center": [
+        0,
+        0.4875,
+        0
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "west_sheet_l",
+      "kind": "stool",
+      "asset": "lunch_room/stool",
+      "at": [
+        -2.901,
+        0,
+        -1.09
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.374,
+        0.793,
+        0.374
+      ],
+      "center": [
+        0,
+        0.3965,
+        0
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "west_sheet_r",
+      "kind": "stool",
+      "asset": "lunch_room/stool",
+      "at": [
+        -1.581,
+        0,
+        -0.936
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.374,
+        0.793,
+        0.374
+      ],
+      "center": [
+        0,
+        0.3965,
+        0
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "press",
+      "kind": "press",
+      "asset": "joinery/press",
+      "at": [
+        -5.403025000000001,
+        0,
+        -6.453
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        3.182,
+        1.917,
+        2.228
+      ],
+      "center": [
+        0,
+        0.9585,
+        0
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "ink",
+      "kind": "drum",
+      "asset": "joinery/drum",
+      "at": [
+        -6.543025000000001,
+        0,
+        -9.051
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        1.726,
+        1.119,
+        1.249
+      ],
+      "center": [
+        0,
+        0.5595,
+        0
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "tools",
+      "kind": "tool_chest",
+      "asset": "valley_props/tool_chest",
+      "at": [
+        -3.824,
+        0,
+        -11.309999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        1.133,
+        1.238,
+        0.587
+      ],
+      "center": [
+        0,
+        0.619,
+        0.0245
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "equipment",
+      "kind": "industrial_workbench",
+      "asset": "valley_props/industrial_workbench",
+      "at": [
+        -6.317025000000001,
+        0,
+        -11.222999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        1.81,
+        1.9,
+        0.78
+      ],
+      "center": [
+        0,
+        0.95,
+        0
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "lockout",
+      "kind": "lockout_station",
+      "asset": "valley_props/lockout_station",
+      "at": [
+        -3.824,
+        1.769,
+        -11.686
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "studio",
+      "id": "rinse",
+      "kind": "kitchen_counter",
+      "asset": "valley_props/kitchen_counter",
+      "at": [
+        -0.496,
+        0,
+        -8.392
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "valley_props/wash_bottle",
+          0.09,
+          0.903,
+          -0.109,
+          0
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.43,
+        0.903,
+        0.696
+      ],
+      "center": [
+        0,
+        0.4515,
+        0.022
+      ]
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_24",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.6160250000000005,
+        3.583,
+        -1.829
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_25",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.6160250000000005,
+        3.583,
+        -5.563
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_26",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.6160250000000005,
+        3.583,
+        -8.562
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": true
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_27",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.6160250000000005,
+        3.583,
+        -10.325999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_28",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -2.116,
+        3.583,
+        -1.829
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_29",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -2.116,
+        3.583,
+        -5.563
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_30",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -2.116,
+        3.583,
+        -8.562
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    },
+    {
+      "room": "studio",
+      "id": "studio_lamp_31",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -2.116,
+        3.583,
+        -10.325999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.9,
+      "shadow": false
+    }
+  ],
+  "searches": [
+    {
+      "id": "depot",
+      "fixture": "depot",
+      "kind": "desk",
+      "room": "showroom",
+      "role": "records",
+      "yaw": 0,
+      "at": [
+        3.639,
+        0.744,
+        -5.483
+      ],
+      "size": [
+        0.613,
+        0.145,
+        0.1
+      ],
+      "stand": [
+        3.639,
+        -4.513
+      ]
+    },
+    {
+      "id": "tools",
+      "fixture": "tools",
+      "kind": "tool_chest",
+      "room": "studio",
+      "role": "issue",
+      "yaw": 0,
+      "at": [
+        -3.824,
+        0.85057,
+        -10.992
+      ],
+      "size": [
+        0.63,
+        0.128,
+        0.1
+      ],
+      "stand": [
+        -3.824,
+        -10.022
+      ]
+    },
+    {
+      "id": "drawers",
+      "fixture": "drawers",
+      "kind": "rack_pallet",
+      "room": "archive",
+      "role": "stock",
+      "yaw": 0,
+      "at": [
+        5.20903,
+        0.463,
+        -10.511
+      ],
+      "size": [
+        0.792,
+        0.192,
+        0.1
+      ],
+      "stand": [
+        5.20903,
+        -9.541
+      ]
+    }
+  ],
+  "objectives": [],
+  "overrides": {},
+  "casework": [
+    {
+      "room": "archive",
+      "id": "proofs",
+      "kind": "parts_case",
+      "asset": "joinery/parts_case",
+      "at": [
+        0.434,
+        0,
+        -9.256
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        2.645,
+        2.094,
+        0.51
+      ],
+      "center": [
+        0,
+        1.047,
+        0.011
+      ],
+      "labels": [
+        "KEYS",
+        "OUT",
+        "MAIL",
+        "HOLD"
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      2.21401,
+      2.842,
+      0.46
+    ]
+  ],
+  "aprons": [
+    {
+      "portal": "entry",
+      "length": 3.5,
+      "drop": 1.032,
+      "span": 1.84
+    }
+  ],
+  "spawn": [
+    2.21401,
+    -1.032,
+    3.79
+  ],
+  "stairs": [
+    {
+      "id": "freight_core",
+      "floors": [
+        "street",
+        "loft",
+        "lease",
+        "attic"
+      ],
+      "state": "sealed",
+      "rect": [
+        -7.764025000000001,
+        -18.14,
+        -5.668025000000001,
+        -12.216999999999999
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "id": "requests",
+      "room": "showroom",
+      "at": [
+        2.799,
+        1.981,
+        -6.64
+      ],
+      "yaw": 0,
+      "cards": [
+        [
+          "MILL",
+          "AM",
+          "HOLD"
+        ],
+        [
+          "CUT",
+          "GAUGE",
+          "WED"
+        ],
+        [
+          "BEND",
+          "RUSH",
+          "NOON"
+        ],
+        [
+          "LOCK",
+          "PRINT",
+          "NEXT"
+        ]
+      ],
+      "label": "TIDE   /   ORDERS"
+    }
+  ],
+  "views": {
+    "front": [
+      0.64,
+      0.5780000000000001,
+      21.055320000000002,
+      0,
+      6.795126,
+      -0.414,
+      69
+    ],
+    "street": [
+      15.027025000000002,
+      0.5780000000000001,
+      12.377976,
+      1.435,
+      6.348498,
+      -1.458,
+      72
+    ],
+    "rear": [
+      -8.821,
+      2.242,
+      -75.88955,
+      -0.743,
+      5.657,
+      -67.15855,
+      78
+    ],
+    "west": [
+      -55.970912600000005,
+      3.027,
+      -23.30401685,
+      -8.154025,
+      7.544823,
+      -32.236104000000005,
+      75
+    ],
+    "east": [
+      31.111025,
+      5.814,
+      -38.6833248,
+      8.154025,
+      7.417215000000001,
+      -33.579275,
+      79
+    ],
+    "roof": [
+      21.447025,
+      61.01438705,
+      11.335,
+      0,
+      14.334,
+      -28.27374955,
+      67
+    ],
+    "approach": [
+      4.67701,
+      0.5780000000000001,
+      6.087,
+      2.21401,
+      2.562,
+      -0.338,
+      72
+    ],
+    "threshold": [
+      2.95001,
+      1.557,
+      2.233,
+      2.21401,
+      1.413,
+      -0.115,
+      72
+    ],
+    "dock": [
+      -2.780025000000001,
+      1.459,
+      4.428,
+      -5.540025000000001,
+      1.815,
+      0.417,
+      73
+    ],
+    "showroom": [
+      6.218025000000001,
+      1.612,
+      -1.502,
+      2.446,
+      1.289,
+      -5.672,
+      76
+    ],
+    "studio": [
+      -1.231,
+      1.639,
+      -4.567,
+      -5.8130250000000006,
+      1.233,
+      -6.538,
+      78
+    ],
+    "archive": [
+      5.815025,
+      1.661,
+      -8.332,
+      3.651,
+      1.262,
+      -10.972999999999999,
+      71
+    ],
+    "depot": [
+      2.385,
+      1.57,
+      -4.185,
+      2.453,
+      1.223,
+      -5.931,
+      61
+    ],
+    "tools": [
+      -3.316,
+      1.453,
+      -9.979,
+      -3.848,
+      1.162,
+      -11.263,
+      63
+    ],
+    "table": [
+      -3.354,
+      1.559,
+      -4.313,
+      -1.974,
+      1.003,
+      -2.358,
+      61
+    ],
+    "court": [
+      3.745,
+      1.393,
+      -15.427,
+      0.77,
+      1.718,
+      -36.887,
+      72
+    ]
+  },
+  "survey_frame": "d82b01f49f2c9eaa33abaaa687b6a940b2a5a51fc3ba5088747cdbeccd932643"
+}

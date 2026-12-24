@@ -1,0 +1,251 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "cary_dock",
+    "title": "Basin Dock Electrics",
+    "parcel": "way/225102322",
+    "seed": 717586,
+    "trade": "dynamo",
+    "fit": {
+      "upper_rise": 4.344
+    },
+    "credential": {
+      "source": "cary_linden",
+      "fixture": "till",
+      "pass": "Basin key"
+    },
+    "bench": "quay"
+  },
+  "frame": {
+    "origin": [
+      -269.139061,
+      15.686,
+      38.110557
+    ],
+    "yaw": 140.3963651,
+    "parcel_id": "way/225102322",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "cac6fd8e9a3a5eaf01e51bce4fc54f2bc06fd1cb47734de838fe24113d9ae13a",
+    "width": 13.69578,
+    "depth": 26.0,
+    "level_depth_m": 26.0,
+    "total_depth_m": 26.0,
+    "site": {
+      "id": "way/225102322",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 5,
+      "raw_edge_xz": [
+        [
+          -263.519,
+          42.436
+        ],
+        [
+          -282.972,
+          26.341
+        ]
+      ],
+      "frontage": {
+        "road": "way/426853680",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -273.714,
+          14.895,
+          34.0
+        ],
+        "curb_xyz": [
+          -270.814,
+          14.79,
+          30.494
+        ],
+        "gap_m": 4.55,
+        "rise_m": 0.105
+      },
+      "reversed": false,
+      "shift_m": -5.53661,
+      "setback_m": 0.25,
+      "front_segments": [
+        5
+      ],
+      "footprint": [
+        [
+          -263.862948,
+          42.475901
+        ],
+        [
+          -274.415174,
+          33.745213
+        ],
+        [
+          -290.989469,
+          53.777506
+        ],
+        [
+          -280.437243,
+          62.508194
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        12.05273,
+        15.60521
+      ],
+      "corners_y_m": [
+        14.2268,
+        14.94604,
+        14.97279,
+        12.05273
+      ],
+      "rise_per_m_x": 0.13286,
+      "rise_per_m_inward": -0.04129,
+      "floor_clearance_m": [
+        0.08079,
+        3.63327
+      ]
+    },
+    "entry": {
+      "road": "way/426853680",
+      "street": "East Cary Street",
+      "gap_m": 4.80794,
+      "kind": "slab",
+      "offset_m": 5.82789,
+      "length_m": 3.25,
+      "landing_m": 0.0,
+      "drop_m": 0.948,
+      "toe_m": [
+        -0.13636,
+        -0.02125
+      ],
+      "slope": 0.29169,
+      "floor_y_m": 15.686,
+      "level_depth_m": 26.0,
+      "max_walk_step_m": 0.02916,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        5.82789,
+        -0.15
+      ],
+      "landing_xz_m": [
+        5.82789,
+        0.0
+      ],
+      "landing_xyz": [
+        -273.629292,
+        15.686,
+        34.395435
+      ],
+      "ray_xyz": [
+        [
+          -273.629292,
+          15.686,
+          34.395435
+        ],
+        [
+          -270.56436,
+          14.781550893668113,
+          30.691048
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "oblique way/466547246",
+      "left": "blocked by way/225102324",
+      "right": {
+        "road": "way/426853679",
+        "street": "Shockoe Slip",
+        "gap_m": 18.40187
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.344,
+      "depth_m": 0.0,
+      "floor_y_m": 20.03,
+      "full_depth_floor_y_m": 15.686,
+      "footprint": [
+        [
+          -263.862948,
+          42.475901
+        ],
+        [
+          -274.415174,
+          33.745213
+        ],
+        [
+          -290.989469,
+          53.777506
+        ],
+        [
+          -280.437243,
+          62.508194
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 4.12479,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "extended approach",
+      "undercroft review",
+      "secondary mass review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Slip returns",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "conditional",
+      "need": "key_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225102324"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102324",
+        "owner_edge": 3,
+        "edge": 4,
+        "wall": "west",
+        "local_xz": [
+          [
+            -7.015307,
+            -29.085225
+          ],
+          [
+            -7.087457,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -26.0,
+            0
+          ],
+          "overlap_m": 26.0,
+          "end_gaps_m": [
+            0.175005,
+            0.238952
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -26.0,
+            0
+          ],
+          "overlap_m": 26.0,
+          "end_gaps_m": [
+            0.175005,
+            0.238952
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "733e29b32f2bf791861015b1248e64ca29af7c78b98df61215fc7810b7cd88c8"
+}

@@ -1,0 +1,395 @@
+{
+  "schema": "puas-richmond-lot-audit/1",
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23",
+  "tools": {
+    "tools/architecture/puas/lots.py": "8ea8c8dfbd902b1fff28a6da1ca1ae7a78c1aa8dea1f8d794720f8b24a760e7f",
+    "tools/architecture/puas/streets_audit.py": "1a779ab92731cb188ba949db0d806c3d8592572990ce5fa0c3cc643e371e8413"
+  },
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "placements": [
+    {
+      "id": "bank_comptroller",
+      "parcel": "way/113038418",
+      "files": {
+        "assets/puas/downtown/bank_comptroller.json": "c618535814cf515210dfa502f10d7b1ab8e93cc0ef7e278d67ab7a8fceffdc55",
+        "assets/puas/downtown/bank_comptroller.assembly.json": "586030b16fb35feadfcfabf63d72890187efa692ee856451562e8020d872adde",
+        "assets/puas/downtown/bank_comptroller.glb": "ce078ee0ecb887a57fcd2d59b2b8a9c76d05209bbf8083c9bd41e1b77d3c5c4b"
+      },
+      "faces": 132380,
+      "solids": 362,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        31.1891,
+        33.94369
+      ],
+      "floor_clearance_m": [
+        0.08031,
+        2.8349
+      ],
+      "nearest_street_m": 10.09823,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -269.3174,
+        -237.8189
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.06231,
+            2.8169
+          ],
+          "minimum_embedment_m": 0.391
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.50927,
+          "toe_above_paving_m": [
+            -0.07974,
+            -0.02144
+          ],
+          "landing_m": 0.9,
+          "apron_solid": 354,
+          "way": "way/572933872",
+          "street": "Bank Street",
+          "wall_to_street_m": 10.11566,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.05046
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "bank_court",
+      "parcel": "way/301428794",
+      "files": {
+        "assets/puas/downtown/bank_court.json": "c9501d58e6f8696e6f2de4e0d5da7b66aedb66e74e09adb1b2f294f872969fc0",
+        "assets/puas/downtown/bank_court.assembly.json": "ea72fb2e9cfee97b8b5c11469b940bdeb6c837ab7eaf4bfe548ac47a4254141f",
+        "assets/puas/downtown/bank_court.glb": "a0d9ce6b7e72d1eea94846da0b4d655ad37f32aea56f634621c9f24ec537db17"
+      },
+      "faces": 307057,
+      "solids": 499,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        28.32681,
+        32.66552
+      ],
+      "floor_clearance_m": [
+        0.08048,
+        4.41919
+      ],
+      "nearest_street_m": 2.08123,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -310.0,
+        -237.1711
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.06248,
+            4.40119
+          ],
+          "minimum_embedment_m": 0.391
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.06433,
+          "toe_above_paving_m": [
+            -0.08598,
+            -0.02108
+          ],
+          "apron_solid": 486,
+          "way": "way/572933872",
+          "street": "Bank Street",
+          "wall_to_street_m": 7.55773,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.00931
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "gov_docket",
+      "parcel": "way/113038423",
+      "files": {
+        "assets/puas/downtown/gov_docket.json": "499cbe8ebeafd1ea28e2dea87ecbc528088655f290f6e2683333a29bfb9047ff",
+        "assets/puas/downtown/gov_docket.assembly.json": "793491d2eec4baea65c952bf70d146c6e287e379eb792409456ba6d04910104f",
+        "assets/puas/downtown/gov_docket.glb": "05e34d3a3f7e72895d2805378c4c1359633031a2a52fb52df95b10a6d120cd38"
+      },
+      "faces": 69158,
+      "solids": 450,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        34.54149,
+        41.08274
+      ],
+      "floor_clearance_m": [
+        0.08026,
+        6.62151
+      ],
+      "nearest_street_m": 7.07389,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -168.2664,
+        -265.5644
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.10717,
+            6.23556
+          ],
+          "minimum_embedment_m": 0.75895
+        },
+        {
+          "solid": 2,
+          "above_surface_m": [
+            6.01694,
+            6.54138
+          ],
+          "minimum_embedment_m": 0.45313
+        },
+        {
+          "solid": 4,
+          "above_surface_m": [
+            2.19222,
+            6.19448
+          ],
+          "minimum_embedment_m": 0.80003
+        },
+        {
+          "solid": 6,
+          "above_surface_m": [
+            0.22588,
+            1.07262
+          ],
+          "minimum_embedment_m": 0.53989
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "gov_health",
+      "parcel": "way/113038416",
+      "files": {
+        "assets/puas/downtown/gov_health.json": "85de151cf5a6eac9c016e59cc908ff80eb524193c1909c2e3b2061d183c26cec",
+        "assets/puas/downtown/gov_health.assembly.json": "5fb2c55af6d38e127325863b2301f9e885bbb1ad1229f7c89994b27ee139c5ab",
+        "assets/puas/downtown/gov_health.glb": "7257788f5b0b5520ee9355345317b8d5379dc4b947edf0d241eee8a71896c623"
+      },
+      "faces": 66376,
+      "solids": 204,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        28.05904,
+        36.05395
+      ],
+      "floor_clearance_m": [
+        0.08005,
+        8.07496
+      ],
+      "nearest_street_m": 4.93033,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -179.247,
+        -223.4614
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.10695,
+            8.02786
+          ],
+          "minimum_embedment_m": 0.4201
+        },
+        {
+          "solid": 2,
+          "above_surface_m": [
+            6.45818,
+            7.60653
+          ],
+          "minimum_embedment_m": 0.84143
+        },
+        {
+          "solid": 4,
+          "above_surface_m": [
+            2.00887,
+            6.35506
+          ],
+          "minimum_embedment_m": 2.0929
+        },
+        {
+          "solid": 6,
+          "above_surface_m": [
+            0.33407,
+            0.6196
+          ],
+          "minimum_embedment_m": 1.92336
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "main_meridian",
+      "parcel": "way/113029215",
+      "files": {
+        "assets/puas/downtown/main_meridian.json": "530cf13bcde1d57fff2459a583d85970cbeafbac309dcc725006bdd431194352",
+        "assets/puas/downtown/main_meridian.assembly.json": "e8c1d4912186c5cc906d7998150334689d2028de35c19190cb385a0a2411f5ca",
+        "assets/puas/downtown/main_meridian.glb": "2113b1e213ffcb895ab54b62f3fc59788b0641817694e93ce5e21052971c4f49"
+      },
+      "faces": 294178,
+      "solids": 871,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        29.41708,
+        31.24983
+      ],
+      "floor_clearance_m": [
+        0.08017,
+        1.91292
+      ],
+      "nearest_street_m": 8.12354,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        -364.0,
+        -229.632
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.06217,
+            1.89492
+          ],
+          "minimum_embedment_m": 0.391
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.2878,
+          "toe_above_paving_m": [
+            -0.02796,
+            -0.02131
+          ],
+          "apron_solid": 860,
+          "way": "way/115950647",
+          "street": "East Main Street",
+          "wall_to_street_m": 8.25153,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02858
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "old14_deeds",
+      "parcel": "way/113038421",
+      "files": {
+        "assets/puas/downtown/old14_deeds.json": "0292ea4f44dedcf89f2829e004152ac9bbc1fc24391a51016c279c97a4723973",
+        "assets/puas/downtown/old14_deeds.assembly.json": "157b5ce15c1795db6b6ac1d6d95e88cd5e1e9e6037218b47a4c63e0d6f5a13d9",
+        "assets/puas/downtown/old14_deeds.glb": "6392f6f7ad4498dfa634e39ea776e93dfefe679ba4272146058de37717d0c171"
+      },
+      "faces": 224533,
+      "solids": 621,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        30.01673,
+        34.78077
+      ],
+      "floor_clearance_m": [
+        0.08023,
+        4.84427
+      ],
+      "nearest_street_m": 1.57658,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        39.064,
+        -276.0
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.06223,
+            4.82627
+          ],
+          "minimum_embedment_m": 0.391
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "entry",
+          "issues": [],
+          "apron_grade": 0.126,
+          "toe_above_paving_m": [
+            -0.02705,
+            -0.02127
+          ],
+          "apron_solid": 607,
+          "way": "way/572977231",
+          "street": "North Old 14th Street",
+          "wall_to_street_m": 2.00213,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01255
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "adjacent": [],
+  "unresolved": 0
+}

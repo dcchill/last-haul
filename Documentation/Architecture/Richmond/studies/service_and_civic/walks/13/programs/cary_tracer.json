@@ -1,0 +1,249 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "loft_conversion",
+  "brief": {
+    "id": "cary_tracer",
+    "title": "Reach Blueprints",
+    "parcel": "way/207771798",
+    "seed": 716548,
+    "trade": "charts",
+    "rise": 3.917,
+    "lease": 14.326,
+    "pitch": 3.949
+  },
+  "frame": {
+    "origin": [
+      268.565293,
+      8.85,
+      454.19119
+    ],
+    "yaw": -38.7688018,
+    "parcel_id": "way/207771798",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "8bac82c717693a65dfacbdbc681cb658bb92fd1a770fa546649f683ad04f3494",
+    "width": 16.30805,
+    "depth": 12.0,
+    "level_depth_m": 12.0,
+    "total_depth_m": 67.15855,
+    "site": {
+      "id": "way/207771798",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 4,
+      "raw_edge_xz": [
+        [
+          261.716,
+          449.011
+        ],
+        [
+          274.902,
+          459.601
+        ]
+      ],
+      "frontage": {
+        "road": "way/6032666",
+        "street": "East Cary Street",
+        "use": "residential",
+        "wall_xyz": [
+          268.309,
+          7.922,
+          454.306
+        ],
+        "curb_xyz": [
+          265.278,
+          7.775,
+          458.052
+        ],
+        "gap_m": 4.819,
+        "rise_m": 0.147
+      },
+      "reversed": false,
+      "shift_m": 0.127935,
+      "setback_m": 0.25,
+      "front_segments": [
+        4
+      ],
+      "footprint": [
+        [
+          262.207771,
+          449.085308
+        ],
+        [
+          274.922815,
+          459.297072
+        ],
+        [
+          282.436968,
+          449.940924
+        ],
+        [
+          269.721923,
+          439.729159
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        7.81961,
+        8.76978
+      ],
+      "corners_y_m": [
+        7.81961,
+        8.02568,
+        8.76978,
+        8.35283
+      ],
+      "rise_per_m_x": 0.0191,
+      "rise_per_m_inward": 0.05322,
+      "floor_clearance_m": [
+        0.08022,
+        1.03039
+      ]
+    },
+    "entry": {
+      "road": "way/6032666",
+      "street": "East Cary Street",
+      "gap_m": 5.05288,
+      "kind": "slab",
+      "offset_m": 2.21401,
+      "length_m": 3.5,
+      "landing_m": 0.0,
+      "drop_m": 1.032,
+      "toe_m": [
+        -0.02956,
+        -0.02122
+      ],
+      "slope": 0.29486,
+      "floor_y_m": 8.85,
+      "level_depth_m": 12.0,
+      "max_walk_step_m": 0.02917,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        2.21401,
+        -0.15
+      ],
+      "landing_xz_m": [
+        2.21401,
+        0.0
+      ],
+      "landing_xyz": [
+        270.29151,
+        8.85,
+        455.577557
+      ],
+      "ray_xyz": [
+        [
+          270.29151,
+          8.85,
+          455.577557
+        ],
+        [
+          267.127501,
+          7.8030552679078315,
+          459.517182
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/823972548",
+        "street": null,
+        "gap_m": 2.11266
+      },
+      "left": {
+        "road": "way/6038398",
+        "street": "South 19th Street",
+        "gap_m": 6.47667
+      },
+      "right": "no street"
+    },
+    "upper_extension": {
+      "required": true,
+      "feasible": true,
+      "rise_m": 4.2,
+      "depth_m": 55.15855,
+      "floor_y_m": 13.05,
+      "full_depth_floor_y_m": 10.373,
+      "footprint": [
+        [
+          262.207771,
+          449.085308
+        ],
+        [
+          274.922815,
+          459.297072
+        ],
+        [
+          316.976113,
+          406.934958
+        ],
+        [
+          304.261068,
+          396.723194
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 2.45706,
+      "minimum_rise_m": 1.823
+    },
+    "issues": [
+      "extended approach",
+      "split floor",
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Service",
+      "group": "Tracks and East Cary",
+      "family": "loft_conversion",
+      "proposed_storeys": 4,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/207771780"
+    },
+    "party_walls": [
+      {
+        "owner": "way/207771780",
+        "owner_edge": 2,
+        "edge": 0,
+        "wall": "east",
+        "local_xz": [
+          [
+            8.328109,
+            0.25
+          ],
+          [
+            8.386063,
+            -15.505572
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -12.0,
+            0
+          ],
+          "overlap_m": 12.0,
+          "end_gaps_m": [
+            0.219143,
+            0.175004
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -15.505572,
+            0
+          ],
+          "overlap_m": 15.505572,
+          "end_gaps_m": [
+            0.232038,
+            0.175004
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "d82b01f49f2c9eaa33abaaa687b6a940b2a5a51fc3ba5088747cdbeccd932643"
+}

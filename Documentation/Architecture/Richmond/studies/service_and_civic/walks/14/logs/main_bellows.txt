@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":11,"id":"main_bellows","nav_ms":106,"polygons":53024,"regions":99,"rooms":74,"spawn":"(359.7257, 12.46464, 376.9391)","storage":33}
+CITY main_bellows pass=false locked=true open=false
+CITY door main_1809/shop open=true route_m=1.88
+CITY credential credential/main_bellows_service from=main_1809/register target=main_bellows/shop source_door=true
+CITY door main_1809/shop open=false route_m=0.83
+CITY main_bellows pass=true locked=false open=false
+CITY door shop open=true route_m=1.87
+CITY stairs (-1.989502, -0.015746, -9.725098) to (-1.989502, 4.211665, -17.50803)
+CITY door contracts_gate open=true route_m=1.9
+CITY door contracts_gate open=false route_m=0.82
+CITY stairs (-2.012207, 4.211169, -17.60025) to (-1.989807, -0.015781, -9.724121)
+PUAS storage main_bellows/cabinet stacks=0 first and third person
+PUAS storage main_bellows/winding stacks=1 first and third person
+PUAS storage main_bellows/spares stacks=1 first and third person
+CITY door shop open=false route_m=0.75
+CITY program main_bellows rooms=["intake", "hall", "gallery", "testing", "contracts", "work", "parts", "shipping"] crossings=["shop", "hall_door", "gallery_gate", "contracts_gate", "rewind", "trays", "freight_gate"]
+CITY WALK PASS {"checks":280,"door_transitions":6,"id":"main_bellows","metres":381.27,"nav_polygons":53024,"nav_sync_ms":106,"source_units":{"ind_gears":1,"maint_clean":1},"stacks":2,"storage_views":6}

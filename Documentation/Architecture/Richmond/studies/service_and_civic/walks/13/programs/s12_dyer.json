@@ -1,0 +1,282 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "s12_dyer",
+    "title": "Dyer & Rush",
+    "parcel": "way/224759553",
+    "seed": 718105,
+    "trade": "dynamo",
+    "fit": {
+      "upper_rise": 4.209
+    },
+    "bench": "radio"
+  },
+  "frame": {
+    "origin": [
+      -317.445696,
+      24.379,
+      -94.717732
+    ],
+    "yaw": -130.8641863,
+    "parcel_id": "way/224759553",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "96e40dccd4a672408fea1ea018714c2fd74df084649d06ee0f57d3af3dcfb03e",
+    "width": 13.42063,
+    "depth": 21.6083,
+    "level_depth_m": 21.6083,
+    "total_depth_m": 21.6083,
+    "site": {
+      "id": "way/224759553",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 4,
+      "raw_edge_xz": [
+        [
+          -313.132,
+          -100.086
+        ],
+        [
+          -322.613,
+          -89.127
+        ]
+      ],
+      "frontage": {
+        "road": "way/6032893",
+        "street": "South 12th Street",
+        "use": "tertiary",
+        "wall_xyz": [
+          -317.872,
+          23.931,
+          -94.607
+        ],
+        "curb_xyz": [
+          -322.439,
+          24.123,
+          -98.456
+        ],
+        "gap_m": 5.973,
+        "rise_m": -0.192
+      },
+      "reversed": false,
+      "shift_m": -0.363365,
+      "setback_m": 0.25,
+      "front_segments": [
+        4
+      ],
+      "footprint": [
+        [
+          -313.05535,
+          -99.792492
+        ],
+        [
+          -321.836042,
+          -89.642972
+        ],
+        [
+          -305.494493,
+          -75.505348
+        ],
+        [
+          -296.713801,
+          -85.654868
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        21.96734,
+        24.29826
+      ],
+      "corners_y_m": [
+        24.29826,
+        23.65432,
+        21.96734,
+        22.62052
+      ],
+      "rise_per_m_x": -0.04833,
+      "rise_per_m_inward": -0.07786,
+      "floor_clearance_m": [
+        0.08074,
+        2.41166
+      ]
+    },
+    "entry": {
+      "road": "way/6032893",
+      "street": "South 12th Street",
+      "gap_m": 6.37922,
+      "kind": "slab",
+      "offset_m": -4.20589,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.169,
+      "toe_m": [
+        -0.14288,
+        -0.02105
+      ],
+      "slope": 0.05633,
+      "floor_y_m": 24.379,
+      "level_depth_m": 21.6083,
+      "max_walk_step_m": 0.0083,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -4.20589,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -4.20589,
+        0.0
+      ],
+      "landing_xyz": [
+        -314.693916,
+        24.379,
+        -97.898489
+      ],
+      "ray_xyz": [
+        [
+          -314.693916,
+          24.379,
+          -97.898489
+        ],
+        [
+          -319.518281,
+          24.368055711968747,
+          -102.07221
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/224759548",
+      "left": "blocked by way/224759547",
+      "right": {
+        "road": "way/323660157",
+        "street": null,
+        "gap_m": 1.02595
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.209,
+      "depth_m": 0.0,
+      "floor_y_m": 28.588,
+      "full_depth_floor_y_m": 24.379,
+      "footprint": [
+        [
+          -313.05535,
+          -99.792492
+        ],
+        [
+          -321.836042,
+          -89.642972
+        ],
+        [
+          -305.494493,
+          -75.505348
+        ],
+        [
+          -296.713801,
+          -85.654868
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98974,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Slip returns",
+      "family": "workshop",
+      "proposed_storeys": 3,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/224759548 way/224759552"
+    },
+    "party_walls": [
+      {
+        "owner": "way/224759548",
+        "owner_edge": 1,
+        "edge": 2,
+        "wall": "rear",
+        "local_xz": [
+          [
+            5.744419,
+            -22.282058
+          ],
+          [
+            -7.162817,
+            -21.752091
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -6.710315,
+            5.744419
+          ],
+          "overlap_m": 12.454734,
+          "end_gaps_m": [
+            0.162371,
+            0.673758
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -6.710315,
+            5.744419
+          ],
+          "overlap_m": 12.454734,
+          "end_gaps_m": [
+            0.162371,
+            0.673758
+          ]
+        }
+      },
+      {
+        "owner": "way/224759552",
+        "owner_edge": 0,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -7.162817,
+            -21.752091
+          ],
+          [
+            -6.882134,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -21.6083,
+            0
+          ],
+          "overlap_m": 21.6083,
+          "end_gaps_m": [
+            0.450668,
+            0.175008
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -21.6083,
+            0
+          ],
+          "overlap_m": 21.6083,
+          "end_gaps_m": [
+            0.450668,
+            0.175008
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "ce39520496f008500d710b26cb53293743860f67e61f90d2fe369e4dbe13e1ba"
+}
