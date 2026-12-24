@@ -22,6 +22,7 @@ from scipy import ndimage as ndi
 
 import rasterize
 import road_network
+import regional_roads
 
 Image.MAX_IMAGE_PIXELS = None
 ROOT = Path(__file__).resolve().parents[3]
@@ -126,6 +127,9 @@ def main() -> None:
     map_image(h, surveyed, road_sd, river_sd).save(ROOT / "assets/terrain/woodlands_map.png", optimize=True)
     print(meta, "filled %.1f%%" % (100 * filled / h.size),
           "y %.1f..%.1f" % (h.min() - BASE, h.max() - BASE))
+    # The surveyed valley road correction is applied after the base bake
+    # so the raw traced road IDs and all untouched terrain remain stable.
+    regional_roads.bake()
 
 
 if __name__ == "__main__":

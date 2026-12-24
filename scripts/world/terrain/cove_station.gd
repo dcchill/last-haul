@@ -8,6 +8,9 @@ var cube := BoxMesh.new()
 var cylinder := CylinderMesh.new()
 var bulb := SphereMesh.new()
 static var census: Callable
+## The overhead run follows the bend on the north shoulder. Keep the
+## poles outside the 6.6 m carriageway and its usable verge.
+const POLES := [Vector2(-31,-13.2),Vector2(-9,-12.5),Vector2(13,-11.9),Vector2(35,-17.5)]
 
 func build(terrain: DemTerrain, marker := {}) -> void:
 	name = "Station07"
@@ -276,9 +279,9 @@ func _roadside(terrain: DemTerrain) -> void:
 	panel.size = Vector2(2.39,0.74)
 	_emit("order",panel,sign_at+face.z*0.05,Vector3.ONE,face)
 	var previous := Vector3.ZERO
-	for x in [-31,-9,13,35]:
-		var p := Vector3(x,0,-11.9)
-		p.y = terrain.height_at(position.x+x,position.z+p.z)-position.y
+	for offset: Vector2 in POLES:
+		var p := Vector3(offset.x,0,offset.y)
+		p.y = terrain.height_at(position.x+p.x,position.z+p.z)-position.y
 		_box("timber",p+Vector3.UP*3.98,Vector3(0.24,8.4,0.24),true)
 		_box("frame",p+Vector3.UP*7.67,Vector3(0.15,0.15,2.31))
 		for z in [-0.93,0.93]:

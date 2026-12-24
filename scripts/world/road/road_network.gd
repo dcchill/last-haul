@@ -28,7 +28,7 @@ func load_file(path: String) -> void:
 		var pts := PackedVector3Array()
 		for p: Array in r.p:
 			pts.append(Vector3(p[0], p[1], p[2]))
-		roads.append({"id": r.id, "cls": r.cls, "w": float(r.w), "a": int(r.a), "b": int(r.b), "pts": pts})
+		roads.append({"id": r.id, "cls": r.cls, "w": float(r.w), "a": int(r.a), "b": int(r.b), "pts": pts, "visual_only": r.get("visual_only", false)})
 	_index()
 
 func _index() -> void:
@@ -63,6 +63,8 @@ func nearest(x: float, z: float, reach: float = 8.0) -> Dictionary:
 	for cx in range(c0.x, c1.x + 1):
 		for cz in range(c0.y, c1.y + 1):
 			for e: Array in _grid.get(Vector2i(cx, cz), []):
+				if roads[e[0]].visual_only:
+					continue
 				var pts: PackedVector3Array = roads[e[0]].pts
 				var a := pts[e[1]]
 				var b := pts[e[1] + 1]
@@ -149,10 +151,11 @@ func faces_in(area: Rect2, origin: Vector3, lift: float) -> Dictionary:
 				var hi := Vector2(maxf(maxf(l[0].x, l[1].x), maxf(rr[0].x, rr[1].x)), maxf(maxf(l[0].z, l[1].z), maxf(rr[0].z, rr[1].z)))
 				if not area.intersects(Rect2(lo, hi - lo)):
 					continue
-				if not out.has(r.cls):
-					out[r.cls] = PackedVector3Array()
+				var cls: String = r.cls + ("_visual" if r.visual_only else "")
+				if not out.has(cls):
+					out[cls] = PackedVector3Array()
 				var up := Vector3(0, lift, 0) - origin
-				out[r.cls].append_array([l[0] + up, rr[0] + up, l[1] + up, l[1] + up, rr[0] + up, rr[1] + up])
+				out[cls].append_array([l[0] + up, rr[0] + up, l[1] + up, l[1] + up, rr[0] + up, rr[1] + up])
 	return out
 
 ## Left and right edge points of the road at control point i.

@@ -86,3 +86,54 @@ func landing() -> void:
 			solid("wood",Vector3(x,height/2-0.1,3.81*s),Vector3(6.18,height,2.33))
 	prop("pallet_stack",-10.3,-0.1,-8.67)
 	prop("pickup_truck",9.81,-0.1,9.3,PI*0.4)
+
+## The north road cuts into the ridge shoulder. A localized slide has
+## brought fractured bedrock into the carriageway. Match the approved
+## quarry talus and use the same collision mesh as the exposed stone.
+func rockslide() -> void:
+	var slide := preload("res://scripts/world/terrain/cove_outcrop.gd").new()
+	get_parent().add_child(slide)
+	var centre := Vector2(position.x,position.z)
+	slide.start(terrain,"North closure talus",centre)
+	for item: Array in [
+		[-4.1,-2.1,1.25],[-3.4,-.6,1.05],[-2.6,1.1,1.1],[-1.7,-.4,.95],
+		[-.6,1.3,.82],[.55,.2,.83],[1.7,-.55,.75],[2.75,.65,.85],[3.6,.15,.52],
+		[-3.2,2.9,.52],[-1.6,3.6,.36],[.3,2.8,.29],[2.5,2.2,.35],
+	]:
+		var world := to_global(Vector3(item[0],0,item[1]))
+		var radius: float = item[2]
+		slide.boulder(Vector2(world.x,world.z)-centre,Vector3(radius,radius*.72,radius*.8))
+	slide.flush()
+	# One warning board at the verge leaves the geological obstruction
+	# and the continuation behind it visible from the approach.
+	var x := 3.85
+	var y := land(x,3.1)
+	box("aged",x,y+.62,3.1,.14,1.38,.14,true)
+	plaque("ROAD CLOSED",x,y+1.14,3.19,1.1,.4,"oxide")
+
+
+## Windthrow at the south exit, using the surveyed dead trunk scan.
+## The fitted solid follows the same grounded, tilted mesh.
+func windthrow() -> void:
+	var trunk := terrain.local_plant("windfall0").duplicate() as Mesh
+	var bark := trunk.surface_get_material(0).duplicate() as ShaderMaterial
+	bark.set_shader_parameter("fade_far",Vector2.ZERO)
+	terrain.wet_materials.append(bark)
+	trunk.surface_set_material(0,bark)
+	var scale_by := 1.55
+	var bounds := trunk.get_aabb()
+	var half := bounds.size.x*scale_by*.5
+	var rise := land(half,0)-land(-half,0)
+	var axes := Basis(Vector3.BACK,atan2(rise,2.*half)).scaled(Vector3.ONE*scale_by)
+	var mi := MeshInstance3D.new()
+	mi.mesh = trunk
+	mi.transform = Transform3D(axes,Vector3(0,land(0,0)-bounds.position.y*scale_by,0))
+	DistanceFade.settle(mi,245,14)
+	add_child(mi)
+	var body := StaticBody3D.new()
+	body.set_meta("surface","wood")
+	add_child(body)
+	var col := CollisionShape3D.new()
+	col.shape = trunk.create_trimesh_shape()
+	col.transform = mi.transform
+	body.add_child(col)

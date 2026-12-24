@@ -238,6 +238,14 @@ func _frame(key: String, state: String, clock: float, cover: float, seconds := -
 			grade._process(1./30.)
 	else:
 		grade.snap()
+	# Survey-only aerials expose the actual ground geometry. Keep the
+	# ordinary weather capture and restore the environment after the shot.
+	var survey_view := region=="woodlands" and state=="survey" and args.has("regional-roads")
+	var prior_fog: bool = grade.env.fog_enabled
+	var prior_haze: bool = grade.env.volumetric_fog_enabled
+	if survey_view:
+		grade.env.fog_enabled = false
+		grade.env.volumetric_fog_enabled = false
 	for i in (15 if args.has("preview") else 32):
 		await RenderingServer.frame_post_draw
 	var rid := get_viewport().get_viewport_rid()
@@ -277,6 +285,9 @@ func _frame(key: String, state: String, clock: float, cover: float, seconds := -
 		push_error(label)
 		get_tree().quit(3)
 	print("CAPTURE ",label," ",cam.position," ",grade._room_mood)
+	if survey_view:
+		grade.env.fog_enabled = prior_fog
+		grade.env.volumetric_fog_enabled = prior_haze
 
 ## Staged load with the normal player, thermal system, HUD and audio.
 ## Always isolated from the player's profile and never called from gameplay.

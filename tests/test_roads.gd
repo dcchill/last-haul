@@ -116,3 +116,34 @@ func test_road_surfaces_follow_the_graded_grid() -> void:
 			t.check(absf(terrain.height_at(p.x, p.z) - p.y) < 0.25, "no trench under the through road")
 		tile.free()
 	terrain.free()
+
+
+func test_regional_connections_have_render_only_extensions() -> void:
+	var net := RoadNetwork.load_default()
+	var terrain := DemTerrain.new()
+	terrain.load_data()
+	for id in [41,42,43,49]:
+		var road: Dictionary = net.roads[id]
+		var p: Vector3 = road.pts[road.pts.size()/2]
+		t.check(not net.nearest(p.x,p.z,2.).is_empty(), "regional road "+str(id)+" is queryable")
+		var tile := terrain._make_solid(terrain._solid_key(p))
+		t.check(tile.has_node("Road_"+road.cls), "regional road "+str(id)+" has physical pavement")
+		tile.free()
+	for id in [44,45,46]:
+		var road: Dictionary = net.roads[id]
+		var p: Vector3 = road.pts[road.pts.size()/2]
+		t.check(not DemTerrain.PLAY.has_point(Vector2(p.x,p.z)), "continuation "+str(id)+" is outside play")
+		t.check(net.nearest(p.x,p.z,2.).is_empty(), "continuation "+str(id)+" is not routed")
+		var faces := net.faces_in(Rect2(Vector2(p.x,p.z)-Vector2.ONE*8.,Vector2.ONE*16.),Vector3.ZERO,0.)
+		t.check(faces.has(road.cls+"_visual"), "continuation "+str(id)+" is rendered")
+	terrain.free()
+
+
+func test_station_utility_poles_clear_the_carriageway() -> void:
+	const Station := preload("res://scripts/world/terrain/cove_station.gd")
+	var net := RoadNetwork.load_default()
+	for offset: Vector2 in Station.POLES:
+		var at := DemTerrain.OFFICE+Vector3(offset.x,0,offset.y)
+		var nearest := net.nearest(at.x,at.z,10.)
+		t.check(not nearest.is_empty() and nearest.dist>nearest.half+.5,
+			"Station 07 pole has road clearance "+str(offset))

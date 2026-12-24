@@ -10,7 +10,9 @@ var _checks := 0
 var _current := ""
 
 func _ready() -> void:
-	Profile.save_path = "user://test_profile_%d.json" % OS.get_process_id()
+	# Sandboxed sessions can report the same process ID (e.g. Flatpak PID 3).
+	# A unique profile also isolates any co-op journal left by an interrupted run.
+	Profile.save_path = "user://test_profile_%d_%s.json" % [OS.get_process_id(), Crypto.new().generate_random_bytes(8).hex_encode()]
 	var suites: Array = [
 		preload("res://tests/test_wildlife_evidence.gd").new(),
 		preload("res://tests/test_wildlife_contacts.gd").new(),

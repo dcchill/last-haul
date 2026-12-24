@@ -29,6 +29,38 @@ func test_equipment_surfaces() -> void:
 	t.check(hd.get_meta("hd", false), "experimental HD source remains accessible")
 	hd.free()
 
+func test_slr_source_material_response() -> void:
+	var item := ItemStack.create("rifle_slr")
+	for allow_hd in [false, true]:
+		var model := WeaponModels.build_stack(item, allow_hd)
+		var sheets := {}
+		for mesh: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+			for i in mesh.mesh.get_surface_count():
+				var active := mesh.get_active_material(i) as ShaderMaterial
+				if not active or active.shader != WeaponModels.EquipmentSurface.SURFACE:
+					continue
+				var paint := active.get_shader_parameter("paint") as Texture2D
+				if not paint or paint.resource_path.get_base_dir() != "res://assets/weapons/slr":
+					continue
+				var sheet := paint.resource_path.get_file().trim_suffix("_paint.jpg")
+				if sheet not in WeaponModels.EquipmentSurface.SLR_SPEC_GLOSS_SHEETS:
+					continue
+				sheets[sheet] = true
+				var response := active.get_shader_parameter("orm") as Texture2D
+				var normal := active.get_shader_parameter("relief") as Texture2D
+				t.check(active.get_shader_parameter("source_spec_gloss"), sheet + " uses the recovered source response")
+				t.check(not active.get_shader_parameter("has_occlusion"), sheet + " red is specular, not AO")
+				t.check(response != null and response.resource_path.ends_with(sheet + "_orm.jpg"), sheet + " keeps its response map")
+				t.check(normal != null and normal.resource_path.ends_with(sheet + "_normal.jpg"), sheet + " keeps its normal map")
+		t.eq(sheets.size(), WeaponModels.EquipmentSurface.SLR_SPEC_GLOSS_SHEETS.size(), "all original SLR sheets are routed")
+		model.free()
+	var upgrade := WeaponModels.build_part("slr", "cqb")
+	for mesh: MeshInstance3D in upgrade.find_children("*", "MeshInstance3D", true, false):
+		for i in mesh.mesh.get_surface_count():
+			var active := mesh.get_active_material(i) as StandardMaterial3D
+			t.check(active != null and active.ao_enabled, "newer SLR upgrade retains authored native ORM")
+	upgrade.free()
+
 func _has_finish(model: Node3D) -> bool:
 	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		for i in mi.mesh.get_surface_count():

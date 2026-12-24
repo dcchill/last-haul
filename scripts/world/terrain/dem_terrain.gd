@@ -652,22 +652,25 @@ func _add_road_solid(root: Node3D) -> void:
 	var size := CELLS * _cell
 	var at := Vector2(root.position.x, root.position.z)
 	var by_class := _roads.faces_in(Rect2(at, Vector2(size, size)), root.position, 0.0)
-	for cls: String in by_class:
-		var arr := _road_arrays(by_class[cls], at, PAVED_LIFT if cls == "main" else ROAD_LIFT)
+	for surface: String in by_class:
+		var visual_only := surface.ends_with("_visual")
+		var cls := surface.trim_suffix("_visual")
+		var arr := _road_arrays(by_class[surface], at, PAVED_LIFT if cls == "main" else ROAD_LIFT)
 		var faces: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		if faces.is_empty():
 			continue
-		var body := StaticBody3D.new()
-		body.name = "Road_" + cls
-		body.set_meta("surface", "asphalt" if cls == "main" else "gravel")
-		body.add_to_group("terrain_ground")
-		var shape := ConcavePolygonShape3D.new()
-		shape.backface_collision = true
-		shape.set_faces(faces)
-		var col := CollisionShape3D.new()
-		col.shape = shape
-		body.add_child(col)
-		root.add_child(body)
+		if not visual_only:
+			var body := StaticBody3D.new()
+			body.name = "Road_" + cls
+			body.set_meta("surface", "asphalt" if cls == "main" else "gravel")
+			body.add_to_group("terrain_ground")
+			var shape := ConcavePolygonShape3D.new()
+			shape.backface_collision = true
+			shape.set_faces(faces)
+			var col := CollisionShape3D.new()
+			col.shape = shape
+			body.add_child(col)
+			root.add_child(body)
 		var mesh := ArrayMesh.new()
 		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 		var mi := MeshInstance3D.new()

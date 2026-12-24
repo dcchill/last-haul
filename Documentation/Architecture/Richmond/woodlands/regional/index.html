@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Woodlands regional roads</title>
+<style>
+body{font:16px system-ui,sans-serif;background:#17201e;color:#e9eee8;margin:0;padding:24px}
+header{max-width:1100px;margin:auto}h1{font-size:26px;margin:0 0 8px}a{color:#c3dbcf}p{color:#bbcbc1;margin:8px 0 18px}
+nav{display:flex;align-items:center;gap:12px;margin:16px 0 18px;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:#293632;border:1px solid #53695e;padding:9px 12px;border-radius:4px}
+main{display:grid;grid-template-columns:1fr 1fr;gap:12px}figure{margin:0}figcaption{padding:8px;background:#293632}img{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#0c1211}
+@media(max-width:900px){main{grid-template-columns:1fr}} 
+</style>
+<header><h1>Woodlands regional roads</h1><p>Matched Godot captures, 1920 × 1080. Survey views disable atmospheric fog for the aerial inspection.</p>
+<a href="README.md">Road review and checks</a> · <a href="final-map.png">Regional hierarchy</a> · <a href="after-regional-overlay.jpg">Godot regional overlay</a>
+<nav><button id="prev">Previous</button><select id="view" aria-label="Comparison view"><option value="north_plan_survey">North Plan (Survey)</option><option value="town_plan_clear">Town Plan</option><option value="valley_plan_clear">Valley Plan</option><option value="cary_plan_clear">Cary Plan</option><option value="regional_plan_survey">Regional Plan (Survey)</option><option value="fork_plan_survey">Fork Plan (Survey)</option><option value="fork_in_clear">Fork In</option><option value="fork_out_clear">Fork Out</option><option value="relay_turn_clear">Relay Turn</option><option value="fork_plan_clear">Fork Plan</option><option value="valley_context_survey">Valley Context (Survey)</option><option value="north_in_clear">North In</option><option value="north_out_clear">North Out</option><option value="historic_in_clear">Historic In</option><option value="south_in_clear">South In</option><option value="south_out_clear">South Out</option><option value="relay_join_clear">Relay Join</option><option value="east_join_clear">East Join</option><option value="east_grade_clear">East Grade</option><option value="north_departure_clear">North Departure</option><option value="north_reverse_clear">North Reverse</option><option value="south_departure_clear">South Departure</option><option value="south_reverse_clear">South Reverse</option><option value="east_departure_clear">East Departure</option><option value="east_reverse_clear">East Reverse</option><option value="west_cary_clear">West Cary</option><option value="core_clear">Core</option><option value="forest_clear">Forest</option><option value="road_clear">Road</option><option value="regional_plan_clear">Regional Plan</option><option value="valley_context_clear">Valley Context</option><option value="north_plan_clear">North Plan</option><option value="station_utility_clear">Station 07 utility approach</option><option value="station_utility_reverse_clear">Station 07 utility reverse</option><option value="station_retest">Station 07 checkpoint retest</option></select><button id="next">Next</button><span id="count"></span></nav></header>
+<main><figure><a id="oldLink"><img id="before" alt="Before"></a><figcaption>Baseline</figcaption></figure><figure><a id="newLink"><img id="after" alt="After"></a><figcaption>Regional correction</figcaption></figure></main>
+<script>
+const view=document.querySelector('#view');
+function update(){let key=view.value;for(const [id,link] of [['before','oldLink'],['after','newLink']]){const station=key.startsWith('station_');let path=(station?'station-':'')+id+'/'+(key==='station_retest'?'road_clear':key)+'.jpg';document.getElementById(id).src=path;document.getElementById(link).href=path;}document.querySelector('#count').textContent=(view.selectedIndex+1)+' / '+view.options.length;}
+function step(n){view.selectedIndex=(view.selectedIndex+n+view.options.length)%view.options.length;update();}
+view.onchange=update;document.querySelector('#prev').onclick=()=>step(-1);document.querySelector('#next').onclick=()=>step(1);
+document.addEventListener('keydown',e=>{if(e.target===view)return;if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);});update();
+</script></html>

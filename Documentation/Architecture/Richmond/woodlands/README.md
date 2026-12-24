@@ -1,6 +1,8 @@
 # Woodlands · West End
 
-**[Current street and property review](sites/README.md)** builds on the [earlier town layout](town/README.md) with the same 51 properties. The [placement ledger](manifest.csv) and [runtime census](runtime.json) track the current build.
+**[Regional road correction](regional/README.md)** adds the north entrance and joins the southern and eastern county corridors.
+
+The [earlier street and property review](sites/README.md) builds on the [earlier town layout](town/README.md) with the same 51 properties. The [placement ledger](manifest.csv) and [runtime census](runtime.json) track the current build.
 
 The [West End masonry review](brick/README.md) records the additional brick PBR finishes, placement choices and matched Godot captures.
 

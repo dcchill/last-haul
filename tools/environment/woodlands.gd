@@ -192,6 +192,39 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 		archive[id] = [v[0],ground.height_at(v[0],v[1])+v[2],v[1],v[3],ground.height_at(v[3],v[4])+(v[5] if v.size()>5 else 1.15),v[4]]
 		if id not in order and (args.has(id) or args.has("all_views")):
 			order.append(id)
+	if args.has("regional-roads"):
+		# Fixed stations can be replayed with the pre-correction road files.
+		var stations := {
+			"north_in":[-2282,-180,-2321,-163],
+			"north_out":[-2338,-100,-2337,-134],
+			"historic_in":[-2128,-135,-2133,-5],
+			"south_in":[-2308,510,-2306,475],
+			"south_out":[-2294,431,-2303,465],
+			"relay_join":[-1945,1349,-1909,1361],
+			"fork_in":[-1964,1127,-1956,1143],
+			"fork_out":[-1952,1174,-1958,1138],
+			"relay_turn":[-2085,1275,-2090,1294],
+			"east_join":[4430,-810,4475,-799],
+			"east_grade":[4585,-810,4625,-798],
+			"north_departure":[-157,-3150,-121,-3202],
+			"south_departure":[-2565,2785,-2577,2829],
+			"east_departure":[5418,-519,5463,-496],
+			"north_reverse":[-154,-3156,-174,-3106],
+			"south_reverse":[-2569,2802,-2558,2760],
+			"east_reverse":[5443,-506,5400,-532],
+			"station_utility":[-190.5,-2245.05,-167.21,-2249.9],
+			"station_utility_reverse":[-151.54,-2258.65,-184.52,-2245.4],
+		}
+		for id: String in stations:
+			var p: Array = stations[id]
+			archive[id] = [p[0],zone.terrain.height_at(p[0],p[1])+1.84,p[1],
+				p[2],zone.terrain.height_at(p[2],p[3])+1.6,p[3]]
+			order.append(id)
+		archive["regional_plan"] = [506,4400,-135,506,240,-182]
+		archive["valley_context"] = [-1530,1700,790,-1900,230,-150]
+		archive["north_plan"] = [-2310,560,-90,-2300,235,-95]
+		archive["fork_plan"] = [-1950,345,1170,-1950,238,1156]
+		order.append_array(["regional_plan","valley_context","north_plan","fork_plan"])
 	if args.has("roads"):
 		# Face down the centre section of every surveyed ribbon.
 		var ground = zone.terrain

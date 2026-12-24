@@ -4,6 +4,14 @@
 
 Keep the supplied color, normal and packed material maps at their original dimensions up to 4096 pixels on the longest edge. The [converter](build.py) preserves smaller sheets, converts DirectX normals to OpenGL where needed and copies native JPEG albedo without recompression. The two M249 builds use the same source atlas under separate model paths.
 
+### Material fidelity checks
+
+Run the [cached texture probe](../pbr_audit.py) after import in a Godot rendering session. It resolves the active texture bindings from the GLBs and compares the decoded top mip with the source. Use its output to identify normal maps compressed as RGB color. The [targeted importer](../pbr_imports.py) stages normal-only BC5 corrections and specifically reviewed BC7 color or packed-data exceptions. Review candidate materials in [the studio](../fidelity.gd) and the real equipped [raid view](../raid_review.gd) before applying the named staged imports. Retain mipmaps and native dimensions. Record texture residency and draw calls with the visual comparison.
+
+The original AR-15 SLR has a specular/glossiness workflow. Its [recovered-source converter](specgloss.py) decodes color and specular reflectance in linear space, converts glossiness to roughness and estimates metallic response. The 16 original source sheets retain the existing `_orm.jpg` binding, using the red channel for the dielectric specular parameter because these original maps contain no AO. The existing equipment shader explicitly handles this source family. Newer SLR attachments use ordinary ORM. The [source manifest](slr_source_materials.json) identifies the recovered archive and exact selected members. Preserve the private original source and check distribution rights before release.
+
+For independent material recovery without exporting the geometry, run `python tools/weapons/armory/specgloss.py SOURCE_ARCHIVE OUTPUT Upper_Receiver Lower_Receiver Hand_Guard Magazine Pistol_Grip ButtStock Barrel Bolt Buffer Charging_Handle Dust_Cover Iron_Sight Lower_2 Magpul Metal Picatinny_Rail`. Import the output in a disposable Godot project using the existing relative texture paths and keep the original UIDs. Compare source and runtime response, then promote only the reviewed texture files and matching importer settings. The [overhaul record](../RENDERING_OVERHAUL.md) documents the measured pilot.
+
 For a texture refresh, promote only the reviewed JPEGs. Keep the existing GLBs, import UIDs, mipmaps and VRAM compression. After import, run the [weapon tests](../../../tests/test_weapons.gd) with `LH_SUITES=weapons` and `LH_TESTS=armory_texture_resolutions` to check the dimensions Godot actually loads. See the [native texture review](../../../Documentation/AssetProduction/Equipment/Armory/README.md#native-textures).
 
 ## AK-105

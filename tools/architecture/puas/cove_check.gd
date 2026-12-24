@@ -20,7 +20,11 @@ func residency() -> Dictionary:
 
 
 func _ready() -> void:
-	get_tree().create_timer(720. if "district-walk" in OS.get_cmdline_user_args() else 180.).timeout.connect(get_tree().quit.bind(2))
+	get_tree().create_timer(1500. if "district-regional-drive" in OS.get_cmdline_user_args() else (720. if "district-walk" in OS.get_cmdline_user_args() else 180.)).timeout.connect(get_tree().quit.bind(2))
+	if "district-meter" in OS.get_cmdline_user_args():
+		Game.settings.merge(Graphics.PRESETS.High,true)
+		Graphics.apply(get_tree())
+		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),true)
 	raid.headless_test = true
 	var cond := Raid.roll_conditions(13,[],"woodlands")
 	cond.merge({"population":"none","time":"day","weather":"clear","world_events":false},true)
@@ -37,7 +41,7 @@ func _ready() -> void:
 	cam.current = true
 	cam.position = Vector3(-2334,227,116)
 	raid.zone.terrain._show_ground(Vector2(-2334,116),DemTerrain.SPLIT)
-	for i in 160:
+	for i in (960 if "district-meter" in OS.get_cmdline_user_args() else 160):
 		await get_tree().physics_frame
 		if district.complete:
 			break
@@ -115,6 +119,18 @@ func _ready() -> void:
 		sites = inspect_sites(map,world,buildings)
 	if "district-sites" in OS.get_cmdline_user_args():
 		check_grounds(world)
+	if "district-regional-drive" in OS.get_cmdline_user_args():
+		if "regional-boundaries" in OS.get_cmdline_user_args():
+			await drive_boundaries(cam)
+		elif "regional-east-through" in OS.get_cmdline_user_args():
+			await drive_east(cam)
+		elif "regional-north-through" in OS.get_cmdline_user_args():
+			await drive_north(cam)
+		else:
+			await drive_regional(cam)
+		raid.free()
+		get_tree().quit(1 if failures else 0)
+		return
 	if "district-drive" in OS.get_cmdline_user_args():
 		await drive_streets(cam)
 		raid.free()
@@ -420,6 +436,26 @@ func drive_streets(cam: Camera3D) -> void:
 	cam.global_position = start+Vector3.UP*2.
 	for i in 100:
 		await get_tree().physics_frame
+	var timed := "district-meter" in OS.get_cmdline_user_args()
+	var frame_times: Array[float] = []
+	var stamp := [Time.get_ticks_usec()]
+	var samples: Array[Dictionary] = []
+	var meter := func() -> void:
+		var now := Time.get_ticks_usec()
+		frame_times.append((now-stamp[0])*.001)
+		stamp[0] = now
+		if frame_times.size()%60==0:
+			var rid := get_viewport().get_viewport_rid()
+			samples.append({"cpu_ms":RenderingServer.viewport_get_measured_render_time_cpu(rid),
+				"gpu_ms":RenderingServer.viewport_get_measured_render_time_gpu(rid),
+				"physics_ms":Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.,
+				"draws":Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+				"triangles":Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+				"heap":Performance.get_monitor(Performance.MEMORY_STATIC),
+				"vram":Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),
+				"nodes":Performance.get_monitor(Performance.OBJECT_NODE_COUNT)})
+	if timed:
+		RenderingServer.frame_post_draw.connect(meter)
 	var top := 0.
 	var worst := 0.
 	var off := 0
@@ -442,6 +478,202 @@ func drive_streets(cam: Camera3D) -> void:
 		off += int(truck.drive.grounded_count()==0)
 		top = maxf(top,truck.speed_kmh())
 		await get_tree().physics_frame
+	if timed:
+		RenderingServer.frame_post_draw.disconnect(meter)
+		frame_times.sort()
+		if not frame_times.is_empty():
+			var count := frame_times.size()
+			print("DISTRICT METER ",JSON.stringify({"frames":count,"median_ms":frame_times[count/2],
+				"p95_ms":frame_times[ceili(count*.95)-1],"p99_ms":frame_times[ceili(count*.99)-1],
+				"worst_ms":frame_times[-1],"samples":samples,"gpu":RenderingServer.get_video_adapter_name(),
+				"resolution":str(get_window().size),"renderer":RenderingServer.get_current_rendering_method()}))
 	print("DRIVE metres ",dist," peak km/h ",top," deviation ",worst," ungrounded ",off," end ",truck.global_position)
 	check(dist>path.get_baked_length()-3. and worst<4. and off==0,"SUV through Road 34, Cary, East Main and Market")
 	truck.free()
+
+## Exercise the live regional connectors at the wheel, using the same
+## ordinary utility SUV as the district drive. The approach crosses the
+## local deck and joins the existing creek road on the other side.
+func drive_regional(cam: Camera3D) -> void:
+	var net := RoadNetwork.load_default()
+	var town := PackedVector2Array()
+	var approach: PackedVector3Array = net.roads[41].pts.duplicate()
+	approach.reverse()
+	for p in approach:
+		town.append(Vector2(p.x,p.z))
+	for pair in district.Data.data.roads[0][1].slice(1,-1):
+		town.append(Vector2(pair[0],pair[1]))
+	# A vehicle rounds the shared pavement at the oblique T junction.
+	# Do not drive to the mathematical centre and then turn in place.
+	for turn in [Vector2(-2306,429),Vector2(-2301,430.5),Vector2(-2298.3,433.2),Vector2(-2298.32,436.01)]:
+		town.append(turn)
+	var crossing: PackedVector3Array = net.roads[17].pts
+	var at := town[-1]
+	var first := 0
+	var best := INF
+	for i in crossing.size():
+		var distance := at.distance_to(Vector2(crossing[i].x,crossing[i].z))
+		if distance < best:
+			best = distance
+			first = i
+	for p in crossing.slice(first+1):
+		town.append(Vector2(p.x,p.z))
+	for p in net.roads[4].pts.slice(1):
+		town.append(Vector2(p.x,p.z))
+	if "regional-through" in OS.get_cmdline_user_args():
+		# Continue from the actual cross-town route onto the surveyed
+		# valley road, past the relay branch to the southern closure.
+		for id: int in [25,47,49,20,42,36]:
+			var next: PackedVector3Array = net.roads[id].pts.duplicate()
+			if town[-1].distance_to(Vector2(next[-1].x,next[-1].z)) < town[-1].distance_to(Vector2(next[0].x,next[0].z)):
+				next.reverse()
+			if id==36:
+				while next.size()>1 and next[-1].z>2785.:
+					next.resize(next.size()-1)
+			for p in next.slice(1):
+				town.append(Vector2(p.x,p.z))
+		await drive_connection(cam,town,"continuous Cove to southern county")
+		return
+	await drive_connection(cam,town, "East Main through route")
+	if "regional-short" not in OS.get_cmdline_user_args():
+		town.reverse()
+		await drive_connection(cam,town, "reverse East Main")
+	for id: int in [42,43]:
+		var points := PackedVector2Array()
+		for p: Vector3 in net.roads[id].pts:
+			points.append(Vector2(p.x,p.z))
+		await drive_connection(cam,points,"regional road "+str(id))
+		if "regional-short" not in OS.get_cmdline_user_args():
+			points.reverse()
+			await drive_connection(cam,points,"reverse regional road "+str(id))
+
+
+func drive_connection(cam: Camera3D, points: PackedVector2Array, label: String) -> void:
+	var terrain: DemTerrain = raid.zone.terrain
+	var path := Curve2D.new()
+	for point in points:
+		path.add_point(point)
+	var xz := path.sample_baked(3.)
+	var direction := (path.sample_baked(9.)-xz).normalized()
+	var start := Vector3(xz.x,terrain.height_at(xz.x,xz.y)+.35,xz.y)
+	cam.global_position = start+Vector3.UP*2.
+	terrain._ensure_solid(start,1,100)
+	var truck := Vehicle.create("suv_utility")
+	truck.position = start
+	truck.rotation.y = atan2(-direction.x,-direction.y)
+	raid.add_child(truck)
+	truck.input = VehicleInput.new()
+	truck.drive.engine_running = true
+	for frame in 100:
+		await get_tree().physics_frame
+	var top := 0.
+	var worst := 0.
+	var off := 0
+	var dist := 0.
+	var length := path.get_baked_length()
+	for frame in ceili(length*12.)+1000:
+		var p := truck.global_position
+		xz = Vector2(p.x,p.z)
+		dist = path.get_closest_offset(xz)
+		var offset := path.get_closest_point(xz).distance_to(xz)
+		worst = maxf(worst,offset)
+		if offset>3.5 or dist>length-4.:
+			break
+		var turning := xz.distance_to(Vector2(-2298,432)) < 35.
+		if "regional-through" in OS.get_cmdline_user_args() or "regional-east-through" in OS.get_cmdline_user_args() or "regional-north-through" in OS.get_cmdline_user_args():
+			var near := path.sample_baked(dist+4.)-path.sample_baked(dist)
+			var ahead := path.sample_baked(dist+16.)-path.sample_baked(dist+4.)
+			turning = turning or absf(near.angle_to(ahead))>.43
+		var look := path.sample_baked(dist+(3.3 if turning else 5.))
+		var heading := truck.global_basis.inverse()*Vector3(look.x-p.x,0.,look.y-p.z)
+		truck.input.steer = clampf(atan2(heading.x,-heading.z)*2.5,-1.,1.)
+		var speed := 10. if turning else 30.
+		truck.input.throttle = clampf((speed-truck.speed_kmh())*.15,-.6,.68)
+		cam.global_position = p+Vector3.UP*2.
+		cam.rotation.y = truck.rotation.y
+		off += int(truck.drive.grounded_count()==0)
+		top = maxf(top,truck.speed_kmh())
+		await get_tree().physics_frame
+	print("REGIONAL DRIVE ",label," metres ",dist,"/",length," peak km/h ",top,
+		" deviation ",worst," ungrounded ",off," end ",truck.global_position)
+	check(dist>length-4. and worst<3.5 and off==0,label)
+	truck.free()
+
+## Approach the existing limits at ordinary vehicle height, then reverse
+## along the same road. The physical wall is independently sampled above
+## the obstruction to confirm the original limit remains enforced.
+func drive_boundaries(cam: Camera3D) -> void:
+	var net := RoadNetwork.load_default()
+	var ground: DemTerrain = raid.zone.terrain
+	for spec: Array in [[33,Vector2(-153,-3165),Vector2(-153,-3172),Vector2(0,-1)],
+		[36,Vector2(-2568,2798),Vector2(-2568,2808),Vector2(0,1)],
+		[29,Vector2(5438,-509),Vector2(5448,-509),Vector2(1,0)]]:
+		var line: PackedVector3Array = net.roads[spec[0]].pts
+		var nearest := 0
+		var distance := INF
+		for i in line.size():
+			var gap := Vector2(line[i].x,line[i].z).distance_to(spec[1])
+			if gap<distance:
+				nearest = i
+				distance = gap
+		var points := PackedVector2Array()
+		for p in line.slice(nearest+2,mini(nearest+30,line.size())):
+			points.append(Vector2(p.x,p.z))
+		points.reverse()
+		await drive_connection(cam,points,"departure "+str(spec[0]))
+		points.reverse()
+		await drive_connection(cam,points,"arrival "+str(spec[0]))
+		var edge: Vector2 = spec[2]
+		var direction: Vector2 = spec[3]
+		var y := ground.height_at(edge.x,edge.y)+12.
+		var a := edge-direction*4.
+		var b := edge+direction*4.
+		var hit := ground.get_world_3d().direct_space_state.intersect_ray(
+			PhysicsRayQueryParameters3D.create(Vector3(a.x,y,a.y),Vector3(b.x,y,b.y),1))
+		check(not hit.is_empty() and hit.collider.name=="Boundary",
+			"original physical limit "+str(spec[0]))
+
+## Independent historic-street departure across the existing east county
+## collector and its new missing link, stopping before the east closure.
+func drive_east(cam: Camera3D) -> void:
+	var net := RoadNetwork.load_default()
+	var points := PackedVector2Array()
+	var historic: PackedVector3Array = net.roads[34].pts
+	var first := 0
+	var distance := INF
+	for i in historic.size():
+		var gap := Vector2(historic[i].x,historic[i].z).distance_to(Vector2(-2143,300))
+		if gap<distance:
+			first = i
+			distance = gap
+	for p in historic.slice(first):
+		points.append(Vector2(p.x,p.z))
+	for id: int in [40,27,26,39,35,23,43,29]:
+		var next: PackedVector3Array = net.roads[id].pts.duplicate()
+		if points[-1].distance_to(Vector2(next[-1].x,next[-1].z)) < points[-1].distance_to(Vector2(next[0].x,next[0].z)):
+			next.reverse()
+		if id==29:
+			while next.size()>1 and next[-1].x>5424.:
+				next.resize(next.size()-1)
+		for p in next.slice(1):
+			points.append(Vector2(p.x,p.z))
+	await drive_connection(cam,points,"continuous historic core to eastern county")
+
+## The ridge road serves Station 07 and the existing northern limit.
+func drive_north(cam: Camera3D) -> void:
+	var net := RoadNetwork.load_default()
+	var points := PackedVector2Array()
+	for pair in district.Data.data.roads[0][1]:
+		if pair[1]<=196.:
+			points.append(Vector2(pair[0],pair[1]))
+	points.reverse()
+	for id: int in [41,40,27,26,24,31,16,22,14,33]:
+		var next: PackedVector3Array = net.roads[id].pts.duplicate()
+		if points[-1].distance_to(Vector2(next[-1].x,next[-1].z)) < points[-1].distance_to(Vector2(next[0].x,next[0].z)):
+			next.reverse()
+		if id==33:
+			while next.size()>1 and next[-1].z< -3150.:
+				next.resize(next.size()-1)
+		for p in next.slice(1):
+			points.append(Vector2(p.x,p.z))
+	await drive_connection(cam,points,"continuous East Main to northern county")

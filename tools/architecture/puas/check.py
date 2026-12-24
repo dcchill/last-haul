@@ -205,6 +205,9 @@ def extend_coverage(rows):
                      status="greybox", scope="Closed frontage and approach study. No production credit.",
                      regional_evidence="Richmond/woodlands/sites/README.md",
                      regional_review="Open. Sealed regional exterior, no interior or gameplay allocation.")
+        if key in {"house_327_998", "house_328_1049", "house_395_1055", "house_474_1063"}:
+            study["regional_evidence"] = "Richmond/woodlands/regional/README.md"
+            study["regional_review"] = "Open. Corrected frontage and retained study ID; see regional route review."
         rows.append([study.get(col,"") for col in rows[0]])
 
     brick = json.loads((built/"brick/palette.json").read_text())

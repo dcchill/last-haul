@@ -144,6 +144,13 @@ const RESPONSE := {
 	"mixed": Vector4(0,0,0,0.53),
 }
 
+## The recovered original SLR source uses specular/glossiness. These sheets
+## have no authored AO, so red carries the dielectric specular parameter.
+## The newer SLR upgrade atlases continue through their native ORM route.
+const SLR_SPEC_GLOSS_SHEETS := ["upper_receiver", "lower_receiver", "hand_guard", "magazine",
+	"pistol_grip", "buttstock", "barrel", "bolt", "buffer", "charging_handle", "dust_cover",
+	"iron_sight", "lower_2", "magpul", "metal", "picatinny_rail"]
+
 static func _surface(src: StandardMaterial3D, region := "") -> ShaderMaterial:
 	var mat := ShaderMaterial.new()
 	mat.shader = SURFACE
@@ -154,6 +161,9 @@ static func _surface(src: StandardMaterial3D, region := "") -> ShaderMaterial:
 	var wood := label.contains("wood")
 	var palette := label.begins_with("qt_")
 	var path := src.albedo_texture.resource_path if src.albedo_texture else ""
+	var source_spec_gloss := path.get_base_dir() == "res://assets/weapons/slr" \
+			and path.get_file().trim_suffix("_paint.jpg") in SLR_SPEC_GLOSS_SHEETS
+	mat.set_shader_parameter("source_spec_gloss", source_spec_gloss)
 	var hd_ak := label == "weapon" and "/weapons_hd/ak47/" in path
 	mat.set_shader_parameter("hd_ak", hd_ak)
 	var family := "mixed"

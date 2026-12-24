@@ -473,9 +473,16 @@ def extend_coverage(rows, structures):
         if title in ("Burned Homestead", "Old Homestead", "Ridge Cabin", "Hunting Shack", "Forestry Shack"):
             review += ". Below-canopy view in " + sheet(title.lower().replace(" ", "_")+"_rake")
         row[-3:] = ["Woodlands B. " + work, sheet(key), review + " Owner approved Woodlands B at 44f92dde."]
+        if row[2] in {"North Closure", "South Closure"}:
+            row[-3:] = ["Regional road correction. Original closure site retains the physical limit.",
+                        "Richmond/woodlands/regional/README.md",
+                        "Open. Inspect the replacement natural obstruction and its approach in both directions."]
     for row in rows[1:]:
         if row[0] == "woodlands" and row[2] in {"General Store", "HELIX • Station 07", "Meadow Cabin"}:
             row[-1] += " SDFGI comparison in ../GI/README.md. Traversal and release checks remain open."
+        if row[0] == "woodlands" and row[2] == "HELIX • Station 07":
+            row[-3] += " Regional road utility clearance corrected along the north verge."
+            row[-1] += " See Richmond/woodlands/regional/README.md for the road traversal and retained station."
     require(not kits, f"Unrecorded properties {list(kits)}")
     terrain = "scripts/world/terrain/dem_terrain.gd"
     with (PHOTO / "sectors.csv").open(newline="", encoding="utf8") as source:
@@ -506,13 +513,24 @@ def extend_coverage(rows, structures):
                                     + ". Check the ford separately in " + sheet("ford"))
     for road in roads:
         tag = f"road_{road['id']:02d}"
+        if road["id"] >= 40:
+            if road.get("visual_only"):
+                description = "Visual continuation beyond the existing limit."
+            elif road["id"] in (40,47,48):
+                description = "Retained survey vertices after junction split."
+            else:
+                description = "Surveyed connection; route and appearance review open."
+            structures.append(["woodlands", tag, terrain,
+                "Regional correction. " + description + " Richmond/woodlands/regional/README.md"])
+            continue
         scan = {"main": "worn_asphalt", "gravel": "stony_dirt_path + gravel_ground_01"}[road["cls"]]
         structures.append(["woodlands", tag, terrain,
             f"Woodlands B. {road['cls']} ribbon. Generic shared road → {scan} with separate edge masks. "
-            f"Keep alignment and grade. Midpoint in {sheet(tag)}. Ends not individually walked."])
+            f"Keep alignment and grade. Midpoint in {sheet(tag)}. Ends not individually walked."
+            + (" Road 34 divided at its northern junction; regional review open." if road["id"] == 34 else (" Original fork arm split at the new county turning connection." if road["id"] in (6,20) else ""))])
     for entries, expected, pattern in [
         (sectors, {"sector_"+s["sector"].lower() for s in sectors}, r"sector_[a-z]\d+"),
-        (roads, {f"road_{r['id']:02d}" for r in roads}, r"road_\d+"),
+        ([r for r in roads if r["id"] < 40], {f"road_{r['id']:02d}" for r in roads if r["id"] < 40}, r"road_\d+"),
     ]:
         require(len(entries) == len(expected) and
                 expected == {name for name in sheets if re.fullmatch(pattern, name)}, pattern + " coverage")

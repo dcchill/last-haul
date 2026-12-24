@@ -88,7 +88,7 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, bl
     # existing regional ribbons and keep their centreline and grades.
     streets = {k: p.buffer(w / 2, cap_style="flat") for k, (w, p) in paths.items() if k != "Historic approach"}
     road = sh.union_all(list(streets.values())).buffer(2.6).buffer(-2.6).simplify(0.035)
-    protected = sh.union_all([regional[i][1].buffer(regional[i][0] + 0.1) for i in (8, 17, 34)])
+    protected = sh.union_all([regional[i][1].buffer(regional[i][0] + 0.1) for i in (8, 17, 34, 41)])
     shell = sh.union_all([*plots.values(),*blocks.values()])
     pads = sh.union_all(list(lots.values()))
     foot = sh.union_all([p.buffer(2.2, join_style="mitre") for p in plots.values()])

@@ -1,4 +1,5 @@
 extends "res://tools/maps/woodlands/review.gd"
+const Diagnostics := preload("res://tools/weapons/pbr_preview.gd")
 
 func review() -> void:
 	var args := OS.get_cmdline_user_args()
@@ -7,6 +8,9 @@ func review() -> void:
 		return
 	var presets := 0
 	var finish := ""
+	var zone_id := "woodlands"
+	var review_fov := 80.0
+	var texture_overrides := {}
 	for option in args.slice(2):
 		if option in ["alternate", "reverse", "fitted", "variant", "mixed", "ace", "collector"]:
 			presets += 1
@@ -18,7 +22,25 @@ func review() -> void:
 				push_error("Invalid review finish")
 				get_tree().quit(1)
 				return
-		elif option not in ["rain", "low", "roundtrip", "hd", "motion", "still", "studio"]:
+		elif option.begins_with("zone="):
+			zone_id = option.trim_prefix("zone=")
+			if not zone_id in ["woodlands", "badlands", "whiteout", "everglades", "perimeter", "terminal", "eidolon"]:
+				push_error("Unknown review zone " + zone_id)
+				get_tree().quit(1)
+				return
+		elif option.begins_with("texture-overrides="):
+			texture_overrides = Diagnostics.load_overrides(option.trim_prefix("texture-overrides="))
+			if texture_overrides.is_empty():
+				get_tree().quit(1)
+				return
+		elif option.begins_with("fov="):
+			var value := option.trim_prefix("fov=")
+			if not value.is_valid_float() or value.to_float() < 65.0 or value.to_float() > 100.0:
+				push_error("Review FOV must be between 65 and 100 degrees")
+				get_tree().quit(1)
+				return
+			review_fov = value.to_float()
+		elif option not in ["rain", "low", "medium", "roundtrip", "hd", "motion", "still", "studio", "bench", "spec-gloss", "inspect", "sunlit", "npc"]:
 			push_error("Unknown capture option " + option)
 			get_tree().quit(1)
 			return
@@ -32,13 +54,17 @@ func review() -> void:
 		push_error("Motion review uses the complete default catalog")
 		get_tree().quit(1)
 		return
+	if not texture_overrides.is_empty() and (args.has("bench") or args.has("motion")):
+		push_error("Performance and catalog motion reviews require staged production imports")
+		get_tree().quit(1)
+		return
 	var folder := args[0]
 	DirAccess.make_dir_recursive_absolute(folder)
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().size = Vector2i(1920, 1080)
 	get_window().position = Vector2i(-5000,-5000)
 	await get_tree().process_frame
-	Profile.save_path = "user://art_review_%d.json" % OS.get_process_id()
+	Profile.save_path = "user://art_review_%d_%s.json" % [OS.get_process_id(), Crypto.new().generate_random_bytes(8).hex_encode()]
 	Profile.new_profile()
 	var item := ItemStack.create(args[1])
 	var w := ItemDB.weapon(item.id)
@@ -139,8 +165,10 @@ func review() -> void:
 	Profile.loadout.unequip(slot)
 	Profile.loadout.equip(slot, item)
 	Profile.loadout.add_auto(ItemStack.create(item.ammo_type, 20))
-	Game.settings.merge(Graphics.PRESETS.Low if args.has("low") else Graphics.PRESETS.High, true)
+	var preset := "Low" if args.has("low") else ("Medium" if args.has("medium") else "High")
+	Game.settings.merge(Graphics.PRESETS[preset], true)
 	Game.settings.merge({"psx":false,"blocky_upscale":false,"upscaler":0,"grain":0.0}, true)
+	Game.settings.fov = review_fov
 	if args.has("hd"):
 		Game.settings.hd_weapons = true
 	Graphics.apply(get_tree())
@@ -150,11 +178,13 @@ func review() -> void:
 	Engine.max_fps = 0
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var raid := Raid.new()
-	var conditions := Raid.roll_conditions(1, [], "woodlands")
-	var climate := Climate.roll(1, "day")
+	var conditions := Raid.roll_conditions(1, [], zone_id)
+	var climate: Dictionary = Climate.roll(1, "day") if zone_id == "woodlands" else conditions.climate
 	climate.start_hour = 9.5
-	climate.precip = ""
-	conditions.merge({"insertion":"woodlands_northwest","time":"day","weather":"clear","climate":climate},true)
+	if zone_id != "whiteout":
+		climate.precip = ""
+	var insertion: String = "woodlands_northwest" if zone_id == "woodlands" else conditions.insertion
+	conditions.merge({"insertion":insertion,"time":"day","weather":"clear","climate":climate},true)
 	if args.has("studio"):
 		# An encounter can obscure the subject or interrupt the walk into Station 07.
 		conditions.population = "none"
@@ -168,10 +198,15 @@ func review() -> void:
 		await get_tree().process_frame
 	print("RAID ready ms ", Time.get_ticks_msec() - load_start)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	if args.has("studio"):
-		raid.player.view.set_third_person(false)
+	# The review begins with the held model regardless of the user's saved
+	# camera preference. Later captures explicitly select the chase camera.
+	raid.player.view.set_third_person(false)
 	raid.zone.get_node("DayCycle").set_process(false)
 	raid.zone.light_for_hour(9.5)
+	if args.has("sunlit"):
+		var sun := DayCycle.light_direction(9.5)
+		raid.player._yaw = atan2(sun.x, sun.z)
+		raid.player.dpm.state.body_yaw = raid.player._yaw
 	RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),true)
 	var simulation := DisplayServer.get_name() == "headless"
 	if simulation:
@@ -187,6 +222,9 @@ func review() -> void:
 		push_error("Unexpected initial loadout")
 		get_tree().quit(1)
 		return
+	if not texture_overrides.is_empty():
+		Diagnostics.apply(raid.player.weapons.model, texture_overrides, false, args.has("spec-gloss"))
+		await settle(5)
 	if args.has("motion"):
 		await motion_review(raid, folder, simulation)
 		return
@@ -240,12 +278,34 @@ func review() -> void:
 			Input.action_release("aim")
 			await get_tree().create_timer(0.8).timeout
 			save(folder,"hip_"+label)
-	if args.has("studio") and not raid.player.weapons.viewmodel.is_visible_in_tree():
+	if not raid.player.weapons.viewmodel.is_visible_in_tree():
 		push_error("Missing first-person view")
 		get_tree().quit(1)
 		return
 	save(folder,"day")
+	if args.has("inspect"):
+		await get_tree().process_frame
+		Input.action_press("inspect_weapon")
+		await RenderingServer.frame_post_draw
+		Input.action_release("inspect_weapon")
+		await get_tree().create_timer(0.95).timeout
+		if raid.player.weapons.state != "inspecting":
+			push_error("Weapon inspect pose did not start")
+			get_tree().quit(1)
+			return
+		save(folder,"inspect")
+		await get_tree().create_timer(1.55).timeout
+	if args.has("bench"):
+		var valid := await _long_benchmark(raid, folder, args[1], zone_id)
+		if valid and args.has("npc"):
+			valid = await _npc_review(raid, folder, item.id)
+		get_tree().quit(0 if valid else 1)
+		return
 	if args.has("still"):
+		if args.has("npc"):
+			if not await _npc_review(raid, folder, item.id):
+				get_tree().quit(1)
+				return
 		get_tree().quit()
 		return
 	await measure(args[1])
@@ -278,6 +338,9 @@ func review() -> void:
 			return
 	raid.player.view.set_third_person(true)
 	await settle(45)
+	if not texture_overrides.is_empty() and raid.player.body._weapon:
+		Diagnostics.apply(raid.player.body._weapon, texture_overrides, false, args.has("spec-gloss"))
+		await settle(5)
 	if get_viewport().get_camera_3d() != raid.player.view.chase or raid.player.weapons.viewmodel.is_visible_in_tree():
 		push_error("Chase capture still shows the first-person model")
 		get_tree().quit(1)
@@ -316,7 +379,8 @@ func review() -> void:
 	await get_tree().create_timer(0.38).timeout
 	save(folder,"walking")
 	raid.player.intent_override.move = Vector2.ZERO
-	await traverse(raid,folder)
+	if zone_id == "woodlands":
+		await traverse(raid,folder)
 	raid.zone.light_for_hour(22.0)
 	await settle(50)
 	save(folder,"night")
@@ -328,6 +392,8 @@ func review() -> void:
 	var pickup := LooseItem.new()
 	pickup.setup(item)
 	raid.add_child(pickup)
+	if not texture_overrides.is_empty():
+		Diagnostics.apply(pickup, texture_overrides, false, args.has("spec-gloss"))
 	pickup.global_position = raid.player.global_position + Vector3(0,0,-1.13)
 	var inspection := Camera3D.new()
 	add_child(inspection)
@@ -338,6 +404,85 @@ func review() -> void:
 	await settle(45)
 	save(folder,"pickup")
 	get_tree().quit()
+
+## A deterministic example of the actual NPC held-model route. The fixture
+## keeps the actor still to capture the material and hand contact in a raid.
+func _npc_review(raid: Raid, folder: String, item_id: String) -> bool:
+	var scav := Scavenger.new()
+	var player := raid.player
+	var pose := player.global_position + player.global_basis.x * 2.0
+	scav.setup(raid, {"pos": pose}, item_id, 17)
+	raid.add_child(scav)
+	scav.set_physics_process(false)
+	scav.rotation.y = player.rotation.y
+	if not scav._held_weapon or scav.weapon_stack.id != item_id:
+		push_error("Missing requested NPC weapon")
+		return false
+	var view := Camera3D.new()
+	add_child(view)
+	view.cull_mask = player.view.chase.cull_mask
+	var center := scav.global_position + Vector3.UP * 1.25
+	view.global_position = center + player.global_basis * Vector3(1.5, 0.15, -1.1)
+	view.look_at(center)
+	view.fov = 42
+	view.make_current()
+	await settle(25)
+	save(folder, "npc")
+	return scav._held_weapon.is_visible_in_tree()
+
+## Fixed view with the actual equipped weapon and raid renderer. Long samples
+## exclude deployment, the first shader draws and screenshot readback.
+func _long_benchmark(raid: Raid, folder: String, item_id: String, zone_id: String) -> bool:
+	var viewport := get_viewport().get_viewport_rid()
+	var report := FileAccess.open(folder.path_join("benchmark.csv"), FileAccess.WRITE)
+	if not report:
+		push_error("Could not open benchmark report")
+		return false
+	report.store_line("item,zone,run,frames,seconds,mean_ms,median_ms,p95_ms,p99_ms,max_ms,cpu_ms,gpu_ms,cpu_p95_ms,gpu_p95_ms,calls,primitives,texture_mib,video_mib")
+	print("BENCH_VIEW ", zone_id, " ", raid.player.global_transform, " camera ", raid.player.camera.global_transform)
+	print("BENCH_SETTINGS population ", raid.conditions.get("population", ""), " camera FOV ", raid.player.camera.fov,
+		" render scale ", get_viewport().scaling_3d_scale)
+	await get_tree().create_timer(5.0).timeout
+	for run in 3:
+		var times: Array[float] = []
+		var cpu_times: Array[float] = []
+		var gpu_times: Array[float] = []
+		var cpu := 0.0
+		var gpu := 0.0
+		var start := Time.get_ticks_usec()
+		var last := start
+		while last - start < 30000000:
+			await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			times.append((now - last) * 0.001)
+			last = now
+			var cpu_time := RenderingServer.viewport_get_measured_render_time_cpu(viewport)
+			var gpu_time := RenderingServer.viewport_get_measured_render_time_gpu(viewport)
+			cpu += cpu_time
+			gpu += gpu_time
+			cpu_times.append(cpu_time)
+			gpu_times.append(gpu_time)
+		var count := times.size()
+		if raid.player.dead or not raid.player.weapons.stack or raid.player.weapons.stack.id != item_id \
+				or not raid.player.weapons.viewmodel.is_visible_in_tree():
+			push_error("Benchmark subject changed during sample " + str(run + 1))
+			return false
+		times.sort()
+		cpu_times.sort()
+		gpu_times.sort()
+		var elapsed := (last - start) / 1000000.0
+		var row := "%s,%s,%d,%d,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%.3f,%d,%d,%.2f,%.2f" % [
+			item_id, zone_id, run + 1, count, elapsed, elapsed * 1000.0 / count, times[count / 2],
+			times[int(count * 0.95)], times[int(count * 0.99)], times.back(), cpu / count, gpu / count,
+			cpu_times[int(count * 0.95)], gpu_times[int(count * 0.95)],
+			Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0,
+			Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / 1048576.0]
+		report.store_line(row)
+		report.flush()
+		print("BENCH_LONG ", row)
+	return true
 
 
 ## Reuse one deployment and repeat the same walk for each default appearance.

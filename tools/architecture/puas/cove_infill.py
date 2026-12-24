@@ -124,6 +124,10 @@ def fit(paths, occupied, core, rivers, ruins, links, roadways):
             if used == target:
                 break
             u, v = pins[i]
+            # This vacant floodplain pin became available when the return
+            # was removed. Keep the established Cary study instead.
+            if (u,v)==(503,1045):
+                continue
             x, z = -2334 + (u - 623) * 0.48, 196 + (v - 650) * 0.49
             # The corner at Receiving has no porch clearance between
             # Franklin and the lane. Face the same court from its south.
@@ -131,6 +135,13 @@ def fit(paths, occupied, core, rivers, ruins, links, roadways):
                 x,z = -2396,136
             if (u,v)==(145,700):
                 x,z = -2555,220
+            # The floodplain margin is open beyond the last street. Move
+            # the three sealed study homes to the north entrance, retaining
+            # their keys and construction families.
+            relocated = {(328,1049):(-2322,-105), (395,1055):(-2370,-108),
+                         (474,1063):(-2300,-85)}
+            if (u,v) in relocated:
+                x,z = relocated[u,v]
             used += offer(f"house_{u}_{v}", x, z, 7 + (u % 4), 7 + v % 5, 1 + int(u % 4 == 1), True)
         print(region, len(pins), "→", used)
         assert used == target

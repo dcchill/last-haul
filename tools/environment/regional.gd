@@ -189,6 +189,11 @@ func _survey() -> void:
 		for frame in (24 if args.has("preview") else 65):
 			await RenderingServer.frame_post_draw
 		await _frame(key,"clear",hour,0.)
+		if region=="woodlands" and args.has("regional-roads") and key in ["regional_plan","valley_context","north_plan","fork_plan"]:
+			var density: float = grade.base_density
+			grade.base_density = 0.
+			await _frame(key,"survey",hour,0.)
+			grade.base_density = density
 		if region=="woodlands" and args.has("district"):
 			var sample: Dictionary = rows[key+"_clear"]
 			sample.nodes = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)

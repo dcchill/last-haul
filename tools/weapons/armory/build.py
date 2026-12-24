@@ -12,6 +12,7 @@ import meshoptimizer
 import numpy as np
 from PIL import Image, ImageOps
 from scipy.sparse import coo_matrix, csgraph
+from specgloss import SLR_ACTIVE_SHEETS, convert as convert_specgloss
 
 # The island selections below are specific to these revisions and Blender's
 # triangulation. Fail closed on different source geometry or object ordering.
@@ -109,7 +110,13 @@ def texture(folder, i, mat):
     if "normaldirectx" in tex:
         r, g, b = normal.split()
         normal = Image.merge("RGB", (r, ImageOps.invert(g), b))
-    if i == 10:
+    if i == 0 and prefix in SLR_ACTIVE_SHEETS:
+        # The source uses diffuse/specular/glossiness, including sub-.04
+        # dielectric reflectance on coatings. Preserve the original response
+        # in the existing three texture slots. No authored AO occupies red.
+        color, orm, _ = convert_specgloss(color, read("specular"), read("glossiness"))
+        copy_color = False
+    elif i == 10:
         orm = read(next(k for k in tex if k.startswith("metallic-")))
     else:
 

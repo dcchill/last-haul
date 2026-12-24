@@ -16,8 +16,11 @@ the old wear threshold (x > .14) and potential cavity coverage (y > .2). These
 are diagnostics only. Materials with native AO often bypassed UV2 altogether.
 map_layout records glTF bindings. MR means the file lacks a native AO binding,
 even when the equipment shader reads the packed red channel as occlusion.
-map_files lists images in material order, with C, N, MR and ORM for base color,
-tangent-space normal, metallic-roughness and occlusion/roughness/metallic.
+SRM identifies the recovered original SLR sheets, whose red channel carries
+the scalar dielectric specular response under the equipment shader.
+map_files lists images in material order, with C, N, MR, ORM and SRM for base
+color, tangent-space normal, metallic-roughness, standard packed response and
+the recovered SLR specular/roughness/metallic response respectively.
 """
 import argparse
 import csv
@@ -44,6 +47,14 @@ RUNTIME = ("visible_triangles", "surfaces", "with_tangents", "with_lod", "normal
 
 def read(path):
     return json.loads(Path(path).read_text(encoding="utf-8"))
+
+
+SLR_SOURCE_MAPS = frozenset(f"{sheet.lower()}_orm.jpg" for sheet in
+                            read(Path(__file__).with_name("armory") / "slr_source_materials.json")["sheets"])
+
+
+def source_specular_map(path):
+    return path.parent.resolve() == (BASE / "slr").resolve() and path.name in SLR_SOURCE_MAPS
 
 
 def bindings():
@@ -184,10 +195,16 @@ def inspect(path):
         layout = "color" if paint else "factors"
         if "normalTexture" in mat:
             layout += "+normal"
+        response_role = "ORM" if ao else "MR"
         if response:
-            layout += "+ORM" if ao else "+MR"
+            response_path = images[doc["textures"][response["index"]]["source"]]
+            if source_specular_map(response_path):
+                if ao:
+                    raise ValueError(f"{path}: original SLR response must not bind red as AO")
+                response_role = "SRM"
+            layout += "+" + response_role
         names = []
-        for label, binding in (("C", paint), ("N", mat.get("normalTexture")), ("ORM" if ao else "MR", response)):
+        for label, binding in (("C", paint), ("N", mat.get("normalTexture")), (response_role, response)):
             if binding:
                 index = doc["textures"][binding["index"]]["source"]
                 names.append(f"{label}={images[index].name}")

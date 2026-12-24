@@ -8,9 +8,10 @@ signal hit_confirmed(kind: String)
 signal notice(text: String, kind: String)
 
 const HIP_POS := Vector3(0.16, -0.19, -0.36)
-const VIEWMODEL_DEPTH := 0.92
-const VIEWMODEL_RIGHT := 0.025
+const VIEWMODEL_DEPTH := 0.89
+const VIEWMODEL_RIGHT := 0.035
 const VIEWMODEL_UP := 0.02
+const VIEWMODEL_HIP_LIFT := 0.065
 const SWAP_TIME := 0.32
 const SCOPE_LENS_SHADER := preload("res://scripts/player/scope.gdshader")
 const REFLEX_SHADER := preload("res://scripts/player/reflex.gdshader")
@@ -1589,6 +1590,9 @@ func _animate(dt: float) -> void:
 	# Raising to the shoulder follows a slight arc (dip, cant, then settle).
 	var arc := sin(e * PI)
 	pos += HIP_POS.lerp(ads_pos, e) + Vector3(-0.01, -0.018, 0.015) * arc
+	# Raise the held pose before solving the arms, so the wrist follows the
+	# receiver while the shoulders stay seated outside the player camera.
+	pos.y += VIEWMODEL_HIP_LIFT * framing * (1.0 - _ease(_sprint_w)) * (1.0 - _ease(_lower_w))
 	rot.z += 0.07 * arc
 	# Aim drift (the actual shot direction) carried by the weapon.
 	var swayv := _aim_sway_offset()

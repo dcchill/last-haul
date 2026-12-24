@@ -1,7 +1,11 @@
 extends Node
 ## -- ABSOLUTE_OUTPUT [item_id ...] [--variants] [--condition] [--builds] [--mounted]
+## [--source-materials] [--texture-overrides=ABSOLUTE_JSON] [--spec-gloss] [--bench]
+## [--pass=base|metallic|roughness|ao|normal|specular] [--mip=N] [--light=direct|ibl]
+## [--shadows] [--ssao] [--agx]
 ## Separate the live FIELD OS light from an invariant studio comparison.
 const Preview := preload("res://scripts/field_os/preview.gd")
+const Diagnostics := preload("res://tools/weapons/pbr_preview.gd")
 const VIEWS := {"side":Vector3.ZERO, "quarter":Vector3(0.26,-0.66,0),
 	"reverse":Vector3(0.18,2.83,0), "detail":Vector3(0.22,-0.37,0)}
 var folder: String
@@ -11,10 +15,16 @@ var pivot := Node3D.new()
 var camera := Camera3D.new()
 var failures := 0
 var counts := {}
+var source_materials := false
+var source_spec_gloss := false
+var texture_overrides := {}
+var benchmark := false
+var diagnostic_channel := ""
+var diagnostic_mip := -1.0
 const ZENIT := ["ak_zenit_liderhg","ak_zenit_pt1","ak_zenit_rk3a","ak_zenit_b13"]
 const BUILDS := {
 	"rifle_ak105": {"factory_grip": ["grip_vertical"], "short": ["ak105_railed", "ak_zenit_rk3a", "grip_angled"]},
-	"rifle_ak47": {"scoped": ["ak_side_mount","red_dot_micro"], "zenit_ak47": ZENIT, "zenit_ak47_scoped": ZENIT + ["red_dot_micro"]},
+	"rifle_ak47": {"scoped": ["ak_zenit_b13","red_dot_micro"], "zenit_ak47": ZENIT, "zenit_ak47_scoped": ZENIT + ["red_dot_micro"]},
 	"shotgun_farmhand": {"scoped": ["red_dot_micro"]},
 	"rifle_rem700": {"scoped": ["scope_1_4x"]},
 	"smg_vektor_m45": {"scoped": ["red_dot_micro"]},
@@ -52,6 +62,12 @@ func _ready() -> void:
 	env.ambient_light_color = Color("dce2e8")
 	env.ambient_light_energy = 0.44
 	env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
+	env.ssao_enabled = args.has("--ssao")
+	if args.has("--agx"):
+		env.tonemap_mode = Environment.TONE_MAPPER_AGX
+	if args.has("--light=direct"):
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_DISABLED
+		env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
 	env.sky = Sky.new()
 	var sky := ProceduralSkyMaterial.new()
 	sky.sky_top_color = Color("cad7df")
@@ -65,13 +81,40 @@ func _ready() -> void:
 		lamp.rotation_degrees = rig[0]
 		lamp.light_energy = rig[1]
 		lamp.light_color = Color(rig[2])
+		lamp.shadow_enabled = args.has("--shadows")
+		lamp.visible = not args.has("--light=ibl")
 		studio.add_child(lamp)
 	var ids := ItemDB.items.keys()
 	ids.sort()
 	var selected := args.slice(1)
-	for option in ["--variants","--condition","--builds","--mounted"]:
+	source_materials = args.has("--source-materials")
+	source_spec_gloss = args.has("--spec-gloss")
+	benchmark = args.has("--bench")
+	for option in ["--variants","--condition","--builds","--mounted","--source-materials","--spec-gloss","--bench",
+			"--light=direct", "--light=ibl", "--shadows", "--ssao", "--agx"]:
 		if selected.has(option):
 			selected.remove_at(selected.find(option))
+	for option in selected.duplicate():
+		if option.begins_with("--pass="):
+			diagnostic_channel = option.trim_prefix("--pass=")
+			if not Diagnostics.CHANNELS.has(diagnostic_channel):
+				push_error("Unknown PBR channel " + diagnostic_channel)
+				get_tree().quit(1)
+				return
+			selected.erase(option)
+		elif option.begins_with("--mip="):
+			diagnostic_mip = float(option.trim_prefix("--mip="))
+			selected.erase(option)
+		if option.begins_with("--texture-overrides="):
+			texture_overrides = Diagnostics.load_overrides(option.trim_prefix("--texture-overrides="))
+			if texture_overrides.is_empty():
+				get_tree().quit(1)
+				return
+			selected.erase(option)
+	if benchmark and (selected.size() != 1 or args.has("--builds") or args.has("--mounted") or args.has("--variants") or args.has("--condition")):
+		push_error("Studio benchmark requires one default item")
+		get_tree().quit(1)
+		return
 	var count := 0
 	for id in ids:
 		var d: Dictionary = ItemDB.items[id]
@@ -158,6 +201,10 @@ func _mounted(id: String, part: Dictionary) -> void:
 
 func _capture(stack: ItemStack, key: String, brief := false) -> void:
 	preview.inspect(stack)
+	if source_materials or not texture_overrides.is_empty():
+		Diagnostics.apply(preview.pivot, texture_overrides, source_materials, source_spec_gloss)
+	if not diagnostic_channel.is_empty():
+		Diagnostics.show_channel(preview.pivot, diagnostic_channel, diagnostic_mip)
 	await RenderingServer.frame_post_draw
 	var field: Image = preview.vp.get_texture().get_image()
 	var used := field.get_used_rect()
@@ -212,7 +259,50 @@ func _capture(stack: ItemStack, key: String, brief := false) -> void:
 		studio.render_target_update_mode = SubViewport.UPDATE_ONCE
 		await RenderingServer.frame_post_draw
 		_save(studio.get_texture().get_image(),key+"_"+view)
+	if benchmark:
+		await _benchmark_studio(key)
 	model.free()
+
+func _benchmark_studio(key: String) -> void:
+	# Only the isolated production assembly is continuously rendered here.
+	# Avoid screenshot readback or material reconstruction during sampling.
+	Engine.max_fps = 0
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	var rid := studio.get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	studio.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	await get_tree().create_timer(3.0).timeout
+	var report := []
+	for run in 3:
+		var times: Array[float] = []
+		var gpu := 0.0
+		var cpu := 0.0
+		var start := Time.get_ticks_usec()
+		var last := start
+		while last - start < 15000000:
+			await RenderingServer.frame_post_draw
+			var now := Time.get_ticks_usec()
+			times.append((now - last) * 0.001)
+			last = now
+			gpu += RenderingServer.viewport_get_measured_render_time_gpu(rid)
+			cpu += RenderingServer.viewport_get_measured_render_time_cpu(rid)
+		var count := times.size()
+		times.sort()
+		var result := {"id": key, "run": run + 1, "size": str(studio.size), "frames": count,
+			"seconds": (last - start) / 1000000.0, "mean_ms": (last - start) / 1000.0 / count,
+			"median_ms": times[count / 2], "p95_ms": times[int(count * 0.95)], "p99_ms": times[int(count * 0.99)],
+			"worst_ms": times.back(), "cpu_ms": cpu / count, "gpu_ms": gpu / count,
+			"calls": Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),
+			"primitives": Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),
+			"texture_mib": Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED) / 1048576.0}
+		report.append(result)
+		print("STUDIO_BENCH ", JSON.stringify(result))
+	var output := FileAccess.open(folder.path_join("benchmark.json"), FileAccess.WRITE)
+	if output:
+		output.store_string(JSON.stringify(report, "\t"))
+	else:
+		failures += 1
+	studio.render_target_update_mode = SubViewport.UPDATE_DISABLED
 
 func _save(img: Image, key: String) -> void:
 	if img.save_webp(folder.path_join(key+".webp"),true,0.95) != OK:

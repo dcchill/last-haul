@@ -19,7 +19,7 @@ const SITES := [
 ]
 # Branches of the existing network. Each line starts with its half width.
 const LANES := [
-	[2.15,Vector2(-2126,-220),Vector2(-2170,-218),Vector2(-2218,-187),Vector2(-2285,-180),Vector2(-2356,-206),Vector2(-2418,-222),Vector2(-2432,-235),Vector2(-2432,-247)],
+	[2.15,Vector2(-2321.351,-163.085),Vector2(-2342,-190),Vector2(-2356,-206),Vector2(-2418,-222),Vector2(-2432,-235),Vector2(-2432,-247)],
 	[1.85,Vector2(-2139,2245),Vector2(-2150,2300),Vector2(-2190,2340),Vector2(-2200,2384),Vector2(-2160,2400),Vector2(-2124,2434),Vector2(-2124,2442)],
 	[3.6,Vector2(347,923),Vector2(368,895),Vector2(391,828),Vector2(457,759),Vector2(490,672),Vector2(509,545),Vector2(544,477),Vector2(544,449)],
 	[4.2,Vector2(510,453),Vector2(569,451),Vector2(573,404),Vector2(553,393),Vector2(516,399),Vector2(510,453)],
@@ -134,6 +134,10 @@ func _outbuildings(zone: ZoneWoodlands,root: Node3D,materials: Dictionary) -> vo
 			"Drying Yard":
 				part.landing()
 				zone.bld("Drying Yard",Rect2(702,385,28,12))
+			"North Closure":
+				part.rockslide()
+			"South Closure":
+				part.windthrow()
 			_:
 				part.gate()
 		part.flush()

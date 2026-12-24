@@ -1,0 +1,169 @@
+{
+  "source_archive": "ar-15-slr.zip",
+  "sha256": "6e055c5a008ab3f77776e1480839c7affd0b172c682e608185a6e6b0880d0144",
+  "source_provenance": "Owner-supplied original model and material maps on 2026-12-24. Author and redistribution rights remain unverified. Keep private pending clearance.",
+  "source_convention": "sRGB diffuse and specular reflectance; linear glossiness; DirectX normals converted to OpenGL during original import.",
+  "packed_convention": "Legacy _orm.jpg: red scalar Godot dielectric specular amount, green linear roughness, blue inferred metallic fraction. No AO authored for these sheets.",
+  "sheets": {
+    "Barrel": {
+      "members": {
+        "textures/Barrel_Diffuse.png": "f41a8d37",
+        "textures/Barrel_Specular.png": "258f030d",
+        "textures/Barrel_Glossiness.png": "87f88c16"
+      },
+      "mean_f0_error": 0.0007761373999528587,
+      "mean_metallic": 0.22879032790660858,
+      "mean_roughness": 0.5718526244163513
+    },
+    "Bolt": {
+      "members": {
+        "textures/Bolt_Diffuse.png": "89d59534",
+        "textures/Bolt_Specular.png": "969865a8",
+        "textures/Bolt_Glossiness.png": "61b4f897"
+      },
+      "mean_f0_error": 0.0008777083712629974,
+      "mean_metallic": 0.013714160770177841,
+      "mean_roughness": 0.4581041932106018
+    },
+    "Buffer": {
+      "members": {
+        "textures/Buffer_Diffuse.png": "7f3e196f",
+        "textures/Buffer_Specular.png": "9d808a9e",
+        "textures/Buffer_Glossiness.png": "1b2d2fd1"
+      },
+      "mean_f0_error": 0.0002996873517986387,
+      "mean_metallic": 0.22475622594356537,
+      "mean_roughness": 0.43955546617507935
+    },
+    "ButtStock": {
+      "members": {
+        "textures/ButtStock_Diffuse.png": "06c32084",
+        "textures/ButtStock_Specular.png": "6b662ad5",
+        "textures/ButtStock_Glossiness.png": "4a1d7df4"
+      },
+      "mean_f0_error": 4.949057984049432e-05,
+      "mean_metallic": 0.013601068407297134,
+      "mean_roughness": 0.5086216926574707
+    },
+    "Charging_Handle": {
+      "members": {
+        "textures/Charging_Handle_Diffuse.png": "f6ef7f73",
+        "textures/Charging_Handle_Specular.png": "74aa58e5",
+        "textures/Charging_Handle_Glossiness.png": "175d05e4"
+      },
+      "mean_f0_error": 0.0001945083640748635,
+      "mean_metallic": 0.08313154429197311,
+      "mean_roughness": 0.4603375196456909
+    },
+    "Dust_Cover": {
+      "members": {
+        "textures/Dust_Cover_Diffuse.png": "64347a16",
+        "textures/Dust_Cover_Specular.png": "87ac61b5",
+        "textures/Dust_Cover_Glossiness.png": "9351128c"
+      },
+      "mean_f0_error": 0.0005274947616271675,
+      "mean_metallic": 0.17533724009990692,
+      "mean_roughness": 0.4657864272594452
+    },
+    "Hand_Guard": {
+      "members": {
+        "textures/Hand_Guard_Diffuse.png": "55e4d1db",
+        "textures/Hand_Guard_Specular.png": "5d95ba59",
+        "textures/Hand_Guard_Glossiness.png": "969d5f2d"
+      },
+      "mean_f0_error": 0.0006724988925270736,
+      "mean_metallic": 0.22068965435028076,
+      "mean_roughness": 0.4927287697792053
+    },
+    "Iron_Sight": {
+      "members": {
+        "textures/Iron_Sight_Diffuse.png": "1f949fff",
+        "textures/Iron_Sight_Specular.png": "e69629be",
+        "textures/Iron_Sight_Glossiness.png": "deb6ddf2"
+      },
+      "mean_f0_error": 0.0003825029416475445,
+      "mean_metallic": 0.05848498269915581,
+      "mean_roughness": 0.4571850299835205
+    },
+    "Lower_2": {
+      "members": {
+        "textures/Lower_2_Diffuse.png": "8f233b36",
+        "textures/Lower_2_Specular.png": "bb4efc9c",
+        "textures/Lower_2_Glossiness.png": "457c6c66"
+      },
+      "mean_f0_error": 0.0004159935051575303,
+      "mean_metallic": 0.31335026025772095,
+      "mean_roughness": 0.5233323574066162
+    },
+    "Lower_Receiver": {
+      "members": {
+        "textures/Lower_Receiver_Diffuse.png": "e82f544b",
+        "textures/Lower_Receiver_Specular.png": "4758ff9e",
+        "textures/Lower_Receiver_Glossiness.png": "1ad592ba"
+      },
+      "mean_f0_error": 0.00040882601751945913,
+      "mean_metallic": 0.06367694586515427,
+      "mean_roughness": 0.4933428168296814
+    },
+    "Magazine": {
+      "members": {
+        "textures/Magazine_Diffuse.png": "0d352351",
+        "textures/Magazine_Specular.png": "2ba45dd7",
+        "textures/Magazine_Glossiness.png": "d1fe69d4"
+      },
+      "mean_f0_error": 2.8548796763061546e-05,
+      "mean_metallic": 0.09801560640335083,
+      "mean_roughness": 0.5603820085525513
+    },
+    "Magpul": {
+      "members": {
+        "textures/Magpul_Diffuse.png": "e7f4d50f",
+        "textures/Magpul_Specular.png": "10cbfce6",
+        "textures/Magpul_Glossiness.png": "b547e1d4"
+      },
+      "mean_f0_error": 7.303662277990952e-05,
+      "mean_metallic": 0.06622222065925598,
+      "mean_roughness": 0.5543845891952515
+    },
+    "Metal": {
+      "members": {
+        "textures/Metal_Diffuse.png": "4ec26214",
+        "textures/Metal_Specular.png": "8d136edc",
+        "textures/Metal_Glossiness.png": "37dd1528"
+      },
+      "mean_f0_error": 3.75681707964759e-09,
+      "mean_metallic": 0.01915740966796875,
+      "mean_roughness": 0.24332116544246674
+    },
+    "Picatinny_Rail": {
+      "members": {
+        "textures/Picatinny_Rail_Diffuse.png": "16f42bb1",
+        "textures/Picatinny_Rail_Specular.png": "90ad4a3f",
+        "textures/Picatinny_Rail_Glossiness.png": "14381441"
+      },
+      "mean_f0_error": 0.00012764647544827312,
+      "mean_metallic": 0.04543064907193184,
+      "mean_roughness": 0.4461350440979004
+    },
+    "Pistol_Grip": {
+      "members": {
+        "textures/Pistol_Grip_Diffuse.png": "55f0ad48",
+        "textures/Pistol_Grip_Specular.png": "76955d58",
+        "textures/Pistol_Grip_Glossiness.png": "32d533ac"
+      },
+      "mean_f0_error": 2.363227302737414e-08,
+      "mean_metallic": 1.7324373402516358e-05,
+      "mean_roughness": 0.494344562292099
+    },
+    "Upper_Receiver": {
+      "members": {
+        "textures/Upper_Receiver_Diffuse.png": "e1e003e6",
+        "textures/Upper_Receiver_Specular.png": "41f7dedc",
+        "textures/Upper_Receiver_Glossiness.png": "03bf7089"
+      },
+      "mean_f0_error": 0.00025414914125576615,
+      "mean_metallic": 0.00034635295742191374,
+      "mean_roughness": 0.49326732754707336
+    }
+  }
+}
