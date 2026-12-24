@@ -1,0 +1,1468 @@
+{
+  "schema": "puas-row-sections/1",
+  "usage": "Survey review only. No game properties or routes.",
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "proposal_sha256": "bc1d427199804b7230de513856bd6aefc85ccb8fc7195daf7460fcc6dd2e0087",
+  "screening_sha256": "e8a83f174c9de94cf16cbdeb726bc7f41435b8b06af271f552170bcb26946168",
+  "access": {
+    "full": 6,
+    "inaccessible": 9,
+    "conditional": 1
+  },
+  "sections": [
+    {
+      "site": "way/207711436",
+      "access": "full",
+      "entry": {
+        "axis": 2.31372,
+        "length": 3.0,
+        "drop": 0.747,
+        "span": 1.84,
+        "street": "East Franklin Street",
+        "ray": [
+          [
+            296.400529,
+            8.056,
+            166.056011
+          ],
+          [
+            292.079845,
+            7.351051930926352,
+            171.414645
+          ]
+        ]
+      },
+      "condition": "",
+      "approach_review": "direct",
+      "front_bands": 1,
+      "bay_width_m": 4.10244,
+      "hand": 1,
+      "stair_rect": [
+        1.22872,
+        -8.73,
+        3.03372,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 8.056,
+          "rise_m": 3.49,
+          "depth_m": 18.44366,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 11.546,
+          "rise_m": 3.234,
+          "depth_m": 18.44366,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          7.24479,
+          7.97551
+        ],
+        "corners_y_m": [
+          7.24479,
+          7.43364,
+          7.94215,
+          7.77377
+        ],
+        "rise_per_m_x": 0.02679,
+        "rise_per_m_inward": 0.02813,
+        "floor_clearance_m": [
+          0.08049,
+          0.81121
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207711429",
+          "wall": "west",
+          "gaps": [
+            0.175007,
+            0.410755
+          ]
+        },
+        {
+          "owner": "way/207711438",
+          "wall": "rear",
+          "gaps": [
+            0.151114,
+            0.374814
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/207711438",
+        "left": "blocked by way/207711429",
+        "right": "blocked by way/207711421"
+      },
+      "review": [],
+      "frame_sha256": "933c2281c834df1dc35c9aab802a981e3a19998566e5c3b76b6ae894e869be1f",
+      "width_m": 6.66744,
+      "street": "East Franklin Street",
+      "edge": 3,
+      "survey_sha256": "b9d669cb5faedda3763dba9106fd70f1185ee357eeca2fc7fc4d5eb81074cfea",
+      "origin": [
+        294.599368,
+        8.056,
+        164.60373
+      ],
+      "yaw": -38.8793407
+    },
+    {
+      "site": "way/207718996",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 2,
+      "bay_width_m": 5.31819,
+      "hand": 0,
+      "stair_rect": [
+        -0.912,
+        -8.1138,
+        0.912,
+        -2.6538
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 12.016,
+          "rise_m": 3.49,
+          "depth_m": 10.33883,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 15.506,
+          "rise_m": 3.234,
+          "depth_m": 10.33883,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          10.95886,
+          11.93592
+        ],
+        "corners_y_m": [
+          11.81713,
+          11.93592,
+          11.21219,
+          11.73924
+        ],
+        "rise_per_m_x": -0.01526,
+        "rise_per_m_inward": -0.03877,
+        "floor_clearance_m": [
+          0.08008,
+          1.05714
+        ]
+      },
+      "party": [],
+      "returns": {
+        "rear": {
+          "road": "way/756852644",
+          "street": null,
+          "gap_m": 6.61819
+        },
+        "left": {
+          "road": "way/756852645",
+          "street": null,
+          "gap_m": 1.36099
+        },
+        "right": "blocked by way/207718998"
+      },
+      "review": [],
+      "frame_sha256": "1fb743cfcdb58bc12cd2a69c0158b4cdec058b817fddc8f89a5be2687c3784aa",
+      "width_m": 13.38038,
+      "street": "East Grace Street",
+      "edge": 0,
+      "survey_sha256": "814546af3b20c882257ad299af6741214c587e3ab602a479fe7d1a8ab2ace297",
+      "origin": [
+        439.015053,
+        12.016,
+        155.131205
+      ],
+      "yaw": 140.6438735
+    },
+    {
+      "site": "way/266954825",
+      "access": "full",
+      "entry": {
+        "axis": -3.52931,
+        "length": 3.0,
+        "drop": 0.297,
+        "span": 1.84,
+        "street": "East Grace Street",
+        "ray": [
+          [
+            484.10201,
+            14.704,
+            189.376483
+          ],
+          [
+            488.871803,
+            14.519555071541612,
+            183.568094
+          ]
+        ]
+      },
+      "condition": "",
+      "approach_review": "direct",
+      "front_bands": 1,
+      "bay_width_m": 6.53363,
+      "hand": -1,
+      "stair_rect": [
+        -4.24932,
+        -8.73,
+        -2.44432,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 14.704,
+          "rise_m": 3.49,
+          "depth_m": 11.74606,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 18.194,
+          "rise_m": 3.234,
+          "depth_m": 11.74606,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          14.05911,
+          14.62304
+        ],
+        "corners_y_m": [
+          14.59557,
+          14.06905,
+          14.07567,
+          14.55853
+        ],
+        "rise_per_m_x": -0.05547,
+        "rise_per_m_inward": -0.00129,
+        "floor_clearance_m": [
+          0.08096,
+          0.64489
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/266954826",
+          "wall": "rear",
+          "gaps": [
+            0.150559,
+            0.232953
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by relation/11269673",
+        "left": "no street",
+        "right": {
+          "road": "way/6034193",
+          "street": "North 19th Street",
+          "gap_m": 9.38673
+        }
+      },
+      "review": [],
+      "frame_sha256": "a33d09dca7fe5dbcc42c878764dc91219f75579056af496b4765b36393a9f844",
+      "width_m": 9.09863,
+      "street": "East Grace Street",
+      "edge": 3,
+      "survey_sha256": "24d76ced1e9f2419166b3565869ff66f08960b72ea5ec33bd607566c23685484",
+      "origin": [
+        481.374501,
+        14.704,
+        187.136679
+      ],
+      "yaw": 140.6074937
+    },
+    {
+      "site": "way/207711425",
+      "access": "conditional",
+      "entry": {
+        "axis": -0.2443,
+        "length": 3.0,
+        "drop": 0.83,
+        "span": 1.84,
+        "street": "North 17th Street",
+        "ray": [
+          [
+            267.583923,
+            6.81,
+            119.26366
+          ],
+          [
+            264.427402,
+            5.959245930249007,
+            116.754964
+          ]
+        ]
+      },
+      "condition": "key_review",
+      "approach_review": "cross hall",
+      "front_bands": 1,
+      "bay_width_m": 3.15953,
+      "hand": -1,
+      "stair_rect": [
+        -2.43011,
+        -8.73,
+        -0.88942,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 6.81,
+          "rise_m": 3.49,
+          "depth_m": 12.0,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 10.3,
+          "rise_m": 3.234,
+          "depth_m": 20.05799,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          6.02799,
+          6.72971
+        ],
+        "corners_y_m": [
+          6.09236,
+          6.02799,
+          6.6794,
+          6.68013
+        ],
+        "rise_per_m_x": -0.00596,
+        "rise_per_m_inward": 0.05163,
+        "floor_clearance_m": [
+          0.08029,
+          0.78201
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207711420",
+          "wall": "east",
+          "gaps": [
+            0.21369,
+            0.271301
+          ]
+        },
+        {
+          "owner": "way/207711431",
+          "wall": "west",
+          "gaps": [
+            0.232612,
+            0.175001
+          ]
+        }
+      ],
+      "returns": {
+        "rear": {
+          "road": "way/749747503",
+          "street": null,
+          "gap_m": 8.58895
+        },
+        "left": "blocked by way/207711419",
+        "right": "blocked by way/207711420"
+      },
+      "review": [
+        "split floor"
+      ],
+      "frame_sha256": "144d3ab41d813092d451cc526e08274d103536c5feeab4073b9d200e650e7bcd",
+      "width_m": 5.46022,
+      "street": "North 17th Street",
+      "edge": 2,
+      "survey_sha256": "3638fcd5c50985545865633cbade0ab03c0ea7f6b1efc031402e8f03f80e16e8",
+      "origin": [
+        267.431921,
+        6.81,
+        119.454914
+      ],
+      "yaw": -128.4764987
+    },
+    {
+      "site": "way/207711419",
+      "access": "full",
+      "entry": {
+        "axis": -1.75071,
+        "length": 3.0,
+        "drop": 0.944,
+        "span": 1.84,
+        "street": "North 17th Street",
+        "ray": [
+          [
+            276.182743,
+            7.197,
+            108.430993
+          ],
+          [
+            273.091414,
+            6.245177894947479,
+            105.97309
+          ]
+        ]
+      },
+      "condition": "",
+      "approach_review": "direct",
+      "front_bands": 1,
+      "bay_width_m": 3.21499,
+      "hand": -1,
+      "stair_rect": [
+        -2.47071,
+        -8.73,
+        -0.90428,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 7.197,
+          "rise_m": 3.49,
+          "depth_m": 20.05798,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 10.687,
+          "rise_m": 3.234,
+          "depth_m": 20.05798,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          6.20812,
+          7.11685
+        ],
+        "corners_y_m": [
+          6.40766,
+          6.20812,
+          6.86073,
+          6.98485
+        ],
+        "rise_per_m_x": -0.0292,
+        "rise_per_m_inward": 0.03066,
+        "floor_clearance_m": [
+          0.08015,
+          0.98888
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207711431",
+          "wall": "east",
+          "gaps": [
+            0.175007,
+            0.275354
+          ]
+        }
+      ],
+      "returns": {
+        "rear": {
+          "road": "way/749747503",
+          "street": null,
+          "gap_m": 8.65491
+        },
+        "left": {
+          "road": "way/1065959570",
+          "street": null,
+          "gap_m": 9.44254
+        },
+        "right": "blocked by way/207711420"
+      },
+      "review": [],
+      "frame_sha256": "805febdd1bf0e94e3c14a1c3b894a4d3380f99b4514dad6a2e8ed20ce014e1f3",
+      "width_m": 5.54142,
+      "street": "North 17th Street",
+      "edge": 2,
+      "survey_sha256": "dd05ac782bc93ea54c955270fd0039a853feb18e10be4ab8d4105b7febbe284d",
+      "origin": [
+        275.093186,
+        7.197,
+        109.80134
+      ],
+      "yaw": -128.4880678
+    },
+    {
+      "site": "way/207693029",
+      "access": "full",
+      "entry": {
+        "axis": -0.24981,
+        "length": 5.0,
+        "drop": 1.223,
+        "span": 1.84,
+        "street": "North 18th Street",
+        "ray": [
+          [
+            358.190274,
+            10.827,
+            169.820406
+          ],
+          [
+            352.613646,
+            9.588276848350935,
+            165.158784
+          ]
+        ]
+      },
+      "condition": "",
+      "approach_review": "direct",
+      "front_bands": 2,
+      "bay_width_m": 3.39522,
+      "hand": 0,
+      "stair_rect": [
+        -0.912,
+        -8.73,
+        0.912,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 10.827,
+          "rise_m": 3.49,
+          "depth_m": 19.29566,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 14.317,
+          "rise_m": 3.234,
+          "depth_m": 19.29566,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          9.66744,
+          10.74669
+        ],
+        "corners_y_m": [
+          9.88269,
+          9.66744,
+          9.99519,
+          10.74669
+        ],
+        "rise_per_m_x": -0.0507,
+        "rise_per_m_inward": 0.03088,
+        "floor_clearance_m": [
+          0.08031,
+          1.15956
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207693031",
+          "wall": "west",
+          "gaps": [
+            0.291616,
+            0.175
+          ]
+        },
+        {
+          "owner": "way/207693040",
+          "wall": "rear",
+          "gaps": [
+            0.150692,
+            0.203568
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/207693035",
+        "left": "blocked by way/207693031",
+        "right": "blocked by way/207693030"
+      },
+      "review": [
+        "extended approach"
+      ],
+      "frame_sha256": "065dfce2776b4b798283a4c79b676245c0224c3bf2ebde00210063752e6f963f",
+      "width_m": 9.53445,
+      "street": "North 18th Street",
+      "edge": 3,
+      "survey_sha256": "4abc874e8e4a34a3bc8254a809daa4a11acad00848c159d2f507fa10173a8805",
+      "origin": [
+        358.030057,
+        10.827,
+        170.012071
+      ],
+      "yaw": -129.8929699
+    },
+    {
+      "site": "way/207693041",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 2,
+      "bay_width_m": 3.2683,
+      "hand": 0,
+      "stair_rect": [
+        -0.912,
+        -8.73,
+        0.912,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 11.952,
+          "rise_m": 3.49,
+          "depth_m": 19.27454,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 15.442,
+          "rise_m": 3.234,
+          "depth_m": 19.27454,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          10.68703,
+          11.87149
+        ],
+        "corners_y_m": [
+          10.96537,
+          10.68703,
+          11.86561,
+          11.77801
+        ],
+        "rise_per_m_x": -0.01028,
+        "rise_per_m_inward": 0.05165,
+        "floor_clearance_m": [
+          0.08051,
+          1.26497
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207693039",
+          "wall": "east",
+          "gaps": [
+            0.174999,
+            0.246485
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/207718998",
+        "left": {
+          "road": "way/47969573",
+          "street": "East Grace Street",
+          "gap_m": 16.74597
+        },
+        "right": "blocked by way/207693032"
+      },
+      "review": [],
+      "frame_sha256": "2c56f0e1d51f5f1796793ebefef1135332fdd5fad9800a7f395a9ff6f2fc0dc0",
+      "width_m": 9.2806,
+      "street": "North 18th Street",
+      "edge": 3,
+      "survey_sha256": "b4f24f74fce60560764d9758183e4291cd69793922bddc2afc4c85fcadcc73bf",
+      "origin": [
+        389.883596,
+        11.952,
+        131.419947
+      ],
+      "yaw": -129.5590741
+    },
+    {
+      "site": "way/266954808",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 1,
+      "bay_width_m": 3.72109,
+      "hand": 1,
+      "stair_rect": [
+        1.03988,
+        -8.73,
+        2.84121,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 12.423,
+          "rise_m": 3.49,
+          "depth_m": 14.59295,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 15.913,
+          "rise_m": 3.234,
+          "depth_m": 14.59295,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          11.61446,
+          12.34298
+        ],
+        "corners_y_m": [
+          11.64924,
+          11.68841,
+          12.06384,
+          12.34298
+        ],
+        "rise_per_m_x": -0.0191,
+        "rise_per_m_inward": 0.03663,
+        "floor_clearance_m": [
+          0.08002,
+          0.80854
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/266954807",
+          "wall": "west",
+          "gaps": [
+            0.448884,
+            0.175045
+          ]
+        },
+        {
+          "owner": "way/266954809",
+          "wall": "east",
+          "gaps": [
+            0.229121,
+            0.38938
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/266954810",
+        "left": "blocked by way/266954807",
+        "right": "blocked by way/266954809"
+      },
+      "review": [],
+      "frame_sha256": "8cd9daaeaa4cb58597eddbc8011de3b0d9ef10f6bebe912455203991319987e9",
+      "width_m": 6.28242,
+      "street": "North 18th Street",
+      "edge": 10,
+      "survey_sha256": "b00367ef17f7cd39a215d28e9a2948a109cca2e3afef6c507f4fcaef90832f9a",
+      "origin": [
+        450.035842,
+        12.423,
+        63.904306
+      ],
+      "yaw": -129.3200343
+    },
+    {
+      "site": "way/207693027",
+      "access": "full",
+      "entry": {
+        "axis": 4.57266,
+        "length": 3.0,
+        "drop": 0.455,
+        "span": 1.84,
+        "street": "North 19th Street",
+        "ray": [
+          [
+            416.254363,
+            13.928,
+            225.918472
+          ],
+          [
+            421.350892,
+            13.479523240998104,
+            230.129885
+          ]
+        ]
+      },
+      "condition": "",
+      "approach_review": "direct",
+      "front_bands": 1,
+      "bay_width_m": 8.62032,
+      "hand": 1,
+      "stair_rect": [
+        3.48766,
+        -8.73,
+        5.29266,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 13.928,
+          "rise_m": 3.49,
+          "depth_m": 18.26571,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 17.418,
+          "rise_m": 3.234,
+          "depth_m": 18.26571,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          13.43577,
+          13.84794
+        ],
+        "corners_y_m": [
+          13.43811,
+          13.62513,
+          13.67172,
+          13.58302
+        ],
+        "rise_per_m_x": 0.01233,
+        "rise_per_m_inward": 0.00524,
+        "floor_clearance_m": [
+          0.08006,
+          0.49223
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207693028",
+          "wall": "west",
+          "gaps": [
+            0.247345,
+            0.175004
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/207693035",
+        "left": "blocked by way/207693028",
+        "right": "blocked by way/207718999"
+      },
+      "review": [],
+      "frame_sha256": "07741a0c775a8f79f363a66c2b941101f7dd0731c0377b9a54012c54ce0852b4",
+      "width_m": 11.18532,
+      "street": "North 19th Street",
+      "edge": 0,
+      "survey_sha256": "ba49a431632c335f723dbe5f093c327b63027806ccce655d00fb86c3573daa39",
+      "origin": [
+        413.341612,
+        13.928,
+        229.443397
+      ],
+      "yaw": 50.4320592
+    },
+    {
+      "site": "way/207719000",
+      "access": "full",
+      "entry": {
+        "axis": 0.24656,
+        "length": 3.0,
+        "drop": 0.171,
+        "span": 1.84,
+        "street": "North 19th Street",
+        "ray": [
+          [
+            457.225013,
+            13.694,
+            174.6065
+          ],
+          [
+            462.370524,
+            13.542641491526677,
+            178.859816
+          ]
+        ]
+      },
+      "condition": "",
+      "approach_review": "direct",
+      "front_bands": 2,
+      "bay_width_m": 4.82582,
+      "hand": 0,
+      "stair_rect": [
+        -0.912,
+        -8.73,
+        0.912,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 13.694,
+          "rise_m": 3.49,
+          "depth_m": 12.27548,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 17.184,
+          "rise_m": 3.234,
+          "depth_m": 12.27548,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          12.94795,
+          13.61314
+        ],
+        "corners_y_m": [
+          13.47414,
+          13.49663,
+          13.13799,
+          12.96633
+        ],
+        "rise_per_m_x": 0.00783,
+        "rise_per_m_inward": -0.03529,
+        "floor_clearance_m": [
+          0.08086,
+          0.74605
+        ]
+      },
+      "party": [],
+      "returns": {
+        "rear": {
+          "road": "way/756852645",
+          "street": null,
+          "gap_m": 2.61042
+        },
+        "left": {
+          "road": "way/756852644",
+          "street": null,
+          "gap_m": 2.56484
+        },
+        "right": {
+          "road": "way/47969573",
+          "street": "East Grace Street",
+          "gap_m": 6.69706
+        }
+      },
+      "review": [],
+      "frame_sha256": "c8fcac066bda8125ed72a7a22b1e495aa7047de2a0271359a02a88d72a71a86a",
+      "width_m": 12.39563,
+      "street": "North 19th Street",
+      "edge": 0,
+      "survey_sha256": "cb4e73128c67111e5038475a7e1be7e08f2298c7aea14942238538d98830b378",
+      "origin": [
+        457.067925,
+        13.694,
+        174.79654
+      ],
+      "yaw": 50.4226201
+    },
+    {
+      "site": "way/266954816",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 2,
+      "bay_width_m": 6.10601,
+      "hand": 0,
+      "stair_rect": [
+        -0.912,
+        -8.73,
+        0.912,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 14.66,
+          "rise_m": 3.49,
+          "depth_m": 12.58526,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 18.15,
+          "rise_m": 3.234,
+          "depth_m": 12.58526,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          13.93966,
+          14.57923
+        ],
+        "corners_y_m": [
+          14.29349,
+          14.46873,
+          14.04485,
+          14.00107
+        ],
+        "rise_per_m_x": 0.00732,
+        "rise_per_m_inward": -0.02846,
+        "floor_clearance_m": [
+          0.08077,
+          0.72034
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/266954813",
+          "wall": "east",
+          "gaps": [
+            1.324848,
+            1.371269
+          ]
+        },
+        {
+          "owner": "way/266954814",
+          "wall": "rear",
+          "gaps": [
+            0.150103,
+            0.152841
+          ]
+        },
+        {
+          "owner": "way/266954817",
+          "wall": "west",
+          "gaps": [
+            0.763518,
+            0.834028
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/266954815",
+        "left": "blocked by way/266954817",
+        "right": "blocked by way/266954813"
+      },
+      "review": [],
+      "frame_sha256": "0b0cdc63c240afd8269144d962f866b11928898cb97d45d7ecd935083be7c928",
+      "width_m": 14.95602,
+      "street": "North 19th Street",
+      "edge": 5,
+      "survey_sha256": "cdf08b91abd69a850bcd39e6a5b59a926b46a67a2c071c40b4bc8afd4b9eb63c",
+      "origin": [
+        511.740258,
+        14.66,
+        104.974525
+      ],
+      "yaw": 50.5107226
+    },
+    {
+      "site": "way/371544510",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 2,
+      "bay_width_m": 5.77172,
+      "hand": 0,
+      "stair_rect": [
+        -0.912,
+        -8.73,
+        0.912,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 15.184,
+          "rise_m": 3.49,
+          "depth_m": 15.46012,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 18.674,
+          "rise_m": 3.234,
+          "depth_m": 15.46012,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          14.87483,
+          15.10363
+        ],
+        "corners_y_m": [
+          14.87917,
+          14.87483,
+          15.02045,
+          15.04937
+        ],
+        "rise_per_m_x": -0.00116,
+        "rise_per_m_inward": 0.01021,
+        "floor_clearance_m": [
+          0.08037,
+          0.30917
+        ]
+      },
+      "party": [],
+      "returns": {
+        "rear": "blocked by way/371544512",
+        "left": "blocked by way/371544508",
+        "right": "blocked by way/371544513"
+      },
+      "review": [],
+      "frame_sha256": "83a2b77b70a0cb9130aa787af2a2eb26a2a6112c257886c1a7720f36e782f511",
+      "width_m": 14.28743,
+      "street": "North 19th Street",
+      "edge": 3,
+      "survey_sha256": "bdb7c9a8dc518f8705a4cceea91d15b8aa30d59518a9fea04dbb3dfc6d785877",
+      "origin": [
+        519.636925,
+        15.184,
+        142.576587
+      ],
+      "yaw": -129.0104714
+    },
+    {
+      "site": "way/499567537",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 2,
+      "bay_width_m": 4.01868,
+      "hand": 0,
+      "stair_rect": [
+        -0.912,
+        -8.73,
+        0.912,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 21.958,
+          "rise_m": 3.49,
+          "depth_m": 12.72022,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 25.448,
+          "rise_m": 3.234,
+          "depth_m": 12.72022,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          20.50979,
+          21.87785
+        ],
+        "corners_y_m": [
+          20.56861,
+          20.50979,
+          21.6324,
+          21.35064
+        ],
+        "rise_per_m_x": 0.01034,
+        "rise_per_m_inward": 0.07487,
+        "floor_clearance_m": [
+          0.08015,
+          1.44821
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/371544519",
+          "wall": "rear",
+          "gaps": [
+            0.153118,
+            0.150142
+          ]
+        },
+        {
+          "owner": "way/371544519",
+          "wall": "rear",
+          "gaps": [
+            6.81005,
+            6.810718
+          ]
+        },
+        {
+          "owner": "way/371544519",
+          "wall": "east",
+          "gaps": [
+            0.174999,
+            0.224087
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "no street",
+        "left": "no street",
+        "right": "blocked by way/371544519"
+      },
+      "review": [],
+      "frame_sha256": "60a636fb7f55cde2e429d28b6b43a1837dfb17ae3dd4204b5a937d7512c6b013",
+      "width_m": 10.78136,
+      "street": "North 20th Street",
+      "edge": 7,
+      "survey_sha256": "7f1ed1e63126315d058563c888849d98f5ca8c7ea8d4c8412cd978e416978af4",
+      "origin": [
+        587.47443,
+        21.958,
+        213.707266
+      ],
+      "yaw": -128.1347757
+    },
+    {
+      "site": "way/822799800",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 1,
+      "bay_width_m": 2.77401,
+      "hand": 1,
+      "stair_rect": [
+        0.73201,
+        -8.73,
+        2.20201,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 6.79,
+          "rise_m": 3.49,
+          "depth_m": 27.26765,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 10.28,
+          "rise_m": 3.234,
+          "depth_m": 27.26765,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          6.39242,
+          6.70988
+        ],
+        "corners_y_m": [
+          6.58229,
+          6.39242,
+          6.49381,
+          6.70988
+        ],
+        "rise_per_m_x": -0.04056,
+        "rise_per_m_inward": 0.0042,
+        "floor_clearance_m": [
+          0.08012,
+          0.39758
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207703633",
+          "wall": "east",
+          "gaps": [
+            0.931852,
+            0.175092
+          ]
+        },
+        {
+          "owner": "way/822799801",
+          "wall": "west",
+          "gaps": [
+            0.732636,
+            1.234099
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/822799797",
+        "left": "blocked by way/822799799",
+        "right": "blocked by way/207703617"
+      },
+      "review": [],
+      "frame_sha256": "0f629bf7b41fb9fe2f1592bfee509a40a4bfc86bd4fb3ee505f0babbf7229cd3",
+      "width_m": 5.00401,
+      "street": "East Franklin Street",
+      "edge": 5,
+      "survey_sha256": "3c2a05253d7c79d34c0f441759537d5789efc1f2d25130d015ac64926248dfbf",
+      "origin": [
+        262.012352,
+        6.79,
+        164.478822
+      ],
+      "yaw": 143.0818555
+    },
+    {
+      "site": "way/207696522",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 1,
+      "bay_width_m": 3.765,
+      "hand": 1,
+      "stair_rect": [
+        1.06,
+        -8.73,
+        2.865,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 8.1,
+          "rise_m": 3.49,
+          "depth_m": 23.49596,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 11.59,
+          "rise_m": 3.234,
+          "depth_m": 23.49596,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          7.83568,
+          8.01952
+        ],
+        "corners_y_m": [
+          8.01952,
+          7.91824,
+          7.9407,
+          7.9504
+        ],
+        "rise_per_m_x": -0.00877,
+        "rise_per_m_inward": -0.00099,
+        "floor_clearance_m": [
+          0.08048,
+          0.26432
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207696504",
+          "wall": "east",
+          "gaps": [
+            0.244337,
+            0.175001
+          ]
+        },
+        {
+          "owner": "way/207696523",
+          "wall": "west",
+          "gaps": [
+            0.174999,
+            0.251093
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "no street",
+        "left": "blocked by way/207696516",
+        "right": "blocked by way/207696499"
+      },
+      "review": [],
+      "frame_sha256": "23e7612ed66407276dfb34a45ffca26fe7b344e3949a1eb883efba0768a737ce",
+      "width_m": 6.33,
+      "street": "East Main Street",
+      "edge": 0,
+      "survey_sha256": "4769ec58af7ff524efb3d1968fdc4ef558a00f51aab8365bd79408a92ca31a05",
+      "origin": [
+        213.482831,
+        8.1,
+        282.928556
+      ],
+      "yaw": 140.6037861
+    },
+    {
+      "site": "way/207696508",
+      "access": "inaccessible",
+      "entry": null,
+      "condition": "",
+      "approach_review": "closed stoop",
+      "front_bands": 1,
+      "bay_width_m": 3.19329,
+      "hand": 1,
+      "stair_rect": [
+        0.89847,
+        -8.73,
+        2.45483,
+        -3.27
+      ],
+      "steps": 19,
+      "levels": [
+        {
+          "y_m": 11.241,
+          "rise_m": 3.49,
+          "depth_m": 20.41252,
+          "stair_to_next": "uphill"
+        },
+        {
+          "y_m": 14.731,
+          "rise_m": 3.234,
+          "depth_m": 20.41252,
+          "stair_to_next": null
+        }
+      ],
+      "grade": {
+        "terrain_m": [
+          10.44463,
+          11.16047
+        ],
+        "corners_y_m": [
+          11.16047,
+          11.12207,
+          10.4528,
+          10.4524
+        ],
+        "rise_per_m_x": -0.00345,
+        "rise_per_m_inward": -0.03374,
+        "floor_clearance_m": [
+          0.08053,
+          0.79637
+        ]
+      },
+      "party": [
+        {
+          "owner": "way/207696501",
+          "wall": "east",
+          "gaps": [
+            0.243266,
+            0.174996
+          ]
+        }
+      ],
+      "returns": {
+        "rear": "blocked by way/426916243",
+        "left": {
+          "road": "way/6038398",
+          "street": "South 19th Street",
+          "gap_m": 6.96741
+        },
+        "right": "blocked by way/207696501"
+      },
+      "review": [],
+      "frame_sha256": "daed031410c83c69fccf7e8e3705a9e9b09569078079768fbdd2ba0b3212aec8",
+      "width_m": 5.50965,
+      "street": "East Main Street",
+      "edge": 1,
+      "survey_sha256": "b29c8ca9cb1921c2107ede93110ebb8b00386b5d3f8d3e8ed5020a2ce443d25b",
+      "origin": [
+        305.960021,
+        11.241,
+        358.467705
+      ],
+      "yaw": 140.8063815
+    }
+  ]
+}

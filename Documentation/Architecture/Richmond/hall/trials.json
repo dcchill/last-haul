@@ -1,0 +1,366 @@
+{
+  "schema": "puas-richmond-hall-study/1",
+  "review_only": true,
+  "usage": "Independent Phase B study. No building issued or counted.",
+  "variants": {
+    "rehearsal": {
+      "archetype": "neighborhood_hall/1",
+      "seed": 19271,
+      "title": "North 19th Music Society",
+      "width": 17.54415,
+      "depth": 18.26428,
+      "origin": [
+        403.913978,
+        13.701,
+        240.846056
+      ],
+      "yaw": 50.4062476,
+      "survey_sha256": "d4270a2159ec4d741bed6ff7ffec833844899a109cde73ac4f437363634536df",
+      "hall": {
+        "duty": "REHEARSALS",
+        "rows": 3
+      },
+      "party": {
+        "east": "way/207693027",
+        "rear": "way/207693035"
+      },
+      "aprons": [
+        {
+          "portal": "porch",
+          "span": 1.84,
+          "length": 3.0,
+          "drop": 0.457
+        }
+      ],
+      "placement": {
+        "id": "n19_hall",
+        "parcel": "way/207693028",
+        "files": {
+          "assets/puas/downtown/n19_hall.json": "fc9a33734442af7bd6560ebfd69beee5999b01fe8127e8b06d74435ccabe6ea8",
+          "assets/puas/downtown/n19_hall.assembly.json": "dcac7134c8ff5eb4f9e7e6ce4535f629007937be24453c04345bb8e2f66db36f",
+          "assets/puas/downtown/n19_hall.glb": "baa89da92f5ba350e19d0553232b0774f402eb499f74dd6d660bb34971b81e7e"
+        },
+        "faces": 353804,
+        "solids": 146,
+        "vehicle_solids": [],
+        "terrain_y_m": [
+          12.15336,
+          13.62009
+        ],
+        "floor_clearance_m": [
+          0.08091,
+          1.54764
+        ],
+        "nearest_street_m": 6.77955,
+        "escaped_footprint_m2": 0.0,
+        "uncovered_ground_m2": 0.0,
+        "closest_ground_xz": [
+          402.0,
+          227.8793
+        ],
+        "support": [
+          {
+            "solid": 121,
+            "above_surface_m": [
+              0.06891,
+              1.53564
+            ],
+            "minimum_embedment_m": 0.36436
+          }
+        ],
+        "road_conflicts": {},
+        "elevated_review": [],
+        "neighbors": [],
+        "access": "partial",
+        "approaches": [
+          {
+            "portal": "porch",
+            "issues": [],
+            "apron_grade": 0.15233,
+            "toe_above_paving_m": [
+              -0.08135,
+              -0.02193
+            ],
+            "apron_solid": 133,
+            "way": "way/6034193",
+            "street": "North 19th Street",
+            "wall_to_street_m": 6.79675,
+            "missing_ground_m2": 0.0,
+            "max_rise_per_station_m": 0.0152
+          }
+        ],
+        "issues": []
+      },
+      "rooms": [
+        "foyer",
+        "cloak",
+        "assembly",
+        "stair",
+        "landing",
+        "committee",
+        "library"
+      ],
+      "sealed": [
+        "instruments",
+        "clerestory",
+        "loft"
+      ],
+      "fixture_count": 77,
+      "storage": [
+        {
+          "room": "foyer",
+          "fixture": "dispatch",
+          "role": "service"
+        },
+        {
+          "room": "cloak",
+          "fixture": "coats",
+          "role": "personal"
+        },
+        {
+          "room": "library",
+          "fixture": "ledgers",
+          "role": "records"
+        }
+      ],
+      "groups": [
+        "Casing",
+        "Dock",
+        "DoorTrim",
+        "Gallery",
+        "Glazing",
+        "Grade",
+        "HallJoinery",
+        "Interiors",
+        "Lighting",
+        "Register",
+        "Roof",
+        "Shell",
+        "Stairs",
+        "Weatherboards",
+        "Window"
+      ],
+      "walk": {
+        "checks": 126,
+        "door_transitions": 0,
+        "id": "n19_hall",
+        "metres": 118.24,
+        "nav_polygons": 46742,
+        "nav_sync_ms": 96,
+        "source_units": {
+          "ammo_9mm": 9,
+          "val_shard": 1
+        },
+        "stacks": 2,
+        "storage_views": 6
+      },
+      "media": {
+        "day": {
+          "receipt": "n19_hall/day/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "98c7f9e94c151aea571f0a9965c3fe560a3fa437a7a96dc043b286a1a4c71405",
+          "total": 28,
+          "inspected": [
+            "aisle",
+            "approach",
+            "assembly",
+            "audition",
+            "casework",
+            "cloak",
+            "committee",
+            "dispatch",
+            "dock",
+            "east",
+            "folio",
+            "foyer",
+            "front",
+            "landing",
+            "ledgers",
+            "library",
+            "overlook",
+            "porch",
+            "program",
+            "rear",
+            "return_view",
+            "roof",
+            "stage",
+            "stair",
+            "stand",
+            "street",
+            "table",
+            "west"
+          ]
+        },
+        "night": {
+          "receipt": "n19_hall/night/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "7df2307e0c38c822c0aa18d07a674d152f6ebecd3c054e3b9b01b39e8c6fa052",
+          "total": 14,
+          "inspected": [
+            "aisle",
+            "approach",
+            "assembly",
+            "cloak",
+            "committee",
+            "foyer",
+            "front",
+            "landing",
+            "ledgers",
+            "library",
+            "porch",
+            "rear",
+            "stair",
+            "street"
+          ]
+        },
+        "fog": {
+          "receipt": "n19_hall/fog/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "a552cb1327d0b7b03c9c73559d9c74a16cdec222a673f307134a87ac5dd261b1",
+          "total": 14,
+          "inspected": [
+            "aisle",
+            "approach",
+            "assembly",
+            "cloak",
+            "committee",
+            "foyer",
+            "front",
+            "landing",
+            "ledgers",
+            "library",
+            "porch",
+            "rear",
+            "stair",
+            "street"
+          ]
+        },
+        "low": {
+          "receipt": "n19_hall/low/frames.json",
+          "preset": "Low",
+          "scale": 0.670000016689301,
+          "size": "(1920.0, 1080.0)",
+          "digest": "834fdd071c2c863885f39e4df13338c16ebd15a169f6c6e699bf4d09637344e6",
+          "total": 10,
+          "inspected": [
+            "assembly",
+            "casework",
+            "committee",
+            "dispatch",
+            "dock",
+            "landing",
+            "library",
+            "porch",
+            "stand",
+            "street"
+          ]
+        }
+      },
+      "barriers": {
+        "coverage": {
+          "n19_hall": {
+            "openings": 19,
+            "rays": 342,
+            "assembly": "dcac7134c8ff5eb4f9e7e6ce4535f629007937be24453c04345bb8e2f66db36f"
+          }
+        },
+        "failed": {},
+        "nav": "5507ed5b3c5e3e3bc6275c493a7b4cf2555089a0f8f17be848b221fe4cbaff5b",
+        "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+      },
+      "validated_poses": {
+        "day": [
+          "aisle",
+          "approach",
+          "assembly",
+          "audition",
+          "casework",
+          "cloak",
+          "committee",
+          "dispatch",
+          "dock",
+          "east",
+          "folio",
+          "foyer",
+          "front",
+          "landing",
+          "ledgers",
+          "library",
+          "overlook",
+          "porch",
+          "program",
+          "rear",
+          "return_view",
+          "roof",
+          "stage",
+          "stair",
+          "stand",
+          "street",
+          "table",
+          "west"
+        ],
+        "night": [
+          "aisle",
+          "approach",
+          "assembly",
+          "cloak",
+          "committee",
+          "foyer",
+          "front",
+          "landing",
+          "ledgers",
+          "library",
+          "porch",
+          "rear",
+          "stair",
+          "street"
+        ],
+        "fog": [
+          "aisle",
+          "approach",
+          "assembly",
+          "cloak",
+          "committee",
+          "foyer",
+          "front",
+          "landing",
+          "ledgers",
+          "library",
+          "porch",
+          "rear",
+          "stair",
+          "street"
+        ]
+      },
+      "sources": {
+        "tools/architecture/puas/music_hall.py": "8260f0e32f2155ff0f2c77a497cf0afdcaaaee5a3a9fadf6a93532f439adef5f",
+        "tools/architecture/puas/music_hall_build.py": "6b1748e83dbb6b83cc6020d63344b0e0d7fcd5272759abcb6f86c15acdb72529",
+        "tools/architecture/puas/neighborhood_hall_furnish_build.py": "2f3fc13dd230c0241f7d9a9e5037e10bad2f5f4887c0395869447c1893dc77c2",
+        "tools/architecture/puas/city_build.py": "8c6a67abe6d7742d6b921cb8d23884825976a0506d7548b5158e36b69a5ba20f",
+        "tools/architecture/puas/city_furnish.py": "5ac9a21c3aa98f224e3ddb28f07c8c894cc11405b278d96f0fe714818da4fe9c",
+        "scripts/world/puas/city_furnish.gd": "4aab05e24513f8d1c4f78bb155295e0ae1ce6e43958a175711d9e575248b9c93",
+        "scripts/world/puas/neighborhood_hall_poses.gd": "a3659e113ff9561298d20e1c5f88cae4b8fb82f4181fb857923530974d1ff208"
+      },
+      "study_note": "Per-study digests. Hall poses are supplied only in the isolated project."
+    }
+  },
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23"
+}

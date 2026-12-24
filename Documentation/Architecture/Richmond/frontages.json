@@ -1,0 +1,896 @@
+{
+  "schema": "puas-richmond-frontage/1",
+  "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "\u00a9 OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "road": "way/47969575",
+  "usage": "Constraints only. No fitted lots or issued city buildings.",
+  "wall_rise_m": 2.018,
+  "curb_rise_m": 1.845,
+  "frontage_m": 81.246,
+  "sites": [
+    {
+      "site": "way/207703642",
+      "study": "neighborhood_hall",
+      "wall_xyz": [
+        186.632,
+        6.552,
+        231.688
+      ],
+      "curb_xyz": [
+        183.391,
+        6.259,
+        235.8
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            187.06,
+            232.025
+          ],
+          "end_xz": [
+            191.888,
+            235.815
+          ],
+          "length_m": 6.13789,
+          "front": true,
+          "blind_m": []
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            191.888,
+            235.815
+          ],
+          "end_xz": [
+            199.402,
+            226.348
+          ],
+          "length_m": 12.08653,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              12.08653,
+              "way/207703630"
+            ]
+          ]
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            199.402,
+            226.348
+          ],
+          "end_xz": [
+            194.574,
+            222.559
+          ],
+          "length_m": 6.13727,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              6.13727,
+              "way/207703652"
+            ]
+          ]
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            194.574,
+            222.559
+          ],
+          "end_xz": [
+            188.863,
+            218.058
+          ],
+          "length_m": 7.27149,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              7.27149,
+              "way/207703652"
+            ]
+          ]
+        },
+        {
+          "edge": 4,
+          "start_xz": [
+            188.863,
+            218.058
+          ],
+          "end_xz": [
+            181.349,
+            227.525
+          ],
+          "length_m": 12.08653,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 5,
+          "start_xz": [
+            181.349,
+            227.525
+          ],
+          "end_xz": [
+            187.06,
+            232.025
+          ],
+          "length_m": 7.27087,
+          "front": true,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207703630",
+      "study": "lunch_room",
+      "wall_xyz": [
+        195.999,
+        6.755,
+        239.055
+      ],
+      "curb_xyz": [
+        192.658,
+        6.596,
+        243.268
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            200.104,
+            242.29
+          ],
+          "end_xz": [
+            209.18,
+            230.853
+          ],
+          "length_m": 14.60064,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              14.60064,
+              "way/207703625"
+            ]
+          ]
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            209.18,
+            230.853
+          ],
+          "end_xz": [
+            200.8,
+            224.574
+          ],
+          "length_m": 10.4714,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            200.8,
+            224.574
+          ],
+          "end_xz": [
+            199.402,
+            226.348
+          ],
+          "length_m": 2.25865,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              2.25865,
+              "way/207703652"
+            ]
+          ]
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            199.402,
+            226.348
+          ],
+          "end_xz": [
+            191.888,
+            235.815
+          ],
+          "length_m": 12.08653,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              12.08653,
+              "way/207703642"
+            ]
+          ]
+        },
+        {
+          "edge": 4,
+          "start_xz": [
+            191.888,
+            235.815
+          ],
+          "end_xz": [
+            200.104,
+            242.29
+          ],
+          "length_m": 10.4608,
+          "front": true,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207703625",
+      "study": "workshop",
+      "wall_xyz": [
+        204.225,
+        7.156,
+        245.528
+      ],
+      "curb_xyz": [
+        200.807,
+        6.857,
+        249.836
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            208.346,
+            248.765
+          ],
+          "end_xz": [
+            226.911,
+            225.371
+          ],
+          "length_m": 29.86534,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              29.86534,
+              "way/207703632"
+            ]
+          ]
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            226.911,
+            225.371
+          ],
+          "end_xz": [
+            218.678,
+            218.884
+          ],
+          "length_m": 10.48158,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            218.678,
+            218.884
+          ],
+          "end_xz": [
+            209.18,
+            230.853
+          ],
+          "length_m": 15.27969,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            209.18,
+            230.853
+          ],
+          "end_xz": [
+            200.104,
+            242.29
+          ],
+          "length_m": 14.60064,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              14.60064,
+              "way/207703630"
+            ]
+          ]
+        },
+        {
+          "edge": 4,
+          "start_xz": [
+            200.104,
+            242.29
+          ],
+          "end_xz": [
+            208.346,
+            248.765
+          ],
+          "length_m": 10.48123,
+          "front": true,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207703632",
+      "study": "boarding_house",
+      "wall_xyz": [
+        211.176,
+        7.29,
+        250.993
+      ],
+      "curb_xyz": [
+        207.691,
+        7.083,
+        255.384
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            214.006,
+            253.22
+          ],
+          "end_xz": [
+            231.346,
+            231.359
+          ],
+          "length_m": 27.90303,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              27.90303,
+              "way/207703627"
+            ]
+          ]
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            231.346,
+            231.359
+          ],
+          "end_xz": [
+            242.835,
+            216.887
+          ],
+          "length_m": 18.47798,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            242.835,
+            216.887
+          ],
+          "end_xz": [
+            237.176,
+            212.433
+          ],
+          "length_m": 7.20156,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            237.176,
+            212.433
+          ],
+          "end_xz": [
+            226.911,
+            225.371
+          ],
+          "length_m": 16.51551,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 4,
+          "start_xz": [
+            226.911,
+            225.371
+          ],
+          "end_xz": [
+            208.346,
+            248.765
+          ],
+          "length_m": 29.86534,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              29.86534,
+              "way/207703625"
+            ]
+          ]
+        },
+        {
+          "edge": 5,
+          "start_xz": [
+            208.346,
+            248.765
+          ],
+          "end_xz": [
+            214.006,
+            253.22
+          ],
+          "length_m": 7.20296,
+          "front": true,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207703627",
+      "study": "lunch_room",
+      "wall_xyz": [
+        217.321,
+        7.47,
+        255.832
+      ],
+      "curb_xyz": [
+        213.782,
+        7.34,
+        260.293
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            231.346,
+            231.359
+          ],
+          "end_xz": [
+            214.006,
+            253.22
+          ],
+          "length_m": 27.90303,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              27.90303,
+              "way/207703632"
+            ]
+          ]
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            214.006,
+            253.22
+          ],
+          "end_xz": [
+            220.636,
+            258.444
+          ],
+          "length_m": 8.4408,
+          "front": true,
+          "blind_m": []
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            220.636,
+            258.444
+          ],
+          "end_xz": [
+            237.976,
+            236.583
+          ],
+          "length_m": 27.90303,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              27.90303,
+              "way/207703631"
+            ]
+          ]
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            237.976,
+            236.583
+          ],
+          "end_xz": [
+            231.346,
+            231.359
+          ],
+          "length_m": 8.4408,
+          "front": false,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207703631",
+      "study": "shop_flat",
+      "wall_xyz": [
+        222.859,
+        7.658,
+        260.189
+      ],
+      "curb_xyz": [
+        219.269,
+        7.544,
+        264.715
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            225.082,
+            261.934
+          ],
+          "end_xz": [
+            242.422,
+            240.074
+          ],
+          "length_m": 27.90224,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              27.90224,
+              "way/207703629"
+            ]
+          ]
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            242.422,
+            240.074
+          ],
+          "end_xz": [
+            237.976,
+            236.583
+          ],
+          "length_m": 5.65279,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            237.976,
+            236.583
+          ],
+          "end_xz": [
+            220.636,
+            258.444
+          ],
+          "length_m": 27.90303,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              27.90303,
+              "way/207703627"
+            ]
+          ]
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            220.636,
+            258.444
+          ],
+          "end_xz": [
+            225.082,
+            261.934
+          ],
+          "length_m": 5.65217,
+          "front": true,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207703629",
+      "study": "workshop",
+      "wall_xyz": [
+        227.455,
+        7.859,
+        263.804
+      ],
+      "curb_xyz": [
+        223.821,
+        7.707,
+        268.383
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            253.911,
+            225.602
+          ],
+          "end_xz": [
+            242.422,
+            240.074
+          ],
+          "length_m": 18.47798,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            242.422,
+            240.074
+          ],
+          "end_xz": [
+            225.082,
+            261.934
+          ],
+          "length_m": 27.90224,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              27.90224,
+              "way/207703631"
+            ]
+          ]
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            225.082,
+            261.934
+          ],
+          "end_xz": [
+            229.831,
+            265.677
+          ],
+          "length_m": 6.04674,
+          "front": true,
+          "blind_m": []
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            229.831,
+            265.677
+          ],
+          "end_xz": [
+            258.661,
+            229.344
+          ],
+          "length_m": 46.38163,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              46.38163,
+              "way/207703626"
+            ]
+          ]
+        },
+        {
+          "edge": 4,
+          "start_xz": [
+            258.661,
+            229.344
+          ],
+          "end_xz": [
+            253.911,
+            225.602
+          ],
+          "length_m": 6.04691,
+          "front": false,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207703626",
+      "study": "counter_shop",
+      "wall_xyz": [
+        231.807,
+        8.209,
+        267.233
+      ],
+      "curb_xyz": [
+        228.135,
+        7.837,
+        271.86
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            233.783,
+            268.788
+          ],
+          "end_xz": [
+            243.491,
+            256.547
+          ],
+          "length_m": 15.62329,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              15.62329,
+              "way/207706411"
+            ]
+          ]
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            243.491,
+            256.547
+          ],
+          "end_xz": [
+            262.613,
+            232.456
+          ],
+          "length_m": 30.75755,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            262.613,
+            232.456
+          ],
+          "end_xz": [
+            258.661,
+            229.344
+          ],
+          "length_m": 5.03019,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            258.661,
+            229.344
+          ],
+          "end_xz": [
+            229.831,
+            265.677
+          ],
+          "length_m": 46.38163,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              46.38163,
+              "way/207703629"
+            ]
+          ]
+        },
+        {
+          "edge": 4,
+          "start_xz": [
+            229.831,
+            265.677
+          ],
+          "end_xz": [
+            233.783,
+            268.788
+          ],
+          "length_m": 5.02958,
+          "front": true,
+          "blind_m": []
+        }
+      ]
+    },
+    {
+      "site": "way/207706411",
+      "study": "corner_store",
+      "wall_xyz": [
+        239.495,
+        8.57,
+        273.281
+      ],
+      "curb_xyz": [
+        235.753,
+        8.104,
+        278.0
+      ],
+      "runs": [
+        {
+          "edge": 0,
+          "start_xz": [
+            245.198,
+            277.767
+          ],
+          "end_xz": [
+            254.914,
+            265.536
+          ],
+          "length_m": 15.62044,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 1,
+          "start_xz": [
+            254.914,
+            265.536
+          ],
+          "end_xz": [
+            243.491,
+            256.547
+          ],
+          "length_m": 14.53572,
+          "front": false,
+          "blind_m": []
+        },
+        {
+          "edge": 2,
+          "start_xz": [
+            243.491,
+            256.547
+          ],
+          "end_xz": [
+            233.783,
+            268.788
+          ],
+          "length_m": 15.62329,
+          "front": false,
+          "blind_m": [
+            [
+              0.0,
+              15.62329,
+              "way/207703626"
+            ]
+          ]
+        },
+        {
+          "edge": 3,
+          "start_xz": [
+            233.783,
+            268.788
+          ],
+          "end_xz": [
+            245.198,
+            277.767
+          ],
+          "length_m": 14.52325,
+          "front": true,
+          "blind_m": []
+        }
+      ]
+    }
+  ]
+}

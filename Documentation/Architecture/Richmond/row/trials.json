@@ -1,0 +1,469 @@
+{
+  "schema": "puas-richmond-row-study/1",
+  "review_only": true,
+  "usage": "Independent Phase B study. No building issued or counted.",
+  "variants": {
+    "bellamy": {
+      "archetype": "row_house/1",
+      "seed": 17343,
+      "title": "Bellamy House",
+      "width": 6.66744,
+      "depth": 15.84,
+      "origin": [
+        294.599368,
+        7.881,
+        164.60373
+      ],
+      "yaw": -38.8793407,
+      "survey_sha256": "b9d669cb5faedda3763dba9106fd70f1185ee357eeca2fc7fc4d5eb81074cfea",
+      "row": {
+        "site": "way/207711436",
+        "access": "full",
+        "entry": {
+          "axis": 2.31372,
+          "length": 3.0,
+          "drop": 0.572,
+          "span": 1.84,
+          "street": "East Franklin Street",
+          "ray": [
+            [
+              296.400529,
+              7.881,
+              166.056011
+            ],
+            [
+              292.079845,
+              7.351051930926352,
+              171.414645
+            ]
+          ]
+        },
+        "condition": "",
+        "approach_review": "direct",
+        "front_bands": 1,
+        "bay_width_m": 4.10244,
+        "hand": 1,
+        "stair_rect": [
+          1.22872,
+          -8.73,
+          3.03372,
+          -3.27
+        ],
+        "steps": 19,
+        "levels": [
+          {
+            "y_m": 7.881,
+            "rise_m": 3.49,
+            "depth_m": 15.84,
+            "stair_to_next": "uphill"
+          },
+          {
+            "y_m": 11.371,
+            "rise_m": 3.234,
+            "depth_m": 15.84,
+            "stair_to_next": null
+          }
+        ],
+        "grade": {
+          "terrain_m": [
+            7.24479,
+            7.80048
+          ],
+          "corners_y_m": [
+            7.24479,
+            7.43364,
+            7.79395,
+            7.62745
+          ],
+          "rise_per_m_x": 0.02665,
+          "rise_per_m_inward": 0.02345,
+          "floor_clearance_m": [
+            0.08052,
+            0.63621
+          ]
+        },
+        "party": [
+          {
+            "owner": "way/207711429",
+            "wall": "west",
+            "gaps": [
+              0.208288,
+              0.410755
+            ]
+          },
+          {
+            "owner": "way/207711438",
+            "wall": "rear",
+            "gaps": [
+              2.754774,
+              2.978474
+            ]
+          }
+        ],
+        "returns": {
+          "rear": "blocked by way/207711438",
+          "left": "blocked by way/207711429",
+          "right": "blocked by way/207711421"
+        },
+        "review": []
+      },
+      "party": {
+        "west": "way/207711429"
+      },
+      "aprons": [
+        {
+          "portal": "entry",
+          "span": 1.84,
+          "landing": 1.268,
+          "length": 3.0,
+          "drop": 0.572,
+          "steps": 4
+        }
+      ],
+      "placement": {
+        "id": "franklin_row",
+        "parcel": "way/207711436",
+        "files": {
+          "assets/puas/downtown/franklin_row.json": "37bc3970aa06c6b4e24c8fd35a8ba2a338889eb0f4c4a3368d7eb7501f8e713f",
+          "assets/puas/downtown/franklin_row.assembly.json": "9bd356095b35287a0354ac09fdfa9345100ca54fd2255ed726ee9565f42d0d61",
+          "assets/puas/downtown/franklin_row.glb": "98db3857a55d254a0dda094e1ed89198f6d1f160815bda210ac2904571c6617b"
+        },
+        "faces": 193055,
+        "solids": 106,
+        "vehicle_solids": [],
+        "terrain_y_m": [
+          7.24479,
+          7.80048
+        ],
+        "floor_clearance_m": [
+          0.08052,
+          0.63621
+        ],
+        "nearest_street_m": 6.87529,
+        "escaped_footprint_m2": 0.0,
+        "uncovered_ground_m2": 0.0,
+        "closest_ground_xz": [
+          306.7926,
+          154.7926
+        ],
+        "support": [
+          {
+            "solid": 81,
+            "above_surface_m": [
+              0.07252,
+              0.62821
+            ],
+            "minimum_embedment_m": 0.34799
+          }
+        ],
+        "road_conflicts": {},
+        "elevated_review": [],
+        "neighbors": [],
+        "access": "full",
+        "approaches": [
+          {
+            "portal": "entry",
+            "issues": [],
+            "apron_grade": 0.33025,
+            "toe_above_paving_m": [
+              -0.03283,
+              -0.02186
+            ],
+            "landing_m": 1.268,
+            "apron_solid": 89,
+            "way": "way/94668486",
+            "street": "East Franklin Street",
+            "wall_to_street_m": 6.88355,
+            "missing_ground_m2": 0.0,
+            "max_rise_per_station_m": 0.0329
+          }
+        ],
+        "issues": []
+      },
+      "rooms": [
+        "hall",
+        "parlor",
+        "dining",
+        "kitchen",
+        "laundry",
+        "bedroom",
+        "workroom",
+        "landing",
+        "guest",
+        "bath"
+      ],
+      "sealed": [],
+      "fixture_count": 57,
+      "storage": [
+        {
+          "room": "kitchen",
+          "fixture": "pantry",
+          "role": "provisions"
+        },
+        {
+          "room": "laundry",
+          "fixture": "soap",
+          "role": "utility"
+        },
+        {
+          "room": "bedroom",
+          "fixture": "linen",
+          "role": "linen"
+        },
+        {
+          "room": "workroom",
+          "fixture": "thread",
+          "role": "personal"
+        },
+        {
+          "room": "bath",
+          "fixture": "medicine",
+          "role": "health"
+        }
+      ],
+      "groups": [
+        "DoorTrim",
+        "Glazing",
+        "Grade",
+        "Hardware",
+        "Interiors",
+        "Laundry",
+        "Lighting",
+        "Masonry",
+        "Porcelain",
+        "Portico",
+        "Roof",
+        "Service",
+        "Shade",
+        "Shell",
+        "Shower",
+        "Stairs",
+        "Tailoring",
+        "Window"
+      ],
+      "walk": {
+        "checks": 187,
+        "door_transitions": 8,
+        "id": "franklin_row",
+        "metres": 98.83,
+        "nav_polygons": 46180,
+        "nav_sync_ms": 94,
+        "source_units": {},
+        "stacks": 0,
+        "storage_views": 10
+      },
+      "media": {
+        "day": {
+          "receipt": "franklin_row/day/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "41e5ffaadc827295d7624e53806bc04cac9eebdb7db8c5dd3340a6b71a78712e",
+          "total": 28,
+          "inspected": [
+            "approach",
+            "bath",
+            "bedroom",
+            "cooker",
+            "dining",
+            "dresser",
+            "east",
+            "entry_trim",
+            "front",
+            "guest",
+            "hall",
+            "kitchen",
+            "landing",
+            "laundry",
+            "medicine",
+            "parlor",
+            "porch",
+            "rear",
+            "rolls",
+            "roof",
+            "sewing",
+            "shuttle",
+            "sitting",
+            "soap",
+            "street",
+            "west",
+            "workroom",
+            "yard"
+          ]
+        },
+        "night": {
+          "receipt": "franklin_row/night/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "f067daaa52eb0598d1e1889614320794aa45be3d83e06278155168fb6d54c5a5",
+          "total": 15,
+          "inspected": [
+            "approach",
+            "bath",
+            "bedroom",
+            "dining",
+            "front",
+            "guest",
+            "hall",
+            "kitchen",
+            "landing",
+            "laundry",
+            "parlor",
+            "porch",
+            "rear",
+            "street",
+            "workroom"
+          ]
+        },
+        "fog": {
+          "receipt": "franklin_row/fog/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "a01cd206cbd3fcedc22eb60974cbf0d8da08e4079308c0181f9a95bb9b6662a3",
+          "total": 15,
+          "inspected": [
+            "approach",
+            "bath",
+            "bedroom",
+            "dining",
+            "front",
+            "guest",
+            "hall",
+            "kitchen",
+            "landing",
+            "laundry",
+            "parlor",
+            "porch",
+            "rear",
+            "street",
+            "workroom"
+          ]
+        },
+        "low": {
+          "receipt": "franklin_row/low/frames.json",
+          "preset": "Low",
+          "scale": 0.670000016689301,
+          "size": "(1920.0, 1080.0)",
+          "digest": "657b27107f9b5c371f4f3dd62a905933a1d3adf42a67261fbb2da86a13ade515",
+          "total": 10,
+          "inspected": [
+            "bath",
+            "bedroom",
+            "guest",
+            "landing",
+            "laundry",
+            "parlor",
+            "porch",
+            "sewing",
+            "street",
+            "yard"
+          ]
+        }
+      },
+      "barriers": {
+        "coverage": {
+          "franklin_row": {
+            "openings": 13,
+            "rays": 234,
+            "assembly": "9bd356095b35287a0354ac09fdfa9345100ca54fd2255ed726ee9565f42d0d61"
+          }
+        },
+        "failed": {},
+        "nav": "b02e1b57fe1d7e9804030fa177f3ce86bfc3b6f96019b8343758d0b3f14f0d0f",
+        "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+      },
+      "validated_poses": {
+        "day": [
+          "approach",
+          "bath",
+          "bedroom",
+          "cooker",
+          "dining",
+          "dresser",
+          "east",
+          "entry_trim",
+          "front",
+          "guest",
+          "hall",
+          "kitchen",
+          "landing",
+          "laundry",
+          "medicine",
+          "parlor",
+          "porch",
+          "rear",
+          "rolls",
+          "roof",
+          "sewing",
+          "shuttle",
+          "sitting",
+          "soap",
+          "street",
+          "west",
+          "workroom",
+          "yard"
+        ],
+        "night": [
+          "approach",
+          "bath",
+          "bedroom",
+          "dining",
+          "front",
+          "guest",
+          "hall",
+          "kitchen",
+          "landing",
+          "laundry",
+          "parlor",
+          "porch",
+          "rear",
+          "street",
+          "workroom"
+        ],
+        "fog": [
+          "approach",
+          "bath",
+          "bedroom",
+          "dining",
+          "front",
+          "guest",
+          "hall",
+          "kitchen",
+          "landing",
+          "laundry",
+          "parlor",
+          "porch",
+          "rear",
+          "street",
+          "workroom"
+        ]
+      },
+      "sources": {
+        "tools/architecture/puas/row_house.py": "3fde93cf9e1020ec6708914dda24df142af92fb881abbe4d54ebd446d4d7b626",
+        "tools/architecture/puas/row_house_joinery.py": "6ab05f913139d2e07cd39de9dc2853094f8f84c2f12ab4abe3d85b7cdaac3129",
+        "tools/architecture/puas/row_house_build.py": "e72882361f2e2cac4dcf77092b8366a8f9f16625e19a5414623687f43d8448ad",
+        "tools/architecture/puas/row_house_furnish.py": "b144c675f9051f963abf5edf9f50eded9c39441e7155730dbd96bbe792958d4d",
+        "tools/architecture/puas/city_build.py": "8c6a67abe6d7742d6b921cb8d23884825976a0506d7548b5158e36b69a5ba20f",
+        "tools/architecture/puas/city_furnish.py": "5ac9a21c3aa98f224e3ddb28f07c8c894cc11405b278d96f0fe714818da4fe9c",
+        "scripts/world/puas/city_furnish.gd": "9aec389fd43b5bfd51c6d7cb172e13f3f017b823a7a6c5f174b5ade53d18a119",
+        "scripts/world/puas/row_house_poses.gd": "fa888acb5dd8fb6b721e233e5f42180d4fb3508f0bc126e9580b84540cddddec"
+      },
+      "study_note": "Per-study digests. House poses are supplied only in the isolated project."
+    }
+  },
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23"
+}

@@ -1,0 +1,36 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY counts {"CollisionShape3D":9117,"MeshInstance3D":1142,"MultiMeshInstance3D":71,"NavigationLink3D":48,"OccluderInstance3D":0,"OmniLight3D":165,"ready_ms":6123}
+CITY READY {"buildings":51,"id":"main_1801","nav_ms":278,"polygons":61645,"regions":99,"rooms":214,"spawn":"(238.6774, 8.457251, 276.2004)","storage":100}
+CITY stream {"installed":14,"peak":14,"peak_frame_us":0,"resident":14,"retired":0,"revisits":0,"total":37,"urgent":0,"work_us":264738}
+CITY sealed space probes=360 reference=false
+CITY stream {"installed":15,"peak":15,"peak_frame_us":3367,"resident":15,"retired":0,"revisits":0,"total":37,"urgent":0,"work_us":280726}
+CITY stream {"installed":16,"peak":16,"peak_frame_us":3367,"resident":16,"retired":0,"revisits":0,"total":37,"urgent":0,"work_us":288681}
+CITY stream {"installed":17,"peak":17,"peak_frame_us":3367,"resident":17,"retired":0,"revisits":0,"total":37,"urgent":0,"work_us":302510}
+CITY stream {"installed":18,"peak":18,"peak_frame_us":3367,"resident":18,"retired":0,"revisits":0,"total":37,"urgent":0,"work_us":316847}
+CITY compare closed within_5cm=true points=63/63
+CITY cost closed samples=48 median_p95_us={"focus":[5,9],"nearest":[42,74],"receiving":[341,360],"street":[650,678],"thermal":[2,2],"unindexed":[3861,3919],"visited":[5,5]}
+CITY door staff open=true route_m=1.9
+CITY compare open within_5cm=true points=63/63
+CITY cost open samples=48 median_p95_us={"focus":[4,4],"nearest":[42,73],"receiving":[343,632],"street":[648,670],"thermal":[2,3],"unindexed":[3820,4000],"visited":[5,8]}
+PUAS storage main_1801/ledger stacks=0 first and third person
+CITY door staff open=false route_m=0.75
+CITY compare reclosed within_5cm=true points=63/63
+CITY cost reclosed samples=48 median_p95_us={"focus":[6,6],"nearest":[44,73],"receiving":[335,368],"street":[649,668],"thermal":[2,3],"unindexed":[3850,3883],"visited":[5,6]}
+PUAS storage main_1801/pantry stacks=1 first and third person
+CITY stream {"installed":19,"peak":19,"peak_frame_us":3737,"resident":19,"retired":0,"revisits":0,"total":37,"urgent":0,"work_us":336445}
+PUAS storage main_1801/cartons stacks=1 first and third person
+CITY door delivery open=true route_m=1.9
+CITY door delivery open=false route_m=35.06
+CITY stream {"installed":20,"peak":20,"peak_frame_us":3737,"resident":20,"retired":0,"revisits":0,"total":37,"urgent":0,"work_us":345400}
+CITY patrol received at (245.1917, 8.850927, 271.236)
+CITY stream {"installed":20,"peak":20,"peak_frame_us":3737,"resident":0,"retired":20,"revisits":0,"total":37,"urgent":0,"work_us":348021}
+CITY stream {"installed":34,"peak":20,"peak_frame_us":130486,"resident":14,"retired":20,"revisits":14,"total":37,"urgent":14,"work_us":478507}
+CITY stream {"installed":35,"peak":20,"peak_frame_us":130486,"resident":15,"retired":20,"revisits":15,"total":37,"urgent":14,"work_us":495448}
+CITY stream {"installed":36,"peak":20,"peak_frame_us":130486,"resident":16,"retired":20,"revisits":16,"total":37,"urgent":14,"work_us":503913}
+CITY stream {"installed":37,"peak":20,"peak_frame_us":130486,"resident":17,"retired":20,"revisits":17,"total":37,"urgent":14,"work_us":519178}
+CITY stream {"installed":38,"peak":20,"peak_frame_us":130486,"resident":18,"retired":20,"revisits":18,"total":37,"urgent":14,"work_us":533248}
+CITY door staff open=true route_m=1.9
+CITY door staff open=false route_m=0.75
+CITY cycle main_1801 visible_nodes=114 resident=20/0/14 objects=1148 triggers=148 storage=100 doors=48 stations=46 reopened=ledger max_stream_us=130486 locked=false closed=true
+CITY WALK PASS {"checks":675,"door_transitions":6,"id":"main_1801","metres":140.2,"nav_polygons":61645,"nav_sync_ms":278,"source_units":{"drink_water":1,"food_canned":2},"stacks":2,"storage_views":7}

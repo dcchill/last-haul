@@ -1,0 +1,27 @@
+ERROR: No GDExtension library found for current OS and architecture (linux.x86_64) in configuration file: res://addons/latency_upscaling/latency_upscaling.gdextension
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:369)
+ERROR: GDExtension dynamic library not found: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/latency_upscaling/latency_upscaling.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+ERROR: Can't open dynamic library, file not found: '/home/dcchill/Documents/GitHub/last-haul/.godot/wharf-scratch-pfuhpkif/native/bin/liblasthaul_scav.linux.template_debug.x86_64.so'.
+   at: open_dynamic_library (drivers/unix/os_unix.cpp:1063)
+ERROR: GDExtension dynamic library not found: 'res://native/lasthaul_scav.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://native/lasthaul_scav.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+PUAS street grade at (0.0, -0.363086, 13.0) from (0.0, -0.028922, 3.1)
+PUAS storage wharf_17/prescriptions stacks=2 first and third person
+PUAS door staff open=true route_m=1.9
+PUAS connected polygons=178 grade probes=198
+PUAS storage wharf_17/ledger stacks=0 first and third person
+PUAS door staff open=false route_m=0.7
+PUAS storage wharf_17/reserve stacks=1 first and third person
+PUAS door delivery open=true route_m=1.9
+PUAS door delivery open=false route_m=36.63
+PUAS apron grade at (-1.549875, -0.314628, -33.0) from (-1.549875, -0.029896, -15.54924)
+PUAS patrol received at (-0.128768, 0.000927, -3.205232)
+PUAS extraction and disposable profile reload passed
+PUAS WALK PASS {"checks":698,"door_transitions":4,"id":"wharf_17","metres":104.5,"nav_polygons":178,"nav_sync_ms":3,"source_units":{"med_bandage":3,"treat_stabilizer":1,"treat_suppressant":2},"stacks":3,"storage_views":6}

@@ -1,0 +1,25 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":20,"id":"main_1801","nav_ms":145,"polygons":52232,"regions":99,"rooms":88,"spawn":"(238.6774, 8.457251, 276.2004)","storage":39}
+CITY main_1787 pass=false locked=true open=false
+CITY assignment puas_downtown/coil_plans In progress Plans copied   0/2
+CITY main_1787 pass=true locked=false open=false
+CITY door shop open=true route_m=1.9
+CITY door shop open=false route_m=0.75
+CITY assignment puas_downtown/coil_plans Copied Plans copied   2/2
+CITY departure after deletion locked, after second copy available
+PUAS storage main_1787/cabinet stacks=0 first and third person
+CITY stairs (3.973694, -0.009707, -1.411026) to (4.024719, 4.16217, -10.26941)
+CITY stairs (3.973663, 4.16302, -10.31921) to (4.024719, -0.009354, -1.456833)
+PUAS storage main_1787/winding stacks=1 first and third person
+PUAS storage main_1787/spares stacks=1 first and third person
+CITY door shop open=true route_m=1.9
+CITY door shop open=false route_m=0.75
+CITY encounter at (246.4491, 8.850926, 264.8401) state=acquired by proximity signal=calling
+CITY pursuit contact=13.27 m signal_ticks=600
+ERROR: PUAS check 405 at (234.6811, 8.248523, 272.4633) failed: stalker pursuit and departure
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/world/puas/walk.gd:18)
+       [1] _settle (res://scripts/world/puas/city_walk.gd:307)
+CITY departure nearest=13.27 m result=done

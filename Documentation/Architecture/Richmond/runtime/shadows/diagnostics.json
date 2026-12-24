@@ -1,0 +1,779 @@
+{
+  "build": "Godot 4.7.2 Forward+ High 1920x1080 GeForce RTX 4090",
+  "parcels": 20,
+  "detail": "puas-detail",
+  "hour": 14.77,
+  "seed": 1801,
+  "runs": {
+    "baseline": {
+      "0_main": {
+        "calls": 14495.0,
+        "gpu": 3.6,
+        "shadow_max": 12266,
+        "shadow_min": 12266,
+        "shadow_triangles": 24320032,
+        "shadows": 12266,
+        "triangles": 2699170,
+        "visible": 2228
+      },
+      "10_survey": {
+        "calls": 3224.0,
+        "gpu": 3.22,
+        "shadow_max": 944,
+        "shadow_min": 944,
+        "shadow_triangles": 1435160,
+        "shadows": 944,
+        "triangles": 2961491,
+        "visible": 2279
+      },
+      "11_row_west": {
+        "calls": 24589.0,
+        "gpu": 4.13,
+        "shadow_max": 22553,
+        "shadow_min": 22553,
+        "shadow_triangles": 36450523,
+        "shadows": 22553,
+        "triangles": 2350609,
+        "visible": 2035
+      },
+      "1_corner": {
+        "calls": 21001.0,
+        "gpu": 5.94,
+        "shadow_max": 18535,
+        "shadow_min": 18535,
+        "shadow_triangles": 33513748,
+        "shadows": 18535,
+        "triangles": 2823292,
+        "visible": 2465
+      },
+      "2_threshold": {
+        "calls": 14786.0,
+        "gpu": 4.46,
+        "shadow_max": 12955,
+        "shadow_min": 12373,
+        "shadow_triangles": 22691988,
+        "shadows": 12955,
+        "triangles": 2181045,
+        "visible": 1830
+      },
+      "3_floor": {
+        "calls": 16160.0,
+        "gpu": 5.01,
+        "shadow_max": 14372,
+        "shadow_min": 13995,
+        "shadow_triangles": 24255607,
+        "shadows": 14372,
+        "triangles": 2198564,
+        "visible": 1787
+      },
+      "4_receiving": {
+        "calls": 13056.0,
+        "gpu": 4.29,
+        "shadow_max": 11685,
+        "shadow_min": 11685,
+        "shadow_triangles": 25374128,
+        "shadows": 11685,
+        "triangles": 1875597,
+        "visible": 1370
+      },
+      "5_roof": {
+        "calls": 18143.0,
+        "gpu": 10.19,
+        "shadow_max": 15990,
+        "shadow_min": 15990,
+        "shadow_triangles": 27114139,
+        "shadows": 15990,
+        "triangles": 2212976,
+        "visible": 2152
+      },
+      "6_survey": {
+        "calls": 3224.0,
+        "gpu": 3.59,
+        "shadow_max": 944,
+        "shadow_min": 944,
+        "shadow_triangles": 1435160,
+        "shadows": 944,
+        "triangles": 2961491,
+        "visible": 2279
+      },
+      "7_row_west": {
+        "calls": 24589.0,
+        "gpu": 5.47,
+        "shadow_max": 22553,
+        "shadow_min": 22553,
+        "shadow_triangles": 36450523,
+        "shadows": 22553,
+        "triangles": 2350609,
+        "visible": 2035
+      },
+      "8_block": {
+        "calls": 18902.0,
+        "gpu": 5.06,
+        "shadow_max": 16272,
+        "shadow_min": 16272,
+        "shadow_triangles": 26835051,
+        "shadows": 16272,
+        "triangles": 3062736,
+        "visible": 2629
+      },
+      "9_row_west": {
+        "calls": 24589.0,
+        "gpu": 6.97,
+        "shadow_max": 22553,
+        "shadow_min": 22553,
+        "shadow_triangles": 36450523,
+        "shadows": 22553,
+        "triangles": 2350609,
+        "visible": 2035
+      }
+    },
+    "isolated_lamp_trials": {
+      "0_main": {
+        "calls": 14429.0,
+        "gpu": 2.91,
+        "shadow_max": 12223,
+        "shadow_min": 12223,
+        "shadow_triangles": 24320032,
+        "shadows": 12223,
+        "triangles": 2699170,
+        "visible": 2205
+      },
+      "10_survey": {
+        "calls": 3228.0,
+        "gpu": 1.36,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "11_row_west": {
+        "calls": 39560.0,
+        "gpu": 6.14,
+        "shadow_max": 37623,
+        "shadow_min": 37620,
+        "shadow_triangles": 61821263,
+        "shadows": 37622,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "1_corner": {
+        "calls": 20706.0,
+        "gpu": 5.71,
+        "shadow_max": 18310,
+        "shadow_min": 18310,
+        "shadow_triangles": 33513748,
+        "shadows": 18310,
+        "triangles": 2823292,
+        "visible": 2395
+      },
+      "2_threshold": {
+        "calls": 14592.0,
+        "gpu": 3.55,
+        "shadow_max": 12801,
+        "shadow_min": 12245,
+        "shadow_triangles": 22689539,
+        "shadows": 12800,
+        "triangles": 2178596,
+        "visible": 1791
+      },
+      "3_floor": {
+        "calls": 15833.0,
+        "gpu": 3.32,
+        "shadow_max": 14067,
+        "shadow_min": 13711,
+        "shadow_triangles": 24253158,
+        "shadows": 14067,
+        "triangles": 2198564,
+        "visible": 1765
+      },
+      "4_receiving": {
+        "calls": 12994.0,
+        "gpu": 3.07,
+        "shadow_max": 11664,
+        "shadow_min": 11664,
+        "shadow_triangles": 25371679,
+        "shadows": 11664,
+        "triangles": 1873148,
+        "visible": 1329
+      },
+      "5_roof": {
+        "calls": 17928.0,
+        "gpu": 3.31,
+        "shadow_max": 15849,
+        "shadow_min": 15849,
+        "shadow_triangles": 27114139,
+        "shadows": 15849,
+        "triangles": 2212976,
+        "visible": 2078
+      },
+      "6_survey": {
+        "calls": 3228.0,
+        "gpu": 1.32,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "7_row_west": {
+        "calls": 36860.0,
+        "gpu": 6.38,
+        "shadow_max": 34924,
+        "shadow_min": 34920,
+        "shadow_triangles": 56840156,
+        "shadows": 34922,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "8_block": {
+        "calls": 18747.0,
+        "gpu": 6.12,
+        "shadow_max": 16117,
+        "shadow_min": 16117,
+        "shadow_triangles": 26835051,
+        "shadows": 16117,
+        "triangles": 3062736,
+        "visible": 2629
+      },
+      "9_row_west": {
+        "calls": 26493.0,
+        "gpu": 4.38,
+        "shadow_max": 24557,
+        "shadow_min": 24554,
+        "shadow_triangles": 40866821,
+        "shadows": 24555,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "atlas": {
+        "calls": 31382.0,
+        "gpu": 8.76,
+        "shadow_max": 29444,
+        "shadow_min": 29443,
+        "shadow_triangles": 48957163,
+        "shadows": 29444,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "dual": {
+        "calls": 21035.0,
+        "gpu": 3.4,
+        "shadow_max": 19097,
+        "shadow_min": 19097,
+        "shadow_triangles": 27507935,
+        "shadows": 19097,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "fade12": {
+        "calls": 19686.0,
+        "gpu": 3.37,
+        "shadow_max": 17748,
+        "shadow_min": 17748,
+        "shadow_triangles": 27095394,
+        "shadows": 17748,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "fade18": {
+        "calls": 27072.0,
+        "gpu": 4.23,
+        "shadow_max": 25134,
+        "shadow_min": 25133,
+        "shadow_triangles": 39265420,
+        "shadows": 25134,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "fade24": {
+        "calls": 28123.0,
+        "gpu": 4.45,
+        "shadow_max": 26185,
+        "shadow_min": 26185,
+        "shadow_triangles": 41254545,
+        "shadows": 26185,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "fade32": {
+        "calls": 32195.0,
+        "gpu": 6.29,
+        "shadow_max": 30258,
+        "shadow_min": 30257,
+        "shadow_triangles": 48881032,
+        "shadows": 30257,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "no_local": {
+        "calls": 6127.0,
+        "gpu": 1.71,
+        "shadow_max": 4189,
+        "shadow_min": 4189,
+        "shadow_triangles": 4730941,
+        "shadows": 4189,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "no_omni": {
+        "calls": 9989.0,
+        "gpu": 2.1,
+        "shadow_max": 8051,
+        "shadow_min": 8050,
+        "shadow_triangles": 9862469,
+        "shadows": 8051,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "no_spot": {
+        "calls": 25410.0,
+        "gpu": 4.37,
+        "shadow_max": 23472,
+        "shadow_min": 23472,
+        "shadow_triangles": 40653138,
+        "shadows": 23472,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "reset": {
+        "calls": 37389.0,
+        "gpu": 5.62,
+        "shadow_max": 35452,
+        "shadow_min": 35450,
+        "shadow_triangles": 58677821,
+        "shadows": 35451,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "restore": {
+        "calls": 31384.0,
+        "gpu": 5.34,
+        "shadow_max": 29446,
+        "shadow_min": 29446,
+        "shadow_triangles": 48957163,
+        "shadows": 29446,
+        "triangles": 2350609,
+        "visible": 1937
+      }
+    },
+    "city-light-range": {
+      "0_main": {
+        "calls": 14429.0,
+        "gpu": 2.96,
+        "shadow_max": 12223,
+        "shadow_min": 12223,
+        "shadow_triangles": 24320032,
+        "shadows": 12223,
+        "triangles": 2699170,
+        "visible": 2205
+      },
+      "10_survey": {
+        "calls": 3228.0,
+        "gpu": 1.21,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "11_row_west": {
+        "calls": 37751.0,
+        "gpu": 5.65,
+        "shadow_max": 35815,
+        "shadow_min": 35812,
+        "shadow_triangles": 58700507,
+        "shadows": 35813,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "1_corner": {
+        "calls": 20706.0,
+        "gpu": 3.72,
+        "shadow_max": 18310,
+        "shadow_min": 18310,
+        "shadow_triangles": 33513748,
+        "shadows": 18310,
+        "triangles": 2823292,
+        "visible": 2395
+      },
+      "2_threshold": {
+        "calls": 14591.0,
+        "gpu": 3.1,
+        "shadow_max": 12802,
+        "shadow_min": 12245,
+        "shadow_triangles": 22689539,
+        "shadows": 12799,
+        "triangles": 2178596,
+        "visible": 1791
+      },
+      "3_floor": {
+        "calls": 15831.0,
+        "gpu": 3.21,
+        "shadow_max": 14069,
+        "shadow_min": 13711,
+        "shadow_triangles": 24253158,
+        "shadows": 14065,
+        "triangles": 2198564,
+        "visible": 1765
+      },
+      "4_receiving": {
+        "calls": 12994.0,
+        "gpu": 2.9,
+        "shadow_max": 11664,
+        "shadow_min": 11664,
+        "shadow_triangles": 25371679,
+        "shadows": 11664,
+        "triangles": 1873148,
+        "visible": 1329
+      },
+      "5_roof": {
+        "calls": 17928.0,
+        "gpu": 3.12,
+        "shadow_max": 15849,
+        "shadow_min": 15849,
+        "shadow_triangles": 27114139,
+        "shadows": 15849,
+        "triangles": 2212976,
+        "visible": 2078
+      },
+      "6_survey": {
+        "calls": 3228.0,
+        "gpu": 1.22,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "7_row_west": {
+        "calls": 30712.0,
+        "gpu": 4.87,
+        "shadow_max": 28775,
+        "shadow_min": 28773,
+        "shadow_triangles": 47286434,
+        "shadows": 28774,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "8_block": {
+        "calls": 18747.0,
+        "gpu": 3.16,
+        "shadow_max": 16117,
+        "shadow_min": 16117,
+        "shadow_triangles": 26835051,
+        "shadows": 16117,
+        "triangles": 3062736,
+        "visible": 2629
+      },
+      "9_row_west": {
+        "calls": 24687.0,
+        "gpu": 4.15,
+        "shadow_max": 22751,
+        "shadow_min": 22747,
+        "shadow_triangles": 37746065,
+        "shadows": 22749,
+        "triangles": 2350609,
+        "visible": 1937
+      }
+    },
+    "matched_stream": {
+      "0_main": {
+        "calls": 14429.0,
+        "gpu": 2.92,
+        "shadow_max": 12223,
+        "shadow_min": 12223,
+        "shadow_triangles": 24320032,
+        "shadows": 12223,
+        "triangles": 2699170,
+        "visible": 2205
+      },
+      "10_survey": {
+        "calls": 3228.0,
+        "gpu": 1.22,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "11_row_west": {
+        "calls": 39560.0,
+        "gpu": 8.5,
+        "shadow_max": 37624,
+        "shadow_min": 37619,
+        "shadow_triangles": 61821263,
+        "shadows": 37622,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "1_corner": {
+        "calls": 20706.0,
+        "gpu": 3.71,
+        "shadow_max": 18310,
+        "shadow_min": 18310,
+        "shadow_triangles": 33513748,
+        "shadows": 18310,
+        "triangles": 2823292,
+        "visible": 2395
+      },
+      "2_threshold": {
+        "calls": 14590.0,
+        "gpu": 3.07,
+        "shadow_max": 12801,
+        "shadow_min": 12245,
+        "shadow_triangles": 22689539,
+        "shadows": 12798,
+        "triangles": 2178596,
+        "visible": 1791
+      },
+      "3_floor": {
+        "calls": 15832.0,
+        "gpu": 3.15,
+        "shadow_max": 14069,
+        "shadow_min": 13711,
+        "shadow_triangles": 24253158,
+        "shadows": 14066,
+        "triangles": 2198564,
+        "visible": 1765
+      },
+      "4_receiving": {
+        "calls": 12994.0,
+        "gpu": 2.95,
+        "shadow_max": 11664,
+        "shadow_min": 11664,
+        "shadow_triangles": 25371679,
+        "shadows": 11664,
+        "triangles": 1873148,
+        "visible": 1329
+      },
+      "5_roof": {
+        "calls": 17928.0,
+        "gpu": 3.19,
+        "shadow_max": 15849,
+        "shadow_min": 15849,
+        "shadow_triangles": 27114139,
+        "shadows": 15849,
+        "triangles": 2212976,
+        "visible": 2078
+      },
+      "6_survey": {
+        "calls": 3228.0,
+        "gpu": 1.23,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "7_row_west": {
+        "calls": 36861.0,
+        "gpu": 5.89,
+        "shadow_max": 34924,
+        "shadow_min": 34922,
+        "shadow_triangles": 56840156,
+        "shadows": 34923,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "8_block": {
+        "calls": 18747.0,
+        "gpu": 3.51,
+        "shadow_max": 16117,
+        "shadow_min": 16117,
+        "shadow_triangles": 26835051,
+        "shadows": 16117,
+        "triangles": 3062736,
+        "visible": 2629
+      },
+      "9_row_west": {
+        "calls": 26494.0,
+        "gpu": 4.36,
+        "shadow_max": 24559,
+        "shadow_min": 24554,
+        "shadow_triangles": 40866821,
+        "shadows": 24556,
+        "triangles": 2350609,
+        "visible": 1937
+      }
+    },
+    "matched_fade": {
+      "0_main": {
+        "calls": 9265.0,
+        "gpu": 1.99,
+        "shadow_max": 7059,
+        "shadow_min": 7059,
+        "shadow_triangles": 11062615,
+        "shadows": 7059,
+        "triangles": 2699170,
+        "visible": 2205
+      },
+      "10_survey": {
+        "calls": 3228.0,
+        "gpu": 1.21,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "11_row_west": {
+        "calls": 19685.0,
+        "gpu": 3.4,
+        "shadow_max": 17750,
+        "shadow_min": 17746,
+        "shadow_triangles": 27095394,
+        "shadows": 17747,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "1_corner": {
+        "calls": 9912.0,
+        "gpu": 2.1,
+        "shadow_max": 7516,
+        "shadow_min": 7516,
+        "shadow_triangles": 10959877,
+        "shadows": 7516,
+        "triangles": 2823292,
+        "visible": 2395
+      },
+      "2_threshold": {
+        "calls": 12630.0,
+        "gpu": 2.65,
+        "shadow_max": 10842,
+        "shadow_min": 10285,
+        "shadow_triangles": 15924371,
+        "shadows": 10838,
+        "triangles": 2178596,
+        "visible": 1791
+      },
+      "3_floor": {
+        "calls": 13871.0,
+        "gpu": 2.72,
+        "shadow_max": 12108,
+        "shadow_min": 11751,
+        "shadow_triangles": 17482284,
+        "shadows": 12105,
+        "triangles": 2198564,
+        "visible": 1765
+      },
+      "4_receiving": {
+        "calls": 7992.0,
+        "gpu": 1.89,
+        "shadow_max": 6662,
+        "shadow_min": 6662,
+        "shadow_triangles": 10406195,
+        "shadows": 6662,
+        "triangles": 1873148,
+        "visible": 1329
+      },
+      "5_roof": {
+        "calls": 7287.0,
+        "gpu": 1.64,
+        "shadow_max": 5208,
+        "shadow_min": 5208,
+        "shadow_triangles": 6050135,
+        "shadows": 5208,
+        "triangles": 2212976,
+        "visible": 2078
+      },
+      "6_survey": {
+        "calls": 3228.0,
+        "gpu": 1.21,
+        "shadow_max": 946,
+        "shadow_min": 946,
+        "shadow_triangles": 1435160,
+        "shadows": 946,
+        "triangles": 2961491,
+        "visible": 2281
+      },
+      "7_row_west": {
+        "calls": 17800.0,
+        "gpu": 3.16,
+        "shadow_max": 15863,
+        "shadow_min": 15860,
+        "shadow_triangles": 24037900,
+        "shadows": 15862,
+        "triangles": 2350609,
+        "visible": 1937
+      },
+      "8_block": {
+        "calls": 7037.0,
+        "gpu": 1.56,
+        "shadow_max": 4407,
+        "shadow_min": 4407,
+        "shadow_triangles": 5481413,
+        "shadows": 4407,
+        "triangles": 3062736,
+        "visible": 2629
+      },
+      "9_row_west": {
+        "calls": 17801.0,
+        "gpu": 3.18,
+        "shadow_max": 15865,
+        "shadow_min": 15861,
+        "shadow_triangles": 24037900,
+        "shadows": 15863,
+        "triangles": 2350609,
+        "visible": 1937
+      }
+    }
+  },
+  "samples": {
+    "0_main": {
+      "mean_rgb_change": 1.0613178369341563,
+      "p99_rgb_change": 4.666666666666667
+    },
+    "1_corner": {
+      "mean_rgb_change": 1.1272395833333333,
+      "p99_rgb_change": 5.0
+    },
+    "2_threshold": {
+      "mean_rgb_change": 1.214965920781893,
+      "p99_rgb_change": 4.0
+    },
+    "3_floor": {
+      "mean_rgb_change": 1.1967798353909467,
+      "p99_rgb_change": 4.0
+    },
+    "4_receiving": {
+      "mean_rgb_change": 1.117764435442387,
+      "p99_rgb_change": 4.0
+    },
+    "5_roof": {
+      "mean_rgb_change": 1.3819335133744854,
+      "p99_rgb_change": 5.0
+    },
+    "6_survey": {
+      "mean_rgb_change": 0.9104833783436213,
+      "p99_rgb_change": 3.6666666666666665
+    },
+    "7_row_west": {
+      "mean_rgb_change": 1.2853925540123456,
+      "p99_rgb_change": 5.0
+    },
+    "8_block": {
+      "mean_rgb_change": 1.0053655478395063,
+      "p99_rgb_change": 4.0
+    },
+    "9_row_west": {
+      "mean_rgb_change": 1.2815967399691357,
+      "p99_rgb_change": 5.0
+    },
+    "10_survey": {
+      "mean_rgb_change": 0.842401941872428,
+      "p99_rgb_change": 3.3333333333333335
+    },
+    "11_row_west": {
+      "mean_rgb_change": 1.2882915380658435,
+      "p99_rgb_change": 5.0
+    }
+  }
+}

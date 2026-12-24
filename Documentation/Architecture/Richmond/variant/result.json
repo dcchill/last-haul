@@ -1,0 +1,182 @@
+{
+  "overrides": {
+    "upper_bays": {
+      "value": 4,
+      "reason": "Study paired sash and narrower upper piers."
+    },
+    "office_axis": {
+      "value": 1.83,
+      "reason": "Keep the staff route farther from the last shelf."
+    }
+  },
+  "timings_seconds": {
+    "blender": 2.269,
+    "import": 1.867,
+    "bake": 3.672,
+    "walk": 8.63,
+    "capture": 9.18
+  },
+  "geometry": "1dba58d1b47f2c3c7c6779a372ab5e4c0943f2ae1836a0f62b088a265cc4a71a",
+  "manifest": "695d24fa47d57123c3a1461459d77fffd2417f13f8a55e7d379cd5cc6a8bd9fd",
+  "live_outputs_unchanged": true,
+  "variant": true,
+  "comparison": {
+    "stage": "exemplar",
+    "counts": {
+      "full": 0,
+      "partial": 1,
+      "conditional": 0,
+      "inaccessible": 0
+    },
+    "remaining_city": {
+      "full": 30,
+      "partial": 70,
+      "conditional": 40,
+      "inaccessible": 60
+    },
+    "scope": {
+      "wharf_17": {
+        "default": [
+          "office",
+          "receiving",
+          "sales"
+        ],
+        "unlocked": [
+          "office",
+          "receiving",
+          "sales"
+        ]
+      }
+    },
+    "signatures": {
+      "wharf_17": {
+        "mass": "b7b4815ff3413cd4c2ad4051",
+        "facade": "f43be37895baa6d967ee5ddb",
+        "layout": "6b3cf7822dde1436d89a7ba0",
+        "fittings": "05e6d30447c2a1da48606e46",
+        "structure": "f962a539e2c8b66806590a60",
+        "building": "332c08186d6e5f6209186f2a",
+        "occupation": "db3d6e5e90508044904c5907",
+        "front": [
+          [
+            "passage",
+            [
+              0,
+              0,
+              -12,
+              17,
+              25
+            ]
+          ],
+          [
+            "shopfront",
+            [
+              -24,
+              0,
+              -2,
+              30,
+              33
+            ]
+          ],
+          [
+            "shopfront",
+            [
+              24,
+              0,
+              -2,
+              30,
+              33
+            ]
+          ],
+          [
+            "window",
+            [
+              -30,
+              48,
+              -2,
+              11,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              -30,
+              83,
+              -2,
+              11,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              -10,
+              48,
+              -2,
+              11,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              -10,
+              83,
+              -2,
+              11,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              10,
+              48,
+              -2,
+              11,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              10,
+              83,
+              -2,
+              11,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              30,
+              48,
+              -2,
+              11,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              30,
+              83,
+              -2,
+              11,
+              23
+            ]
+          ]
+        ],
+        "rooms": {
+          "sales": "e40b168553d7b2175bcaad94",
+          "receiving": "ac2fdce8237296109012d4a6",
+          "office": "051e46b7f7728db219e5d472"
+        }
+      }
+    },
+    "warnings": []
+  },
+  "openings": 35
+}

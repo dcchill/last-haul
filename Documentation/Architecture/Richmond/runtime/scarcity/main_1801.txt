@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY district supply {"checked":14,"districts":{"Market":{"lots":13,"rare":1,"stacks":20,"stocked":11,"units":36,"value":5719}},"groups":{"Main at 18th":{"lots":13,"rare":1,"stacks":20,"stocked":11,"units":36,"value":5719}},"handles":39,"selected":["main_1783","n18_hall","main_1795","main_1813","main_1787","n18_cafe","main_1793","n19_101","main_1801","main_1821","main_1791","main_1785","n18_102"],"total":{"lots":13,"rare":1,"stacks":20,"stocked":11,"units":36,"value":5719},"withheld":["main_1809"]}
+CITY READY {"buildings":20,"id":"main_1801","nav_ms":123,"polygons":52232,"regions":99,"rooms":88,"spawn":"(238.6774, 8.457251, 276.2004)","storage":39}
+CITY door staff open=true route_m=1.9
+PUAS storage main_1801/ledger stacks=0 first and third person
+CITY door staff open=false route_m=0.75
+PUAS storage main_1801/pantry stacks=1 first and third person
+PUAS storage main_1801/cartons stacks=1 first and third person
+CITY door delivery open=true route_m=1.9
+CITY door delivery open=false route_m=35.06
+CITY patrol received at (245.1917, 8.850927, 271.236)
+CITY door staff open=true route_m=1.9
+CITY door staff open=false route_m=0.75
+CITY cycle main_1801 visible_nodes=113 resident=14/0/13 objects=494 triggers=62 storage=39 doors=23 stations=18 reopened=ledger max_stream_us=121865 locked=false closed=true
+CITY WALK PASS {"checks":381,"door_transitions":6,"id":"main_1801","metres":140.2,"nav_polygons":52232,"nav_sync_ms":123,"source_units":{"drink_water":1,"food_canned":2},"stacks":2,"storage_views":7}

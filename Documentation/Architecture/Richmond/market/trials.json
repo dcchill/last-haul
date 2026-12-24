@@ -1,0 +1,1019 @@
+{
+  "schema": "puas-richmond-market-study/1",
+  "review_only": true,
+  "usage": "Independent Phase B studies. Same surveyed site. No building issued or counted.",
+  "variants": {
+    "hall": {
+      "archetype": "market_hall/1",
+      "seed": 176131,
+      "title": "Millrace Market",
+      "width": 38.87753,
+      "depth": 29.80443,
+      "origin": [
+        141.096214,
+        6.246,
+        224.832259
+      ],
+      "yaw": 140.6563794,
+      "survey_sha256": "1a425a09fe3322688cfdda59ab7e498ce4a95181fa6fe20d3bb54c8195b04b56",
+      "market": {
+        "layout": "hall",
+        "side": 11.55,
+        "aisle": -3.75,
+        "service": -21.92,
+        "bays": 4,
+        "trusses": [
+          -0.3,
+          -5.705,
+          -11.11,
+          -16.515,
+          -21.92
+        ],
+        "fills": [
+          0.08055,
+          2.73557
+        ],
+        "front_bays": 7
+      },
+      "placement": {
+        "id": "main_market",
+        "parcel": "way/207703636",
+        "files": {
+          "assets/puas/downtown/main_market.json": "69ad9d1919fabeedecd6d606b7e4c98be84ad3912c102a90e94efe4d513acca3",
+          "assets/puas/downtown/main_market.assembly.json": "dcf9b928c4879858a107b2facdcd8fb3bb69a6c6c4db17d7c4949afebc46eaab",
+          "assets/puas/downtown/main_market.glb": "32aeb88035ae87db3fdb7190cdcaa1421d54d75ff0f5cb61a3b334e20ff74a9a"
+        },
+        "faces": 356642,
+        "solids": 350,
+        "vehicle_solids": [],
+        "terrain_y_m": [
+          3.51043,
+          6.16545
+        ],
+        "floor_clearance_m": [
+          0.08055,
+          2.73557
+        ],
+        "nearest_street_m": 1.72737,
+        "escaped_footprint_m2": 0.0,
+        "uncovered_ground_m2": 0.0,
+        "closest_ground_xz": [
+          124.0,
+          246.0
+        ],
+        "support": [
+          {
+            "solid": 240,
+            "above_surface_m": [
+              0.08055,
+              2.73557
+            ],
+            "minimum_embedment_m": 0.29
+          }
+        ],
+        "road_conflicts": {},
+        "elevated_review": [],
+        "neighbors": [],
+        "access": "partial",
+        "approaches": [
+          {
+            "portal": "entry",
+            "issues": [],
+            "apron_grade": 0.09667,
+            "toe_above_paving_m": [
+              -0.0332,
+              -0.02135
+            ],
+            "apron_solid": 311,
+            "way": "way/699605460",
+            "street": "East Main Street",
+            "wall_to_street_m": 2.03728,
+            "missing_ground_m2": 0.0,
+            "max_rise_per_station_m": 0.00936
+          }
+        ],
+        "issues": []
+      },
+      "rooms": [
+        "market",
+        "stock",
+        "cart",
+        "wash",
+        "dispatch",
+        "cold"
+      ],
+      "sealed": [
+        "stair",
+        "trade_front",
+        "trade_landing",
+        "trade_rear",
+        "loft_front",
+        "loft_landing",
+        "loft_rear"
+      ],
+      "fixture_count": 123,
+      "storage": [
+        {
+          "room": "stock",
+          "fixture": "cartons",
+          "role": "stock"
+        },
+        {
+          "room": "wash",
+          "fixture": "pantry",
+          "role": "provisions"
+        },
+        {
+          "room": "dispatch",
+          "fixture": "ledger",
+          "role": "records"
+        }
+      ],
+      "groups": [
+        "Arcade",
+        "Deck",
+        "Dock",
+        "DoorTrim",
+        "Entrance",
+        "Freight",
+        "Gable",
+        "Glazing",
+        "Grade",
+        "Interiors",
+        "Lamps",
+        "Porters",
+        "Roof",
+        "Service",
+        "Shade",
+        "Shell",
+        "Signs",
+        "Stalls",
+        "Truss",
+        "Window"
+      ],
+      "walk": {
+        "checks": 113,
+        "door_transitions": 0,
+        "id": "main_market",
+        "metres": 176.16,
+        "nav_polygons": 46707,
+        "nav_sync_ms": 113,
+        "source_units": {
+          "drink_water": 1
+        },
+        "stacks": 1,
+        "storage_views": 6
+      },
+      "media": {
+        "day": {
+          "receipt": "hall/day/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "f372ee230483305b3351cb470fab662684092a5b03cf24acc1eb00a99d9f66ff",
+          "total": 26,
+          "inspected": [
+            "approach",
+            "arcade",
+            "cart",
+            "cartons",
+            "coffee",
+            "cold",
+            "court",
+            "dispatch",
+            "east",
+            "entry",
+            "front",
+            "ledger",
+            "market",
+            "pantry",
+            "potter",
+            "rear",
+            "register",
+            "return",
+            "roof",
+            "scale",
+            "stairs",
+            "stock",
+            "street",
+            "truss",
+            "wash",
+            "west"
+          ]
+        },
+        "night": {
+          "receipt": "hall/night/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "c6f71d8a4d60718114d130ad20fa8915150721e3833f68e43216184ddf1df09d",
+          "total": 10,
+          "inspected": [
+            "approach",
+            "cart",
+            "cold",
+            "dispatch",
+            "front",
+            "market",
+            "rear",
+            "stock",
+            "street",
+            "wash"
+          ]
+        },
+        "fog": {
+          "receipt": "hall/fog/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "b557e3c7f272b8a3b404bc8f0b23b4e8c0d60c4dcece8bd3f13efc765dbe06b4",
+          "total": 10,
+          "inspected": [
+            "approach",
+            "cart",
+            "cold",
+            "dispatch",
+            "front",
+            "market",
+            "rear",
+            "stock",
+            "street",
+            "wash"
+          ]
+        },
+        "low": {
+          "receipt": "hall/low/frames.json",
+          "preset": "Low",
+          "scale": 0.670000016689301,
+          "size": "(1920.0, 1080.0)",
+          "digest": "8917b6b808b912b2b34ffed44c76fa664e7d4ae64238678195f6a67a3f97d6ec",
+          "total": 8,
+          "inspected": [
+            "approach",
+            "coffee",
+            "entry",
+            "front",
+            "ledger",
+            "market",
+            "scale",
+            "truss"
+          ]
+        }
+      },
+      "barriers": {
+        "coverage": {
+          "main_market": {
+            "openings": 49,
+            "rays": 882,
+            "assembly": "dcf9b928c4879858a107b2facdcd8fb3bb69a6c6c4db17d7c4949afebc46eaab"
+          }
+        },
+        "failed": {},
+        "nav": "438266939c6e71d67f5d5cd9f9d7e862d557fc51cd20b545aa39086d5de00131",
+        "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+      },
+      "validated_poses": {
+        "day": [
+          "approach",
+          "arcade",
+          "cart",
+          "cartons",
+          "coffee",
+          "cold",
+          "court",
+          "dispatch",
+          "east",
+          "entry",
+          "front",
+          "ledger",
+          "market",
+          "pantry",
+          "potter",
+          "rear",
+          "register",
+          "return",
+          "roof",
+          "scale",
+          "stairs",
+          "stock",
+          "street",
+          "truss",
+          "wash",
+          "west"
+        ],
+        "night": [
+          "approach",
+          "cart",
+          "cold",
+          "dispatch",
+          "front",
+          "market",
+          "rear",
+          "stock",
+          "street",
+          "wash"
+        ],
+        "fog": [
+          "approach",
+          "cart",
+          "cold",
+          "dispatch",
+          "front",
+          "market",
+          "rear",
+          "stock",
+          "street",
+          "wash"
+        ]
+      },
+      "span": {
+        "walk": {
+          "checks": 116,
+          "door_transitions": 0,
+          "id": "main_market",
+          "metres": 187.01,
+          "nav_polygons": 46707,
+          "nav_sync_ms": 161,
+          "source_units": {
+            "drink_water": 1
+          },
+          "stacks": 1,
+          "storage_views": 6
+        },
+        "program": "CITY program main_market rooms=[\"market\", \"stock\", \"cart\", \"wash\", \"dispatch\", \"cold\"] crossings=[\"entry\", \"stock_in\", \"cart_in\", \"wash_in\", \"weigh\", \"chill\"]",
+        "reach": "CITY span main_market stops=27 local_m=[P: (-17.49725, -28.48243), S: (34.66573, 27.17698)] fraction=(0.891665, 0.911844) inside_barriers=1"
+      },
+      "sources": {
+        "tools/architecture/puas/market_hall.py": "47903df293e03361b13a077c3a86faa383730818ad73dfd81ce4cf79232e36cd",
+        "tools/architecture/puas/market_hall_build.py": "06f1886b2b8dec03213f755199c24c27c8262619edb5a02ca8e16e6c200a751c",
+        "tools/architecture/puas/market_hall_exchange_build.py": "4061586130f84a8c92b80dc10b5174d4c12767823e94f4102d1394ff85a99938",
+        "tools/architecture/puas/market_furnish.py": "330995188c1ea1dd23869c65d6fdd3777e209e2a0f9c59d98858f590a8cd5704",
+        "tools/architecture/puas/market_furnish_build.py": "17cd388175a80942bae002b364e3504773666e683f874e109925bab87e56233c",
+        "scripts/world/puas/market_hall_poses.gd": "283720b7fb64a1568912e2169dbc1bd156452f4b721cf893e14537650e692b71"
+      },
+      "study_note": "Per-study digests. Compact studies bind the resolved frame and camera list in the isolated project."
+    },
+    "exchange": {
+      "archetype": "market_hall/1",
+      "seed": 176131,
+      "title": "Millrace Exchange",
+      "width": 22.0,
+      "depth": 21.5,
+      "origin": [
+        141.096214,
+        6.216,
+        224.832259
+      ],
+      "yaw": 140.6563794,
+      "survey_sha256": "1a425a09fe3322688cfdda59ab7e498ce4a95181fa6fe20d3bb54c8195b04b56",
+      "market": {
+        "layout": "exchange",
+        "aisle": 0.0,
+        "side": 11.0,
+        "service": -14.0,
+        "bays": 2,
+        "cart": -6.955,
+        "trusses": [
+          -0.3,
+          -4.83333,
+          -9.36667,
+          -13.9
+        ],
+        "fills": [
+          0.08084,
+          0.70455
+        ],
+        "front_bays": 5
+      },
+      "placement": {
+        "id": "main_market",
+        "parcel": "way/207703636",
+        "files": {
+          "assets/puas/downtown/main_market.json": "5fa73e6a72a75b6f3e0101ef58ffa6cf225cfb4c1cffcefe8af3cfd9bdd53ccd",
+          "assets/puas/downtown/main_market.assembly.json": "aa09739db3f5113aa9d41972c2cbe93270499b7b210c39d4d5ab060850c48c39",
+          "assets/puas/downtown/main_market.glb": "5766b33b9329eff377261da5ef26e48b5b21a2d49a96a0f16ab019e14ced3958"
+        },
+        "faces": 168732,
+        "solids": 181,
+        "vehicle_solids": [],
+        "terrain_y_m": [
+          5.51145,
+          6.13516
+        ],
+        "floor_clearance_m": [
+          0.08084,
+          0.70455
+        ],
+        "nearest_street_m": 1.72737,
+        "escaped_footprint_m2": 0.0,
+        "uncovered_ground_m2": 0.0,
+        "closest_ground_xz": [
+          133.0047,
+          246.0
+        ],
+        "support": [
+          {
+            "solid": 114,
+            "above_surface_m": [
+              0.08084,
+              0.70455
+            ],
+            "minimum_embedment_m": 0.17
+          }
+        ],
+        "road_conflicts": {},
+        "elevated_review": [],
+        "neighbors": [],
+        "access": "partial",
+        "approaches": [
+          {
+            "portal": "entry",
+            "issues": [],
+            "apron_grade": 0.144,
+            "toe_above_paving_m": [
+              -0.03905,
+              -0.02174
+            ],
+            "apron_solid": 167,
+            "way": "way/699605460",
+            "street": "East Main Street",
+            "wall_to_street_m": 1.91344,
+            "missing_ground_m2": 0.0,
+            "max_rise_per_station_m": 0.01377
+          }
+        ],
+        "issues": []
+      },
+      "rooms": [
+        "market",
+        "cart",
+        "wash",
+        "dispatch"
+      ],
+      "sealed": [
+        "stair",
+        "auction",
+        "records",
+        "landing"
+      ],
+      "fixture_count": 44,
+      "storage": [
+        {
+          "room": "cart",
+          "fixture": "cartons",
+          "role": "stock"
+        },
+        {
+          "room": "wash",
+          "fixture": "pantry",
+          "role": "provisions"
+        },
+        {
+          "room": "dispatch",
+          "fixture": "ledger",
+          "role": "records"
+        }
+      ],
+      "groups": [
+        "Arcade",
+        "Deck",
+        "Dock",
+        "DoorTrim",
+        "Freight",
+        "Gable",
+        "Glazing",
+        "Grade",
+        "Interiors",
+        "Lamps",
+        "Porters",
+        "Roof",
+        "Service",
+        "Shade",
+        "Shell",
+        "Signs",
+        "Stair",
+        "Stalls",
+        "Truss",
+        "Window"
+      ],
+      "walk": {
+        "checks": 92,
+        "door_transitions": 0,
+        "id": "main_market",
+        "metres": 90.6,
+        "nav_polygons": 46282,
+        "nav_sync_ms": 103,
+        "source_units": {
+          "drink_water": 1
+        },
+        "stacks": 1,
+        "storage_views": 6
+      },
+      "media": {
+        "day": {
+          "receipt": "exchange/day/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "ac27d2a15be80260a73541bb70f674c0b05989d82a7a1623cda10855b103c477",
+          "total": 20,
+          "inspected": [
+            "approach",
+            "cart",
+            "cartons",
+            "coffee",
+            "dispatch",
+            "east",
+            "entry",
+            "front",
+            "ledger",
+            "market",
+            "pantry",
+            "rear",
+            "register",
+            "return",
+            "roof",
+            "scale",
+            "street",
+            "truss",
+            "wash",
+            "west"
+          ]
+        },
+        "night": {
+          "receipt": "exchange/night/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "974f0ca174030ee50a55cb324e62e35142e6eebf54c2f81eb9e97ee5ef427276",
+          "total": 8,
+          "inspected": [
+            "approach",
+            "cart",
+            "dispatch",
+            "front",
+            "market",
+            "rear",
+            "street",
+            "wash"
+          ]
+        },
+        "fog": {
+          "receipt": "exchange/fog/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "dbce83110c1aaed9004db4f710a897ed26880a6f0f0a082adfb6288c3782a9c4",
+          "total": 8,
+          "inspected": [
+            "approach",
+            "cart",
+            "dispatch",
+            "front",
+            "market",
+            "rear",
+            "street",
+            "wash"
+          ]
+        },
+        "low": {
+          "receipt": "exchange/low/frames.json",
+          "preset": "Low",
+          "scale": 0.670000016689301,
+          "size": "(1920.0, 1080.0)",
+          "digest": "ebc32a08b38691af7e638866f65665ede370520c9440706cd46c2129bfb79ac2",
+          "total": 8,
+          "inspected": [
+            "approach",
+            "coffee",
+            "entry",
+            "front",
+            "ledger",
+            "market",
+            "scale",
+            "truss"
+          ]
+        }
+      },
+      "barriers": {
+        "coverage": {
+          "main_market": {
+            "openings": 21,
+            "rays": 378,
+            "assembly": "aa09739db3f5113aa9d41972c2cbe93270499b7b210c39d4d5ab060850c48c39"
+          }
+        },
+        "failed": {},
+        "nav": "c12c0c04ae19edab95503c046d9cf637caedc5ea857066597cea419df9701312",
+        "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+      },
+      "validated_poses": {
+        "day": [
+          "approach",
+          "cart",
+          "cartons",
+          "coffee",
+          "dispatch",
+          "east",
+          "entry",
+          "front",
+          "ledger",
+          "market",
+          "pantry",
+          "rear",
+          "register",
+          "return",
+          "roof",
+          "scale",
+          "street",
+          "truss",
+          "wash",
+          "west"
+        ],
+        "night": [
+          "approach",
+          "cart",
+          "dispatch",
+          "front",
+          "market",
+          "rear",
+          "street",
+          "wash"
+        ],
+        "fog": [
+          "approach",
+          "cart",
+          "dispatch",
+          "front",
+          "market",
+          "rear",
+          "street",
+          "wash"
+        ]
+      },
+      "span": {
+        "walk": {
+          "checks": 96,
+          "door_transitions": 0,
+          "id": "main_market",
+          "metres": 105.59,
+          "nav_polygons": 46282,
+          "nav_sync_ms": 168,
+          "source_units": {
+            "drink_water": 1
+          },
+          "stacks": 1,
+          "storage_views": 6
+        },
+        "program": "CITY program main_market rooms=[\"market\", \"cart\", \"wash\", \"dispatch\"] crossings=[\"entry\", \"cart_in\", \"wash_in\", \"dispatch_in\"]",
+        "reach": "CITY span main_market stops=20 local_m=[P: (-9.979858, -20.22382), S: (19.60757, 18.90557)] fraction=(0.891253, 0.879329) inside_barriers=1"
+      },
+      "sources": {
+        "tools/architecture/puas/market_hall.py": "52f70090351bf7919c7431327820006e5426bb32838e0f43b8eb1082b9b1e32a",
+        "tools/architecture/puas/market_hall_build.py": "b807a6b35fd75cc1508496d1e072e6e41bed77ce3764f5612ee853c772436d20",
+        "tools/architecture/puas/market_hall_exchange_build.py": "4061586130f84a8c92b80dc10b5174d4c12767823e94f4102d1394ff85a99938",
+        "tools/architecture/puas/market_furnish.py": "330995188c1ea1dd23869c65d6fdd3777e209e2a0f9c59d98858f590a8cd5704",
+        "tools/architecture/puas/market_furnish_build.py": "17cd388175a80942bae002b364e3504773666e683f874e109925bab87e56233c",
+        "scripts/world/puas/market_hall_poses.gd": "bfef7f1b799eedf349d68680f96af67fefad1b19af7d6509b950ed060f918f8f"
+      },
+      "study_note": "Per-study digests. Compact studies bind the resolved frame and camera list in the isolated project."
+    },
+    "narrow": {
+      "archetype": "market_hall/1",
+      "seed": 176131,
+      "title": "Millrace Exchange",
+      "width": 19.0,
+      "depth": 18.5,
+      "origin": [
+        141.096214,
+        6.204,
+        224.832259
+      ],
+      "yaw": 140.6563794,
+      "survey_sha256": "1a425a09fe3322688cfdda59ab7e498ce4a95181fa6fe20d3bb54c8195b04b56",
+      "market": {
+        "layout": "exchange",
+        "aisle": 0.0,
+        "side": 9.5,
+        "service": -11.0,
+        "bays": 1,
+        "cart": -6.205,
+        "trusses": [
+          -0.3,
+          -5.6,
+          -10.9
+        ],
+        "fills": [
+          0.08076,
+          0.6497
+        ],
+        "front_bays": 4
+      },
+      "placement": {
+        "id": "main_market",
+        "parcel": "way/207703636",
+        "files": {
+          "assets/puas/downtown/main_market.json": "c69ac2ad5f1509b8d92127c3c182b151b43a910397eafada01a031651448654a",
+          "assets/puas/downtown/main_market.assembly.json": "5ca53dc902970a4151eff0cc97956bd99c4aa6e813d5075e210e144c107e427b",
+          "assets/puas/downtown/main_market.glb": "3fbc00c291631ae28579a0867b9d08091033dc74a5bcf311d3aef77de1351815"
+        },
+        "faces": 134527,
+        "solids": 157,
+        "vehicle_solids": [],
+        "terrain_y_m": [
+          5.5543,
+          6.12324
+        ],
+        "floor_clearance_m": [
+          0.08076,
+          0.6497
+        ],
+        "nearest_street_m": 1.72737,
+        "escaped_footprint_m2": 0.0,
+        "uncovered_ground_m2": 0.0,
+        "closest_ground_xz": [
+          135.2971,
+          244.0
+        ],
+        "support": [
+          {
+            "solid": 102,
+            "above_surface_m": [
+              0.08076,
+              0.6497
+            ],
+            "minimum_embedment_m": 0.17
+          }
+        ],
+        "road_conflicts": {},
+        "elevated_review": [],
+        "neighbors": [],
+        "access": "partial",
+        "approaches": [
+          {
+            "portal": "entry",
+            "issues": [],
+            "apron_grade": 0.1576,
+            "toe_above_paving_m": [
+              -0.05592,
+              -0.02123
+            ],
+            "apron_solid": 149,
+            "way": "way/699605460",
+            "street": "East Main Street",
+            "wall_to_street_m": 1.8889,
+            "missing_ground_m2": 0.0,
+            "max_rise_per_station_m": 0.0156
+          }
+        ],
+        "issues": []
+      },
+      "rooms": [
+        "market",
+        "cart",
+        "wash",
+        "dispatch"
+      ],
+      "sealed": [
+        "stair",
+        "auction",
+        "records",
+        "landing"
+      ],
+      "fixture_count": 35,
+      "storage": [
+        {
+          "room": "cart",
+          "fixture": "cartons",
+          "role": "stock"
+        },
+        {
+          "room": "wash",
+          "fixture": "pantry",
+          "role": "provisions"
+        },
+        {
+          "room": "dispatch",
+          "fixture": "ledger",
+          "role": "records"
+        }
+      ],
+      "groups": [
+        "Arcade",
+        "Deck",
+        "Dock",
+        "DoorTrim",
+        "Freight",
+        "Gable",
+        "Glazing",
+        "Grade",
+        "Interiors",
+        "Lamps",
+        "Porters",
+        "Roof",
+        "Service",
+        "Shade",
+        "Shell",
+        "Signs",
+        "Stair",
+        "Stalls",
+        "Truss",
+        "Window"
+      ],
+      "walk": {
+        "checks": 92,
+        "door_transitions": 0,
+        "id": "main_market",
+        "metres": 81.01,
+        "nav_polygons": 46195,
+        "nav_sync_ms": 96,
+        "source_units": {
+          "drink_water": 1
+        },
+        "stacks": 1,
+        "storage_views": 6
+      },
+      "media": {
+        "day": {
+          "receipt": "narrow/day/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "25bbaf5eefa9be37e0ff0462432dad513d433d14024e8353b1505cb3f57befc7",
+          "total": 20,
+          "inspected": [
+            "approach",
+            "bread",
+            "cart",
+            "cartons",
+            "coffee",
+            "dispatch",
+            "east",
+            "entry",
+            "front",
+            "ledger",
+            "market",
+            "pantry",
+            "rear",
+            "register",
+            "return",
+            "roof",
+            "street",
+            "truss",
+            "wash",
+            "west"
+          ]
+        },
+        "night": {
+          "receipt": "narrow/night/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "8d1924fba4704643e9895f3ffb33a6297d0a7f2310b6787f09c4257b9bd948da",
+          "total": 8,
+          "inspected": [
+            "approach",
+            "cart",
+            "dispatch",
+            "front",
+            "market",
+            "rear",
+            "street",
+            "wash"
+          ]
+        },
+        "fog": {
+          "receipt": "narrow/fog/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "56efa970bed291e503014116ac3408241dc2efed59708579a27b3184204be83d",
+          "total": 8,
+          "inspected": [
+            "approach",
+            "cart",
+            "dispatch",
+            "front",
+            "market",
+            "rear",
+            "street",
+            "wash"
+          ]
+        },
+        "low": {
+          "receipt": "narrow/low/frames.json",
+          "preset": "Low",
+          "scale": 0.670000016689301,
+          "size": "(1920.0, 1080.0)",
+          "digest": "63d9710281eb74a9b3558ebb875c5acf4f1c8c812e17b7de8a34b6ed30b82881",
+          "total": 8,
+          "inspected": [
+            "approach",
+            "bread",
+            "coffee",
+            "entry",
+            "front",
+            "ledger",
+            "market",
+            "truss"
+          ]
+        }
+      },
+      "barriers": {
+        "coverage": {
+          "main_market": {
+            "openings": 18,
+            "rays": 324,
+            "assembly": "5ca53dc902970a4151eff0cc97956bd99c4aa6e813d5075e210e144c107e427b"
+          }
+        },
+        "failed": {},
+        "nav": "cab6cca844388ca578663ced8b32b0073bdbbc6e79139ef74e6c9dad43f8cb62",
+        "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+      },
+      "validated_poses": {
+        "day": [
+          "approach",
+          "bread",
+          "cart",
+          "cartons",
+          "coffee",
+          "dispatch",
+          "east",
+          "entry",
+          "front",
+          "ledger",
+          "market",
+          "pantry",
+          "rear",
+          "register",
+          "return",
+          "roof",
+          "street",
+          "truss",
+          "wash",
+          "west"
+        ],
+        "night": [
+          "approach",
+          "cart",
+          "dispatch",
+          "front",
+          "market",
+          "rear",
+          "street",
+          "wash"
+        ],
+        "fog": [
+          "approach",
+          "cart",
+          "dispatch",
+          "front",
+          "market",
+          "rear",
+          "street",
+          "wash"
+        ]
+      },
+      "span": {
+        "walk": {
+          "checks": 96,
+          "door_transitions": 0,
+          "id": "main_market",
+          "metres": 92.13,
+          "nav_polygons": 46195,
+          "nav_sync_ms": 154,
+          "source_units": {
+            "drink_water": 1
+          },
+          "stacks": 1,
+          "storage_views": 6
+        },
+        "program": "CITY program main_market rooms=[\"market\", \"cart\", \"wash\", \"dispatch\"] crossings=[\"entry\", \"cart_in\", \"wash_in\", \"dispatch_in\"]",
+        "reach": "CITY span main_market stops=20 local_m=[P: (-8.479919, -17.2214), S: (16.60919, 15.9057)] fraction=(0.874168, 0.859768) inside_barriers=1"
+      },
+      "sources": {
+        "tools/architecture/puas/market_hall.py": "31e84232a6b61121a7d8ad20eded7d6d1e20463566285d5ff7cdcbb025f05d7a",
+        "tools/architecture/puas/market_hall_build.py": "b807a6b35fd75cc1508496d1e072e6e41bed77ce3764f5612ee853c772436d20",
+        "tools/architecture/puas/market_hall_exchange_build.py": "4061586130f84a8c92b80dc10b5174d4c12767823e94f4102d1394ff85a99938",
+        "tools/architecture/puas/market_furnish.py": "330995188c1ea1dd23869c65d6fdd3777e209e2a0f9c59d98858f590a8cd5704",
+        "tools/architecture/puas/market_furnish_build.py": "17cd388175a80942bae002b364e3504773666e683f874e109925bab87e56233c",
+        "scripts/world/puas/market_hall_poses.gd": "f811f325b30c619406b1123c7fb7c65fb9e7dfccee54f4cd746a83c64eea232d"
+      },
+      "study_note": "Per-study digests. Compact studies bind the resolved frame and camera list in the isolated project."
+    }
+  },
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23"
+}

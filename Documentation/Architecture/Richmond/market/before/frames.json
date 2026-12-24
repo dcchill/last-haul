@@ -1,0 +1,498 @@
+{
+  "schema": "puas-market-corrections/1",
+  "review_only": true,
+  "variants": {
+    "hall": {
+      "files": {
+        "assets/puas/downtown/main_market.json": "867216505296ff98cf631c2e406bdea6594dca9ef1fa38f9a9c6cd4e2129a4cf",
+        "assets/puas/downtown/main_market.assembly.json": "b75e2d3ed367a6ed1969eee635ec593da6bce53a201a52a3b77506b5157d917d",
+        "assets/puas/downtown/main_market.glb": "96882bdda63c111441b90cdc883024aee0bb9bb95d9c3b2c8f3e67ebb5f6d24a"
+      },
+      "walk": {
+        "checks": 113,
+        "door_transitions": 0,
+        "id": "main_market",
+        "metres": 176.16,
+        "nav_polygons": 46722,
+        "nav_sync_ms": 146,
+        "source_units": {
+          "drink_water": 1
+        },
+        "stacks": 1,
+        "storage_views": 6
+      },
+      "views": {
+        "hall-approach.jpg": {
+          "calls": 1027.0,
+          "cpu_render_ms": 0.631250003973643,
+          "elapsed_ms": 20.48,
+          "engine_heap_mib": 445.9083776474,
+          "frames": 12,
+          "gpu_ms": 1.49916663765907,
+          "max_ms": 2.395,
+          "mean_ms": 1.70666666666667,
+          "objects": 1027.0,
+          "over_budget": 0,
+          "p95_ms": 2.395,
+          "p99_ms": 2.395,
+          "physics_monitor_ms": 0.308,
+          "pose": [
+            -13.41,
+            1.28,
+            3.89,
+            -17.38,
+            1.95,
+            0.05,
+            67
+          ],
+          "primitives": 2651138.0,
+          "sha256": "2307ce4c613b2227d7a71896747f8ce9d6a7cdb6ad1c9eed4624abbcffde4630",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.248596191406
+        },
+        "hall-entry.jpg": {
+          "calls": 1374.0,
+          "cpu_render_ms": 0.687999998529752,
+          "elapsed_ms": 23.627,
+          "engine_heap_mib": 445.91281414032,
+          "frames": 12,
+          "gpu_ms": 1.79333334167798,
+          "max_ms": 3.021,
+          "mean_ms": 1.96891666666667,
+          "objects": 1374.0,
+          "over_budget": 0,
+          "p95_ms": 3.021,
+          "p99_ms": 3.021,
+          "physics_monitor_ms": 0.308,
+          "pose": [
+            -17.43,
+            1.49,
+            2.56,
+            -17.19,
+            1.31,
+            -1.453,
+            68
+          ],
+          "primitives": 2983303.0,
+          "sha256": "da7fd212a92552d8b96400ed0883cbde862089dba9896b9deb7ff384c5d6d3e0",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.248596191406
+        },
+        "hall-dispatch.jpg": {
+          "calls": 960.0,
+          "cpu_render_ms": 0.58675000568231,
+          "elapsed_ms": 39.73,
+          "engine_heap_mib": 453.436463356018,
+          "frames": 12,
+          "gpu_ms": 3.28200002511342,
+          "max_ms": 3.607,
+          "mean_ms": 3.31083333333333,
+          "objects": 960.0,
+          "over_budget": 0,
+          "p95_ms": 3.607,
+          "p99_ms": 3.607,
+          "physics_monitor_ms": 1.051,
+          "pose": [
+            12.88,
+            1.617,
+            -3.453,
+            17.293,
+            1.28,
+            -6.467,
+            72
+          ],
+          "primitives": 2581858.0,
+          "sha256": "c0100f5471c277cadeba2dc505e1e1e62448ce515a19bdfa5dd14fa5214a89a1",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.254776000977
+        },
+        "hall-arcade.jpg": {
+          "calls": 1530.0,
+          "cpu_render_ms": 0.747749989231428,
+          "elapsed_ms": 22.625,
+          "engine_heap_mib": 453.386612892151,
+          "frames": 12,
+          "gpu_ms": 1.78533331553141,
+          "max_ms": 2.401,
+          "mean_ms": 1.88541666666667,
+          "objects": 1530.0,
+          "over_budget": 0,
+          "p95_ms": 2.401,
+          "p99_ms": 2.401,
+          "physics_monitor_ms": 0.427,
+          "pose": [
+            -17.439,
+            1.62,
+            -2.44,
+            -10.13,
+            2.16,
+            -11.79,
+            71
+          ],
+          "primitives": 3342455.0,
+          "sha256": "857690e6a3c8d531ad4c541a232b2298ae82d16bbbf16c06b7cedd875d3d9709",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.254776000977
+        },
+        "hall-truss.jpg": {
+          "calls": 1357.0,
+          "cpu_render_ms": 0.727750008304914,
+          "elapsed_ms": 21.969,
+          "engine_heap_mib": 453.384667396545,
+          "frames": 12,
+          "gpu_ms": 1.2491666773955,
+          "max_ms": 3.458,
+          "mean_ms": 1.83075,
+          "objects": 1357.0,
+          "over_budget": 0,
+          "p95_ms": 3.458,
+          "p99_ms": 3.458,
+          "physics_monitor_ms": 0.427,
+          "pose": [
+            2.19,
+            1.68,
+            -2.11,
+            -5.53,
+            7.04,
+            -14.624,
+            78
+          ],
+          "primitives": 3165149.0,
+          "sha256": "da75a1cdd278fb7de421ddec96a68f1b152e95b5eb4ff0688d267dcc7e1d963f",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.254776000977
+        },
+        "hall-cold.jpg": {
+          "calls": 746.0,
+          "cpu_render_ms": 0.557749996582667,
+          "elapsed_ms": 30.755,
+          "engine_heap_mib": 453.423256874084,
+          "frames": 12,
+          "gpu_ms": 1.95741666356723,
+          "max_ms": 3.342,
+          "mean_ms": 2.56291666666667,
+          "objects": 746.0,
+          "over_budget": 0,
+          "p95_ms": 3.342,
+          "p99_ms": 3.342,
+          "physics_monitor_ms": 1.051,
+          "pose": [
+            12.68,
+            1.61,
+            -18.564,
+            17.9,
+            1.21,
+            -22.579,
+            71
+          ],
+          "primitives": 2225187.0,
+          "sha256": "058fc9ff80d60b4594cef720663a3dc52afbb7cdd783d8ada3a7d9ac1bab557a",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.254776000977
+        },
+        "hall-stairs.jpg": {
+          "calls": 1516.0,
+          "cpu_render_ms": 1.00966666142146,
+          "elapsed_ms": 25.349,
+          "engine_heap_mib": 446.376040458679,
+          "frames": 12,
+          "gpu_ms": 1.69641666611036,
+          "max_ms": 2.84,
+          "mean_ms": 2.11241666666667,
+          "objects": 1516.0,
+          "over_budget": 0,
+          "p95_ms": 2.84,
+          "p99_ms": 2.84,
+          "physics_monitor_ms": 0.423,
+          "pose": [
+            23.67,
+            0.31,
+            -11.92,
+            19.484,
+            0.845,
+            -12.51,
+            72
+          ],
+          "primitives": 3186284.0,
+          "sha256": "d336c4879e0b8577cc63e2b2f52faa3d676764d0874669381ee112416ce074e3",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.248596191406
+        },
+        "hall-court.jpg": {
+          "calls": 1408.0,
+          "cpu_render_ms": 1.16941666603088,
+          "elapsed_ms": 27.544,
+          "engine_heap_mib": 453.34187412262,
+          "frames": 12,
+          "gpu_ms": 0.898416673143705,
+          "max_ms": 3.506,
+          "mean_ms": 2.29533333333333,
+          "objects": 1408.0,
+          "over_budget": 0,
+          "p95_ms": 3.506,
+          "p99_ms": 3.506,
+          "physics_monitor_ms": 0.423,
+          "pose": [
+            27.39,
+            12.14,
+            -38.78,
+            2.69,
+            4.992,
+            -18.64,
+            68
+          ],
+          "primitives": 2714609.0,
+          "sha256": "ac568a53b901131880d82139bfc9864825218b45004814c9dc719e5d1bcdd12c",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.248596191406
+        },
+        "hall-roof.jpg": {
+          "calls": 1371.0,
+          "cpu_render_ms": 0.999916657805443,
+          "elapsed_ms": 26.382,
+          "engine_heap_mib": 453.339776039124,
+          "frames": 12,
+          "gpu_ms": 1.07391667366028,
+          "max_ms": 2.973,
+          "mean_ms": 2.1985,
+          "objects": 1371.0,
+          "over_budget": 0,
+          "p95_ms": 2.973,
+          "p99_ms": 2.973,
+          "physics_monitor_ms": 0.423,
+          "pose": [
+            -23.28,
+            26.12,
+            14.57,
+            -0.68,
+            5.13,
+            -12.44,
+            69
+          ],
+          "primitives": 2668720.0,
+          "sha256": "227bdf26a18f709c73d346a2e343170c462b118d4f3fe1e3c79026bf5982319b",
+          "texture_mib": 609.69287109375,
+          "video_mib": 834.248596191406
+        }
+      }
+    },
+    "exchange": {
+      "files": {
+        "assets/puas/downtown/main_market.json": "5fa73e6a72a75b6f3e0101ef58ffa6cf225cfb4c1cffcefe8af3cfd9bdd53ccd",
+        "assets/puas/downtown/main_market.assembly.json": "9f47fb5cd341e34eae6cfb8b19663c447d4fdd0dfd821f8bcf8f01ef9cf16522",
+        "assets/puas/downtown/main_market.glb": "c7545cb5efac301f0b4c9291d84e657ce113a753759802be36d2381f361d1662"
+      },
+      "walk": {
+        "checks": 92,
+        "door_transitions": 0,
+        "id": "main_market",
+        "metres": 90.6,
+        "nav_polygons": 46282,
+        "nav_sync_ms": 103,
+        "source_units": {
+          "drink_water": 1
+        },
+        "stacks": 1,
+        "storage_views": 6
+      },
+      "views": {
+        "exchange-rear.jpg": {
+          "calls": 1392.0,
+          "cpu_render_ms": 0.533999994397163,
+          "elapsed_ms": 14.356,
+          "engine_heap_mib": 442.343641281128,
+          "frames": 12,
+          "gpu_ms": 1.12875000635783,
+          "max_ms": 1.247,
+          "mean_ms": 1.19633333333333,
+          "objects": 1392.0,
+          "over_budget": 0,
+          "p95_ms": 1.247,
+          "p99_ms": 1.247,
+          "physics_monitor_ms": 0.209,
+          "pose": [
+            -4.73,
+            1.42,
+            -28.55,
+            -3.81,
+            2.892,
+            -20.51,
+            74
+          ],
+          "primitives": 2543136.0,
+          "sha256": "db7e6bd87aa6b13496b6bee83a5f1ad5baf7122e7e91dd19a12b83521101813f",
+          "texture_mib": 605.6865234375,
+          "video_mib": 814.811920166016
+        }
+      }
+    },
+    "narrow": {
+      "files": {
+        "assets/puas/downtown/main_market.json": "c69ac2ad5f1509b8d92127c3c182b151b43a910397eafada01a031651448654a",
+        "assets/puas/downtown/main_market.assembly.json": "058d7f41ab3d1198eb0586ad04a88faed7cbb8e0d50fdc0fd35badfd2939d282",
+        "assets/puas/downtown/main_market.glb": "bb83364fa960cbba329e5e30f406dfd7cafd04dbf711cea001584f554ee270e0"
+      },
+      "walk": {
+        "checks": 92,
+        "door_transitions": 0,
+        "id": "main_market",
+        "metres": 81.01,
+        "nav_polygons": 46195,
+        "nav_sync_ms": 96,
+        "source_units": {
+          "drink_water": 1
+        },
+        "stacks": 1,
+        "storage_views": 6
+      },
+      "views": {
+        "narrow-market.jpg": {
+          "calls": 1109.0,
+          "cpu_render_ms": 0.548750003178914,
+          "elapsed_ms": 19.849,
+          "engine_heap_mib": 440.264119148254,
+          "frames": 12,
+          "gpu_ms": 1.48024997611841,
+          "max_ms": 2.285,
+          "mean_ms": 1.65408333333333,
+          "objects": 1109.0,
+          "over_budget": 0,
+          "p95_ms": 2.285,
+          "p99_ms": 2.285,
+          "physics_monitor_ms": 0.221,
+          "pose": [
+            0,
+            1.609,
+            -1.442,
+            0,
+            1.385,
+            -9.67,
+            77
+          ],
+          "primitives": 1868318.0,
+          "sha256": "29ff5c46c4e5740f231ca411ee2ea380da44781a46b512d78f21e74d2b62f714",
+          "texture_mib": 605.3115234375,
+          "video_mib": 807.804641723633
+        },
+        "narrow-west.jpg": {
+          "calls": 1212.0,
+          "cpu_render_ms": 0.633250003059705,
+          "elapsed_ms": 20.541,
+          "engine_heap_mib": 440.097588539124,
+          "frames": 12,
+          "gpu_ms": 1.58075001339118,
+          "max_ms": 2.322,
+          "mean_ms": 1.71175,
+          "objects": 1212.0,
+          "over_budget": 0,
+          "p95_ms": 2.322,
+          "p99_ms": 2.322,
+          "physics_monitor_ms": 0.221,
+          "pose": [
+            -13.829,
+            1.38,
+            -13.078,
+            -8.672,
+            3.67,
+            -8.18,
+            68
+          ],
+          "primitives": 2298916.0,
+          "sha256": "9186228e7d622fdf181d338721897374653765d8f622c10166882dcc6ae57533",
+          "texture_mib": 605.3115234375,
+          "video_mib": 807.798461914062
+        }
+      }
+    },
+    "hall_revision": {
+      "plan": "69ad9d1919fabeedecd6d606b7e4c98be84ad3912c102a90e94efe4d513acca3",
+      "geometry": "5eabd6f49a5464d68a030ddb1b47418c51d3ad8d881f96af4eea71a4dc630dd7",
+      "views": {
+        "hall2-east.jpg": {
+          "calls": 1504.0,
+          "cpu_render_ms": 0.951666668057442,
+          "elapsed_ms": 36.499,
+          "engine_heap_mib": 443.890710830688,
+          "frames": 12,
+          "gpu_ms": 2.04341666897138,
+          "max_ms": 5.755,
+          "mean_ms": 3.04158333333333,
+          "objects": 1504.0,
+          "over_budget": 0,
+          "p95_ms": 5.755,
+          "p99_ms": 5.755,
+          "physics_monitor_ms": 0.267,
+          "pose": [
+            24.83,
+            0.721,
+            -7.41,
+            18.15,
+            3.45,
+            -13.33,
+            71
+          ],
+          "primitives": 3349451.0,
+          "sha256": "93cbd2f6a0915b13a71bd52e0e5c2d903cae0fbf89d94acd58450ffa7bdc0fb5",
+          "texture_mib": 604.357421875,
+          "video_mib": 830.169692993164
+        },
+        "hall2-stairs.jpg": {
+          "calls": 1532.0,
+          "cpu_render_ms": 0.658666670322418,
+          "elapsed_ms": 16.752,
+          "engine_heap_mib": 443.99640083313,
+          "frames": 12,
+          "gpu_ms": 1.06599998970826,
+          "max_ms": 1.768,
+          "mean_ms": 1.396,
+          "objects": 1532.0,
+          "over_budget": 0,
+          "p95_ms": 1.768,
+          "p99_ms": 1.768,
+          "physics_monitor_ms": 0.267,
+          "pose": [
+            23.67,
+            0.31,
+            -11.92,
+            19.484,
+            0.845,
+            -12.51,
+            72
+          ],
+          "primitives": 3310453.0,
+          "sha256": "e7dfde0a0398b3e474d72a561d0991d9a2bf76a83f2a13240db3d3dc56530b67",
+          "texture_mib": 604.357421875,
+          "video_mib": 830.169692993164
+        },
+        "hall2-rear.jpg": {
+          "calls": 1679.0,
+          "cpu_render_ms": 0.686583340167999,
+          "elapsed_ms": 28.092,
+          "engine_heap_mib": 443.983888626099,
+          "frames": 12,
+          "gpu_ms": 2.28375001748403,
+          "max_ms": 2.609,
+          "mean_ms": 2.341,
+          "objects": 1679.0,
+          "over_budget": 0,
+          "p95_ms": 2.609,
+          "p99_ms": 2.609,
+          "physics_monitor_ms": 0.267,
+          "pose": [
+            -3.19,
+            1.17,
+            -37.4,
+            -3.89,
+            2.35,
+            -29.667,
+            71
+          ],
+          "primitives": 3639281.0,
+          "sha256": "aaf08778b8beb914572737b0d672447faff0e21b0bf6fc0c2478c6c205e38e62",
+          "texture_mib": 604.357421875,
+          "video_mib": 830.169692993164
+        }
+      }
+    }
+  }
+}

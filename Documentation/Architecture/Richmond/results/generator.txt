@@ -1,0 +1,63 @@
+test_crossing_a_bend_even_when_all_corners_are_inside (tools.architecture.puas.test_boundary.BoundaryTests.test_crossing_a_bend_even_when_all_corners_are_inside) ... ok
+test_inner_edges_and_order_independence (tools.architecture.puas.test_boundary.BoundaryTests.test_inner_edges_and_order_independence) ... ok
+test_no_implicit_gap_or_road_substitution (tools.architecture.puas.test_boundary.BoundaryTests.test_no_implicit_gap_or_road_substitution) ... ok
+test_saved_scope (tools.architecture.puas.test_boundary.BoundaryTests.test_saved_scope) ... ok
+test_survey_drift (tools.architecture.puas.test_boundary.BoundaryTests.test_survey_drift) ... ok
+test_access_and_grade (tools.architecture.puas.test_boundary.ParcelTests.test_access_and_grade) ... ok
+test_fixture_cannot_supply_survey_credit (tools.architecture.puas.test_boundary.ParcelTests.test_fixture_cannot_supply_survey_credit) ... ok
+test_overlaps (tools.architecture.puas.test_boundary.ParcelTests.test_overlaps) ... ok
+test_snapshot_identifiers (tools.architecture.puas.test_boundary.ParcelTests.test_snapshot_identifiers) ... ok
+test_physical_apron_triangles (tools.architecture.puas.test_boundary.SurveyReplay.test_physical_apron_triangles) ... ok
+test_reject_forged_join_and_missing_replacement (tools.architecture.puas.test_boundary.SurveyReplay.test_reject_forged_join_and_missing_replacement) ... ok
+test_replay (tools.architecture.puas.test_boundary.SurveyReplay.test_replay) ... ok
+test_bad_headroom (tools.architecture.puas.test_plan.PlanTests.test_bad_headroom) ... ok
+test_blocked_door (tools.architecture.puas.test_plan.PlanTests.test_blocked_door) ... ok
+test_closed_rewards (tools.architecture.puas.test_plan.PlanTests.test_closed_rewards) ... ok
+test_closed_unreachable (tools.architecture.puas.test_plan.PlanTests.test_closed_unreachable) ... ok
+test_floating_window (tools.architecture.puas.test_plan.PlanTests.test_floating_window) ... ok
+test_invalid_site (tools.architecture.puas.test_plan.PlanTests.test_invalid_site) ... ok
+test_no_fixture_credit (tools.architecture.puas.test_plan.PlanTests.test_no_fixture_credit) ... ok
+test_out_of_room (tools.architecture.puas.test_plan.PlanTests.test_out_of_room) ... ok
+test_override (tools.architecture.puas.test_plan.PlanTests.test_override) ... ok
+test_program_mismatch (tools.architecture.puas.test_plan.PlanTests.test_program_mismatch) ... ok
+test_rebuild (tools.architecture.puas.test_plan.PlanTests.test_rebuild) ... ok
+test_recolor_duplicate_and_neighbor (tools.architecture.puas.test_plan.PlanTests.test_recolor_duplicate_and_neighbor) ... ok
+test_unauthorized_entry (tools.architecture.puas.test_plan.PlanTests.test_unauthorized_entry) ... ok
+test_wrong_permanent_class (tools.architecture.puas.test_plan.PlanTests.test_wrong_permanent_class) ... ok
+test_approach (tools.architecture.puas.test_furnish.FittingTests.test_approach) ... ok
+test_empty_support (tools.architecture.puas.test_furnish.FittingTests.test_empty_support) ... ok
+test_handle_must_belong_to_a_fixture (tools.architecture.puas.test_furnish.FittingTests.test_handle_must_belong_to_a_fixture) ... ok
+test_levitation (tools.architecture.puas.test_furnish.FittingTests.test_levitation) ... ok
+test_overhang (tools.architecture.puas.test_furnish.FittingTests.test_overhang) ... ok
+test_overlap (tools.architecture.puas.test_furnish.FittingTests.test_overlap) ... ok
+test_rebuild (tools.architecture.puas.test_furnish.FittingTests.test_rebuild) ... ok
+test_unknown_asset (tools.architecture.puas.test_furnish.FittingTests.test_unknown_asset) ... ok
+test_wrong_license (tools.architecture.puas.test_furnish.FittingTests.test_wrong_license) ... ok
+test_distant_substitution (tools.architecture.puas.test_allocation.AllocationTests.test_distant_substitution) ... ok
+test_district_overflow (tools.architecture.puas.test_allocation.AllocationTests.test_district_overflow) ... ok
+test_exact_sheet_and_independent_walks (tools.architecture.puas.test_allocation.AllocationTests.test_exact_sheet_and_independent_walks) ... ok
+test_mapped_use (tools.architecture.puas.test_allocation.AllocationTests.test_mapped_use) ... ok
+test_no_corner (tools.architecture.puas.test_allocation.AllocationTests.test_no_corner) ... ok
+test_one_study_and_its_source (tools.architecture.puas.test_allocation.AllocationTests.test_one_study_and_its_source) ... ok
+test_outside_family_envelope (tools.architecture.puas.test_allocation.AllocationTests.test_outside_family_envelope) ... ok
+test_survey_drift (tools.architecture.puas.test_allocation.AllocationTests.test_survey_drift) ... ok
+test_unfounded_condition (tools.architecture.puas.test_allocation.AllocationTests.test_unfounded_condition) ... ok
+test_unindexed_photo (tools.architecture.puas.test_allocation.AllocationTests.test_unindexed_photo) ... ok
+test_window_quota (tools.architecture.puas.test_allocation.AllocationTests.test_window_quota) ... ok
+test_wrong_boundary (tools.architecture.puas.test_allocation.AllocationTests.test_wrong_boundary) ... ok
+test_wrong_site_or_duplicate (tools.architecture.puas.test_allocation.AllocationTests.test_wrong_site_or_duplicate) ... ok
+test_arrangement (tools.architecture.puas.test_frontage.WallTests.test_arrangement) ... ok
+test_conflicting_neighbors (tools.architecture.puas.test_frontage.WallTests.test_conflicting_neighbors) ... ok
+test_neighbor_on_unselected_lot (tools.architecture.puas.test_frontage.WallTests.test_neighbor_on_unselected_lot) ... ok
+test_unequal_subdivision (tools.architecture.puas.test_frontage.WallTests.test_unequal_subdivision) ... ok
+test_current (tools.architecture.puas.test_check.AssetTests.test_current) ... ok
+test_missing_assembly (tools.architecture.puas.test_check.AssetTests.test_missing_assembly) ... ok
+test_stale_export (tools.architecture.puas.test_check.AssetTests.test_stale_export) ... ok
+test_stale_plan (tools.architecture.puas.test_check.AssetTests.test_stale_plan) ... ok
+test_wrong_site (tools.architecture.puas.test_check.AssetTests.test_wrong_site) ... ok
+
+----------------------------------------------------------------------
+Ran 57 tests in 1.862s
+
+OK
+Richmond review only: wharf_17, 33 openings, 48 fittings, 200 proposals, 9 reserves. City count 0.

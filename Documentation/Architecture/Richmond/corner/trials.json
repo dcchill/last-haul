@@ -1,0 +1,361 @@
+{
+  "schema": "puas-richmond-corner-study/1",
+  "review_only": true,
+  "usage": "Independent Phase B study. No building issued or counted.",
+  "variants": {
+    "moss": {
+      "archetype": "corner_store/2",
+      "seed": 191431,
+      "title": "Moss Tea & Grocery",
+      "width": 11.94284,
+      "depth": 23.97351,
+      "origin": [
+        381.017646,
+        12.769,
+        260.483023
+      ],
+      "yaw": 140.6487482,
+      "survey_sha256": "0854d6ee3c88cfe73031d7f8a6f2316a9c3cf4bb495325ec4920e2b5e292123c",
+      "bevel": 1.245,
+      "party": {
+        "east": "way/207696495",
+        "rear": "way/207696517"
+      },
+      "aprons": [
+        {
+          "portal": "entry",
+          "span": 1.84,
+          "length": 3.0,
+          "drop": 0.247
+        }
+      ],
+      "placement": {
+        "id": "main_corner",
+        "parcel": "way/207696487",
+        "files": {
+          "assets/puas/downtown/main_corner.json": "c7077dc34fd656ada62aa58bc839e1101526f48b46f954219122488657434562",
+          "assets/puas/downtown/main_corner.assembly.json": "f3581c9f04308d17a7144d40f8c77346fef2068b6a7e790da37b61fcf32756af",
+          "assets/puas/downtown/main_corner.glb": "909c79f06d66b889f70d915db477462763e2327b0504e073a6a537de1c2a43a8"
+        },
+        "faces": 188682,
+        "solids": 192,
+        "vehicle_solids": [],
+        "terrain_y_m": [
+          12.33507,
+          12.68863
+        ],
+        "floor_clearance_m": [
+          0.08037,
+          0.43393
+        ],
+        "nearest_street_m": 6.4935,
+        "escaped_footprint_m2": 0.0,
+        "uncovered_ground_m2": 0.0,
+        "closest_ground_xz": [
+          376.0,
+          271.856
+        ],
+        "support": [
+          {
+            "solid": 178,
+            "above_surface_m": [
+              0.08037,
+              0.43393
+            ],
+            "minimum_embedment_m": 0.28607
+          }
+        ],
+        "road_conflicts": {},
+        "elevated_review": [],
+        "neighbors": [],
+        "access": "partial",
+        "approaches": [
+          {
+            "portal": "entry",
+            "issues": [],
+            "apron_grade": 0.08233,
+            "toe_above_paving_m": [
+              -0.04205,
+              -0.02128
+            ],
+            "apron_solid": 191,
+            "way": "way/1121026530",
+            "street": "East Franklin Street",
+            "wall_to_street_m": 6.92118,
+            "missing_ground_m2": 0.0,
+            "max_rise_per_station_m": 0.00813
+          }
+        ],
+        "issues": []
+      },
+      "rooms": [
+        "sales",
+        "blend",
+        "receiving",
+        "office"
+      ],
+      "sealed": [
+        "stair",
+        "studio_front",
+        "studio_stair",
+        "studio_middle",
+        "studio_back",
+        "flat_front",
+        "flat_stair",
+        "flat_middle"
+      ],
+      "fixture_count": 66,
+      "storage": [
+        {
+          "room": "blend",
+          "fixture": "pantry",
+          "role": "provisions"
+        },
+        {
+          "room": "receiving",
+          "fixture": "cartons",
+          "role": "stock"
+        },
+        {
+          "room": "office",
+          "fixture": "ledger",
+          "role": "records"
+        }
+      ],
+      "groups": [
+        "Blend",
+        "Canopy",
+        "Corner",
+        "Cornice",
+        "Deck",
+        "DoorTrim",
+        "Frame",
+        "Freight",
+        "Glazing",
+        "Grade",
+        "Interiors",
+        "Lime",
+        "Lintels",
+        "Private",
+        "Roof",
+        "Service",
+        "Shell",
+        "Shop",
+        "Signs",
+        "Tenancy",
+        "Utilities",
+        "Window"
+      ],
+      "walk": {
+        "checks": 119,
+        "door_transitions": 2,
+        "id": "main_corner",
+        "metres": 79.35,
+        "nav_polygons": 46376,
+        "nav_sync_ms": 85,
+        "source_units": {
+          "food_canned": 1,
+          "food_ration": 1
+        },
+        "stacks": 2,
+        "storage_views": 6
+      },
+      "media": {
+        "day": {
+          "receipt": "main_corner/day/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "9df699cfe308332800d1411174b1f63d965e86fd17db69d3b24d72856e10f7a3",
+          "total": 23,
+          "inspected": [
+            "aisle",
+            "approach",
+            "blend",
+            "cartons",
+            "delivery",
+            "desk",
+            "east",
+            "facade",
+            "front",
+            "gate",
+            "office",
+            "pantry",
+            "rear",
+            "receiving",
+            "return",
+            "roof",
+            "sales",
+            "street",
+            "tea",
+            "terminal",
+            "threshold",
+            "ticket",
+            "west"
+          ]
+        },
+        "night": {
+          "receipt": "main_corner/night/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "f59a5056e6d0aaad8d8629504ed4ceb5797637081ae1710db22ed7e7fc76312a",
+          "total": 14,
+          "inspected": [
+            "aisle",
+            "approach",
+            "blend",
+            "delivery",
+            "desk",
+            "facade",
+            "front",
+            "office",
+            "rear",
+            "receiving",
+            "sales",
+            "street",
+            "terminal",
+            "threshold"
+          ]
+        },
+        "fog": {
+          "receipt": "main_corner/fog/frames.json",
+          "preset": "High",
+          "scale": 1.0,
+          "size": "(1920.0, 1080.0)",
+          "digest": "a985d8e673bdd621149cf6e846442c0d12423b4243ce82d3b5a30cf443a74a2b",
+          "total": 14,
+          "inspected": [
+            "aisle",
+            "approach",
+            "blend",
+            "delivery",
+            "desk",
+            "facade",
+            "front",
+            "office",
+            "rear",
+            "receiving",
+            "sales",
+            "street",
+            "terminal",
+            "threshold"
+          ]
+        },
+        "low": {
+          "receipt": "main_corner/low/frames.json",
+          "preset": "Low",
+          "scale": 0.670000016689301,
+          "size": "(1920.0, 1080.0)",
+          "digest": "48cf30760f547ce6961ab4d4f2666b183e3d66e38a0bb65bb8b82729d2338891",
+          "total": 9,
+          "inspected": [
+            "aisle",
+            "blend",
+            "delivery",
+            "sales",
+            "street",
+            "tea",
+            "terminal",
+            "threshold",
+            "ticket"
+          ]
+        }
+      },
+      "barriers": {
+        "coverage": {
+          "main_corner": {
+            "openings": 32,
+            "rays": 576,
+            "assembly": "f3581c9f04308d17a7144d40f8c77346fef2068b6a7e790da37b61fcf32756af"
+          }
+        },
+        "failed": {},
+        "nav": "d6805ff66c88f6ae357fe84cbb93f37bd9e41eb640116aa9b7a42ef58fcebe39",
+        "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+      },
+      "validated_poses": {
+        "day": [
+          "aisle",
+          "approach",
+          "blend",
+          "cartons",
+          "delivery",
+          "desk",
+          "east",
+          "facade",
+          "front",
+          "gate",
+          "office",
+          "pantry",
+          "rear",
+          "receiving",
+          "return",
+          "roof",
+          "sales",
+          "street",
+          "tea",
+          "terminal",
+          "threshold",
+          "ticket",
+          "west"
+        ],
+        "night": [
+          "aisle",
+          "approach",
+          "blend",
+          "delivery",
+          "desk",
+          "facade",
+          "front",
+          "office",
+          "rear",
+          "receiving",
+          "sales",
+          "street",
+          "terminal",
+          "threshold"
+        ],
+        "fog": [
+          "aisle",
+          "approach",
+          "blend",
+          "delivery",
+          "desk",
+          "facade",
+          "front",
+          "office",
+          "rear",
+          "receiving",
+          "sales",
+          "street",
+          "terminal",
+          "threshold"
+        ]
+      },
+      "sources": {
+        "tools/architecture/puas/corner_store.py": "3a6b79491a86da45e8d009760f8352c6fd108f9011c6b8302316f5b23c922612",
+        "tools/architecture/puas/corner_store_build.py": "01c82ffb56f95ab3d06ce507cc4459630753de27e361b781f8719e46cebf9d91",
+        "tools/architecture/puas/corner_furnish.py": "2906cc9397cf2fa816e7948b9c8adafcfeaad64f3b9dd3a312b2482bf241bfec",
+        "tools/architecture/puas/city_build.py": "6dcbee1dfcb8ce09c7585e015a0235bb07d219dc595f33c8741db2da7ab3a28c",
+        "tools/architecture/puas/city_furnish.py": "5ac9a21c3aa98f224e3ddb28f07c8c894cc11405b278d96f0fe714818da4fe9c",
+        "scripts/world/puas/city_furnish.gd": "98524373584bf59d72230be9fd6cb72b412f4b03ab6ed41b58864fc625e64358",
+        "scripts/world/puas/corner_store_poses.gd": "0b482fd0812938c0e3c48fbc216106fd5760768aa60bee851cb51924e189a0bb"
+      },
+      "study_note": "Per-study digests. Corner dispatch and fixture list extended only in isolated project."
+    }
+  },
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23"
+}

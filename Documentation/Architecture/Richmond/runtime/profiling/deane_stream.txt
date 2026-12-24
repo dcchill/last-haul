@@ -1,0 +1,23 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY counts {"CollisionShape3D":3526,"MeshInstance3D":512,"MultiMeshInstance3D":71,"NavigationLink3D":23,"OccluderInstance3D":0,"OmniLight3D":78,"ready_ms":2716}
+CITY READY {"buildings":20,"id":"main_1801","nav_ms":131,"polygons":52244,"regions":99,"rooms":88,"spawn":"(238.6774, 8.457251, 276.2004)","storage":39}
+CITY stream {"installed":13,"peak":13,"peak_frame_us":0,"resident":13,"retired":0,"revisits":0,"total":14,"urgent":0,"work_us":289346}
+CITY cost closed samples=48 median_p95_us={"focus":[6,8],"nearest":[39,71],"receiving":[319,634],"street":[588,612],"thermal":[2,3],"unindexed":[3400,4348],"visited":[2,3]}
+CITY door staff open=true route_m=1.9
+CITY cost open samples=48 median_p95_us={"focus":[4,4],"nearest":[39,73],"receiving":[323,342],"street":[2204,2303],"thermal":[2,3],"unindexed":[3334,3514],"visited":[2,3]}
+PUAS storage main_1801/ledger stacks=0 first and third person
+CITY door staff open=false route_m=0.75
+CITY cost reclosed samples=48 median_p95_us={"focus":[6,7],"nearest":[40,61],"receiving":[330,358],"street":[601,661],"thermal":[2,3],"unindexed":[3498,3767],"visited":[2,3]}
+PUAS storage main_1801/pantry stacks=1 first and third person
+CITY stream {"installed":14,"peak":14,"peak_frame_us":4920,"resident":14,"retired":0,"revisits":0,"total":14,"urgent":0,"work_us":311862}
+PUAS storage main_1801/cartons stacks=1 first and third person
+CITY door delivery open=true route_m=1.9
+CITY door delivery open=false route_m=35.06
+CITY patrol received at (245.1917, 8.850927, 271.236)
+CITY stream {"installed":14,"peak":14,"peak_frame_us":4920,"resident":0,"retired":14,"revisits":0,"total":14,"urgent":0,"work_us":313882}
+CITY stream {"installed":27,"peak":14,"peak_frame_us":151061,"resident":13,"retired":14,"revisits":13,"total":14,"urgent":13,"work_us":464943}
+CITY door staff open=true route_m=1.9
+CITY door staff open=false route_m=0.75
+CITY cycle main_1801 visible_nodes=114 resident=14/0/13 objects=496 triggers=62 storage=39 doors=23 stations=18 reopened=ledger max_stream_us=151061 locked=false closed=true
+CITY WALK PASS {"checks":384,"door_transitions":6,"id":"main_1801","metres":140.2,"nav_polygons":52244,"nav_sync_ms":131,"source_units":{"drink_water":1,"food_canned":2},"stacks":2,"storage_views":7}

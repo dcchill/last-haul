@@ -1,0 +1,14 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY district supply {"checked":14,"districts":{"Market":{"lots":13,"rare":1,"stacks":20,"stocked":11,"units":36,"value":5719}},"groups":{"Main at 18th":{"lots":13,"rare":1,"stacks":20,"stocked":11,"units":36,"value":5719}},"handles":39,"selected":["main_1783","n18_hall","main_1795","main_1813","main_1787","n18_cafe","main_1793","n19_101","main_1801","main_1821","main_1791","main_1785","n18_102"],"total":{"lots":13,"rare":1,"stacks":20,"stocked":11,"units":36,"value":5719},"withheld":["main_1809"]}
+CITY READY {"buildings":20,"id":"main_1809","nav_ms":119,"polygons":52232,"regions":99,"rooms":88,"spawn":"(279.4841, 9.957897, 311.4254)","storage":39}
+CITY withheld visit main_1809 compartments=3
+CITY door shop open=true route_m=1.88
+PUAS storage main_1809/axles stacks=0 first and third person
+PUAS storage main_1809/cabinet stacks=0 first and third person
+PUAS storage main_1809/spares stacks=0 first and third person
+CITY door lane open=true route_m=1.9
+CITY door lane open=false route_m=38.75
+CITY door shop open=false route_m=0.83
+CITY program main_1809 rooms=["counter", "fitting", "machine", "dispatch"] crossings=["shop", "cycle_gate", "tool_gate", "pass", "lane"]
+CITY WALK PASS {"checks":262,"door_transitions":4,"id":"main_1809","metres":63.06,"nav_polygons":52232,"nav_sync_ms":119,"source_units":{},"stacks":0,"storage_views":6}

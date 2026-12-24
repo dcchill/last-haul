@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wick &amp; Vale · South 19th Street</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#131a19;color:#ebe8da;font:16px/1.55 system-ui,sans-serif}
+main{width:min(95%,1600px);margin:2rem auto}header,nav,footer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+small,footer{font:13px/1.5 monospace;letter-spacing:.065em;color:#bdc6c2}h1{font:normal clamp(2rem,4vw,4rem) Georgia,serif;margin:0}
+a{color:#f2c385;text-underline-offset:.22em}p{margin:.35rem 0 1.2rem;color:#c1c9be;max-width:85ch}
+aside{display:flex;flex-wrap:wrap;gap:.32rem}button,select{color:inherit;background:#26322f;border:1px solid #42524d;font:inherit;padding:.36rem .66rem;border-radius:3px;cursor:pointer}
+button[aria-pressed=true],button:hover{background:#f2c385;color:#182120}button:disabled{opacity:.37;cursor:auto;background:transparent;color:#ccc}
+#photos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(510px,100%),1fr));gap:1rem}
+figure{margin:.9rem 0}figcaption{margin-bottom:.4rem;font:14px/1.35 monospace;color:#bdc6c2}
+img{width:100%;display:block;background:#0c1111;aspect-ratio:16 / 9;object-fit:contain}
+footer{padding-top:1rem;margin-top:1rem;border-top:1px solid #42524d}
+</style>
+<main>
+<header><div><small>LAST HAUL / RICHMOND &nbsp;·&nbsp; SITE 19 / REVIEW</small><h1>Wick &amp; Vale</h1></div>
+<aside><a href="boundary.svg">Survey</a> &nbsp; <a href="photos.csv">43 references</a> &nbsp; <a href="README.md">Review record</a></aside></header>
+<p>South 19th Street, looking into a drugstore beneath two sealed print lofts. This isolated lot stops at the approaches. The skyline and surrounding blocks are open work.</p>
+<nav><aside id="step"><button id="back" aria-label="Previous view">←</button><select id="view" aria-label="View"></select><button id="next" aria-label="Next view">→</button></aside><aside id="modes"></aside></nav>
+<section id="photos" aria-live="polite"></section>
+<aside id="walk"></aside>
+<footer><span>GODOT 4.7.2 &nbsp; / &nbsp; 1920 × 1080 &nbsp; / &nbsp; SEED 175011</span><a href="https://www.openstreetmap.org/copyright">Street geometry © OpenStreetMap contributors</a></footer>
+</main>
+<script>
+const views={approach:"Street approach",front:"Shopfront",street:"From the east",threshold:"Recessed entrance",clock:"Clock bracket",sales:"Public aisle",counter:"Dispensary",stock:"Personal care",return:"Looking out",receiving:"Receiving",sink:"Staff sink",office:"Private office",desk:"Ledger",west:"Utility wall",side_service:"Meter",east:"Former stationer",gate:"Locked stair",rear:"Service court",lane:"From the lane",delivery:"Rear door",service_latch:"Door hardware",roof:"Roof plant"};
+const modes={day:"Day",dusk:"Dusk",night:"Night",before:"Earlier pass",variant:"Four bays",benchmark:"Art standard"};
+const match={approach:"01_approved_street_approach",sales:"02_approved_interior",threshold:"03_approved_entrance",stock:"04_approved_stock_detail"};
+const sets={before:"approach front threshold delivery receiving return east",variant:"front threshold sales receiving office west east rear roof",dusk:"front threshold sales receiving office delivery",night:"front threshold sales receiving office delivery rear",benchmark:Object.keys(match).join(" ")};
+const walk={street_approach:"Street",walk_front:"Entry",walk_entry:"Aisle",register_plan:"FIELD OS",prescriptions_search:"Drawers",prescriptions_reopen:"Revisit",staff_entry:"Staff door",ledger_search:"Desk",ledger_reopen:"Revisit",reserve_search:"Cabinet",reserve_reopen:"Revisit",service_exit:"Delivery",apron_approach:"Apron"};
+const get=id=>document.getElementById(id), view=get("view");
+let mode="day";
+for(const [key,label] of Object.entries(views))view.add(new Option(label,key));
+const available=(k,v)=>k==="day"||sets[k].split(" ").includes(v);
+function show(){
+ const v=view.value;
+ if(!available(mode,v)) mode="day";
+ for(const b of get("modes").children){b.disabled=!available(b.value,v);b.setAttribute("aria-pressed",String(b.value===mode))}
+ const holder=get("photos"); holder.replaceChildren();
+ for(const k of mode==="day"?["day"]:[mode,"day"]){
+  const url=k==="benchmark"?"../Benchmark/"+match[v]+".webp":k+"/"+v+".jpg";
+  const label=modes[k]+" / "+views[v];
+  const fig=document.createElement("figure"),caption=document.createElement("figcaption"),link=document.createElement("a"),photo=new Image();
+  caption.textContent=label;link.href=photo.src=url;photo.alt=label;link.append(photo);fig.append(caption,link);holder.append(fig);
+ }
+}
+for(const [k,label] of Object.entries(modes)){const b=document.createElement("button");b.value=k;b.textContent=label;b.onclick=()=>{mode=k;show()};get("modes").append(b)}
+get("walk").append("Player route · ");
+for(const [key,label] of Object.entries(walk)){const a=document.createElement("a");a.textContent=label;a.href="walk/"+key+".jpg";get("walk").append(a)}
+function step(delta){view.selectedIndex=(view.selectedIndex+delta+view.length)%view.length;show()}
+get("back").onclick=()=>step(-1);get("next").onclick=()=>step(1);view.onchange=show;
+document.onkeydown=e=>{if(e.target!==view&&["ArrowLeft","ArrowRight"].includes(e.key))step(e.key==="ArrowLeft"?-1:1)};
+view.value="threshold";show();
+</script>
+</html>

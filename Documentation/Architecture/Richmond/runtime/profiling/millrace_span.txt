@@ -1,0 +1,10 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":1,"id":"main_market","nav_ms":161,"polygons":46707,"regions":99,"rooms":6,"spawn":"(155.7066, 6.24274, 234.5335)","storage":3}
+PUAS storage main_market/cartons stacks=0 first and third person
+CITY inside barrier cart_gate at (-3.75, 0.001042, -28.48243)
+PUAS storage main_market/pantry stacks=1 first and third person
+PUAS storage main_market/ledger stacks=0 first and third person
+CITY span main_market stops=27 local_m=[P: (-17.49725, -28.48243), S: (34.66573, 27.17698)] fraction=(0.891665, 0.911844) inside_barriers=1
+CITY program main_market rooms=["market", "stock", "cart", "wash", "dispatch", "cold"] crossings=["entry", "stock_in", "cart_in", "wash_in", "weigh", "chill"]
+CITY WALK PASS {"checks":116,"door_transitions":0,"id":"main_market","metres":187.01,"nav_polygons":46707,"nav_sync_ms":161,"source_units":{"drink_water":1},"stacks":1,"storage_views":6}

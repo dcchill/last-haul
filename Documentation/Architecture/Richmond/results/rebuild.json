@@ -1,0 +1,157 @@
+{
+  "overrides": {
+    "upper_bays": {
+      "value": 3,
+      "reason": "Retain the wide arched sash spacing of the print rooms."
+    }
+  },
+  "timings_seconds": {
+    "blender": 1.666,
+    "import": 1.816,
+    "bake": 3.619,
+    "walk": 8.174
+  },
+  "geometry": "f29fb3ecdb17493d85f38a3f108bf96236c9c6d5ef36bc61c9dc110584f70710",
+  "manifest": "96c07cad631dd9d673ffd9f2d7dea8adda28e71b05350a30deca10ecd27c1f35",
+  "live_outputs_unchanged": true,
+  "variant": false,
+  "comparison": {
+    "stage": "exemplar",
+    "counts": {
+      "full": 0,
+      "partial": 1,
+      "conditional": 0,
+      "inaccessible": 0
+    },
+    "remaining_city": {
+      "full": 30,
+      "partial": 70,
+      "conditional": 40,
+      "inaccessible": 60
+    },
+    "scope": {
+      "wharf_17": {
+        "default": [
+          "office",
+          "receiving",
+          "sales"
+        ],
+        "unlocked": [
+          "office",
+          "receiving",
+          "sales"
+        ]
+      }
+    },
+    "signatures": {
+      "wharf_17": {
+        "mass": "b7b4815ff3413cd4c2ad4051",
+        "facade": "56998241e991a53e3bda7e93",
+        "layout": "4b3520285ef048b1fcfabe69",
+        "fittings": "05e6d30447c2a1da48606e46",
+        "structure": "9c359834a35b1f83d5c81f85",
+        "building": "fe95710c3ad4cf0d44e4245f",
+        "occupation": "db3d6e5e90508044904c5907",
+        "front": [
+          [
+            "passage",
+            [
+              0,
+              0,
+              -12,
+              17,
+              25
+            ]
+          ],
+          [
+            "shopfront",
+            [
+              -24,
+              0,
+              -2,
+              30,
+              33
+            ]
+          ],
+          [
+            "shopfront",
+            [
+              24,
+              0,
+              -2,
+              30,
+              33
+            ]
+          ],
+          [
+            "window",
+            [
+              -27,
+              48,
+              -2,
+              14,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              -27,
+              83,
+              -2,
+              14,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              0,
+              48,
+              -2,
+              14,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              0,
+              83,
+              -2,
+              14,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              27,
+              48,
+              -2,
+              14,
+              23
+            ]
+          ],
+          [
+            "window",
+            [
+              27,
+              83,
+              -2,
+              14,
+              23
+            ]
+          ]
+        ],
+        "rooms": {
+          "sales": "e40b168553d7b2175bcaad94",
+          "receiving": "ac2fdce8237296109012d4a6",
+          "office": "051e46b7f7728db219e5d472"
+        }
+      }
+    },
+    "warnings": []
+  },
+  "openings": 33
+}
