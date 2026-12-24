@@ -13,6 +13,7 @@ static func enabled() -> bool:
 
 func _ready() -> void:
 	layer = 91
+	process_priority = 2
 	_draw = Control.new()
 	_draw.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_draw.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -39,6 +40,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		st.aim_inertia = clampf(float(st.aim_inertia) - 0.1, 0.3, 2.0)
 	elif k == KEY_APOSTROPHE:
 		st.aim_inertia = clampf(float(st.aim_inertia) + 0.1, 0.3, 2.0)
+	elif k == KEY_COMMA or k == KEY_PERIOD:
+		var w := player.weapons
+		w._stride_preview = clampf(w.stride_swing() + (0.05 if k == KEY_PERIOD else -0.05), 0.0, 1.0)
+	elif k == KEY_BACKSLASH:
+		player.weapons._stride_preview = -1.0 if player.weapons._stride_preview >= 0.0 else 1.0
+	elif k == KEY_BACKSPACE:
+		player.weapons._stride_preview = -1.0
 
 func _process(_dt: float) -> void:
 	if player == null or not is_instance_valid(player):
@@ -51,7 +59,22 @@ func _process(_dt: float) -> void:
 		a.limit.x, a.limit.y, a.soft * 100.0, a.radius(a.intended), a.camera_share(a.radius(a.intended)),
 		w.handling.get("class", "-"), a.freq, a.damping, str(w._handling_mods()).replace("\"", ""), ob,
 		float(Game.settings.aim_free_intensity), float(Game.settings.aim_inertia)]
+	var contacts := "--"
+	if is_instance_valid(w.model) and is_instance_valid(w.arms) and w.arms.is_visible_in_tree() and w.grip_hands:
+		var errors := Vector2.ZERO
+		for i in 2:
+			var wrist: Transform3D = w.grip_hands.left if i == 0 else w.grip_hands.right
+			var actual := w.arms.rig.global_transform * w.arms.rig.get_bone_global_pose(w.arms._chains[i][4]).origin
+			errors[i] = actual.distance_to(w.model.global_transform * wrist.origin) * 1000.0
+		contacts = "%.2f / %.2f mm" % [errors.x, errors.y]
+	_label.text += "\n\nPRESENTATION  %s %.2fs  shots %d\nADS %.2f  gait %.2f  sprint %.2f  lower %.2f\nimpulse %.1f mm / %.2f deg  wrists %s\n, . sprint swing %.2f   backslash compare   backspace reset" % [
+		w.state, w.state_t, w.shots_fired, w.ads_t, w._gait_w, w._sprint_w, w._lower_w,
+		w._spr_pos.length() * 1000.0, rad_to_deg(w._spr_rot.length()), contacts, w.stride_swing()]
 	_draw.queue_redraw()
+
+func _exit_tree() -> void:
+	if is_instance_valid(player) and is_instance_valid(player.weapons):
+		player.weapons._stride_preview = -1.0
 
 func _state_name(w: PlayerWeapons) -> String:
 	if w.ads_t > 0.5:

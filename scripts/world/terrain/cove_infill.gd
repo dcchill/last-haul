@@ -1,68 +1,64 @@
 extends Node3D
-## Solid layout studies only. No registered lots, access, search or discovery.
-## Group the massing by tile, keeping each footprint independently replaceable.
-func install(terrain: DemTerrain, pins: Dictionary) -> void:
-	name = "Infill"
-	var cells := {}
-	var grey := StandardMaterial3D.new()
-	grey.albedo_color = Color("888d8e")
-	grey.roughness = .94
-	for key: String in pins:
-		var p: Array = pins[key]
-		var at := Vector3(p[0],terrain.height_at(p[0],p[1]),p[1])
-		var axes := Basis(Vector3.UP,deg_to_rad(p[4]))
-		var cell := Vector2i(floori(at.x/96.),floori(at.z/96.))
-		if not cells.has(cell):
-			cells[cell] = SurfaceTool.new()
-			cells[cell].begin(Mesh.PRIMITIVE_TRIANGLES)
-			cells[cell].set_smooth_group(-1)
-		var tool: SurfaceTool = cells[cell]
-		var w: float = p[2]*.5
-		var d: float = p[3]*.5
-		var height: float = (3.05 if p[6] else 3.9)*p[5]
-		var base := at.y
-		var top := at.y
-		var corners := PackedVector3Array()
-		for xz: Vector2 in [Vector2(-w,-d),Vector2(w,-d),Vector2(w,d),Vector2(-w,d)]:
-			var v := at+axes*Vector3(xz.x,0,xz.y)
-			var h := terrain.height_at(v.x,v.z)
-			base = minf(base,h)
-			top = maxf(top,h)
-			corners.append(v)
-		base -= .55
-		top += height
-		var verts := PackedVector3Array()
-		for y in [base,top]:
-			for v in corners:
-				verts.append(Vector3(v.x,y,v.z))
-		# Side walls, eaves and either a gable or the flat commercial roof.
-		for i in 4:
-			var j := (i+1)%4
-			for k in [i,j,j+4,i,j+4,i+4]:
-				tool.add_vertex(verts[k])
-		if p[6]:
-			for i in [4,6]:
-				var ridge := (verts[i]+verts[i+1])*.5+Vector3.UP*w*.46
-				verts.append(ridge)
-			for k in [4,5,8,6,7,9,4,8,9,4,9,7,8,5,6,8,6,9]:
-				tool.add_vertex(verts[k])
-		else:
-			for k in [4,5,6,4,6,7]:
-				tool.add_vertex(verts[k])
-		var body := StaticBody3D.new()
-		body.name = key
-		body.set_meta("surface","concrete")
-		add_child(body)
-		body.transform = Transform3D(axes,Vector3(at.x,(top+base)*.5,at.z))
-		var shape := CollisionShape3D.new()
-		var box := BoxShape3D.new()
-		box.size = Vector3(w*2,top-base,d*2)
-		shape.shape = box
-		body.add_child(shape)
-	for tool: SurfaceTool in cells.values():
-		tool.generate_normals()
-		tool.index()
-		var part := MeshInstance3D.new()
-		part.mesh = tool.commit()
-		part.material_override = grey
-		add_child(part)
+## Solid, sealed layout studies. No registrations, searches or discovery.
+## Keep exactly one body under each pin's original stable key. Compile
+## the existing regional frontage parts separately from the collision.
+
+func solid(key: String, pin: Array, site: Dictionary, level: float, terrain: DemTerrain) -> void:
+	var body := StaticBody3D.new()
+	body.name = key
+	body.set_meta("surface","concrete")
+	add_child(body)
+	body.owner = self
+	var w: float = site.width*.5
+	var d: float = site.depth*.5
+	var axes := Basis(Vector3.UP,deg_to_rad(site.face))
+	body.transform = Transform3D(axes,Vector3(pin[0],level,pin[1]))
+	var base := -.55
+	for x in [-w,w]:
+		for z in [-d,d]:
+			var p := body.transform*Vector3(x,0,z)
+			base = minf(base,terrain.height_at(p.x,p.z)-level-.55)
+	var h: float = (3.05 if pin[6] else 3.9)*pin[5]
+	_box(body,Vector3(0,(h+base)*.5,0),Vector3(w*2,h-base,d*2))
+	if pin[6]:
+		_box(body,Vector3(0,-.161,d+.78),Vector3(2*w-.82,.312,1.56))
+		for s in [-1.,1.]:
+			_box(body,Vector3(s*(w+.62)*.5,.54,d+1.44),Vector3(w-1.04,1.09,.16))
+			for x in [1.21,w-.59]:
+				_box(body,Vector3(s*x,1.23,d+1.44),Vector3(.16,2.46,.16))
+
+
+func _box(body: StaticBody3D, centre: Vector3, size: Vector3) -> void:
+	var hit := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	hit.position = centre
+	hit.shape = shape
+	body.add_child(hit)
+	hit.owner = self
+
+
+# Keep fleet, cabinet, insulator and post-shoe geometry in the shared
+# Woodlands libraries. The packet stores only per-cell poses and reach.
+func equip() -> void:
+	var sets := {}
+	var models: Dictionary = get_meta("models")
+	for anchor: Vector3 in models:
+		for id: String in models[anchor]:
+			var keys := id.split("/")
+			if not sets.has(keys[0]):
+				sets[keys[0]] = preload("cove_fittings.gd").acquire(keys[0])
+			var record: Array = models[anchor][id]
+			var transforms: Array = record[1]
+			var mm := MultiMesh.new()
+			mm.transform_format = MultiMesh.TRANSFORM_3D
+			mm.mesh = sets[keys[0]].meshes[keys[1]]
+			mm.instance_count = transforms.size()
+			for i in transforms.size():
+				mm.set_instance_transform(i,transforms[i].translated(-anchor))
+			var fittings := MultiMeshInstance3D.new()
+			fittings.position = anchor
+			fittings.multimesh = mm
+			fittings.visibility_range_end = record[0]
+			fittings.visibility_range_end_margin = 7.
+			add_child(fittings)

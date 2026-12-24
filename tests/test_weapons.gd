@@ -998,3 +998,58 @@ func test_armory_action_travel() -> void:
 			t.check(m.mag.transform.is_equal_approx(m.rest) and m._stock_joint.basis.is_equal_approx(Basis.IDENTITY), "FMG returns to firing pose")
 		w.model.free()
 		w.free()
+
+func test_item_lowering_cancels_inspection_and_burst() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var w := arena.player.weapons
+	w._set_weapon("secondary")
+	w._start_inspect()
+	w.state_t = 0.75
+	w._animate(1.0 / 60.0)
+	var rounds := w.stack.rounds
+	var shots := w.shots_fired
+	w._burst_left = 2
+	w.lower_for_item()
+	t.eq(w.state, "idle", "item use interrupts the inspection clock")
+	t.check(w._reload_events.is_empty(), "cancelled inspection has no pending audio or notice cues")
+	t.eq(w._burst_left, 0, "a lowered weapon cannot finish a burst during item use")
+	w._try_fire()
+	t.eq(w.shots_fired, shots, "lowered weapon did not confirm a shot")
+	t.eq(w.stack.rounds, rounds, "lowered weapon did not consume a round")
+	w.raise_after_item()
+	for i in 20:
+		w._animate(1.0 / 60.0)
+	t.check(w.grip_hands.left.is_equal_approx(w.grip_hands.support), "support hand returns to its grip")
+	arena.free()
+	Profile.new_profile()
+
+func test_confirmed_shot_sample_is_cosmetic_and_idempotent() -> void:
+	Profile.new_profile()
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var w := arena.player.weapons
+	w._set_weapon("secondary")
+	var id := w.stack.id
+	var rounds := w.stack.rounds
+	var pitch := arena.player._pitch
+	var yaw := arena.player._yaw
+	w.receive_confirmed_shot([5,1000,id,1.0,0.2,false,false],1.0)
+	t.eq(w._flash_t, 0.0, "late join does not replay shot history")
+	w.receive_confirmed_shot([6,1020,id,1.0,0.2,false,false],1.04)
+	t.eq(w._flash_t, w.FLASH_TIME, "fresh confirmed shot starts the cosmetic flash")
+	t.eq(w._p9._shot, 0.0, "guest uses the existing authored Fire take")
+	t.eq(w.stack.rounds, rounds, "presentation cannot transfer ammunition")
+	t.eq(w.shots_fired, 0, "presentation cannot increment the authoritative shot clock")
+	t.eq(arena.player._pitch, pitch, "guest visual kick does not apply authoritative pitch")
+	t.eq(arena.player._yaw, yaw, "guest visual kick does not apply authoritative yaw")
+	w._flash_t = 0.0
+	w.receive_confirmed_shot([6,1020,id,1.0,0.2,false,false],1.05)
+	t.eq(w._flash_t, 0.0, "duplicate snapshot cannot replay the effect")
+	w.receive_confirmed_shot([7,1020,id,1.0,0.2,false,false],2.0)
+	t.eq(w._flash_t, 0.0, "stale snapshot does not create a shot")
+	w.receive_confirmed_shot([8,2000,"rifle_ak47",1.0,0.2,false,false],2.0)
+	t.eq(w._flash_t, 0.0, "a shot from a replaced assembly cannot flash the new weapon")
+	arena.free()
+	Profile.new_profile()

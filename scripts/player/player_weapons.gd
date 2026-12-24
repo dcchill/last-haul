@@ -12,6 +12,8 @@ const VIEWMODEL_DEPTH := 0.92
 const VIEWMODEL_RIGHT := 0.025
 const VIEWMODEL_UP := 0.02
 const SWAP_TIME := 0.32
+const FLASH_TIME := 0.05
+const SHOT_RETRIGGER_BLEND := 0.035
 const SCOPE_LENS_SHADER := preload("res://scripts/player/scope.gdshader")
 const REFLEX_SHADER := preload("res://scripts/player/reflex.gdshader")
 var _reflex: ShaderMaterial
@@ -19,6 +21,8 @@ const ARDisplay := preload("res://scripts/player/ar_display.gd")
 var ar_display: ARDisplay
 
 var player: Player
+var _profile_pose := false
+var _pose_usec := 0
 var viewmodel: Node3D
 var model: Node3D
 ## Shared by the two presentations of this assembly, released on swap.
@@ -74,9 +78,7 @@ var _free_active := false
 # weapon reacts with weight and settles naturally.
 const POSE_W := 17.0
 const SPR_POS_K := 170.0
-const SPR_POS_C := 17.0
 const SPR_ROT_K := 150.0
-const SPR_ROT_C := 15.0
 var _pose_pos := Vector3.ZERO
 var _pose_pos_v := Vector3.ZERO
 var _pose_rot := Vector3.ZERO
@@ -85,8 +87,18 @@ var _spr_pos := Vector3.ZERO
 var _spr_pos_v := Vector3.ZERO
 var _spr_rot := Vector3.ZERO
 var _spr_rot_v := Vector3.ZERO
+var _shot_pose := Transform3D.IDENTITY
+var _shot_from := Transform3D.IDENTITY
+var _shot_blend := 0.0
+var _presentation_origin := Vector3.INF
+var _presentation_seated := false
+var _presentation_suspended := false
+var _inertia_stack: ItemStack
+var _assembly_kg := 0.0
+var _stride_preview := -1.0
 var _vel_local := Vector3.ZERO
 var _sprint_w := 0.0
+var _gait_w := 0.0
 var _lower_w := 0.0
 var _was_on_floor := true
 var _was_crouching := false
@@ -113,6 +125,10 @@ var _burst_left := 0
 var _signature := ""
 var rocket_lock := Rocket.Lock.new()
 var shots_fired := 0
+## Public presentation sample carried on the existing co-op snapshot. The
+## sequence is the authoritative shot count; the receiver never commits ammo.
+var confirmed_shot: Array = []
+var _seen_confirmed_shot := -1
 var hits := 0
 var optic_powered := true
 var _scope_zoom := 1.0
@@ -439,6 +455,8 @@ func _set_weapon(s: String) -> void:
 	_reflex = null
 	slot = s
 	stack = player.loadout.slots.get(s) if s != "" else null
+	_inertia_stack = stack
+	_assembly_kg = _measure_inertia_kg() if stack else 0.0
 	_state = _conditions()
 	wdef = WeaponParts.effective(stack, _state) if stack else {}
 	_eframe = EFrame.for_loadout(player.loadout, wdef)
@@ -467,6 +485,8 @@ func _set_weapon(s: String) -> void:
 	held_meshes.clear()
 	var previous_hands := grip_hands
 	grip_hands = null
+	_reset_presentation_response()
+	_flash_t = 0.0
 	if stack == null:
 		return
 	# The experimental HD mesh clips through the first-person camera.
@@ -531,10 +551,6 @@ func _set_weapon(s: String) -> void:
 		_pose_rot = Vector3.ZERO
 	_pose_pos_v = Vector3.ZERO
 	_pose_rot_v = Vector3.ZERO
-	_spr_pos = Vector3.ZERO
-	_spr_pos_v = Vector3.ZERO
-	_spr_rot = Vector3.ZERO
-	_spr_rot_v = Vector3.ZERO
 	model.position = _pose_pos
 	model.rotation = _pose_rot
 
@@ -568,6 +584,7 @@ func _pose_view_arms() -> void:
 func _build_flash() -> void:
 	var mz := model.get_node_or_null("Muzzle") as Marker3D
 	flash = Node3D.new()
+	flash.name = "MuzzleFlash"
 	var mk := MeshKit.new()
 	for i in 4:
 		mk.push_at(Vector3.ZERO, Vector3(0, 0, i * 45.0))
@@ -580,6 +597,7 @@ func _build_flash() -> void:
 	flash.visible = false
 	model.add_child(flash)
 	flash_light = OmniLight3D.new()
+	flash_light.name = "PulseLight"
 	flash_light.light_color = Color(1.0, 0.75, 0.45)
 	flash_light.omni_range = 7.0
 	flash_light.light_energy = 0.0
@@ -689,6 +707,7 @@ func request_slot(s: String) -> void:
 		return
 	if s == slot and state != "holstering":
 		return
+	_cancel_inspect()
 	_cancel_reload(true)
 	_draw_target = s
 	state = "holstering"
@@ -696,6 +715,8 @@ func request_slot(s: String) -> void:
 
 func lower_for_item() -> void:
 	_lowered_for_item = true
+	_burst_left = 0
+	_cancel_inspect()
 	_cancel_reload()
 	ads_t = 0.0
 
@@ -704,6 +725,7 @@ func raise_after_item() -> void:
 
 ## Both hands go to swimming: a reload in progress is lost.
 func interrupt_for_swim() -> void:
+	_cancel_inspect()
 	_cancel_reload()
 	_burst_left = 0
 	ads_t = 0.0
@@ -717,6 +739,9 @@ func interrupt_for_sprint() -> void:
 
 func _process(dt: float) -> void:
 	if player.dead or player.down or player.rescue_scale < 1.0:
+		if not _presentation_suspended:
+			_reset_presentation_response()
+			_presentation_suspended = true
 		if ar_display:
 			ar_display.blank()
 			_scope_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
@@ -724,10 +749,12 @@ func _process(dt: float) -> void:
 		if viewmodel and (player.down or player.rescue_scale < 1.0):
 			viewmodel.hide()
 		return
+	_presentation_suspended = false
 	if player.remote:
 		state_t += dt
 		_fire_cd = maxf(0.0,_fire_cd-dt)
 		_handle_states(dt)
+		_update_flash(dt, false)
 		if viewmodel:
 			viewmodel.hide()
 		return
@@ -770,8 +797,11 @@ func _process(dt: float) -> void:
 	if _magnifier and _flip != float(_magnifier_out):
 		_update_magnifier(dt)
 	_recover_recoil(dt)
+	var pose_start := Time.get_ticks_usec() if _profile_pose else 0
 	_animate(dt)
 	_pose_view_arms()
+	if _profile_pose:
+		_pose_usec = Time.get_ticks_usec() - pose_start
 	# Restore the normal camera before a raised scope copies its mask and environment.
 	player.visor.update(player, dt)
 	_update_scope_camera(dt)
@@ -899,9 +929,8 @@ func _drop_carry() -> void:
 # ------------------------------------------------------------------ fire
 
 func _try_fire() -> void:
-	if player.helix.hands_busy(): return
-	if state == "inspecting":
-		state = "idle"
+	if player.helix.hands_busy() or _lowered_for_item: return
+	_cancel_inspect()
 	if state == "reloading" and _shell_loading and stack.rounds > 0:
 		_cancel_reload()  # firing interrupts a per-shell reload
 		state = "idle"
@@ -1013,30 +1042,76 @@ func _fire() -> void:
 		elif Game.raid and Game.raid.ballistics:
 			Game.raid.ballistics.fire(origin, d, a, stack.id, player, origin, i == 0, shot_effects.headshot, shot_effects.no_damage, muzzle_block)
 	_bloom = minf(_bloom + float(wdef.get("bloom", 0.0)) * 4.0 * player.character.mod("bloom_mult"), 2.5)
-	_apply_shot_recoil()
+	var recoil := _apply_shot_recoil()
 	var quiet := bool(wdef.get("suppressed", false))
-	_flash_t = 0.0 if quiet else 0.05
-	var sound := String(wdef.get("sound", wdef.model))
-	var shot := Sfx.play("shot_" + sound, (-3.0 if sound == "smg" else 0.0) + (float(wdef.get("suppressed_db", -13.0)) if quiet else 0.0), 0.05)
-	if quiet and shot != null:
-		shot.pitch_scale *= float(wdef.get("suppressed_pitch", 0.82))
+	if Coop.active() and Game.raid:
+		var locked := bool(wdef.get("slide", wdef.model == "pistol")) and stack.rounds == 0
+		confirmed_shot = [shots_fired, roundi(Game.raid.elapsed * 1000.0), stack.id, recoil.x, recoil.y, quiet, locked]
+	_play_shot_feedback(quiet, origin)
 	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
 	player.condition.on_own_shot(float(wdef.noise))
+	_play_shot_mechanics(_fire_cd)
+	if wdef.mode == "pump":
+		_needs_pump = true
+		var fired_model := model
+		get_tree().create_timer(0.18).timeout.connect(func():
+			if is_instance_valid(self) and is_instance_valid(fired_model) and model == fired_model and _needs_pump and state == "idle" and stack and stack.rounds >= 0:
+				_pump())
+	fired.emit(stack.id)
+	_wear_muzzle()
+	WeaponModels.update_condition(model, stack)
+
+## Both the confirmed local shot and the guest's presentation sample use the
+## same sound, muzzle pulse and supported mechanical visuals. The sequence's
+## authoritative ammo, recoil, noise and status updates happen only in _fire.
+func _play_shot_feedback(quiet: bool, origin: Vector3) -> void:
+	_flash_t = 0.0 if quiet else FLASH_TIME
+	var sound := String(wdef.get("sound", wdef.model))
+	var volume := (-3.0 if sound == "smg" else 0.0) + (float(wdef.get("suppressed_db", -13.0)) if quiet else 0.0)
+	var shot = Sfx.play_at("shot_" + sound, origin, volume, 60.0, 0.05) if player.remote else Sfx.play("shot_" + sound, volume, 0.05)
+	if quiet and shot != null:
+		shot.pitch_scale *= float(wdef.get("suppressed_pitch", 0.82))
+
+func _play_shot_mechanics(cycle_delay: float) -> void:
 	if _p9:
 		_p9.fire()
 	elif bool(wdef.get("slide", wdef.model == "pistol")):
 		_cycle_action(Handling.SLIDE_TRAVEL, 0.03, 0.07)
 	elif bool(wdef.get("cycle_action", false)):
-		# Charging handle: out and back inside one cycle, so automatic fire stays in step.
-		_cycle_action(float(wdef.get("action_travel", 0.055)), _fire_cd * 0.3, _fire_cd * 0.55)
-	if wdef.mode == "pump":
-		_needs_pump = true
-		get_tree().create_timer(0.18).timeout.connect(func():
-			if is_instance_valid(self) and _needs_pump and state == "idle" and stack and stack.rounds >= 0:
-				_pump())
-	fired.emit(stack.id)
-	_wear_muzzle()
-	WeaponModels.update_condition(model, stack)
+		_cycle_action(float(wdef.get("action_travel", 0.055)), cycle_delay * 0.3, cycle_delay * 0.55)
+
+func receive_confirmed_shot(sample: Array, raid_age: float) -> void:
+	if sample.is_empty():
+		# A peer present before the first shot should hear it. Initial snapshots
+		# that already contain a shot instead establish a cursor silently.
+		_seen_confirmed_shot = maxi(_seen_confirmed_shot, 0)
+		return
+	if sample.size() != 7 or not sample[2] is String or not sample[5] is bool or not sample[6] is bool:
+		return
+	for i in [0, 1, 3, 4]:
+		if not (sample[i] is int or sample[i] is float) or not is_finite(float(sample[i])):
+			return
+	var sequence := int(sample[0])
+	if sequence <= 0:
+		return
+	if _seen_confirmed_shot < 0:
+		_seen_confirmed_shot = sequence
+		return
+	if sequence <= _seen_confirmed_shot:
+		return
+	_seen_confirmed_shot = sequence
+	if not stack or not is_instance_valid(model) or str(sample[2]) != stack.id or player.dead or player.down:
+		return
+	var age_ms := raid_age * 1000.0 - float(sample[1])
+	if not is_finite(age_ms) or age_ms < -1.0 or age_ms > 250.0:
+		return
+	# An observer's pistol is a public visual stack. The visible slide catch
+	# is sufficient for that prop; no other player's ammunition is synced.
+	if player.remote and bool(wdef.get("slide", wdef.model == "pistol")):
+		stack.rounds = 0 if bool(sample[6]) else 1
+	_apply_visual_shot(float(sample[3]), float(sample[4]))
+	_play_shot_feedback(bool(sample[5]), player.global_position + Vector3.UP * 1.3)
+	_play_shot_mechanics(60.0 / float(wdef.rpm))
 
 ## A wearing muzzle device (the oil-can suppressor) loses a shot; spent, it stops working.
 func _wear_muzzle() -> void:
@@ -1101,6 +1176,11 @@ func _stability() -> float:
 ## What the movement simulation carries: a factory build weighs what it always did, and only parts
 ## heavier or lighter than the factory ones change how it swings.
 func _inertia_kg() -> float:
+	# Part changes rebuild the assembly through _set_weapon. Standalone
+	# pose tooling can still supply a stack without equipping the player.
+	return _assembly_kg if stack == _inertia_stack and stack != null else _measure_inertia_kg()
+
+func _measure_inertia_kg() -> float:
 	var d := stack.def()
 	var kg := float(d.weapon.get("inertia_kg", d.get("weight", 3.0)))
 	for p: ItemStack in stack.parts.values():
@@ -1141,7 +1221,7 @@ func _pump() -> void:
 	if act:
 		var base_z: float = act.get_meta("base_z", act.position.z)
 		act.set_meta("base_z", base_z)
-		var tw := create_tween()
+		var tw := act.create_tween()
 		# The viewmodel samples the slide and wrist together from state_t.
 		# Keep the original casing and impulse callbacks on their own clock.
 		if _handling:
@@ -1248,7 +1328,7 @@ func _random_in_cone(dir: Vector3, deg: float) -> Vector3:
 	var v := dir.cross(u).normalized()
 	return (dir * cos(ang) + (u * cos(roll) + v * sin(roll)) * sin(ang)).normalized()
 
-func _apply_shot_recoil() -> void:
+func _apply_shot_recoil() -> Vector2:
 	var strength := lerpf(0.60, 0.40, ads_t) * float(_eframe.recoil)
 	var rv := float(wdef.recoil_v) * strength * randf_range(0.9, 1.1) * (1.15 if not player.crouching else 0.85)
 	var rh := float(wdef.recoil_h) * strength * randf_range(-1.0, 1.0)
@@ -1261,20 +1341,30 @@ func _apply_shot_recoil() -> void:
 	player.add_recoil(rv * (1.0 - wshare), rh * (1.0 - wshare))
 	_recoil_accum += rv * (1.0 - wshare) * 0.90
 	_idle_t = 0.0
+	_apply_visual_shot(rv, rh)
+	return Vector2(rv, rh)
+
+func _apply_visual_shot(rv: float, rh: float) -> void:
 	# Free aim already raises the model. Ease out the extra spring tilt as the sights align.
 	var pulse := clampf(rv / 3.0, 0.15, 1.0) * lerpf(1.0, 0.35, ads_t)
 	if _p9:
 		return # The Fire take already includes the cosmetic kick.
 	if _m4:
+		_begin_authored_shot()
 		_m4.shot_time = 0.0
 		_m4.shot_weight = pulse
 		return
 	if _ak:
+		_begin_authored_shot()
 		_ak.shot_time = 0.0
 		_ak.shot_weight = pulse
 		return
 	_impulse(Vector3(randf_range(-0.03, 0.03), 0.05, 0.4) * pulse,
 		Vector3(0.4 * pulse, deg_to_rad(rh) * 3.0, randf_range(-0.25, 0.25) * pulse))
+
+func _begin_authored_shot() -> void:
+	_shot_from = _shot_pose
+	_shot_blend = 0.0 if _shot_from.is_equal_approx(Transform3D.IDENTITY) else SHOT_RETRIGGER_BLEND
 
 func _recover_recoil(dt: float) -> void:
 	if _recoil_accum <= 0.0 or stack == null:
@@ -1296,9 +1386,9 @@ func add_sway(rel: Vector2) -> void:
 	# Heavier guns take a bigger push from every flick and swing longer.
 	k *= _heft() * float(_prefs.get("inertia", 1.0)) if not _prefs.is_empty() else _heft()
 	k *= _scope_motion_scale()
-	_spr_rot_v += Vector3(rel.y * k, rel.x * k, rel.x * k * 0.7)
-	_spr_pos_v.x -= rel.x * k * 0.04
-	_spr_pos_v.y += rel.y * k * 0.03
+	var motion := rel.limit_length(500.0)
+	_impulse(Vector3(-motion.x * k * 0.04, motion.y * k * 0.03, 0.0),
+		Vector3(motion.y * k, motion.x * k, motion.x * k * 0.7))
 
 ## Viewmodel jab for a melee strike.
 func melee_motion() -> void:
@@ -1308,16 +1398,15 @@ func melee_motion() -> void:
 	_impulse(Vector3(-0.05, 0.08, -0.9), Vector3(0.6, 0.5, -0.5))
 
 func _impulse(pos_v: Vector3, rot_v: Vector3) -> void:
-	_spr_pos_v += pos_v
-	_spr_rot_v += rot_v
+	_spr_pos_v = (_spr_pos_v + pos_v).limit_length(2.0)
+	_spr_rot_v = (_spr_rot_v + rot_v).limit_length(8.0)
 
 # ------------------------------------------------------------------ reload
 
 func start_reload() -> void:
 	if player and player.helix and player.helix.hands_busy():
 		return
-	if state == "inspecting":
-		state = "idle"
+	_cancel_inspect()
 	if stack == null or state != "idle":
 		return
 	_burst_left = 0
@@ -1506,6 +1595,24 @@ func _bump(f: float, a: float, b: float) -> float:
 		return 0.0
 	return 0.5 - 0.5 * cos((f - a) / (b - a) * TAU)
 
+func _update_flash(dt: float, local: bool) -> void:
+	if not is_instance_valid(flash):
+		return
+	# Preserve the local random draw sequence. A remote observer has no
+	# cosmetic reason to consume the host game's random stream every frame.
+	var roll := randf() * TAU if local else fposmod(float(maxi(shots_fired, _seen_confirmed_shot)) * 2.39996, TAU)
+	if _flash_t > 0.0:
+		var bright := float(wdef.get("flash", 1.0))
+		var pulse := clampf(_flash_t / FLASH_TIME, 0.0, 1.0)
+		flash.visible = true
+		flash.rotation.z = roll
+		flash.scale = Vector3.ONE * bright * lerpf(0.65, 1.0, pulse)
+		flash_light.light_energy = 3.0 * bright * pulse
+	elif flash.visible:
+		flash.hide()
+		flash_light.light_energy = 0.0
+	_flash_t = maxf(0.0, _flash_t - dt)
+
 func _animate(dt: float) -> void:
 	_sway_t += dt
 	_laser_visible = false
@@ -1516,17 +1623,16 @@ func _animate(dt: float) -> void:
 			carry_model.position = Vector3(0, -0.42 + cb, -0.62)
 		return
 	_refresh_conditions()
-	if flash:
-		_flash_t -= dt
-		var bright := float(wdef.get("flash", 1.0))
-		flash.visible = _flash_t > 0.0
-		flash.rotation.z = randf() * TAU
-		flash.scale = Vector3.ONE * bright
-		flash_light.light_energy = 3.0 * bright if _flash_t > 0.0 else 0.0
+	var seated := player.seated()
+	if seated != _presentation_seated or player.global_position.distance_squared_to(_presentation_origin) > 2.25:
+		_reset_presentation_response()
+	_presentation_origin = player.global_position
+	_presentation_seated = seated
+	_update_flash(dt, true)
 	_update_wall_pull(dt)
 	_detect_body_events()
 
-	var t := Time.get_ticks_msec() / 1000.0
+	var t := _sway_t
 	var e := _ease(ads_t)
 	for mesh in _camera_fade:
 		mesh.transparency = smoothstep(0.65, 0.93, e)
@@ -1553,18 +1659,24 @@ func _animate(dt: float) -> void:
 
 	# --- Locomotion
 	var lv := player.global_transform.basis.inverse() * player.velocity
-	_vel_local = _vel_local.lerp(lv, clampf(dt * 8.0, 0.0, 1.0))
+	_vel_local = _vel_local.lerp(lv, 1.0 - exp(-dt * 8.0))
 	var hv := Vector2(_vel_local.x, _vel_local.z).length()
 	var move_amt := clampf(hv / Player.SPRINT, 0.0, 1.0)
 	var grounded := player.is_on_floor()
-	var running := player.sprinting and (not _handling or state == "idle")
+	var restricted := _lowered_for_item or busy_with_item() or player.swimming() or player.helix.hands_busy() or player.seated()
+	var walking := grounded and not restricted and player.dpm.state.action == DPMState.Action.NONE
+	var gait_target := (1.0 if state == "idle" else 0.35) if walking else 0.0
+	_gait_w = lerpf(_gait_w, gait_target, 1.0 - exp(-player.dpm.cfg.weapon_stride_follow * dt))
+	var walk_weight := clampf(move_amt * 2.0, 0, 1) * _gait_w
+	var running := player.sprinting and walking and (not _handling or state == "idle")
 	var sprint_rate := 1.0 / Handling.Carry.SPRINT_BLEND if _handling and state == "idle" else 4.5
 	_sprint_w = move_toward(_sprint_w, 1.0 if running else 0.0, dt * sprint_rate)
 	_lower_w = move_toward(_lower_w, 1.0 if (_lowered_for_item or busy_with_item() or player.swimming() or player.helix.hands_busy()) else 0.0, dt * 4.0)
-	var bob_amp := move_amt * (1.0 - e * 0.85) * (1.0 + _sprint_w * 0.9) * (1.0 if grounded else 0.2)
+	var bob_amp := move_amt * (1.0 - e * 0.85) * (1.0 + _sprint_w * 0.9) * _gait_w
 	if _ak or _handling:
 		bob_amp = 0.0
-	var b: float = player._bob_t
+	# One gait clock, sampled at the body pose's rendered phase when available.
+	var b: float = player.body.phase() * TAU - 0.9 if player.body and player.body.is_processing() else player._bob_t
 	# Figure-eight: side-to-side once per stride, a dip on every footfall,
 	# lagging the camera bob slightly so the weapon feels carried.
 	pos.x += sin(b) * 0.013 * bob_amp
@@ -1598,8 +1710,7 @@ func _animate(dt: float) -> void:
 	# --- State poses
 	var motion := Transform3D.IDENTITY
 	if _p9:
-		var walk := clampf(move_amt * 2.0, 0.0, 1.0) if grounded else 0.0
-		motion = _p9.pose(self, dt, walk, _sprint_w, hip)
+		motion = _p9.pose(self, dt, walk_weight, _sprint_w, hip, fposmod((b + 0.9) / TAU, 1.0))
 	elif _ak and state == "drawing":
 		motion = _ak.draw(state_t / draw_time())
 	elif _ak and not _handling and state == "reloading":
@@ -1611,13 +1722,10 @@ func _animate(dt: float) -> void:
 		pos += sp[0]
 		rot += sp[1]
 		if _handling:
-			var walk_weight := clampf(move_amt * 2.0, 0, 1) if grounded else 0.0
-			# _bob_t is latched by physics. The local animator advances the
-			# same foot cycle on each rendered frame, even above 60 Hz.
-			var phase := player.body.phase() * TAU - 0.9 if player.body and player.body.is_processing() else b
-			motion = _handling.carry.stride(phase, walk_weight, _ease(_sprint_w), hip)
+			var swing := stride_swing()
+			motion = _handling.carry.stride(b, walk_weight, _ease(_sprint_w), hip, swing)
 		elif _ak:
-			motion = _ak.movement(_sway_t, clampf(move_amt * 2.0, 0, 1) if grounded else 0.0, _ease(_sprint_w), hip)
+			motion = _ak.movement(_sway_t, walk_weight, _ease(_sprint_w), hip)
 		elif _m4:
 			motion = _m4.movement(_sway_t, hip, state_t / SWAP_TIME if state == "holstering" else -1.0)
 	# Sprint carry: muzzle down and across the body.
@@ -1639,7 +1747,8 @@ func _animate(dt: float) -> void:
 	var dyn := player.dpm.weapon
 	# E-Frame support settles movement-induced instability faster (stiffness goes with 1/sqrt(weight)).
 	var carried_kg := _inertia_kg() * pow(float(_eframe.recovery), 2.0)
-	dyn.update(dt, player.dpm.state, player.dpm.cfg, carried_kg, e, LimbInjuries.shoulder_droop(player.survivor.injuries))
+	if not seated:
+		dyn.update(dt, player.dpm.state, player.dpm.cfg, carried_kg, e, LimbInjuries.shoulder_droop(player.survivor.injuries))
 	var inertia_scale := scope_motion / _stability()
 	var proc := float(Game.settings.get("aim_procedural", 1.0))
 	pos += dyn.offset_pos() * inertia_scale * proc
@@ -1650,7 +1759,12 @@ func _animate(dt: float) -> void:
 	var mb := Basis.from_euler(_pose_rot + _spr_rot)
 	var mp := _pose_pos + _spr_pos
 	if _ak or _m4:
-		motion = motion * (_ak.shot(dt) if _ak else _m4.shot(dt))
+		var shot := _ak.shot(dt) if _ak else _m4.shot(dt)
+		if _shot_blend > 0.0:
+			_shot_blend = maxf(0.0, _shot_blend - dt)
+			shot = _shot_from.interpolate_with(shot, 1.0 - smoothstep(0.0, SHOT_RETRIGGER_BLEND, _shot_blend))
+		_shot_pose = shot
+		motion = motion * shot
 	if _ak or _m4 or _handling:
 		mb = mb * motion.basis
 		mp += motion.origin
@@ -1819,37 +1933,71 @@ func _state_pose() -> Array:
 			p += Vector3(-0.01, -0.01, 0.01) * k
 	return [p, r]
 
-## Critically damped follow for the pose; underdamped impulse springs on top.
-## Fixed substeps keep both stable at low frame rates.
-## Weight relative to the reference weapon, clamped; drives how slowly the impulse springs move.
+## Authored carry swing preview is local and only available in debug builds.
+func stride_swing() -> float:
+	var amount := _stride_preview if OS.is_debug_build() and _stride_preview >= 0.0 else player.dpm.cfg.weapon_stride_swing
+	return clampf(amount, 0.0, 1.0) if is_finite(amount) else 0.72
+
+func _reset_presentation_response() -> void:
+	player.dpm.weapon.reset()
+	_spr_pos = Vector3.ZERO
+	_spr_pos_v = Vector3.ZERO
+	_spr_rot = Vector3.ZERO
+	_spr_rot_v = Vector3.ZERO
+	_shot_pose = Transform3D.IDENTITY
+	_shot_from = Transform3D.IDENTITY
+	_shot_blend = 0.0
+	if _ak:
+		_ak.shot_time = 1.0
+	if _m4:
+		_m4.shot_time = 1.0
+	if _p9:
+		_p9._shot = P9Motion.SHOT_TIME
+	_flash_t = 0.0
+	if is_instance_valid(flash):
+		flash.hide()
+	if is_instance_valid(flash_light):
+		flash_light.light_energy = 0.0
+	_vel_local = Vector3.ZERO
+	_gait_w = 0.0
+	_was_on_floor = player.is_on_floor()
+	_was_crouching = player.crouching
+	_prev_vy = player.velocity.y
+	_presentation_origin = player.global_position
+	_presentation_seated = player.seated()
+
+## Weight relative to the reference weapon, clamped; drives impulse recovery.
 func _heft() -> float:
 	if stack == null:
 		return 1.0
 	return clampf(_inertia_kg() / float(DPMHandling.data().reference_kg), 0.6, 2.2)
 
+## Critically damped follow for the pose; underdamped impulses on top.
 func _step_springs(target_pos: Vector3, target_rot: Vector3, dt: float) -> void:
-	var dtc := minf(dt, 0.064)
-	var steps := clampi(ceili(dtc / 0.004), 1, 16)
-	var h := dtc / steps
 	# Keep the short FMG presentation in phase with its hinged parts.
 	var frequency := 55.0 if _handling and _handling.folding(state) else POSE_W
-	var w2 := frequency * frequency
-	var c := 2.0 * frequency
-	# Spring stiffness falls with weight (and the inertia setting); damping keeps a visible overshoot.
+	var follow := DPMWeapon.spring_coefficients(frequency * frequency, 2.0 * frequency, dt)
+	var displacement := _pose_pos - target_pos
+	_pose_pos = target_pos + displacement * follow.x + _pose_pos_v * follow.y
+	_pose_pos_v = displacement * follow.z + _pose_pos_v * follow.w
+	displacement = _pose_rot - target_rot
+	_pose_rot = target_rot + displacement * follow.x + _pose_rot_v * follow.y
+	_pose_rot_v = displacement * follow.z + _pose_rot_v * follow.w
+
+	# Keep the existing weight-dependent response with a stable elapsed-time
+	# solution. The second spring has half-critical damping on both channels.
 	var mass := _heft() * clampf(float(_prefs.get("inertia", 1.0)), 0.5, 2.0)
-	var rot_k := SPR_ROT_K / pow(mass, 1.1)
-	var rot_c := 2.0 * 0.5 * sqrt(rot_k)
-	var pos_k := SPR_POS_K / pow(mass, 1.1)
-	var pos_c := 2.0 * 0.5 * sqrt(pos_k)
-	for i in steps:
-		_pose_pos_v += ((target_pos - _pose_pos) * w2 - _pose_pos_v * c) * h
-		_pose_pos += _pose_pos_v * h
-		_pose_rot_v += ((target_rot - _pose_rot) * w2 - _pose_rot_v * c) * h
-		_pose_rot += _pose_rot_v * h
-		_spr_pos_v += (-_spr_pos * pos_k - _spr_pos_v * pos_c) * h
-		_spr_pos += _spr_pos_v * h
-		_spr_rot_v += (-_spr_rot * rot_k - _spr_rot_v * rot_c) * h
-		_spr_rot += _spr_rot_v * h
+	var stiffness_scale := pow(mass, 1.1)
+	var pos_k := SPR_POS_K / stiffness_scale
+	var rot_k := SPR_ROT_K / stiffness_scale
+	var position := DPMWeapon.spring_coefficients(pos_k, sqrt(pos_k), dt)
+	var orientation := DPMWeapon.spring_coefficients(rot_k, sqrt(rot_k), dt)
+	var previous := _spr_pos
+	_spr_pos = previous * position.x + _spr_pos_v * position.y
+	_spr_pos_v = previous * position.z + _spr_pos_v * position.w
+	previous = _spr_rot
+	_spr_rot = previous * orientation.x + _spr_rot_v * orientation.y
+	_spr_rot_v = previous * orientation.z + _spr_rot_v * orientation.w
 	_spr_pos = _spr_pos.clamp(Vector3(-0.06, -0.06, -0.04), Vector3(0.06, 0.06, 0.09))
 	_spr_rot = _spr_rot.clamp(Vector3(-0.35, -0.35, -0.4), Vector3(0.35, 0.35, 0.4))
 
@@ -1871,6 +2019,11 @@ func _update_wall_pull(dt: float) -> void:
 func _detect_body_events() -> void:
 	var on_floor := player.is_on_floor()
 	var damp := 1.0 - 0.5 * _ease(ads_t)
+	if player.seated() or player.swimming():
+		_was_on_floor = on_floor
+		_was_crouching = player.crouching
+		_prev_vy = 0.0
+		return
 	if on_floor and not _was_on_floor:
 		var impact := clampf(-_prev_vy / 6.0, 0.15, 1.6) * damp
 		_impulse(Vector3(0, -0.55, 0.1) * impact, Vector3(-0.9, 0, randf_range(-0.3, 0.3)) * impact)
@@ -1964,7 +2117,7 @@ func _animate_parts(dt: float) -> void:
 		hand_target = _arm_l_base + (act.position - _act_rest)
 		if _shell_loading and mag:
 			hand_target = (mag.position + Vector3(0, -0.04, 0.02)) if mag.visible else Vector3(0.0, -0.14, 0.0)
-	_arm_l = _arm_l.lerp(hand_target, clampf(dt * 16.0, 0.0, 1.0))
+	_arm_l = _arm_l.lerp(hand_target, 1.0 - exp(-dt * 16.0))
 
 # ------------------------------------------------------------------ M-77 additions
 
@@ -1987,6 +2140,11 @@ func _start_inspect() -> void:
 	state = "inspecting"
 	state_t = 0.0
 	_reload_events = [{"t": 0.55, "ev": "look"}, {"t": 1.2, "ev": "check"}, {"t": 1.9, "ev": "report"}]
+
+func _cancel_inspect() -> void:
+	if state == "inspecting":
+		_reload_events.clear()
+		state = "idle"
 
 func _process_inspect() -> void:
 	while not _reload_events.is_empty() and state_t >= _reload_events[0].t:
@@ -2015,14 +2173,19 @@ func inspect_text() -> String:
 		parts.append("optic %d%%" % roundi(stack.optic * 100.0))
 	return ", ".join(parts)
 
+static var _casing_mesh: Mesh
+
 ## A spent case flicked out of the port when the bolt comes back. Viewmodel-only, short-lived.
 func _eject_casing() -> void:
 	var act := model.get_node_or_null("Action") as Node3D if model != null else null
 	if act == null:
 		return
-	var mk := MeshKit.new()
-	mk.tube("brass", Vector3(0, 0, -0.028), Vector3(0, 0, 0.028), 0.006, 0.006, 6)
-	var casing := mk.build_instance(false)
+	if _casing_mesh == null:
+		var mk := MeshKit.new()
+		mk.tube("brass", Vector3(0, 0, -0.028), Vector3(0, 0, 0.028), 0.006, 0.006, 6)
+		_casing_mesh = mk.build()
+	var casing := MeshInstance3D.new()
+	casing.mesh = _casing_mesh
 	casing.layers = 2
 	casing.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	viewmodel.add_child(casing)

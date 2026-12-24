@@ -16,7 +16,6 @@ var _barrel: Node3D
 var _round: Node3D
 var _shot := SHOT_TIME
 var _idle_time := 0.0
-var _stride := 0.0
 
 func _init(model: Node3D) -> void:
 	# Load only on a local P9 equip. World, inventory and remote guns stay rigid.
@@ -62,7 +61,7 @@ static func reload_frame(f: float, empty: bool) -> float:
 		return remap(f, Handling.SEAT, Handling.CLOSE, 35.0, 69.0)
 	return remap(f, Handling.CLOSE, 1.0, 69.0, 93.0)
 
-func pose(w, dt: float, walking: float, sprint: float, hip: float) -> Transform3D:
+func pose(w, dt: float, walking: float, sprint: float, hip: float, stride_phase: float) -> Transform3D:
 	var t: float = w.state_t
 	var lower := 0.0
 	var frame := 0.0
@@ -105,8 +104,7 @@ func pose(w, dt: float, walking: float, sprint: float, hip: float) -> Transform3
 			elif sprint > 0.25 or walking > 0.15:
 				var running := sprint > 0.25
 				var length := (14.0 if running else 29.0) / FPS
-				_stride = fposmod(_stride + dt / length, 1.0)
-				_sample(&"Run" if running else &"Walk", _stride * length, dt, 0.16)
+				_sample(&"Run" if running else &"Walk", stride_phase * length, dt, 0.16)
 			else:
 				var length := 99.0 / FPS
 				_idle_time = fposmod(_idle_time + dt, length * 2.0)

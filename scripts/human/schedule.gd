@@ -26,6 +26,7 @@ func take(node: Node3D, dt: float, urgent := false) -> float:
 		_urgent = urgent
 	if level == 4:
 		_credit = 0
+		elapsed = 0.0
 		return -1
 	if previous != level:
 		_credit = _offset/hz[level]

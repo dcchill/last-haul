@@ -25,7 +25,7 @@ func _init(item_id: String) -> void:
 
 # One lateral sweep and two unequal vertical beats per stride. Harmonics
 # fitted to the observed front rail and pistol front sight in the 60 Hz takes.
-func run(phase: float) -> Transform3D:
+func run(phase: float, swing := 1.0) -> Transform3D:
 	var c := cos(phase)
 	var s := sin(phase)
 	var twice := sin(phase * 2.0)
@@ -37,20 +37,20 @@ func run(phase: float) -> Transform3D:
 	if id == "pistol_p9":
 		side = -s - 0.15 * c + 0.115 * lift
 		dip = lift - 0.35 * twice + 0.265 * s + 0.16 * cos(4.0 * phase)
-		p += Vector3(0.0435 * side - 0.001 * c, -0.063 - 0.02 * dip + 0.005 * s, 0.018 - 0.002 * c)
-		r += Vector3(-0.23 - 0.076 * dip, -0.12 * side, 0.09 * s)
+		p += Vector3(0, -0.063, 0.018) + Vector3(0.0435 * side - 0.001 * c, -0.02 * dip + 0.005 * s, -0.002 * c) * swing
+		r += Vector3(-0.23, 0, 0) + Vector3(-0.076 * dip, -0.12 * side, 0.09 * s) * swing
 	else:
 		var scale: float = profile[2]
-		p += Vector3(0.133 * side, -0.037 - 0.043 * dip, -0.089 - 0.004 * lift) * scale
-		r += Vector3(0.044 - 0.085 * dip, -0.072 * side, 0.06 * s) * scale
+		p += (Vector3(0, -0.037, -0.089) + Vector3(0.133 * side, -0.043 * dip, -0.004 * lift) * swing) * scale
+		r += (Vector3(0.044, 0, 0) + Vector3(-0.085 * dip, -0.072 * side, 0.06 * s) * swing) * scale
 		if id == "rifle_m16_service":
 			# Correct the projected front rail for this longer assembly.
 			var third := Vector2(cos(3.0 * phase), sin(3.0 * phase))
-			p += Vector3(0.0044 * c + 0.0021 * s + 0.0026 * twice - 0.0008 * lift,
-				0.0476 + 0.0033 * c + 0.0013 * lift - 0.0171 * twice, 0.049)
+			p += Vector3(0, 0.0476, 0.049) + Vector3(0.0044 * c + 0.0021 * s + 0.0026 * twice - 0.0008 * lift,
+				0.0033 * c + 0.0013 * lift - 0.0171 * twice, 0.0) * swing
 			# Dampen the shortest beats to keep the steady carry under 2 m/s.
-			p.x += 0.0016 * third.x - 0.0009 * third.y
-			p.y += 0.0005 * third.x - 0.0011 * third.y + 0.0005 * cos(4.0 * phase) + 0.0012 * sin(4.0 * phase)
+			p.x += (0.0016 * third.x - 0.0009 * third.y) * swing
+			p.y += (0.0005 * third.x - 0.0011 * third.y + 0.0005 * cos(4.0 * phase) + 0.0012 * sin(4.0 * phase)) * swing
 			r.x -= 0.206
 		if id == "launcher_rook":
 			p += Vector3(0.0, 0.043, -0.055)
@@ -59,7 +59,7 @@ func run(phase: float) -> Transform3D:
 			r.z -= 0.31
 	return Transform3D(Basis.from_euler(r), p)
 
-func stride(phase: float, amount: float, sprint: float, hip: float) -> Transform3D:
+func stride(phase: float, amount: float, sprint: float, hip: float, swing := 1.0) -> Transform3D:
 	var walk := Transform3D.IDENTITY
 	if amount > 0.0:
 		var x := cos(phase) * amount
@@ -67,7 +67,7 @@ func stride(phase: float, amount: float, sprint: float, hip: float) -> Transform
 		walk.origin = Vector3(0.012 * x, 0.004 * y, 0.002 * sin(phase) * amount)
 		walk.basis = Basis.from_euler(Vector3(0.007 * y, -0.021 * x, 0.021 * x))
 	if sprint > 0.0:
-		var moving := run(phase)
+		var moving := run(phase, swing)
 		moving.origin -= PlayerWeapons.HIP_POS
 		walk = walk.interpolate_with(moving, sprint)
 	return Transform3D.IDENTITY.interpolate_with(walk, hip)

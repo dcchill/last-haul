@@ -216,6 +216,10 @@ func _clip(clip: String) -> AnimationNodeAnimation:
 func use_travel_gaits(enabled: bool) -> void:
 	if enabled == _travel:
 		return
+	# Both libraries use the same normalized step phase. Blend from the
+	# evaluated pose on a camera change, including an interrupted transition.
+	if _fade_t >= 0.0:
+		ease_from_here(0.18)
 	_travel = enabled
 	for node in _gait_nodes:
 		var name := String(node.animation).get_file()

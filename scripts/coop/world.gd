@@ -794,7 +794,7 @@ func _broadcast() -> void:
 			roundi(p.head.position.y*100),p.sprinting,roundi(p.bleed_left),gps,p.evacuating,p.evacuated,roundi(p.rescue_scale*100),
 			int(p.condition.accepts_aid)+2*int(p.condition.treating),
 			roundi(wrapf(p.dpm.state.body_yaw,-PI,PI)*1000),roundi(p.weapons.ads_t*255),
-			p.search_posture,p.orbiting(),roundi(p.body.phase()*255),p.dpm.state.travel_facing,p.helix.visual_state(scene.elapsed if raid else 0)]
+			p.search_posture,p.orbiting(),roundi(p.body.phase()*255),p.dpm.state.travel_facing,p.helix.visual_state(scene.elapsed if raid else 0),p.weapons.confirmed_shot]
 		if tick % 30 == 1:
 			appearance[slot] = Presentation.visible_gear(p)
 	history[tick] = frame
@@ -873,6 +873,8 @@ func _receive_frame(msg: Dictionary) -> void:
 				Profile.health = msg.hp
 				if msg.ammo >= 0 and p.weapons.stack:
 					p.weapons.stack.rounds = int(msg.ammo)
+				if a.size()>24 and a[24] is Array:
+					p.weapons.receive_confirmed_shot(a[24],float(msg.get("age",0.0)))
 			continue
 		if not samples.has(id):
 			p.global_position = x
@@ -903,6 +905,8 @@ func _receive_frame(msg: Dictionary) -> void:
 				p.body.anim.phase = fposmod(p.body.phase()+phase_error*.35,1.0)
 		if msg.get("appearance",{}).has(id):
 			Presentation.apply_gear(p,msg.appearance[id])
+		if raid and a.size()>24 and a[24] is Array:
+			p.weapons.receive_confirmed_shot(a[24],float(msg.get("age",0.0)))
 		samples[id] = {"pos":x,"yaw":a[3]*0.001,"body":facing,"age":0.0}
 
 func _interpolate(dt: float) -> void:

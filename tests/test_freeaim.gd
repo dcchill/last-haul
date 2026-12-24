@@ -372,3 +372,52 @@ func test_third_person_and_no_weapon_use_plain_look() -> void:
 	p.view.third_person = false
 	r.queue_free()
 	await t.get_tree().process_frame
+
+## Presentation springs consume the same impulses and targets at every rate.
+## A render stall must advance the envelope through the whole elapsed time.
+func test_viewmodel_response_rate_and_hitches() -> void:
+	var samples: Array[PackedVector3Array] = []
+	for rate in [30, 60, 120]:
+		var w := PlayerWeapons.new()
+		w.stack = ItemStack.create("smg_hornet")
+		var result := PackedVector3Array()
+		for segment in 6:
+			if segment < 3:
+				w._impulse(Vector3(0.02, 0.04, 0.32), Vector3(0.36, 0.08, -0.04))
+			var target := Vector3(0.04, -0.02, 0.015) if segment < 2 else Vector3.ZERO
+			for step in rate / 5:
+				w._step_springs(target, target * 2.0, 1.0 / rate)
+			result.append(w._pose_pos)
+			result.append(w._pose_rot)
+			result.append(w._spr_pos)
+			result.append(w._spr_rot)
+			result.append(w._spr_pos_v)
+			result.append(w._spr_rot_v)
+		samples.append(result)
+		w._impulse(Vector3(0.0, 0.0, 0.4), Vector3(0.4, 0.0, 0.0))
+		w._step_springs(Vector3.ZERO, Vector3.ZERO, 2.0)
+		t.check(w._spr_pos.length() < 0.0001 and w._spr_rot.length() < 0.0001, "viewmodel recovers after a two second stall")
+		w.free()
+	for i in samples[0].size():
+		t.check(samples[0][i].distance_to(samples[1][i]) < 0.0001, "30/60 Hz spring sample %d" % i)
+		t.check(samples[0][i].distance_to(samples[2][i]) < 0.0001, "30/120 Hz spring sample %d" % i)
+
+func test_physical_weapon_inertia_rate_and_reset() -> void:
+	var cfg := DPMConfig.new()
+	var state := DPMState.new()
+	state.acceleration = Vector3(8.0, 0.0, -4.0)
+	state.angular_velocity = 1.0
+	var positions := PackedVector3Array()
+	var rotations := PackedVector3Array()
+	for fps in [30, 60, 120]:
+		var w := DPMWeapon.new()
+		for i in fps / 5:
+			w.update(1.0 / fps, state, cfg, 4.0, 0.2, 0.15)
+		positions.append(w.offset_pos())
+		rotations.append(w.offset_rot())
+		w.reset()
+		t.eq(w.offset_pos(), Vector3.ZERO, "equipment change clears translation and posture")
+		t.eq(w.offset_rot(), Vector3.ZERO, "equipment change clears orientation and posture")
+	for i in [1, 2]:
+		t.check(positions[0].distance_to(positions[i]) < 0.0001, "inertia translation rate invariance")
+		t.check(rotations[0].distance_to(rotations[i]) < 0.0001, "inertia orientation rate invariance")

@@ -340,7 +340,7 @@ func _apply_crouch() -> void:
 		low.y = lerpf(_hitbox_stand[i].y, crouch_y, b)
 		_hitboxes[i].position = low
 	if _model != null:
-		_model.set_crouch(b)
+		_model.set_crouch(b, false)
 
 func hearing_mult() -> float:
 	return hearing

@@ -194,3 +194,43 @@ func test_hands_hold_the_weapon() -> void:
 		t.check(far[0] < 0.11, "firing hand stays on the grip (%.3f m)" % far[0])
 		t.check(far[1] < 0.13, "support hand stays on the handguard (%.3f m)" % far[1])
 	await _done(a)
+
+func test_camera_gait_switch_blends_current_pose() -> void:
+	var anim := A.new()
+	t.add_child(anim)
+	anim.velocity = Vector2(0.7, 2.6)
+	anim.moving = 1.0
+	for i in 33:
+		anim.sample(1.0 / 60.0)
+	for use_travel in [true, false, true]:
+		var previous := anim.turn.duplicate()
+		var hip := anim.hip
+		var phase := anim.phase
+		anim.use_travel_gaits(use_travel)
+		anim.sample(0.0)
+		t.eq(anim.phase, phase, "perspective change retains step phase")
+		t.check(anim.hip.distance_to(hip) < 0.0001, "perspective change retains evaluated hip")
+		for b in previous.size():
+			t.check(previous[b].angle_to(anim.turn[b]) < 0.002, "perspective blend starts at current bone %d" % b)
+		for i in 4:
+			anim.sample(1.0 / 60.0)
+	anim.free()
+
+func test_hidden_human_shot_response_expires() -> void:
+	var actor := ScavModel.create("hunter")
+	t.check(actor != null, "human rig available")
+	if actor == null:
+		return
+	t.add_child(actor)
+	var cam := Camera3D.new()
+	t.add_child(cam)
+	cam.make_current()
+	actor.hide()
+	actor.schedule.level = 4
+	actor.recoil()
+	for i in 30:
+		actor.animate(1.0 / 60.0, 0.0, Vector3.ZERO)
+	t.eq(actor._recoil, 0.0, "offscreen shot accent expires without advancing the skeleton")
+	t.eq(actor.schedule.updates, 0, "hidden actor does not spend pose updates")
+	actor.free()
+	cam.free()

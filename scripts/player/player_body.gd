@@ -36,6 +36,8 @@ const AIR_GRACE := 0.14
 const PLACED := ["act_vault", "act_climb", "act_step_up", "ladder", "act_land"]
 
 var player: Player
+var _profile_pose := false
+var _pose_usec := 0
 var anim: PlayerAnimator
 ## The pose in body space, readable by tests and tools. `turns` and `points` hold every bone
 ## in PlayerAnimator.BONES order: its rotation from rest and its position.
@@ -99,6 +101,8 @@ var _helmet_id := ""
 var _gear: Dictionary = {}
 var _issue_mount: Node3D
 var _weapon: Node3D
+var _world_flash: Node3D
+var _world_flash_light: OmniLight3D
 const WeaponHands := preload("res://scripts/player/weapon_hands.gd")
 var _bound_hands: WeaponHands
 var _moving_parts := []
@@ -150,6 +154,11 @@ func _process(dt: float) -> void:
 		seat_pose.clear()
 		if tissue: tissue.hide()
 		return
+	# The flash expires on its weapon clock even while this body is on a
+	# reduced pose tier. A skipped skeleton can never leave a stale light.
+	if is_instance_valid(_world_flash) and _world_flash.visible and (not is_instance_valid(player.weapons.flash) or not player.weapons.flash.visible):
+		_world_flash.hide()
+		_world_flash_light.light_energy = 0.0
 	if player.seated() and not visible:
 		_feet.reset()
 		seat_pose.update(player,dt)
@@ -161,7 +170,10 @@ func _process(dt: float) -> void:
 		if dt<0:
 			return
 		_near = schedule.level<=1
+	var pose_start := Time.get_ticks_usec() if _profile_pose else 0
 	update_pose(dt, player.get_global_transform_interpolated().origin)
+	if _profile_pose:
+		_pose_usec = Time.get_ticks_usec() - pose_start
 
 ## The same rig settles onto its chest. The head rests on one cheek and
 ## the forearms settle to either side, without a live aiming or breathing pose.
@@ -980,6 +992,8 @@ func _update_weapon(j: Dictionary) -> void:
 	if current != _bound_hands:
 		_bound_hands = current
 		_moving_parts.clear()
+		_world_flash = null
+		_world_flash_light = null
 		if _weapon != null:
 			_weapon.hide()
 			_weapon.queue_free()
@@ -1002,6 +1016,12 @@ func _update_weapon(j: Dictionary) -> void:
 			if w.stack.id == "launcher_rook" and _weapon.has_node("Mag") and w._handling:
 				for sleeve in w._handling.mag.get_children():
 					_weapon.get_node("Mag").add_child(sleeve.duplicate(0))
+			if is_instance_valid(w.flash):
+				_world_flash = w.flash.duplicate(0)
+				_weapon.add_child(_world_flash)
+				_world_flash.hide()
+				_world_flash_light = _world_flash.get_node("PulseLight")
+				_world_flash_light.light_energy = 0.0
 			_set_layer(_weapon)
 	if _weapon == null or not j.has("grip"):
 		if _weapon != null:
@@ -1009,6 +1029,17 @@ func _update_weapon(j: Dictionary) -> void:
 		return
 	_weapon.visible = true
 	_weapon.transform = _weapon_pose(j)
+	if _world_flash:
+		var active := w.flash.visible and not w.viewmodel.is_visible_in_tree()
+		if active:
+			_world_flash.transform = w.flash.transform
+			_world_flash.show()
+			# Only the local presentation adds a transient light. Remote
+			# flashes use the same mesh without adding lights to a crowd.
+			_world_flash_light.light_energy = w.flash_light.light_energy if not player.remote else 0.0
+		elif _world_flash.visible:
+			_world_flash.hide()
+			_world_flash_light.light_energy = 0.0
 	var lift := current.body_mag_lift()
 	for pair in _moving_parts:
 		var pose: Transform3D = pair[0].transform

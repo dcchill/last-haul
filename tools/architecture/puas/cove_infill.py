@@ -96,7 +96,12 @@ def fit(paths, occupied, core, rivers, ruins, links, roadways):
         theta = math.radians(yaw)
         dx, dz = math.sin(theta), math.cos(theta)
         side = 1 if (p.x - a.x) * dx + (p.y - a.y) * dz > 0 else -1
-        for move in [0, 2, 4, -2, 6, -4, 8, -6, 10] if house else [0, 2, 4, -2, 6, -4]:
+        moves = [0, 2, 4, -2, 6, -4, 8, -6, 10] if house else [0, 2, 4, -2, 6, -4]
+        # Prefer room for an existing verandah and public walk. Retain a
+        # constrained lot if its neighbours leave no deeper position.
+        if house:
+            moves.sort(key=lambda m: p.distance(path) + m - d / 2 - paths[street][0] / 2 < 4.1)
+        for move in moves:
             u, v = round(x + move * dx * side, 2), round(z + move * dz * side, 2)
             shape = affinity.rotate(box(u - w / 2, v - d / 2, u + w / 2, v + d / 2), -yaw)
             if blocked.intersects(shape) or any(
@@ -120,6 +125,12 @@ def fit(paths, occupied, core, rivers, ruins, links, roadways):
                 break
             u, v = pins[i]
             x, z = -2334 + (u - 623) * 0.48, 196 + (v - 650) * 0.49
+            # The corner at Receiving has no porch clearance between
+            # Franklin and the lane. Face the same court from its south.
+            if (u,v)==(490,473):
+                x,z = -2396,136
+            if (u,v)==(145,700):
+                x,z = -2555,220
             used += offer(f"house_{u}_{v}", x, z, 7 + (u % 4), 7 + v % 5, 1 + int(u % 4 == 1), True)
         print(region, len(pins), "→", used)
         assert used == target

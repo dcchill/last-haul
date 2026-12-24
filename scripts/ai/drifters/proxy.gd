@@ -106,9 +106,9 @@ func bind(p: Pop, i: int) -> void:
 	_bad_sx = -1 if look&1 else 1
 	_limp_arm = "l" if look&2 else "r"
 	speed_factor = .84 + float(look%35)*.01
-	gait = {"step":.64+.028*(look%12),"run_step":1.7,"lean":7+look%11,"run_lean":24,"roll":3+look%6,
+	gait = GAIT_DEFAULTS.merged({"step":.64+.028*(look%12),"run_step":1.7,"lean":7+look%11,"run_lean":24,"roll":3+look%6,
 		"arm":11+look%20,"limp":.32+.05*(look%13),"drag":.26+.06*(look%11),"jitter":.18,"twitch":.35,
-		"arm_lag":.12+.05*(look%9),"twist":4+look%8,"sway":.023+.003*(look%6)}
+		"arm_lag":.12+.05*(look%9),"twist":4+look%8,"sway":.023+.003*(look%6)},true)
 	var stature := .936+.009*(look%15)
 	rig.scale = Vector3.ONE*stature
 	rig.position = Vector3.ZERO
@@ -252,6 +252,9 @@ func _apply_walk(snapshot: Array) -> void:
 
 func _gait_params() -> Dictionary:
 	return gait
+
+func _gait_profile() -> Dictionary:
+	return gait if not gait.is_empty() else GAIT_DEFAULTS
 
 func _pose_override(_dt: float) -> Dictionary:
 	var t: float = manager.pop.now + _seed

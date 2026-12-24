@@ -53,6 +53,7 @@ func reset() -> void:
 	planted.fill(Vector3.INF)
 	_normal.fill(Vector3.UP)
 	_height = Vector2.ZERO
+	_pitch = Vector2.ZERO
 	_shift = Vector3.ZERO
 	_balance = Vector3.ZERO
 	_turn = Vector3.ZERO
@@ -115,7 +116,9 @@ func advance(actor: Node3D, rig: Rig, dt: float, speed: float, crouch: float, te
 	var rate := clampf(pace/maxf(.2,stride)*tempo,.7,2.16)
 	var support := lerpf(.54,.28,smoothstep(.95,3.6,pace))
 	if walking:
-		if not _moving:
+		# Choose a lead foot from rest. A brief stop or reversal during
+		# deceleration retains the current phase and planted support.
+		if not _moving and weight < .28:
 			phase = .26 if local.x>=0 else .76
 		phase = fposmod(phase+dt*rate,1.0)
 	_moving = walking

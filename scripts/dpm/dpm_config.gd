@@ -156,6 +156,11 @@ const PATH := "res://data/dpm/default_config.tres"
 @export var weapon_damping := 15.0
 @export_range(0.0, 1.0) var weapon_aim_steady := 0.72
 @export var weapon_pose_rate := 10.0
+## Fraction of the authored procedural sprint oscillation. Carry offsets and
+## contact timing are independent of this comfort and weight calibration.
+@export_range(0.0, 1.0) var weapon_stride_swing := 0.72
+## Rate (1/s) for suppressing or restoring gait during handling and traversal.
+@export_range(1.0, 30.0) var weapon_stride_follow := 12.0
 
 @export_group("Camera")
 @export var camera_roll_gain := 0.14

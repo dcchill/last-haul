@@ -181,6 +181,9 @@ func hold(weapon: Node3D, stack: ItemStack = null) -> void:
 func animate(dt: float, speed: float, aim_direction: Vector3, reload_progress := -1.0) -> void:
 	interaction.tick(dt,not aim_direction.is_zero_approx() or reload_progress>=0 or _recoil>.1 or speed>.6)
 	var active := interaction.weight>0 or not aim_direction.is_zero_approx() or reload_progress>=0 or _recoil>.01 or action_lift>0
+	# The response clock runs even when the skeleton is skipped. A remote
+	# scav returning to view never resumes a kick from a historical shot.
+	_recoil = maxf(0.0, _recoil - dt * 4.5)
 	var was_hidden := schedule.level==4
 	dt = schedule.take(self,dt,active or _external_arms or kind=="overseer")
 	if dt<0:
@@ -205,7 +208,6 @@ func animate(dt: float, speed: float, aim_direction: Vector3, reload_progress :=
 	if _aim_blend==0:
 		_aim_direction = Vector3.ZERO
 	_reload_progress = reload_progress
-	_recoil = maxf(0.0, _recoil - dt * 4.5)
 	var attention := aim_direction if active else focus
 	if interaction.weight>0:
 		attention = interaction.target-Vector3.UP*(1.48-_crouch_drop())
@@ -218,10 +220,13 @@ func recoil() -> void:
 	_recoil = 1.0
 
 ## Lowers the body into a crouch (0 standing, 1 fully crouched), keeping the feet planted.
-func set_crouch(amount: float) -> void:
+func set_crouch(amount: float, immediate := true) -> void:
 	_crouch = clampf(amount, 0.0, 1.0)
-	_pose()
-	_place_worn(_crouch_drop())
+	# Live actors supply this before their single scheduled pose update.
+	# Inspection, setup and corpse callers can still evaluate immediately.
+	if immediate:
+		_pose()
+		_place_worn(_crouch_drop())
 
 ## Lets the arms fall to the sides, for a body on the ground.
 func _exit_tree() -> void:
@@ -311,13 +316,14 @@ func _bend() -> float:
 func _pose() -> void:
 	var down := _shift(_crouch_drop())
 	var upper_offset := down + Vector3(0, _breath(), 0)
-	var lean_basis := Basis(Vector3.RIGHT, -0.16 * _aim_blend + 0.08 * _recoil - action_lean - _bend()*1.75)
+	var kick := _recoil * _recoil
+	var lean_basis := Basis(Vector3.RIGHT, -0.16 * _aim_blend + 0.08 * kick - action_lean - _bend()*1.75)
 	if _live:
 		lean_basis = Basis(Vector3.BACK,-expression.recoil.x)*Basis(Vector3.RIGHT,expression.recoil.y-expression.lean)*lean_basis*motion.chest
 	var pivot := _rest_pos("Hips")
 	_lean = Transform3D(lean_basis, pivot - lean_basis * pivot)
 	# Drop the hips; the spine, head and arms follow, the legs are re-solved to stay planted.
-	var hips := skeleton.find_bone("Hips")
+	var hips: int = rig.index.Hips
 	var hips_rest := skeleton.get_bone_global_rest(hips)
 	var hip_basis := _to_skel.basis*motion.hips*_to_body.basis*hips_rest.basis
 	skeleton.set_bone_global_pose(hips, Transform3D(hip_basis, hips_rest.origin + _to_skel.basis * down))
@@ -335,7 +341,7 @@ func _pose() -> void:
 			_look_basis = Basis(Vector3.UP,expression.gaze.x)*Basis(Vector3.RIGHT,pitch)
 			pose.basis = _look_basis*pose.basis
 			skeleton.set_bone_global_pose(head,_to_skel*pose)
-	_pose_weapon(upper_offset)
+	_pose_weapon(upper_offset, kick)
 	_pose_legs(down)
 	for side: String in _arms:
 		var target: Array = _arms[side]
@@ -381,16 +387,16 @@ func _pose_legs(down: Vector3) -> void:
 		pose.basis = motion.boot[i]*pose.basis
 		skeleton.set_bone_global_pose(rig.index[foot_name],_to_skel*pose)
 
-func _pose_weapon(upper_offset: Vector3) -> void:
+func _pose_weapon(upper_offset: Vector3, kick: float) -> void:
 	if not is_instance_valid(_weapon) or not _armed_pose:
 		return
 	var direction := _aim_direction if not _aim_direction.is_zero_approx() else -_weapon_stand.basis.z
 	var aimed := Basis.looking_at(direction, Vector3.UP)*_grip_frame
 	var basis := _weapon_stand.basis.slerp(aimed, _aim_blend)
 	var reload := sin(PI * clampf(_reload_progress, 0.0, 1.0)) if _reload_progress >= 0.0 else 0.0
-	basis = Basis(Vector3.RIGHT,.13*_recoil-.28*interaction.weight)*basis
+	basis = Basis(Vector3.RIGHT,.13*kick-.28*interaction.weight)*basis
 	var grip_basis := basis*_grip_frame.inverse()
-	var weapon_at := _lean * _hold_at + upper_offset + Vector3(0, -0.10 * reload, 0.08 * reload + 0.12 * _recoil)
+	var weapon_at := _lean * _hold_at + upper_offset + Vector3(0, -0.10 * reload, 0.08 * reload + 0.12 * kick)
 	# Fit the rigid receiver to both reachable wrist spheres, without moving the
 	# grip markers or changing the ballistics transform. Action hands can release.
 	var left_dir := grip_basis * (Vector3(.35,.35,-.85) if _short_weapon else Vector3(.65,.2,-.7))

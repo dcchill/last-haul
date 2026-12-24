@@ -932,6 +932,9 @@ const GAIT_DEFAULTS := {
 	"limp_run": 0.4,                        # share of the limp kept at a full run
 }
 
+# Fixed archetypes share their merged gait parameters. Pooled Drifters
+# supply their own profile when the identity is bound.
+static var _shared_gaits := {}
 var _anim_ready := false
 var _seed := 0.0
 var _phase := 0.0
@@ -964,6 +967,12 @@ var _limp_arm := "l"       # the arm that hangs dead
 func _gait_params() -> Dictionary:
 	return {}
 
+func _gait_profile() -> Dictionary:
+	var source := get_script()
+	if not _shared_gaits.has(source):
+		_shared_gaits[source] = GAIT_DEFAULTS.merged(_gait_params(), true)
+	return _shared_gaits[source]
+
 func _anim_setup() -> void:
 	_anim_ready = true
 	_seed = randf() * 1000.0
@@ -986,7 +995,7 @@ func _animate(dt: float) -> void:
 	if not _anim_ready:
 		_anim_setup()
 	dt = minf(dt, 0.1)
-	var g := GAIT_DEFAULTS.merged(_gait_params(), true)
+	var g := _gait_profile()
 	var j := joints
 	var t := Time.get_ticks_msec() * 0.001 + _seed
 	_ease_pose(_pose_override(dt), g, dt)
@@ -1134,6 +1143,9 @@ func _ease_pose(p: Dictionary, g: Dictionary, dt: float) -> void:
 
 ## Damped springs for hit reactions (semi-implicit Euler, sub-stepped for stability).
 func _update_springs(dt: float) -> void:
+	# Most of a crowd has no active impact; exact zero is an equilibrium.
+	if _flinch == Vector3.ZERO and _flinch_v == Vector3.ZERO and _flinch_head == Vector3.ZERO and _flinch_head_v == Vector3.ZERO and _buckle == 0.0 and _buckle_v == 0.0:
+		return
 	var n := ceili(dt / 0.012)
 	var h := dt / n
 	for i in n:

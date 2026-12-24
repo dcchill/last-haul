@@ -54,6 +54,17 @@ static func _record(archive: Dictionary, id: String, lot: Node3D, at: Vector3, a
 
 static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 	var order := ROUTE.duplicate()
+	if args.has("site-fronts"):
+		order.clear()
+		for id: String in zone.district.Data.data.grey:
+			var site: Dictionary = zone.district.Data.data.sites[id]
+			var p := Vector2(site.front[0],site.front[1])
+			var street := Vector2(site.entry[1][0],site.entry[1][1])
+			var eye := p.move_toward(street,11.5)
+			archive[id] = [eye.x,zone.terrain.height_at(eye.x,eye.y)+1.83,eye.y,
+				p.x,zone.terrain.height_at(p.x,p.y)+2.6,p.y]
+			order.append(id)
+		return order
 	if args.has("district-fronts"):
 		order.clear()
 		for id: String in zone.lots:
@@ -83,6 +94,40 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 			"core":[-2143,223.5,325,-2144,223.,266]
 		}
 		if args.has("town"):
+			# Fixed world stations through the two shopping streets and the
+			# adjoining properties. Follow local grade when it changes.
+			if args.has("sites"):
+				var street := {
+					"west_cary":[-2160,195,-2207,202], "orchard":[-2215,195,-2227,184],
+					"optician":[-2196,195,-2205,206], "church":[-2220,221,-2209,197],
+					"courthouse":[-2272,179,-2260,202], "market_east":[-2224,100,-2187,109],
+					"hotel_turn":[-2179,326,-2218,301], "tenant":[-2411,103,-2429,119],
+					"rear_lane":[-2294,123,-2299,151], "loading_bay":[-2170,171,-2161,149],
+					"works_yard":[-2468,150,-2450,168], "pine":[-2489,210,-2498,240],
+					"heights":[-2422,-64,-2387,-70], "porch_walk":[-2491,235,-2500,237],
+					"bend":[-2547,246,-2574,214], "meadow":[-2445,378,-2408,378],
+					"bottom":[-2317,411,-2280,405], "bank_south":[-2362,423,-2355,449],
+					"north_gate":[-2339,-110,-2341,-62], "service_road":[-2136,74,-2152,100],
+					"cary_east":[-2328,196,-2255,197], "south_walk":[-2317,306,-2290,316],
+				}
+				for key: String in street:
+					var a: Array = street[key]
+					poses[key] = [a[0],zone.terrain.height_at(a[0],a[1])+1.84,a[1],
+						a[2],zone.terrain.height_at(a[2],a[3])+1.58,a[3]]
+				poses["valley_plan"] = [-2340,460,171,-2340,221,160]
+				poses["cary_plan"] = [-2228,329,217,-2228,221,207]
+				for key: String in ["franklin_view","franklin_orchard"]:
+					var pose: Transform3D = zone.lots[key].inverse.affine_inverse()
+					var u := -5.802 if key=="franklin_view" else -5.106
+					var depth := 6.69 if key=="franklin_view" else 11.82
+					for view: Array in [
+						["_door",Vector3(u+1.8,1.13,4.1),Vector3(u,1.35,0.)],
+						["_sales",Vector3(u+.14,1.54,-1.4),Vector3(0.,1.28,-4.)],
+						["_rear",Vector3(3.,1.52,-depth-8.),Vector3(0.,2.5,-depth)],
+					]:
+						var eye: Vector3 = pose * view[1]
+						var aim: Vector3 = pose * view[2]
+						poses[key+view[0]] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
 			poses.merge({
 				"town_plan":[-2340,608,168,-2340,221,155],
 				"deane_corner":[-2334,227.34,99,-2345,227.9,116],
