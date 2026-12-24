@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":3,"id":"market_quill","nav_ms":142,"polygons":46936,"regions":99,"rooms":21,"spawn":"(186.4736, 7.064798, 259.215)","storage":5}
+CITY stairs (2.559174, 0.000745, -1.332268) to (2.514374, 3.786086, -8.983765)
+CITY door bath open=true route_m=1.9
+CITY door bath open=false route_m=3.71
+PUAS storage market_quill/ledger stacks=1 first and third person
+CITY stairs (2.513824, 3.786416, -9.082001) to (2.514069, 0.000476, -1.392059)
+CITY door stock open=true route_m=1.9
+PUAS storage market_quill/cartons stacks=0 first and third person
+CITY door stock open=false route_m=1.05
+CITY program market_quill rooms=["sales", "hall", "landing", "living", "kitchen", "passage", "bath", "bedroom", "counter", "work", "reserve"] crossings=["entry", "vestibule", "landing", "breakfast", "wash", "bath", "bedroom", "orders", "consult", "stock"]
+CITY WALK PASS {"checks":179,"door_transitions":4,"id":"market_quill","metres":114.7,"nav_polygons":46936,"nav_sync_ms":142,"source_units":{"elec_drive":1},"stacks":1,"storage_views":4}

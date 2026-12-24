@@ -1,0 +1,177 @@
+{
+  "schema": "puas-family-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "assembly": "0ed9bf0daa9716b05004f9efea1e49ace1e11e91842bf7f394c207d66a0430a6",
+  "plan": "007368c5fe089955a91614665d3bb6358606111a916ae4b30b2f25f3858147d3",
+  "origin": [
+    474.140375,
+    16.412,
+    466.090297
+  ],
+  "access": "inaccessible",
+  "history": "The dressmakers kept their rooms above the wash house. The last superintendent took the brass name strips from the bells before he chained the front door.",
+  "seed": 201947,
+  "lot": {
+    "id": "east_veranda",
+    "parcel": "way/225586244",
+    "files": {
+      "assets/puas/downtown/east_veranda.json": "007368c5fe089955a91614665d3bb6358606111a916ae4b30b2f25f3858147d3",
+      "assets/puas/downtown/east_veranda.assembly.json": "daea1c8c9eaae793f5d8aa32910e9a8d5c2cacbb24c2906d6088b91520ea30cc",
+      "assets/puas/downtown/east_veranda.glb": "0ed9bf0daa9716b05004f9efea1e49ace1e11e91842bf7f394c207d66a0430a6"
+    },
+    "faces": 283319,
+    "solids": 375,
+    "vehicle_solids": [],
+    "terrain_y_m": [
+      15.49623,
+      16.33128
+    ],
+    "floor_clearance_m": [
+      0.08072,
+      0.91577
+    ],
+    "nearest_street_m": 4.02254,
+    "escaped_footprint_m2": 0.0,
+    "uncovered_ground_m2": 0.0,
+    "closest_ground_xz": [
+      496.0,
+      442.6867
+    ],
+    "support": [
+      {
+        "solid": 0,
+        "above_surface_m": [
+          0.08072,
+          0.91577
+        ],
+        "minimum_embedment_m": 0.22623
+      }
+    ],
+    "road_conflicts": {},
+    "elevated_review": [],
+    "neighbors": [],
+    "access": "inaccessible",
+    "approaches": [],
+    "issues": []
+  },
+  "companions": [
+    "main_1791"
+  ],
+  "walk": {
+    "checks": 187,
+    "door_transitions": 2,
+    "id": "main_1791",
+    "metres": 108.1,
+    "nav_polygons": 46754,
+    "nav_sync_ms": 96,
+    "source_units": {
+      "drink_water": 2,
+      "food_ration": 2
+    },
+    "stacks": 2,
+    "storage_views": 6
+  },
+  "barriers": {
+    "coverage": {
+      "east_veranda": {
+        "openings": 76,
+        "rays": 1368,
+        "assembly": "daea1c8c9eaae793f5d8aa32910e9a8d5c2cacbb24c2906d6088b91520ea30cc"
+      },
+      "main_1791": {
+        "openings": 10,
+        "rays": 180,
+        "assembly": "08b458a24805a7cf87b5f3bef2500b83a83ad6c0627eb7deab2806bdd885a0c1"
+      }
+    },
+    "failed": {},
+    "nav": "76b861c6e7571b1d6825b7a13976928fe8641646498369dcc51d2db09e5b2c28",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  },
+  "views": {
+    "id": "east_veranda",
+    "title": "Sparrow House",
+    "site": "way/225586244",
+    "access": "inaccessible",
+    "street": "East Main Street",
+    "story": "The dressmakers kept their rooms above the wash house. The last superintendent took the brass name strips from the bells before he chained the front door.",
+    "family": "walkup/1",
+    "ring": [
+      [
+        469.605557,
+        462.516558
+      ],
+      [
+        478.675193,
+        469.664036
+      ],
+      [
+        498.427525,
+        444.599748
+      ],
+      [
+        489.357889,
+        437.452269
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "porch",
+      "threshold",
+      "lock",
+      "east",
+      "gallery",
+      "laundry",
+      "parlor",
+      "rear",
+      "roof",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "east",
+        "front",
+        "gallery",
+        "laundry",
+        "lock",
+        "parlor",
+        "porch",
+        "rear",
+        "roof",
+        "street",
+        "threshold",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "front",
+        "laundry",
+        "lock",
+        "parlor",
+        "porch",
+        "rear",
+        "street",
+        "threshold"
+      ],
+      "fog": [
+        "approach",
+        "front",
+        "laundry",
+        "lock",
+        "parlor",
+        "porch",
+        "rear",
+        "street",
+        "threshold"
+      ]
+    },
+    "rooms": {},
+    "floors": 4
+  }
+}

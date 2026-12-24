@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":6,"id":"east_lace","nav_ms":95,"polygons":48796,"regions":99,"rooms":20,"spawn":"(349.4904, 12.17287, 368.5635)","storage":12}
+CITY stairs (-1.557556, -0.006577, -3.971359) to (-1.553528, 3.754539, -11.10158)
+PUAS storage east_lace/tools stacks=1 first and third person
+CITY door accounts_entry open=true route_m=1.9
+PUAS storage east_lace/ledger stacks=0 first and third person
+CITY door accounts_entry open=false route_m=0.63
+CITY stairs (-1.582336, 3.754037, -11.1931) to (-1.553711, -0.006799, -4.073273)
+PUAS storage east_lace/cartons stacks=1 first and third person
+CITY program east_lace rooms=["sales", "hall", "landing", "repair", "office", "receiving"] crossings=["entry", "vestibule", "work_entry", "accounts_entry", "stock_entry"]
+CITY WALK PASS {"checks":145,"door_transitions":2,"id":"east_lace","metres":92.38,"nav_polygons":48796,"nav_sync_ms":95,"source_units":{"maint_desiccant":2,"mat_hardware":3},"stacks":2,"storage_views":6}

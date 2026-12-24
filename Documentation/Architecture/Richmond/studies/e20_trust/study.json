@@ -1,0 +1,165 @@
+{
+  "schema": "puas-family-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "assembly": "56e7758969555bf4c18be2531af17e25aa81593d3b46f24cf56dbe465d072731",
+  "plan": "5b0ae980f1ceedb1c17170c6d226e739e737258fa15fc4363b9d976a37eb90ef",
+  "origin": [
+    442.816646,
+    13.981,
+    353.255388
+  ],
+  "access": "inaccessible",
+  "history": "The savings exchange once settled wages for hired crews. Cash was removed and the tellers drew the gates before the east evacuation.",
+  "seed": 202011,
+  "lot": {
+    "id": "e20_trust",
+    "parcel": "way/207771786",
+    "files": {
+      "assets/puas/downtown/e20_trust.json": "5b0ae980f1ceedb1c17170c6d226e739e737258fa15fc4363b9d976a37eb90ef",
+      "assets/puas/downtown/e20_trust.assembly.json": "e06ae7d7a00f17856bdb0a49cc31b8b6a855785f4da7054c8a6f19b642eddfb7",
+      "assets/puas/downtown/e20_trust.glb": "56e7758969555bf4c18be2531af17e25aa81593d3b46f24cf56dbe465d072731"
+    },
+    "faces": 183312,
+    "solids": 254,
+    "vehicle_solids": [],
+    "terrain_y_m": [
+      13.03755,
+      13.90061
+    ],
+    "floor_clearance_m": [
+      0.08039,
+      0.94345
+    ],
+    "nearest_street_m": 1.67022,
+    "escaped_footprint_m2": 0.0,
+    "uncovered_ground_m2": 0.0,
+    "closest_ground_xz": [
+      451.4861,
+      342.7741
+    ],
+    "support": [
+      {
+        "solid": 0,
+        "above_surface_m": [
+          0.08039,
+          0.94345
+        ],
+        "minimum_embedment_m": 0.29655
+      }
+    ],
+    "road_conflicts": {},
+    "elevated_review": [],
+    "neighbors": [],
+    "access": "inaccessible",
+    "approaches": [],
+    "issues": []
+  },
+  "companions": [
+    "main_1791"
+  ],
+  "walk": {
+    "checks": 159,
+    "door_transitions": 2,
+    "id": "main_1791",
+    "metres": 108.1,
+    "nav_polygons": 47067,
+    "nav_sync_ms": 93,
+    "source_units": {
+      "drink_water": 2,
+      "food_ration": 2
+    },
+    "stacks": 2,
+    "storage_views": 6
+  },
+  "barriers": {
+    "coverage": {
+      "e20_trust": {
+        "openings": 53,
+        "rays": 954,
+        "assembly": "e06ae7d7a00f17856bdb0a49cc31b8b6a855785f4da7054c8a6f19b642eddfb7"
+      },
+      "main_1791": {
+        "openings": 10,
+        "rays": 180,
+        "assembly": "c9a47e7839f298eb3c3ee25e805e47c9a4991514e6775e26a267e718ff7ec34e"
+      }
+    },
+    "failed": {},
+    "nav": "1b436e3503fe87790c7f39faa17c30ba6c413cc0851da1e63dc12f66ead0b3c1",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  },
+  "views": {
+    "id": "e20_trust",
+    "title": "East Ward Savings",
+    "site": "way/207771786",
+    "access": "inaccessible",
+    "street": "North 20th Street",
+    "story": "The savings exchange once settled wages for hired crews. Cash was removed and the tellers drew the gates before the east evacuation.",
+    "family": "counting_house/1",
+    "ring": [
+      [
+        434.147201,
+        363.736652
+      ],
+      [
+        451.486091,
+        342.774124
+      ],
+      [
+        441.371542,
+        334.408003
+      ],
+      [
+        424.032652,
+        355.370532
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "threshold",
+      "dock",
+      "east",
+      "grille",
+      "rear",
+      "roof",
+      "teller",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "dock",
+        "east",
+        "front",
+        "grille",
+        "rear",
+        "roof",
+        "street",
+        "teller",
+        "threshold",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "front",
+        "rear",
+        "street",
+        "threshold"
+      ],
+      "fog": [
+        "approach",
+        "front",
+        "rear",
+        "street",
+        "threshold"
+      ]
+    },
+    "rooms": {},
+    "floors": 3
+  }
+}

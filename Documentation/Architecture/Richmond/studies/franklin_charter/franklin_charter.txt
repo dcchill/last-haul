@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":3,"id":"franklin_charter","nav_ms":104,"polygons":47680,"regions":99,"rooms":7,"spawn":"(464.8398, 14.30496, 324.9973)","storage":5}
+CITY franklin_charter pass=false locked=true open=false
+CITY credential credential/franklin_charter_accounts from=main_1801/till target=franklin_charter/shop source_door=false
+CITY franklin_charter pass=true locked=false open=false
+CITY door shop open=true route_m=1.9
+PUAS storage franklin_charter/ledger stacks=0 first and third person
+PUAS storage franklin_charter/cartons stacks=0 first and third person
+CITY door shop open=false route_m=3.49
+CITY program franklin_charter rooms=["lobby", "clerks", "files"] crossings=["shop", "office", "filing"]
+CITY WALK PASS {"checks":133,"door_transitions":2,"id":"franklin_charter","metres":567.65,"nav_polygons":47680,"nav_sync_ms":104,"source_units":{},"stacks":0,"storage_views":4}

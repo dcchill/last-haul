@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":2,"id":"twelfth_meal","nav_ms":110,"polygons":47060,"regions":99,"rooms":8,"spawn":"(-270.4804, 28.59198, -172.7287)","storage":6}
+PUAS storage twelfth_meal/cartons stacks=0 first and third person
+PUAS storage twelfth_meal/pantry stacks=1 first and third person
+PUAS storage twelfth_meal/ledger stacks=0 first and third person
+CITY program twelfth_meal rooms=["market", "cart", "wash", "dispatch"] crossings=["entry", "cart_in", "wash_in", "dispatch_in"]
+CITY WALK PASS {"checks":101,"door_transitions":0,"id":"twelfth_meal","metres":84.0,"nav_polygons":47060,"nav_sync_ms":110,"source_units":{"food_ration":2},"stacks":1,"storage_views":6}

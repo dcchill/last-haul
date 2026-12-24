@@ -1,0 +1,249 @@
+{
+  "schema": "puas-family-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "assembly": "e98db6e70e9493646b27e3650146a577e57b60c5c5bf0e968a48dda25dc76d5e",
+  "plan": "6a95aac7d25dad8bb76aed7d309bc5a2a6f0fb81ff7dbd9d8407b0f3ec708763",
+  "origin": [
+    489.003705,
+    15.261,
+    347.881906
+  ],
+  "access": "partial",
+  "history": "The barrel store became flats. A joiner still kept the west stair in service to reach his rooms above the parcel office. The tenant lift is chained off.",
+  "seed": 192413,
+  "lot": {
+    "id": "franklin_cask",
+    "parcel": "way/207771785",
+    "files": {
+      "assets/puas/downtown/franklin_cask.json": "6a95aac7d25dad8bb76aed7d309bc5a2a6f0fb81ff7dbd9d8407b0f3ec708763",
+      "assets/puas/downtown/franklin_cask.assembly.json": "1d414f25620fb64c80508e76b99835db8ac7aa676a5f704b93ae450063f7a23a",
+      "assets/puas/downtown/franklin_cask.glb": "e98db6e70e9493646b27e3650146a577e57b60c5c5bf0e968a48dda25dc76d5e"
+    },
+    "faces": 324538,
+    "solids": 444,
+    "vehicle_solids": [],
+    "terrain_y_m": [
+      13.77396,
+      15.181
+    ],
+    "floor_clearance_m": [
+      0.08,
+      1.48704
+    ],
+    "nearest_street_m": 5.878,
+    "escaped_footprint_m2": 0.0,
+    "uncovered_ground_m2": 0.0,
+    "closest_ground_xz": [
+      498.3466,
+      355.442
+    ],
+    "support": [
+      {
+        "solid": 401,
+        "above_surface_m": [
+          0.08,
+          1.48704
+        ],
+        "minimum_embedment_m": 0.19696
+      }
+    ],
+    "road_conflicts": {},
+    "elevated_review": [],
+    "neighbors": [],
+    "access": "partial",
+    "approaches": [
+      {
+        "portal": "entry",
+        "issues": [],
+        "apron_grade": 0.04867,
+        "toe_above_paving_m": [
+          -0.08921,
+          -0.02424
+        ],
+        "apron_solid": 412,
+        "way": "way/207703618",
+        "street": "East Franklin Street",
+        "wall_to_street_m": 5.90781,
+        "missing_ground_m2": 0.0,
+        "max_rise_per_station_m": 0.00774
+      }
+    ],
+    "issues": []
+  },
+  "companions": [],
+  "walk": {
+    "checks": 206,
+    "door_transitions": 6,
+    "id": "franklin_cask",
+    "metres": 118.16,
+    "nav_polygons": 46604,
+    "nav_sync_ms": 105,
+    "source_units": {
+      "ammo_9mm": 16,
+      "elec_radio": 1
+    },
+    "stacks": 2,
+    "storage_views": 6
+  },
+  "barriers": {
+    "coverage": {
+      "franklin_cask": {
+        "openings": 82,
+        "rays": 1476,
+        "assembly": "1d414f25620fb64c80508e76b99835db8ac7aa676a5f704b93ae450063f7a23a"
+      }
+    },
+    "failed": {},
+    "nav": "5114385cadfc0975760729a2514467f97dba8ed990b8f6b7fe2c2749d90575ec",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  },
+  "views": {
+    "id": "franklin_cask",
+    "title": "Cask House Lofts",
+    "site": "way/207771785",
+    "access": "partial",
+    "street": "East Franklin Street",
+    "story": "The barrel store became flats. A joiner still kept the west stair in service to reach his rooms above the parcel office. The tenant lift is chained off.",
+    "family": "loft_conversion/1",
+    "ring": [
+      [
+        498.346574,
+        355.44196
+      ],
+      [
+        479.660836,
+        340.321852
+      ],
+      [
+        457.584894,
+        367.60375
+      ],
+      [
+        476.270631,
+        382.723859
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "threshold",
+      "reader",
+      "hall",
+      "dispatch",
+      "repair",
+      "common",
+      "landing",
+      "kitchen",
+      "bedroom",
+      "parlor",
+      "bath",
+      "passage",
+      "clock",
+      "cooking",
+      "delivery",
+      "east",
+      "headhouse",
+      "ledgers",
+      "medallion",
+      "rear",
+      "roof",
+      "sofa",
+      "terminal",
+      "tools",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "bath",
+        "bedroom",
+        "clock",
+        "common",
+        "cooking",
+        "delivery",
+        "dispatch",
+        "east",
+        "front",
+        "hall",
+        "headhouse",
+        "kitchen",
+        "landing",
+        "ledgers",
+        "medallion",
+        "parlor",
+        "passage",
+        "reader",
+        "rear",
+        "repair",
+        "roof",
+        "sofa",
+        "street",
+        "terminal",
+        "threshold",
+        "tools",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "bath",
+        "bedroom",
+        "clock",
+        "common",
+        "delivery",
+        "dispatch",
+        "front",
+        "hall",
+        "kitchen",
+        "landing",
+        "ledgers",
+        "parlor",
+        "passage",
+        "reader",
+        "rear",
+        "repair",
+        "street",
+        "terminal",
+        "threshold"
+      ],
+      "fog": [
+        "approach",
+        "bath",
+        "bedroom",
+        "clock",
+        "common",
+        "delivery",
+        "dispatch",
+        "front",
+        "hall",
+        "kitchen",
+        "landing",
+        "ledgers",
+        "parlor",
+        "passage",
+        "reader",
+        "rear",
+        "repair",
+        "street",
+        "terminal",
+        "threshold"
+      ]
+    },
+    "rooms": {
+      "hall": "stair_hall",
+      "dispatch": "management",
+      "repair": "maintenance",
+      "common": "living_room",
+      "landing": "landing",
+      "kitchen": "kitchen",
+      "bedroom": "bedroom",
+      "parlor": "parlor",
+      "bath": "washroom",
+      "passage": "passage"
+    },
+    "floors": 4
+  }
+}

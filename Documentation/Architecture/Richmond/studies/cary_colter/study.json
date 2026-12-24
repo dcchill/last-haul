@@ -1,0 +1,220 @@
+{
+  "schema": "puas-family-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "assembly": "48ac6298e9b41ac8b6f8daa1af206771cf90cba5c324dfd80bdefee48bc1865e",
+  "plan": "576735751abb73cd3dcd820c8beaaa4d7e29128963a7fcd6c545d2f8b9fbdf4c",
+  "origin": [
+    -313.305579,
+    18.459,
+    1.344092
+  ],
+  "access": "partial",
+  "history": "The forwarding house let its east floor to a cartographer. A broken plate stopped the last run of flood maps. The millworkers' flats use a separate stair.",
+  "seed": 110947,
+  "lot": {
+    "id": "cary_colter",
+    "parcel": "way/225274634",
+    "files": {
+      "assets/puas/downtown/cary_colter.json": "576735751abb73cd3dcd820c8beaaa4d7e29128963a7fcd6c545d2f8b9fbdf4c",
+      "assets/puas/downtown/cary_colter.assembly.json": "30a2d30af020c32df7878212973de20a6a4f8c567036003caf0201959df1f17b",
+      "assets/puas/downtown/cary_colter.glb": "48ac6298e9b41ac8b6f8daa1af206771cf90cba5c324dfd80bdefee48bc1865e"
+    },
+    "faces": 401588,
+    "solids": 510,
+    "vehicle_solids": [],
+    "terrain_y_m": [
+      15.29528,
+      18.37872
+    ],
+    "floor_clearance_m": [
+      0.08028,
+      3.16372
+    ],
+    "nearest_street_m": 2.06129,
+    "escaped_footprint_m2": 0.0,
+    "uncovered_ground_m2": 0.0,
+    "closest_ground_xz": [
+      -328.4841,
+      -10.7444
+    ],
+    "support": [
+      {
+        "solid": 450,
+        "above_surface_m": [
+          0.08028,
+          3.16372
+        ],
+        "minimum_embedment_m": 0.24728
+      }
+    ],
+    "road_conflicts": {},
+    "elevated_review": [],
+    "neighbors": [],
+    "access": "partial",
+    "approaches": [
+      {
+        "portal": "entry",
+        "issues": [],
+        "apron_grade": 0.0635,
+        "toe_above_paving_m": [
+          -0.08966,
+          -0.02219
+        ],
+        "apron_solid": 459,
+        "way": "way/120374946",
+        "street": "East Cary Street",
+        "wall_to_street_m": 2.66744,
+        "missing_ground_m2": 0.0,
+        "max_rise_per_station_m": 0.00626
+      }
+    ],
+    "issues": []
+  },
+  "companions": [],
+  "walk": {
+    "checks": 118,
+    "door_transitions": 2,
+    "id": "cary_colter",
+    "metres": 91.84,
+    "nav_polygons": 46818,
+    "nav_sync_ms": 107,
+    "source_units": {
+      "elec_radio": 1,
+      "maint_warmer": 1
+    },
+    "stacks": 2,
+    "storage_views": 6
+  },
+  "barriers": {
+    "coverage": {
+      "cary_colter": {
+        "openings": 99,
+        "rays": 1782,
+        "assembly": "30a2d30af020c32df7878212973de20a6a4f8c567036003caf0201959df1f17b"
+      }
+    },
+    "failed": {},
+    "nav": "2358d3669f7d34da46c926d45aedb554fcd3105921af0f612eb1a4d260010ad7",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  },
+  "views": {
+    "id": "cary_colter",
+    "title": "Colter Map Company",
+    "site": "way/225274634",
+    "access": "partial",
+    "street": "East Cary Street",
+    "story": "The forwarding house let its east floor to a cartographer. A broken plate stopped the last run of flood maps. The millworkers' flats use a separate stair.",
+    "family": "loft_conversion/1",
+    "ring": [
+      [
+        -298.127083,
+        13.432574
+      ],
+      [
+        -328.484075,
+        -10.74439
+      ],
+      [
+        -346.257027,
+        11.57162
+      ],
+      [
+        -315.900036,
+        35.748584
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "threshold",
+      "reader",
+      "lock",
+      "showroom",
+      "archive",
+      "studio",
+      "atlas",
+      "chart",
+      "delivery",
+      "east",
+      "gable",
+      "ink",
+      "mail",
+      "press",
+      "rear",
+      "roof",
+      "stock",
+      "terminal",
+      "tools",
+      "tracing",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "archive",
+        "atlas",
+        "chart",
+        "delivery",
+        "east",
+        "front",
+        "gable",
+        "ink",
+        "lock",
+        "mail",
+        "press",
+        "reader",
+        "rear",
+        "roof",
+        "showroom",
+        "stock",
+        "street",
+        "studio",
+        "terminal",
+        "threshold",
+        "tools",
+        "tracing",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "archive",
+        "delivery",
+        "front",
+        "lock",
+        "reader",
+        "rear",
+        "showroom",
+        "stock",
+        "street",
+        "studio",
+        "terminal",
+        "threshold"
+      ],
+      "fog": [
+        "approach",
+        "archive",
+        "delivery",
+        "front",
+        "lock",
+        "reader",
+        "rear",
+        "showroom",
+        "stock",
+        "street",
+        "studio",
+        "terminal",
+        "threshold"
+      ]
+    },
+    "rooms": {
+      "showroom": "reception",
+      "archive": "stockroom",
+      "studio": "studio"
+    },
+    "floors": 4
+  }
+}

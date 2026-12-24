@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":2,"id":"n19_wells","nav_ms":101,"polygons":46893,"regions":99,"rooms":18,"spawn":"(459.7462, 13.64067, 176.6905)","storage":6}
+CITY door entry open=true route_m=1.9
+CITY stairs (0.010452, -0.006687, -2.469666) to (0.000076, 3.474155, -9.458984)
+PUAS storage n19_wells/ledger stacks=0 first and third person
+CITY door bedroom_entry open=true route_m=1.9
+ERROR: PUAS check 48 at (456.799, 17.169, 171.5836) failed: walk to linen via (3.274963, 3.606001, -1.966797) stopped at (2.30513, 3.475002, -2.254333)
+   at: push_error (core/variant/variant_utility.cpp:1023)
+   GDScript backtrace (most recent call first):
+       [0] _check (res://scripts/world/puas/walk.gd:18)
+       [1] _follow (res://scripts/world/puas/city_route.gd:132)
+       [2] _ticks (res://scripts/world/puas/walk.gd:24)
