@@ -1,0 +1,293 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "neighborhood_hall",
+  "brief": {
+    "id": "franklin_arcade",
+    "title": "Arcade Reading Room",
+    "parcel": "way/207696511",
+    "seed": 93807,
+    "association": "library",
+    "credential": {
+      "source": "franklin_porter",
+      "fixture": "manager",
+      "pass": "Reader card"
+    }
+  },
+  "frame": {
+    "origin": [
+      340.727087,
+      11.198,
+      234.743693
+    ],
+    "yaw": 140.6721627,
+    "parcel_id": "way/207696511",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "cb691c278b04f31efd9e01fc5e86f75bf0cd554f0d4ed737fce99e51ebedba65",
+    "width": 15.73821,
+    "depth": 15.17275,
+    "level_depth_m": 15.17275,
+    "total_depth_m": 15.17275,
+    "site": {
+      "id": "way/207696511",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 1,
+      "raw_edge_xz": [
+        [
+          347.16,
+          239.691
+        ],
+        [
+          334.664,
+          229.453
+        ]
+      ],
+      "frontage": {
+        "road": "way/1121026530",
+        "street": "East Franklin Street",
+        "use": "residential",
+        "wall_xyz": [
+          340.885,
+          10.981,
+          234.55
+        ],
+        "curb_xyz": [
+          348.618,
+          10.501,
+          225.113
+        ],
+        "gap_m": 12.201,
+        "rise_m": 0.479
+      },
+      "reversed": false,
+      "shift_m": 0.034225,
+      "setback_m": 0.25,
+      "front_segments": [
+        1
+      ],
+      "footprint": [
+        [
+          346.814095,
+          239.730792
+        ],
+        [
+          334.640079,
+          229.756594
+        ],
+        [
+          325.024246,
+          241.493208
+        ],
+        [
+          337.198262,
+          251.467405
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        10.66928,
+        11.11783
+      ],
+      "corners_y_m": [
+        11.03839,
+        10.67992,
+        10.87638,
+        11.11783
+      ],
+      "rise_per_m_x": -0.01906,
+      "rise_per_m_inward": 0.00909,
+      "floor_clearance_m": [
+        0.08017,
+        0.52872
+      ]
+    },
+    "entry": {
+      "road": "way/1121026530",
+      "street": "East Franklin Street",
+      "gap_m": 12.46344,
+      "kind": "slab",
+      "offset_m": -6.84911,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.159,
+      "toe_m": [
+        -0.09001,
+        -0.02126
+      ],
+      "slope": 0.053,
+      "floor_y_m": 11.198,
+      "level_depth_m": 15.17275,
+      "max_walk_step_m": 0.0092,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -6.84911,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -6.84911,
+        0.0
+      ],
+      "landing_xyz": [
+        346.025095,
+        11.198,
+        239.084363
+      ],
+      "ray_xyz": [
+        [
+          346.025095,
+          11.198,
+          239.084363
+        ],
+        [
+          353.923885,
+          10.824816421659584,
+          229.443488
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/207696496",
+      "left": "blocked by way/207696488",
+      "right": "blocked by way/207696509"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 15.398,
+      "full_depth_floor_y_m": 11.198,
+      "footprint": [
+        [
+          346.814095,
+          239.730792
+        ],
+        [
+          334.640079,
+          229.756594
+        ],
+        [
+          325.024246,
+          241.493208
+        ],
+        [
+          337.198262,
+          251.467405
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98017,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Market",
+      "group": "Market arcades",
+      "family": "neighborhood_hall",
+      "proposed_storeys": 2,
+      "proposed_access": "conditional",
+      "need": "key_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": ""
+    },
+    "party_walls": []
+  },
+  "frame_sha256": "956123f0b29d5b48a206b0f8e92387b9f662f5ed0577c0c3c8c21c8b5052ba1f",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/207696511",
+    "frame": "956123f0b29d5b48a206b0f8e92387b9f662f5ed0577c0c3c8c21c8b5052ba1f",
+    "requests": [
+      {
+        "part": "lamp",
+        "axis": -1.861,
+        "turn": 0,
+        "junction": [
+          "E FRANKLIN ST",
+          "N 18TH ST"
+        ]
+      },
+      {
+        "part": "hoop",
+        "axis": 1.92,
+        "turn": 7
+      },
+      {
+        "part": "hoop",
+        "axis": 3.1,
+        "turn": 7
+      },
+      {
+        "part": "hoop",
+        "axis": 4.28,
+        "turn": 7
+      }
+    ],
+    "items": [
+      {
+        "kind": "lamp",
+        "at": [
+          -1.861,
+          -0.54731,
+          11.8047
+        ],
+        "yaw": 0,
+        "scale": 1.0,
+        "slopes": [
+          -0.055538,
+          0.070695
+        ],
+        "junction": [
+          "E FRANKLIN ST",
+          "N 18TH ST"
+        ]
+      },
+      {
+        "kind": "hoop",
+        "at": [
+          1.92,
+          -0.74057,
+          11.7361
+        ],
+        "yaw": 7,
+        "scale": 1.0,
+        "slopes": [
+          -0.055455,
+          0.063371
+        ]
+      },
+      {
+        "kind": "hoop",
+        "at": [
+          3.1,
+          -0.80204,
+          11.734
+        ],
+        "yaw": 7,
+        "scale": 1.0,
+        "slopes": [
+          -0.062544,
+          0.069417
+        ]
+      },
+      {
+        "kind": "hoop",
+        "at": [
+          4.28,
+          -0.86342,
+          11.7319
+        ],
+        "yaw": 7,
+        "scale": 1.0,
+        "slopes": [
+          -0.055463,
+          0.078601
+        ]
+      }
+    ]
+  }
+}

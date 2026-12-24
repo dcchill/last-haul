@@ -1,0 +1,307 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "corner_store",
+  "brief": {
+    "id": "franklin_grist",
+    "title": "Tidewater Grist",
+    "parcel": "way/207696487",
+    "seed": 41566,
+    "trade": "meal",
+    "pitch": 3.102,
+    "rise": 3.897,
+    "history": "A grain dealer sold small orders from the street counter. Sacks set aside for the relief kitchen still carry their weight slips."
+  },
+  "frame": {
+    "origin": [
+      381.017646,
+      12.769,
+      260.483023
+    ],
+    "yaw": 140.6487482,
+    "parcel_id": "way/207696487",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "0854d6ee3c88cfe73031d7f8a6f2316a9c3cf4bb495325ec4920e2b5e292123c",
+    "width": 11.94284,
+    "depth": 23.97351,
+    "level_depth_m": 23.97351,
+    "total_depth_m": 23.97351,
+    "site": {
+      "id": "way/207696487",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 3,
+      "raw_edge_xz": [
+        [
+          386.001,
+          264.246
+        ],
+        [
+          376.424,
+          256.393
+        ]
+      ],
+      "frontage": {
+        "road": "way/1121026530",
+        "street": "East Franklin Street",
+        "use": "residential",
+        "wall_xyz": [
+          381.212,
+          12.484,
+          260.319
+        ],
+        "curb_xyz": [
+          385.455,
+          12.454,
+          255.184
+        ],
+        "gap_m": 6.661,
+        "rise_m": 0.029
+      },
+      "reversed": false,
+      "shift_m": 0.04699,
+      "setback_m": 0.25,
+      "front_segments": [
+        3
+      ],
+      "footprint": [
+        [
+          385.635186,
+          264.269338
+        ],
+        [
+          376.400106,
+          256.696708
+        ],
+        [
+          361.199155,
+          275.234784
+        ],
+        [
+          370.434235,
+          282.807414
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        12.33507,
+        12.68863
+      ],
+      "corners_y_m": [
+        12.63314,
+        12.33507,
+        12.60715,
+        12.4724
+      ],
+      "rise_per_m_x": -0.00684,
+      "rise_per_m_inward": 0.00232,
+      "floor_clearance_m": [
+        0.08037,
+        0.43393
+      ]
+    },
+    "entry": {
+      "road": "way/1121026530",
+      "street": "East Franklin Street",
+      "gap_m": 6.92118,
+      "kind": "slab",
+      "offset_m": -4.95142,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.247,
+      "toe_m": [
+        -0.04205,
+        -0.02128
+      ],
+      "slope": 0.08233,
+      "floor_y_m": 12.769,
+      "level_depth_m": 23.97351,
+      "max_walk_step_m": 0.00813,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -4.95142,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -4.95142,
+        0.0
+      ],
+      "landing_xyz": [
+        384.846447,
+        12.769,
+        263.622584
+      ],
+      "ray_xyz": [
+        [
+          384.846447,
+          12.769,
+          263.622584
+        ],
+        [
+          389.234979,
+          12.581608645039557,
+          258.27062
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/207696517",
+      "left": {
+        "road": "way/6034193",
+        "street": "North 19th Street",
+        "gap_m": 6.56229
+      },
+      "right": "blocked by way/207696488"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 16.969,
+      "full_depth_floor_y_m": 12.769,
+      "footprint": [
+        [
+          385.635186,
+          264.269338
+        ],
+        [
+          376.400106,
+          256.696708
+        ],
+        [
+          361.199155,
+          275.234784
+        ],
+        [
+          370.434235,
+          282.807414
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98037,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Market",
+      "group": "Market arcades",
+      "family": "corner_store",
+      "proposed_storeys": 3,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "North 19th Street",
+      "repeat_review": "",
+      "shared_edge": "way/207696495 way/207696517"
+    },
+    "party_walls": [
+      {
+        "owner": "way/207696495",
+        "owner_edge": 4,
+        "edge": 0,
+        "wall": "east",
+        "local_xz": [
+          [
+            6.145516,
+            0.25
+          ],
+          [
+            6.233604,
+            -24.131875
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.97351,
+            0
+          ],
+          "overlap_m": 23.97351,
+          "end_gaps_m": [
+            0.261612,
+            0.174999
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.97351,
+            0
+          ],
+          "overlap_m": 23.97351,
+          "end_gaps_m": [
+            0.261612,
+            0.174999
+          ]
+        }
+      },
+      {
+        "owner": "way/207696517",
+        "owner_edge": 1,
+        "edge": 1,
+        "wall": "rear",
+        "local_xz": [
+          [
+            6.233604,
+            -24.131875
+          ],
+          [
+            -6.145841,
+            -24.123509
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -5.97142,
+            5.97142
+          ],
+          "overlap_m": 11.94284,
+          "end_gaps_m": [
+            0.150117,
+            0.158188
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -5.97142,
+            5.97142
+          ],
+          "overlap_m": 11.94284,
+          "end_gaps_m": [
+            0.150117,
+            0.158188
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "d21b7518abf66207d002456a73a13b8b925c5ffcd165ad1fbde8ceb84a446e30",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/207696487",
+    "frame": "d21b7518abf66207d002456a73a13b8b925c5ffcd165ad1fbde8ceb84a446e30",
+    "requests": [
+      {
+        "part": "hydrant",
+        "axis": 1.869,
+        "turn": 184
+      }
+    ],
+    "items": [
+      {
+        "kind": "hydrant",
+        "at": [
+          1.869,
+          -0.30895,
+          6.2644
+        ],
+        "yaw": 184,
+        "scale": 1.0,
+        "slopes": [
+          0.032599,
+          -0.066723
+        ]
+      }
+    ]
+  }
+}

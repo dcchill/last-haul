@@ -1,0 +1,406 @@
+{
+  "schema": "puas-richmond-ground-audit/1",
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23",
+  "audit_sha256": "1a779ab92731cb188ba949db0d806c3d8592572990ce5fa0c3cc643e371e8413",
+  "contact_topology": {
+    "vertices": 340079,
+    "paired_edges": 1013370,
+    "boundary_edges": 3432,
+    "area_m2": 662223.8584,
+    "boundary_rings": 1
+  },
+  "street_axes_vs_raw_dem": {
+    "stations": 19729,
+    "misses": 0,
+    "worst_gap_m": 0.0,
+    "abs_difference_m_p50_p95_max": [
+      0.00273,
+      0.01673,
+      0.41541
+    ],
+    "largest_difference_at_xz": [
+      98.5745,
+      -245.4424
+    ]
+  },
+  "building_rings_vs_design": {
+    "stations": 32867,
+    "misses": 0,
+    "worst_gap_m": 0.0,
+    "abs_difference_m_p50_p95_max": [
+      0.00441,
+      0.04172,
+      0.87763
+    ],
+    "largest_difference_at_xz": [
+      4.9615,
+      -105.1234
+    ]
+  },
+  "random_gaps_vs_design": {
+    "stations": 184395,
+    "misses": 0,
+    "worst_gap_m": 0.0,
+    "abs_difference_m_p50_p95_max": [
+      0.00331,
+      0.03342,
+      1.15733
+    ],
+    "largest_difference_at_xz": [
+      104.9094,
+      -42.7905
+    ]
+  },
+  "grade_crossings": [
+    {
+      "bridge": "way/175298408",
+      "road": "way/6035508",
+      "xyz": [
+        79.6786,
+        10.0305,
+        10.3422
+      ],
+      "estimated_girder_clearance_m": 5.2834
+    },
+    {
+      "bridge": "way/1093994778",
+      "road": "way/207715511",
+      "xyz": [
+        244.6287,
+        8.8357,
+        -16.4424
+      ],
+      "estimated_girder_clearance_m": 6.031
+    },
+    {
+      "bridge": "way/38232584",
+      "road": "way/1029111473",
+      "xyz": [
+        267.3072,
+        9.5709,
+        -115.8717
+      ],
+      "estimated_girder_clearance_m": 6.141
+    },
+    {
+      "bridge": "way/38232584",
+      "road": "way/1104635992",
+      "xyz": [
+        -18.5724,
+        6.1184,
+        250.4182
+      ],
+      "estimated_girder_clearance_m": 6.48
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/6035508",
+      "xyz": [
+        73.1388,
+        10.5256,
+        5.3897
+      ],
+      "estimated_girder_clearance_m": 6.5225
+    },
+    {
+      "bridge": "way/38232584",
+      "road": "way/207715511",
+      "xyz": [
+        207.4472,
+        8.5973,
+        -46.4746
+      ],
+      "estimated_girder_clearance_m": 6.5247
+    },
+    {
+      "bridge": "way/1093994778",
+      "road": "way/1029111473",
+      "xyz": [
+        305.3191,
+        8.9459,
+        -92.4065
+      ],
+      "estimated_girder_clearance_m": 6.5665
+    },
+    {
+      "bridge": "way/601107599",
+      "road": "way/6035508",
+      "xyz": [
+        61.9223,
+        11.3654,
+        -3.0552
+      ],
+      "estimated_girder_clearance_m": 6.7522
+    },
+    {
+      "bridge": "way/38232584",
+      "road": "way/6032666",
+      "xyz": [
+        -10.1363,
+        5.6412,
+        237.227
+      ],
+      "estimated_girder_clearance_m": 7.0693
+    },
+    {
+      "bridge": "way/38232584",
+      "road": "way/1366154365",
+      "xyz": [
+        55.9568,
+        6.3952,
+        144.0283
+      ],
+      "estimated_girder_clearance_m": 7.1076
+    },
+    {
+      "bridge": "way/169784634",
+      "road": "way/6032666",
+      "xyz": [
+        100.4937,
+        4.8148,
+        327.6231
+      ],
+      "estimated_girder_clearance_m": 7.1274
+    },
+    {
+      "bridge": "way/169784634",
+      "road": "way/6034896",
+      "xyz": [
+        98.6208,
+        4.8263,
+        321.3876
+      ],
+      "estimated_girder_clearance_m": 7.1689
+    },
+    {
+      "bridge": "way/169784634",
+      "road": "way/699605461",
+      "xyz": [
+        98.4669,
+        5.6625,
+        178.0152
+      ],
+      "estimated_girder_clearance_m": 7.5513
+    },
+    {
+      "bridge": "way/175298408",
+      "road": "way/822722127",
+      "xyz": [
+        73.3015,
+        9.0746,
+        42.1234
+      ],
+      "estimated_girder_clearance_m": 9.1315
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/822722127",
+      "xyz": [
+        65.4529,
+        9.5305,
+        35.7175
+      ],
+      "estimated_girder_clearance_m": 9.2816
+    },
+    {
+      "bridge": "way/175298414",
+      "road": "way/6032666",
+      "xyz": [
+        60.0418,
+        4.6377,
+        294.5746
+      ],
+      "estimated_girder_clearance_m": 10.632
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/822722126",
+      "xyz": [
+        62.0593,
+        9.1529,
+        53.3767
+      ],
+      "estimated_girder_clearance_m": 10.7638
+    },
+    {
+      "bridge": "way/175298408",
+      "road": "way/822722126",
+      "xyz": [
+        70.9224,
+        8.5259,
+        60.8196
+      ],
+      "estimated_girder_clearance_m": 11.446
+    },
+    {
+      "bridge": "way/175298414",
+      "road": "way/1148449848",
+      "xyz": [
+        67.8779,
+        4.8963,
+        278.9653
+      ],
+      "estimated_girder_clearance_m": 12.2153
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/822722125",
+      "xyz": [
+        58.5445,
+        8.2588,
+        81.6628
+      ],
+      "estimated_girder_clearance_m": 12.6674
+    },
+    {
+      "bridge": "way/175298408",
+      "road": "way/822722125",
+      "xyz": [
+        68.6707,
+        8.1728,
+        86.8622
+      ],
+      "estimated_girder_clearance_m": 12.7976
+    },
+    {
+      "bridge": "way/601107599",
+      "road": "way/1366154365",
+      "xyz": [
+        41.8425,
+        6.9428,
+        132.7058
+      ],
+      "estimated_girder_clearance_m": 14.2537
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/1366154365",
+      "xyz": [
+        54.7098,
+        6.4574,
+        143.028
+      ],
+      "estimated_girder_clearance_m": 14.7493
+    },
+    {
+      "bridge": "way/38232908",
+      "road": "way/1104635992",
+      "xyz": [
+        4.7272,
+        5.3743,
+        268.4854
+      ],
+      "estimated_girder_clearance_m": 14.7653
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/6032666",
+      "xyz": [
+        46.7903,
+        5.0832,
+        283.7447
+      ],
+      "estimated_girder_clearance_m": 14.7763
+    },
+    {
+      "bridge": "way/38232910",
+      "road": "way/1328926491",
+      "xyz": [
+        34.2431,
+        5.3448,
+        249.4963
+      ],
+      "estimated_girder_clearance_m": 15.0979
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/1328926491",
+      "xyz": [
+        47.9793,
+        5.1413,
+        261.6853
+      ],
+      "estimated_girder_clearance_m": 15.1126
+    },
+    {
+      "bridge": "way/38232908",
+      "road": "way/1328926491",
+      "xyz": [
+        19.4933,
+        5.4356,
+        236.4079
+      ],
+      "estimated_girder_clearance_m": 15.1866
+    },
+    {
+      "bridge": "way/38232908",
+      "road": "way/6032666",
+      "xyz": [
+        11.7595,
+        5.1409,
+        255.1167
+      ],
+      "estimated_girder_clearance_m": 15.2173
+    },
+    {
+      "bridge": "way/38232910",
+      "road": "way/6032666",
+      "xyz": [
+        33.1834,
+        4.7951,
+        272.6243
+      ],
+      "estimated_girder_clearance_m": 15.2717
+    },
+    {
+      "bridge": "way/38232908",
+      "road": "way/1328926490",
+      "xyz": [
+        31.2449,
+        5.7239,
+        197.0558
+      ],
+      "estimated_girder_clearance_m": 15.2934
+    },
+    {
+      "bridge": "way/38232910",
+      "road": "way/1328926490",
+      "xyz": [
+        37.7678,
+        5.6066,
+        200.8723
+      ],
+      "estimated_girder_clearance_m": 15.3818
+    },
+    {
+      "bridge": "way/175298408",
+      "road": "way/1366154365",
+      "xyz": [
+        66.6462,
+        5.7536,
+        152.6034
+      ],
+      "estimated_girder_clearance_m": 15.4494
+    },
+    {
+      "bridge": "way/175298408",
+      "road": "way/1148449848",
+      "xyz": [
+        69.8723,
+        5.4089,
+        212.0156
+      ],
+      "estimated_girder_clearance_m": 15.4837
+    },
+    {
+      "bridge": "way/45088311",
+      "road": "way/1328926490",
+      "xyz": [
+        51.0312,
+        5.3716,
+        208.6326
+      ],
+      "estimated_girder_clearance_m": 15.5519
+    }
+  ]
+}

@@ -1,0 +1,302 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "lunch_room",
+  "brief": {
+    "id": "cary_linden",
+    "title": "Linden Tea",
+    "seed": 492212,
+    "parcel": "way/225102310",
+    "trade": "tea",
+    "rise": 3.688,
+    "history": "The tea counter served the lunch crowd on Cary. Above it the neighborhood subscription club hosted a monthly tea."
+  },
+  "frame": {
+    "origin": [
+      -249.941798,
+      14.631,
+      33.226699
+    ],
+    "yaw": -37.8022249,
+    "parcel_id": "way/225102310",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "1bf6edbea20ae500906f55da9d4cd83a1f280b7b300c4dc4c12962338391c897",
+    "width": 6.87969,
+    "depth": 19.21027,
+    "level_depth_m": 19.21027,
+    "total_depth_m": 19.21027,
+    "site": {
+      "id": "way/225102310",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          -252.97,
+          31.194
+        ],
+        [
+          -247.24,
+          35.639
+        ]
+      ],
+      "frontage": {
+        "road": "way/426853680",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -250.068,
+          13.951,
+          33.445
+        ],
+        "curb_xyz": [
+          -252.615,
+          13.867,
+          36.72
+        ],
+        "gap_m": 4.148,
+        "rise_m": 0.083
+      },
+      "reversed": false,
+      "shift_m": 0.012615,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          -252.659727,
+          31.118288
+        ],
+        [
+          -247.223869,
+          35.33511
+        ],
+        [
+          -235.44917,
+          20.156476
+        ],
+        [
+          -240.885027,
+          15.939654
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        13.793,
+        14.55035
+      ],
+      "corners_y_m": [
+        14.14178,
+        13.793,
+        14.0867,
+        14.55035
+      ],
+      "rise_per_m_x": -0.05905,
+      "rise_per_m_inward": 0.01828,
+      "floor_clearance_m": [
+        0.08065,
+        0.838
+      ]
+    },
+    "entry": {
+      "road": "way/426853680",
+      "street": "East Cary Street",
+      "gap_m": 4.37545,
+      "kind": "slab",
+      "offset_m": -2.41985,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.67,
+      "toe_m": [
+        -0.11227,
+        -0.02189
+      ],
+      "slope": 0.22333,
+      "floor_y_m": 14.631,
+      "level_depth_m": 19.21027,
+      "max_walk_step_m": 0.02217,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -2.41985,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -2.41985,
+        0.0
+      ],
+      "landing_xyz": [
+        -251.853797,
+        14.631,
+        31.743482
+      ],
+      "ray_xyz": [
+        [
+          -251.853797,
+          14.631,
+          31.743482
+        ],
+        [
+          -254.535675,
+          13.990236991545927,
+          35.200661
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/225102306",
+      "left": "blocked by way/225102307",
+      "right": "blocked by way/225102311"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 18.831,
+      "full_depth_floor_y_m": 14.631,
+      "footprint": [
+        [
+          -252.659727,
+          31.118288
+        ],
+        [
+          -247.223869,
+          35.33511
+        ],
+        [
+          -235.44917,
+          20.156476
+        ],
+        [
+          -240.885027,
+          15.939654
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98065,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "lunch_room",
+      "proposed_storeys": 2,
+      "proposed_access": "full",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225102309 way/225102311"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102309",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.614659,
+            -19.358985
+          ],
+          [
+            -3.638595,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -19.21027,
+            0
+          ],
+          "overlap_m": 19.21027,
+          "end_gaps_m": [
+            0.174996,
+            0.198445
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -19.21027,
+            0
+          ],
+          "overlap_m": 19.21027,
+          "end_gaps_m": [
+            0.174996,
+            0.198445
+          ]
+        }
+      },
+      {
+        "owner": "way/225102311",
+        "owner_edge": 3,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            3.613365,
+            0.25
+          ],
+          [
+            3.730005,
+            -19.427103
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -19.21027,
+            0
+          ],
+          "overlap_m": 19.21027,
+          "end_gaps_m": [
+            0.288875,
+            0.175002
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -19.21027,
+            0
+          ],
+          "overlap_m": 19.21027,
+          "end_gaps_m": [
+            0.288875,
+            0.175002
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "80142626ddf6b37d0ecadc06aaee72b3815f808ffa865c6c9895cf0a47f85d6f",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/225102310",
+    "frame": "80142626ddf6b37d0ecadc06aaee72b3815f808ffa865c6c9895cf0a47f85d6f",
+    "requests": [
+      {
+        "part": "forked_maple",
+        "axis": 1.71,
+        "turn": 45
+      }
+    ],
+    "items": [
+      {
+        "kind": "forked_maple",
+        "at": [
+          1.71,
+          -0.815,
+          3.3827
+        ],
+        "yaw": 45,
+        "scale": 0.555,
+        "slopes": [
+          -0.033533,
+          -0.035918
+        ]
+      }
+    ]
+  }
+}

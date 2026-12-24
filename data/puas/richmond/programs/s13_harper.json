@@ -1,0 +1,233 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "counter_shop",
+  "brief": {
+    "id": "s13_harper",
+    "parcel": "way/426871705",
+    "title": "Harper Lenses",
+    "trade": "optician",
+    "seed": 134059,
+    "fit": {
+      "upper_rise": 4.2
+    }
+  },
+  "frame": {
+    "origin": [
+      -268.115262,
+      17.148,
+      -9.412909
+    ],
+    "yaw": -123.5555706,
+    "parcel_id": "way/426871705",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "b2ab2bedc8d70d538295e1d90021bccb8849ab15bca14b85b2b69ac53a8df7ee",
+    "width": 5.79695,
+    "depth": 22.03301,
+    "level_depth_m": 22.03301,
+    "total_depth_m": 22.03301,
+    "site": {
+      "id": "way/426871705",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 3,
+      "raw_edge_xz": [
+        [
+          -266.625,
+          -12.112
+        ],
+        [
+          -270.021,
+          -6.992
+        ]
+      ],
+      "frontage": {
+        "road": "way/426871709",
+        "street": "South 13th Street",
+        "use": "residential",
+        "wall_xyz": [
+          -268.291,
+          16.945,
+          -9.6
+        ],
+        "curb_xyz": [
+          -270.069,
+          17.077,
+          -10.797
+        ],
+        "gap_m": 2.144,
+        "rise_m": -0.132
+      },
+      "reversed": false,
+      "shift_m": 0.001085,
+      "setback_m": 0.25,
+      "front_segments": [
+        3
+      ],
+      "footprint": [
+        [
+          -266.513143,
+          -11.828353
+        ],
+        [
+          -269.717381,
+          -6.997465
+        ],
+        [
+          -251.35617,
+          5.181183
+        ],
+        [
+          -248.151932,
+          0.350294
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        15.29057,
+        17.06781
+      ],
+      "corners_y_m": [
+        17.06781,
+        16.86059,
+        15.29057,
+        15.57102
+      ],
+      "rise_per_m_x": -0.04206,
+      "rise_per_m_inward": -0.0696,
+      "floor_clearance_m": [
+        0.08019,
+        1.85743
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": "blocked by way/225102305",
+      "left": "blocked by way/225102304",
+      "right": "blocked by way/225102307"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 21.348,
+      "full_depth_floor_y_m": 17.148,
+      "footprint": [
+        [
+          -266.513143,
+          -11.828353
+        ],
+        [
+          -269.717381,
+          -6.997465
+        ],
+        [
+          -251.35617,
+          5.181183
+        ],
+        [
+          -248.151932,
+          0.350294
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98019,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "counter_shop",
+      "proposed_storeys": 2,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225102304 way/225102307"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102304",
+        "owner_edge": 0,
+        "edge": 2,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.113452,
+            -22.226331
+          ],
+          [
+            -3.073023,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -22.03301,
+            0
+          ],
+          "overlap_m": 22.03301,
+          "end_gaps_m": [
+            0.214629,
+            0.174998
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -22.03301,
+            0
+          ],
+          "overlap_m": 22.03301,
+          "end_gaps_m": [
+            0.214629,
+            0.174998
+          ]
+        }
+      },
+      {
+        "owner": "way/225102307",
+        "owner_edge": 3,
+        "edge": 0,
+        "wall": "east",
+        "local_xz": [
+          [
+            3.070853,
+            0.25
+          ],
+          [
+            3.307116,
+            -22.18186
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -22.03301,
+            0
+          ],
+          "overlap_m": 22.03301,
+          "end_gaps_m": [
+            0.407073,
+            0.175011
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -22.03301,
+            0
+          ],
+          "overlap_m": 22.03301,
+          "end_gaps_m": [
+            0.407073,
+            0.175011
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "a147f6ee51e1dd8458e599a505cc2015515b6bbc99d5ddc2a8ef3dca877021c3"
+}

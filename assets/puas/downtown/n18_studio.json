@@ -1,0 +1,517 @@
+{
+  "id": "n18_studio",
+  "parcel_id": "way/207710034",
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "origin": [
+    294.088868,
+    8.93,
+    215.836637
+  ],
+  "yaw": 51.55104,
+  "survey_sha256": "a3934894f96baeb10ff3672a0835540f31e278340fa11e9244889469d1b4e11d",
+  "width": 11.36,
+  "depth": 8.88,
+  "radius": 0,
+  "rooms": [
+    {
+      "id": "camera",
+      "floor": "street",
+      "use": "portrait_sales",
+      "rect": [
+        -5.38,
+        -5.07936,
+        5.38,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "lab",
+      "floor": "street",
+      "use": "darkroom",
+      "rect": [
+        -5.38,
+        -8.58,
+        -0.087,
+        -5.269360000000001
+      ],
+      "reachable": false
+    },
+    {
+      "id": "files",
+      "floor": "street",
+      "use": "order_files",
+      "rect": [
+        0.093,
+        -8.58,
+        5.38,
+        -5.269360000000001
+      ],
+      "reachable": false
+    },
+    {
+      "id": "posing",
+      "floor": "loft",
+      "use": "posing_room",
+      "rect": [
+        -5.38,
+        -8.58,
+        -0.087,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "office",
+      "floor": "loft",
+      "use": "reception_and_stair",
+      "rect": [
+        0.093,
+        -8.58,
+        5.38,
+        -0.3
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -5.68,
+        -8.88,
+        5.68,
+        0
+      ],
+      "height": 4.692
+    },
+    {
+      "id": "loft",
+      "rect": [
+        -5.68,
+        -8.88,
+        5.68,
+        0
+      ],
+      "height": 3.411
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.692,
+      "clear": 4.392
+    },
+    {
+      "id": "loft",
+      "y": 4.692,
+      "height": 3.411,
+      "clear": 3.111
+    }
+  ],
+  "openings": [
+    {
+      "id": "left_arch_window",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "camera",
+      "at": [
+        -2.6435,
+        0.576,
+        -0.15
+      ],
+      "u": -2.6435,
+      "width": 4.983,
+      "height": 3.501,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "entry",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "camera",
+      "at": [
+        1.214,
+        0,
+        -0.15
+      ],
+      "u": 1.214,
+      "width": 1.474,
+      "height": 2.537,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "collection",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "camera",
+      "at": [
+        3.8585,
+        0.888,
+        -0.15
+      ],
+      "u": 3.8585,
+      "width": 2.5530000000000004,
+      "height": 1.792,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "dry",
+      "floor": "street",
+      "run": "street_back",
+      "wall": "front",
+      "a": "camera",
+      "b": "lab",
+      "at": [
+        -1.118,
+        0,
+        -5.17436
+      ],
+      "u": -1.118,
+      "width": 1.09,
+      "height": 2.151,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "archive",
+      "floor": "street",
+      "run": "street_back",
+      "wall": "front",
+      "a": "camera",
+      "b": "files",
+      "at": [
+        1.214,
+        0,
+        -5.17436
+      ],
+      "u": 1.214,
+      "width": 1.17,
+      "height": 2.242,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "office_door",
+      "floor": "loft",
+      "run": "loft_gallery",
+      "wall": "east",
+      "a": "office",
+      "b": "posing",
+      "at": [
+        0.003,
+        4.692,
+        -2.579
+      ],
+      "u": -1.861,
+      "width": 1.101,
+      "height": 2.209,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "pose_arch_-1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "posing",
+      "at": [
+        -4.44733,
+        5.276,
+        -0.15
+      ],
+      "u": -4.44733,
+      "width": 1.132911,
+      "height": 2.206,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "pose_arch_0",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "posing",
+      "at": [
+        -2.6905,
+        5.276,
+        -0.15
+      ],
+      "u": -2.6905,
+      "width": 1.132911,
+      "height": 2.206,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "pose_arch_1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "posing",
+      "at": [
+        -0.93367,
+        5.276,
+        -0.15
+      ],
+      "u": -0.93367,
+      "width": 1.132911,
+      "height": 2.206,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "reception_-1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "office",
+      "at": [
+        1.49934,
+        5.543,
+        -0.15
+      ],
+      "u": 1.49934,
+      "width": 1.274,
+      "height": 1.725,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "reception_1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "office",
+      "at": [
+        3.97366,
+        5.543,
+        -0.15
+      ],
+      "u": 3.97366,
+      "width": 1.274,
+      "height": 1.725,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 11.36,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -8.88,
+      "span": 11.36,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 5.68,
+      "z": -4.44,
+      "span": 8.280000000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -5.68,
+      "z": -4.44,
+      "span": 8.280000000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_back",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -5.07936,
+      "span": 10.76,
+      "thickness": 0.19
+    },
+    {
+      "id": "street_lab",
+      "floor": "street",
+      "face": "east",
+      "x": 0.093,
+      "z": -6.9246799999999995,
+      "span": 3.3106399999999994,
+      "thickness": 0.18
+    },
+    {
+      "id": "loft_front",
+      "floor": "loft",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 11.36,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_rear",
+      "floor": "loft",
+      "face": "rear",
+      "x": 0,
+      "z": -8.88,
+      "span": 11.36,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_east",
+      "floor": "loft",
+      "face": "east",
+      "x": 5.68,
+      "z": -4.44,
+      "span": 8.280000000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_west",
+      "floor": "loft",
+      "face": "west",
+      "x": -5.68,
+      "z": -4.44,
+      "span": 8.280000000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_gallery",
+      "floor": "loft",
+      "face": "east",
+      "x": 0.093,
+      "z": -4.44,
+      "span": 8.280000000000001,
+      "thickness": 0.18
+    }
+  ],
+  "fixtures": [],
+  "searches": [],
+  "objectives": [],
+  "condition": "",
+  "overrides": {},
+  "site": {
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "id": "way/207710034",
+    "fixture": false,
+    "frontage": {
+      "road": "way/6037408",
+      "street": "North 18th Street",
+      "use": "primary",
+      "wall_xyz": [
+        294.234,
+        8.584,
+        215.976
+      ],
+      "curb_xyz": [
+        299.622,
+        8.579,
+        220.247
+      ],
+      "gap_m": 6.876,
+      "rise_m": 0.004
+    },
+    "edge": 5,
+    "footprint": [
+      [
+        290.556946,
+        220.284999
+      ],
+      [
+        297.62079,
+        211.388275
+      ],
+      [
+        290.666308,
+        205.866538
+      ],
+      [
+        283.602464,
+        214.763262
+      ]
+    ]
+  },
+  "title": "Poe Studio",
+  "seed": 185929,
+  "pattern": "studio",
+  "archetype": "counter_shop/1",
+  "access": "inaccessible",
+  "aprons": [],
+  "loot_table": "",
+  "history": "Two adjoining booths became a family portrait business. Negatives dried under a north light. The last orders stayed behind the collection hatch.",
+  "construction": "Lime render over brick, clear-span segmental arch and iron and cedar window framing",
+  "roof": "Stepped cap with a ridge lantern over the former posing room",
+  "party": {
+    "rear": "way/207710031",
+    "west": "way/207710041",
+    "east": "way/207710039"
+  },
+  "split": 0.093,
+  "lantern": {
+    "x": -2.6435,
+    "z": -4.537680000000001,
+    "w": 3.491774,
+    "d": 3.75624
+  },
+  "stairs": [
+    {
+      "id": "turn",
+      "floors": [
+        "street",
+        "loft"
+      ],
+      "state": "sealed",
+      "rect": [
+        2.941,
+        -8.58,
+        5.38,
+        -5.269360000000001
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      1.214,
+      2.757,
+      0.429
+    ],
+    [
+      -2.3215,
+      2.298,
+      -0.258
+    ],
+    [
+      3.8585,
+      2.038,
+      -0.309
+    ]
+  ]
+}

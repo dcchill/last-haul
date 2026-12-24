@@ -1,0 +1,259 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "counter_shop",
+  "brief": {
+    "id": "cary_ash",
+    "parcel": "way/225102311",
+    "title": "Ash Camera",
+    "trade": "cameras",
+    "seed": 134052,
+    "fit": {
+      "upper_rise": 4.2
+    }
+  },
+  "frame": {
+    "origin": [
+      -244.528168,
+      14.141,
+      37.486278
+    ],
+    "yaw": -38.632027,
+    "parcel_id": "way/225102311",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "87e629ef73c2219c61f59ce170311d3d34b569e5508bd557bcca0462ce68c213",
+    "width": 6.19764,
+    "depth": 19.27829,
+    "level_depth_m": 19.27829,
+    "total_depth_m": 19.27829,
+    "site": {
+      "id": "way/225102311",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          -247.24,
+          35.639
+        ],
+        [
+          -241.453,
+          40.264
+        ]
+      ],
+      "frontage": {
+        "road": "way/426853680",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -244.347,
+          13.583,
+          37.951
+        ],
+        "curb_xyz": [
+          -246.916,
+          13.461,
+          41.224
+        ],
+        "gap_m": 4.16,
+        "rise_m": 0.122
+      },
+      "reversed": false,
+      "shift_m": -0.43236,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          -246.948878,
+          35.551634
+        ],
+        [
+          -242.107458,
+          39.420922
+        ],
+        [
+          -230.071706,
+          24.361269
+        ],
+        [
+          -234.913127,
+          20.491981
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        13.4388,
+        14.06064
+      ],
+      "corners_y_m": [
+        13.77675,
+        13.4388,
+        13.66127,
+        14.03798
+      ],
+      "rise_per_m_x": -0.05766,
+      "rise_per_m_inward": 0.01255,
+      "floor_clearance_m": [
+        0.08036,
+        0.7022
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": "blocked by way/225102306",
+      "left": "blocked by way/225102307",
+      "right": "blocked by way/225102312"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 18.341,
+      "full_depth_floor_y_m": 14.141,
+      "footprint": [
+        [
+          -246.948878,
+          35.551634
+        ],
+        [
+          -242.107458,
+          39.420922
+        ],
+        [
+          -230.071706,
+          24.361269
+        ],
+        [
+          -234.913127,
+          20.491981
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98036,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "counter_shop",
+      "proposed_storeys": 2,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "way/225102308",
+      "shared_edge": "way/225102310 way/225102312"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102310",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.440033,
+            -19.426729
+          ],
+          [
+            -3.271692,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -19.27829,
+            0
+          ],
+          "overlap_m": 19.27829,
+          "end_gaps_m": [
+            0.339943,
+            0.175011
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -19.27829,
+            0
+          ],
+          "overlap_m": 19.27829,
+          "end_gaps_m": [
+            0.339943,
+            0.175011
+          ]
+        }
+      },
+      {
+        "owner": "way/225102312",
+        "owner_edge": 3,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            4.136411,
+            0.25
+          ],
+          [
+            3.264539,
+            -19.491726
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -19.27829,
+            0
+          ],
+          "overlap_m": 19.27829,
+          "end_gaps_m": [
+            0.175145,
+            1.02655
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -19.27829,
+            0
+          ],
+          "overlap_m": 19.27829,
+          "end_gaps_m": [
+            0.175145,
+            1.02655
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "0b55114605d3b71f441eac9b6af8f8ae668ffd32b292029d9535a7a790e17707",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/225102311",
+    "frame": "0b55114605d3b71f441eac9b6af8f8ae668ffd32b292029d9535a7a790e17707",
+    "requests": [
+      {
+        "part": "hydrant",
+        "axis": 1.14,
+        "turn": 4
+      }
+    ],
+    "items": [
+      {
+        "kind": "hydrant",
+        "at": [
+          1.14,
+          -0.65728,
+          3.7637
+        ],
+        "yaw": 4,
+        "scale": 1.0,
+        "slopes": [
+          -0.053092,
+          0.034883
+        ]
+      }
+    ]
+  }
+}

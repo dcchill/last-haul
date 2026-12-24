@@ -1,0 +1,509 @@
+{
+  "id": "main_1799",
+  "parcel_id": "way/207703626",
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "origin": [
+    231.941244,
+    8.84,
+    267.223636
+  ],
+  "yaw": -38.2096923,
+  "survey_sha256": "b742eb41502d4ddc8a43ffc0f056863ae228fd880e5133fc2d4bf7e9be02a59c",
+  "width": 4.78,
+  "depth": 34.92,
+  "radius": 0,
+  "rooms": [
+    {
+      "id": "counter",
+      "floor": "street",
+      "use": "stationer",
+      "rect": [
+        -2.09,
+        -15.13,
+        2.09,
+        -0.99
+      ],
+      "reachable": false
+    },
+    {
+      "id": "press",
+      "floor": "street",
+      "use": "printworks",
+      "rect": [
+        -2.09,
+        -34.62,
+        2.09,
+        -15.43
+      ],
+      "reachable": false
+    },
+    {
+      "id": "accounts",
+      "floor": "loft",
+      "use": "accounts",
+      "rect": [
+        -2.09,
+        -15.13,
+        2.09,
+        -0.3
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -2.39,
+        -34.92,
+        2.39,
+        0
+      ],
+      "height": 4.08
+    },
+    {
+      "id": "loft",
+      "rect": [
+        -2.39,
+        -15.43,
+        2.39,
+        0
+      ],
+      "height": 3.72
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.08,
+      "clear": 3.78
+    },
+    {
+      "id": "loft",
+      "y": 4.08,
+      "height": 3.72,
+      "clear": 3.42
+    }
+  ],
+  "openings": [
+    {
+      "id": "samples",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        -0.93,
+        0.65,
+        -0.15
+      ],
+      "u": 0.0,
+      "width": 2.4,
+      "height": 2.6,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "grille",
+      "floor": "street",
+      "run": "street_entry",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        1.34,
+        0,
+        -0.84
+      ],
+      "u": -0.12,
+      "width": 1.16,
+      "height": 2.43,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "shop_to_press",
+      "floor": "street",
+      "run": "street_transfer",
+      "wall": "front",
+      "a": "counter",
+      "b": "press",
+      "at": [
+        0.72,
+        0,
+        -15.28
+      ],
+      "u": 0.72,
+      "width": 1.55,
+      "height": 2.37,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "goods",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "press",
+      "at": [
+        -0.38,
+        0,
+        -34.77
+      ],
+      "u": 0.38,
+      "width": 2.16,
+      "height": 2.59,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "press_light_0",
+      "floor": "street",
+      "run": "street_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "press",
+      "at": [
+        2.24,
+        2.17,
+        -18.74
+      ],
+      "u": 1.28,
+      "width": 2.38,
+      "height": 0.98,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "press_light_1",
+      "floor": "street",
+      "run": "street_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "press",
+      "at": [
+        2.24,
+        2.17,
+        -24.62
+      ],
+      "u": 7.16,
+      "width": 2.38,
+      "height": 0.98,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "press_light_2",
+      "floor": "street",
+      "run": "street_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "press",
+      "at": [
+        2.24,
+        2.17,
+        -30.99
+      ],
+      "u": 13.53,
+      "width": 2.38,
+      "height": 0.98,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_front_arch_-1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "accounts",
+      "at": [
+        -0.912,
+        4.64,
+        -0.15
+      ],
+      "u": -0.912,
+      "width": 1.15,
+      "height": 2.31,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_front_arch_1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "accounts",
+      "at": [
+        0.912,
+        4.64,
+        -0.15
+      ],
+      "u": 0.912,
+      "width": 1.15,
+      "height": 2.31,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_rear_sash_-1",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "accounts",
+      "at": [
+        -0.912,
+        4.64,
+        -15.28
+      ],
+      "u": 0.912,
+      "width": 1.15,
+      "height": 2.02,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_rear_sash_1",
+      "floor": "loft",
+      "run": "loft_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "accounts",
+      "at": [
+        0.912,
+        4.64,
+        -15.28
+      ],
+      "u": -0.912,
+      "width": 1.15,
+      "height": 2.02,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": -0.93,
+      "z": 0,
+      "span": 2.92,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -34.92,
+      "span": 4.78,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 2.39,
+      "z": -17.46,
+      "span": 34.32,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -2.39,
+      "z": -17.46,
+      "span": 34.32,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_entry",
+      "floor": "street",
+      "face": "front",
+      "x": 1.46,
+      "z": -0.69,
+      "span": 1.86,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_transfer",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -15.13,
+      "span": 4.18,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_front",
+      "floor": "loft",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 4.78,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_rear",
+      "floor": "loft",
+      "face": "rear",
+      "x": 0,
+      "z": -15.43,
+      "span": 4.78,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_east",
+      "floor": "loft",
+      "face": "east",
+      "x": 2.39,
+      "z": -7.715,
+      "span": 14.83,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_west",
+      "floor": "loft",
+      "face": "west",
+      "x": -2.39,
+      "z": -7.715,
+      "span": 14.83,
+      "thickness": 0.3
+    }
+  ],
+  "fixtures": [],
+  "searches": [],
+  "objectives": [],
+  "condition": "",
+  "overrides": {},
+  "site": {
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "id": "way/207703626",
+    "fixture": false,
+    "frontage": {
+      "road": "way/47969575",
+      "street": "East Main Street",
+      "use": "primary",
+      "wall_xyz": [
+        231.807,
+        8.209,
+        267.233
+      ],
+      "curb_xyz": [
+        228.135,
+        7.837,
+        271.86
+      ],
+      "gap_m": 5.907,
+      "rise_m": 0.372
+    },
+    "edge": 4,
+    "footprint": [
+      [
+        230.063296,
+        265.745322
+      ],
+      [
+        233.819192,
+        268.70195
+      ],
+      [
+        255.418655,
+        241.26348
+      ],
+      [
+        251.662759,
+        238.306853
+      ]
+    ]
+  },
+  "title": "Bell Bindery",
+  "seed": 179911,
+  "archetype": "counter_shop/1",
+  "access": "inaccessible",
+  "history": "Stationer with a private ledger loft and a later pressroom. The binders left the window dressed and the scissor gate padlocked.",
+  "construction": "Brick party walls, joisted office floor, rolled joists under north lights",
+  "roof": "Pressed tin cornice, low parapet and three glazed monitors on the pressroom roof",
+  "party": {
+    "east": "way/207706411",
+    "west": "way/207703629"
+  },
+  "stairs": [
+    {
+      "id": "back_stair",
+      "floors": [
+        "street",
+        "loft"
+      ],
+      "state": "sealed",
+      "rect": [
+        -2.09,
+        -15.13,
+        -0.98,
+        -7.21
+      ]
+    }
+  ],
+  "aprons": [],
+  "loot_table": "",
+  "yard": {
+    "rect": [
+      -2.39,
+      -45.8,
+      2.39,
+      -34.92
+    ],
+    "grade": -0.025,
+    "dock_end": -39.32,
+    "lower": -0.872,
+    "gate_grade": -1.091,
+    "slope_start": -43.0,
+    "ring": [
+      [
+        251.662759,
+        238.306853
+      ],
+      [
+        255.418655,
+        241.26348
+      ],
+      [
+        262.148385,
+        232.714496
+      ],
+      [
+        258.392489,
+        229.757868
+      ]
+    ]
+  },
+  "monitors": [
+    {
+      "z": -19.7,
+      "width": 2.78,
+      "depth": 2.8,
+      "rise": 1.06
+    },
+    {
+      "z": -25.1,
+      "width": 2.78,
+      "depth": 2.8,
+      "rise": 1.06
+    },
+    {
+      "z": -30.5,
+      "width": 2.78,
+      "depth": 2.8,
+      "rise": 1.06
+    }
+  ]
+}

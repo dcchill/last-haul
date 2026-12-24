@@ -1,0 +1,2956 @@
+{
+  "id": "cary_harbor",
+  "parcel_id": "way/225102299",
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "origin": [
+    -311.350861,
+    19.117,
+    -21.423153
+  ],
+  "yaw": -38.8403928,
+  "survey_sha256": "7bff24ee9c2f1578696dd99304fb27f90c5c07d397f851cb393149e8264f217a",
+  "width": 7.03066,
+  "depth": 25.05482,
+  "radius": 0,
+  "rooms": [
+    {
+      "id": "dining",
+      "floor": "street",
+      "use": "diner",
+      "rect": [
+        -3.21533,
+        -13.75,
+        1.49133,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "hall",
+      "floor": "street",
+      "use": "stair_hall",
+      "rect": [
+        1.65133,
+        -13.75,
+        3.21533,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "stores",
+      "floor": "street",
+      "use": "stockroom",
+      "rect": [
+        -3.21533,
+        -24.75482,
+        3.21533,
+        -20.475
+      ],
+      "reachable": true
+    },
+    {
+      "id": "kitchen",
+      "floor": "street",
+      "use": "kitchen",
+      "rect": [
+        -3.21533,
+        -20.315,
+        3.21533,
+        -13.91
+      ],
+      "reachable": true
+    },
+    {
+      "id": "return",
+      "floor": "club",
+      "use": "landing",
+      "rect": [
+        1.65133,
+        -15.844,
+        3.21533,
+        -13.704
+      ],
+      "reachable": true
+    },
+    {
+      "id": "parlor",
+      "floor": "club",
+      "use": "club",
+      "rect": [
+        -3.21533,
+        -5.786,
+        1.49133,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "banquet",
+      "floor": "club",
+      "use": "private_dining",
+      "rect": [
+        -3.21533,
+        -15.844,
+        1.49133,
+        -5.946
+      ],
+      "reachable": true
+    },
+    {
+      "id": "archive",
+      "floor": "club",
+      "use": "records",
+      "rect": [
+        -3.21533,
+        -24.75482,
+        3.21533,
+        -21.6
+      ],
+      "reachable": true
+    },
+    {
+      "id": "wash",
+      "floor": "club",
+      "use": "washroom",
+      "rect": [
+        -3.21533,
+        -21.44,
+        0.0835986,
+        -16.003999999999998
+      ],
+      "reachable": true
+    },
+    {
+      "id": "office",
+      "floor": "club",
+      "use": "office",
+      "rect": [
+        0.2435986,
+        -21.44,
+        3.21533,
+        -16.003999999999998
+      ],
+      "reachable": true
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -3.51533,
+        -25.05482,
+        3.51533,
+        0
+      ],
+      "height": 3.816
+    },
+    {
+      "id": "club",
+      "rect": [
+        -3.51533,
+        -25.05482,
+        3.51533,
+        0
+      ],
+      "height": 3.512
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 3.816,
+      "clear": 3.516
+    },
+    {
+      "id": "club",
+      "y": 3.816,
+      "height": 3.512,
+      "clear": 3.212
+    }
+  ],
+  "openings": [
+    {
+      "id": "entry",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "dining",
+      "at": [
+        -2.49533,
+        0,
+        -0.15
+      ],
+      "u": -2.49533,
+      "width": 1.241,
+      "height": 2.374,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "bay_inner0",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "dining",
+      "at": [
+        -0.90216,
+        0.578,
+        -0.15
+      ],
+      "u": -0.90216,
+      "width": 1.3373300000000001,
+      "height": 2.266,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "bay_inner1",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "dining",
+      "at": [
+        0.62816,
+        0.578,
+        -0.15
+      ],
+      "u": 0.62816,
+      "width": 1.3373300000000001,
+      "height": 2.266,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "stair_glass",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "hall",
+      "at": [
+        2.43333,
+        0.86,
+        -0.15
+      ],
+      "u": 2.43333,
+      "width": 1.02,
+      "height": 1.96,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "vestibule",
+      "floor": "street",
+      "run": "street_string",
+      "wall": "east",
+      "a": "hall",
+      "b": "dining",
+      "at": [
+        1.57133,
+        0,
+        -1.293
+      ],
+      "u": -5.732,
+      "width": 1.619,
+      "height": 2.278,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "dry",
+      "floor": "street",
+      "run": "street_dry",
+      "wall": "front",
+      "a": "kitchen",
+      "b": "stores",
+      "at": [
+        -0.45015,
+        0,
+        -20.395
+      ],
+      "u": -0.45015,
+      "width": 1.348,
+      "height": 2.278,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "swing",
+      "floor": "street",
+      "run": "street_passage",
+      "wall": "front",
+      "a": "dining",
+      "b": "kitchen",
+      "at": [
+        0.47267,
+        0,
+        -13.83
+      ],
+      "u": 0.47267,
+      "width": 1.22,
+      "height": 2.278,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "pass",
+      "floor": "street",
+      "run": "street_passage",
+      "wall": "front",
+      "a": "dining",
+      "b": "kitchen",
+      "at": [
+        -1.89233,
+        1.136,
+        -13.83
+      ],
+      "u": -1.89233,
+      "width": 1.838,
+      "height": 1.284,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "turn",
+      "floor": "club",
+      "run": "club_string",
+      "wall": "east",
+      "a": "return",
+      "b": "banquet",
+      "at": [
+        1.57133,
+        3.816,
+        -14.774
+      ],
+      "u": 6.702,
+      "width": 1.504,
+      "height": 2.278,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "reading",
+      "floor": "club",
+      "run": "club_salon",
+      "wall": "front",
+      "a": "parlor",
+      "b": "banquet",
+      "at": [
+        0.39033,
+        3.816,
+        -5.866
+      ],
+      "u": 1.25233,
+      "width": 1.588,
+      "height": 2.278,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "street_light0",
+      "floor": "club",
+      "run": "club_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "parlor",
+      "at": [
+        -2.43089,
+        4.574,
+        -0.15
+      ],
+      "u": -2.43089,
+      "width": 1.0228866666666667,
+      "height": 1.813,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "street_light1",
+      "floor": "club",
+      "run": "club_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "parlor",
+      "at": [
+        -0.862,
+        4.574,
+        -0.15
+      ],
+      "u": -0.862,
+      "width": 1.0228866666666667,
+      "height": 1.813,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "street_light2",
+      "floor": "club",
+      "run": "club_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "parlor",
+      "at": [
+        0.70689,
+        4.574,
+        -0.15
+      ],
+      "u": 0.70689,
+      "width": 1.0228866666666667,
+      "height": 1.813,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "archive_entry",
+      "floor": "club",
+      "run": "club_archive",
+      "wall": "front",
+      "a": "office",
+      "b": "archive",
+      "at": [
+        1.94233,
+        3.816,
+        -21.52
+      ],
+      "u": 1.94233,
+      "width": 1.278,
+      "height": 2.278,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "accounts",
+      "floor": "club",
+      "run": "club_back",
+      "wall": "front",
+      "a": "return",
+      "b": "office",
+      "at": [
+        2.42933,
+        3.816,
+        -15.924
+      ],
+      "u": 2.42933,
+      "width": 1.113,
+      "height": 2.278,
+      "kind": "door",
+      "state": "operable"
+    },
+    {
+      "id": "lavatory",
+      "floor": "club",
+      "run": "club_back",
+      "wall": "front",
+      "a": "banquet",
+      "b": "wash",
+      "at": [
+        -0.6594,
+        3.816,
+        -15.924
+      ],
+      "u": -0.6594,
+      "width": 1.115,
+      "height": 2.278,
+      "kind": "passage",
+      "state": "open"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 7.03066,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -25.05482,
+      "span": 7.03066,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 3.51533,
+      "z": -12.52741,
+      "span": 24.454819999999998,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -3.51533,
+      "z": -12.52741,
+      "span": 24.454819999999998,
+      "thickness": 0.3
+    },
+    {
+      "id": "club_front",
+      "floor": "club",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 7.03066,
+      "thickness": 0.3
+    },
+    {
+      "id": "club_rear",
+      "floor": "club",
+      "face": "rear",
+      "x": 0,
+      "z": -25.05482,
+      "span": 7.03066,
+      "thickness": 0.3
+    },
+    {
+      "id": "club_east",
+      "floor": "club",
+      "face": "east",
+      "x": 3.51533,
+      "z": -12.52741,
+      "span": 24.454819999999998,
+      "thickness": 0.3
+    },
+    {
+      "id": "club_west",
+      "floor": "club",
+      "face": "west",
+      "x": -3.51533,
+      "z": -12.52741,
+      "span": 24.454819999999998,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_string",
+      "floor": "street",
+      "face": "east",
+      "x": 1.65133,
+      "z": -7.025,
+      "span": 13.45,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_passage",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": -13.75,
+      "span": 6.4306600000000005,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_dry",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": -20.315,
+      "span": 6.4306600000000005,
+      "thickness": 0.16
+    },
+    {
+      "id": "club_string",
+      "floor": "club",
+      "face": "east",
+      "x": 1.65133,
+      "z": -8.072,
+      "span": 15.543999999999999,
+      "thickness": 0.16
+    },
+    {
+      "id": "club_back",
+      "floor": "club",
+      "face": "front",
+      "x": 0.0,
+      "z": -15.844,
+      "span": 6.4306600000000005,
+      "thickness": 0.16
+    },
+    {
+      "id": "club_salon",
+      "floor": "club",
+      "face": "front",
+      "x": -0.862,
+      "z": -5.786,
+      "span": 4.70666,
+      "thickness": 0.16
+    },
+    {
+      "id": "club_archive",
+      "floor": "club",
+      "face": "front",
+      "x": 0.0,
+      "z": -21.44,
+      "span": 6.4306600000000005,
+      "thickness": 0.16
+    },
+    {
+      "id": "club_wash",
+      "floor": "club",
+      "face": "east",
+      "x": 0.2435986,
+      "z": -18.722,
+      "span": 5.4360000000000035,
+      "thickness": 0.16
+    }
+  ],
+  "fixtures": [
+    {
+      "room": "dining",
+      "id": "till",
+      "kind": "checkout",
+      "asset": "main_street/lunch_counter",
+      "at": [
+        -1.59933,
+        0,
+        -5.93
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "main_street/point_of_sale",
+          0,
+          0.06,
+          0,
+          0
+        ],
+        [
+          "main_street/break_room",
+          -0.154,
+          1.045,
+          -1.987,
+          0
+        ],
+        [
+          "lunch_room/napkins",
+          0.355,
+          1.045,
+          -0.161,
+          0
+        ],
+        [
+          "lunch_room/cruet",
+          0.355,
+          1.045,
+          -0.598,
+          0
+        ],
+        [
+          "main_street/coffee",
+          0.263,
+          1.045,
+          -1.392,
+          27
+        ],
+        [
+          "lunch_room/pass",
+          0,
+          1.045,
+          -0.733,
+          0
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        1.153,
+        1.045,
+        4.643
+      ],
+      "center": [
+        0,
+        0.5225,
+        0
+      ],
+      "terminal": [
+        -0.19,
+        1.41,
+        1.32
+      ],
+      "operator": [
+        -2.71433,
+        -4.61
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "stool_0",
+      "kind": "stool",
+      "asset": "lunch_room/stool",
+      "at": [
+        -0.57333,
+        0,
+        -4.512
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.374,
+        0.793,
+        0.374
+      ],
+      "center": [
+        0,
+        0.3965,
+        0
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "stool_1",
+      "kind": "stool",
+      "asset": "lunch_room/stool",
+      "at": [
+        -0.57333,
+        0,
+        -5.455
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.374,
+        0.793,
+        0.374
+      ],
+      "center": [
+        0,
+        0.3965,
+        0
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "stool_2",
+      "kind": "stool",
+      "asset": "lunch_room/stool",
+      "at": [
+        -0.57333,
+        0,
+        -6.398
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.374,
+        0.793,
+        0.374
+      ],
+      "center": [
+        0,
+        0.3965,
+        0
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "stool_3",
+      "kind": "stool",
+      "asset": "lunch_room/stool",
+      "at": [
+        -0.57333,
+        0,
+        -7.341
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.374,
+        0.793,
+        0.374
+      ],
+      "center": [
+        0,
+        0.3965,
+        0
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_0",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.59933,
+        2.363,
+        -7.66
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_1",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.59933,
+        2.363,
+        -5.93
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": true
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_2",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.59933,
+        2.363,
+        -4.199999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "dining",
+      "id": "clock",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        -3.20333,
+        2.097,
+        -4.241
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "dining",
+      "id": "mat",
+      "kind": "entry_mat",
+      "asset": "main_street/entry_mat",
+      "at": [
+        -2.49533,
+        0,
+        -1.061
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "dining",
+      "id": "ridge",
+      "kind": "hills",
+      "asset": "lunch_room/hills",
+      "at": [
+        1.48433,
+        1.787,
+        -5.93
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "dining",
+      "id": "rear_table",
+      "kind": "two_top",
+      "asset": "lunch_room/two_top",
+      "at": [
+        -2.10533,
+        0,
+        -11.738
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "lunch_room/cruet",
+          0.223,
+          0.757,
+          0.011,
+          0
+        ],
+        [
+          "main_street/coffee",
+          -0.112,
+          0.757,
+          -0.075,
+          8
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        0.757,
+        0.757,
+        0.757
+      ],
+      "center": [
+        0,
+        0.3785,
+        0
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "rear_table_a",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -2.10533,
+        0,
+        -12.453999999999999
+      ],
+      "yaw": 2,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.442,
+        0.831,
+        0.483
+      ],
+      "center": [
+        0,
+        0.4155,
+        -0.038
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "rear_table_b",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -2.10533,
+        0,
+        -11.022
+      ],
+      "yaw": 176,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.442,
+        0.831,
+        0.483
+      ],
+      "center": [
+        0,
+        0.4155,
+        -0.038
+      ]
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_3",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -2.10533,
+        2.363,
+        -11.738
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_4",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.35167,
+        3.199,
+        -1.312
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_5",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.35167,
+        3.199,
+        -5.064
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_6",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.35167,
+        3.199,
+        -8.816
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "dining",
+      "id": "dining_lamp_7",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.35167,
+        3.199,
+        -12.568
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "kitchen",
+      "id": "pantry",
+      "kind": "kitchen_counter",
+      "asset": "valley_props/kitchen_counter",
+      "at": [
+        1.85633,
+        0,
+        -19.925
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "valley_props/coffee_maker",
+          -0.968,
+          0.903,
+          -0.055,
+          6
+        ],
+        [
+          "valley_props/wash_bottle",
+          0.117,
+          0.903,
+          -0.094,
+          18
+        ],
+        [
+          "lunch_room/dish_drain",
+          -0.361,
+          0.903,
+          0.105,
+          0
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.43,
+        0.903,
+        0.696
+      ],
+      "center": [
+        0,
+        0.4515,
+        0.022
+      ]
+    },
+    {
+      "room": "kitchen",
+      "id": "chill",
+      "kind": "fridge",
+      "asset": "valley_props/fridge",
+      "at": [
+        -2.73733,
+        0,
+        -19.799
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.752,
+        1.8,
+        0.78
+      ],
+      "center": [
+        0,
+        0.9,
+        0.034
+      ]
+    },
+    {
+      "room": "kitchen",
+      "id": "range",
+      "kind": "stove",
+      "asset": "valley_props/stove",
+      "at": [
+        -2.7773299999999996,
+        -0.0185,
+        -18.845000000000002
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "lunch_room/cook_pot",
+          -0.162,
+          0.963,
+          0.112,
+          0
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        0.761,
+        0.9445,
+        0.649
+      ],
+      "center": [
+        0,
+        0.49075,
+        0
+      ],
+      "flue": 3.5345
+    },
+    {
+      "room": "kitchen",
+      "id": "towel",
+      "kind": "paper_towel_dispenser",
+      "asset": "valley_props/paper_towel_dispenser",
+      "at": [
+        -3.2083299999999997,
+        1.521,
+        -17.974
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "kitchen",
+      "id": "butcher",
+      "kind": "shopbench",
+      "asset": "valley_props/shopbench",
+      "at": [
+        -1.85233,
+        0,
+        -14.404
+      ],
+      "yaw": 180,
+      "stock": [
+        [
+          "homestead/pots",
+          -0.779,
+          0.9,
+          -0.088,
+          8
+        ],
+        [
+          "homestead/stockpot",
+          0.074,
+          0.9,
+          0.075,
+          -14
+        ],
+        [
+          "merchants/paper_bag",
+          0.927,
+          0.9,
+          -0.014,
+          13
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.45,
+        0.9,
+        0.82
+      ],
+      "center": [
+        0,
+        0.45,
+        0
+      ]
+    },
+    {
+      "room": "kitchen",
+      "id": "line",
+      "kind": "shopbench",
+      "asset": "valley_props/shopbench",
+      "at": [
+        -1.8003299999999998,
+        0,
+        -17.1125
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "homestead/pots",
+          -0.779,
+          0.9,
+          -0.088,
+          8
+        ],
+        [
+          "homestead/stockpot",
+          0.074,
+          0.9,
+          0.075,
+          -14
+        ],
+        [
+          "merchants/paper_bag",
+          0.927,
+          0.9,
+          -0.014,
+          13
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.45,
+        0.9,
+        0.82
+      ],
+      "center": [
+        0,
+        0.45,
+        0
+      ]
+    },
+    {
+      "room": "kitchen",
+      "id": "cups",
+      "kind": "plate_shelf",
+      "asset": "homestead/plate_shelf",
+      "at": [
+        -3.20233,
+        1.867,
+        -15.991
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "kitchen",
+      "id": "kitchen_lamp_0",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.607665,
+        3.199,
+        -18.71375
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": true
+    },
+    {
+      "room": "kitchen",
+      "id": "kitchen_lamp_1",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.607665,
+        3.199,
+        -15.51125
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "kitchen",
+      "id": "kitchen_lamp_2",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.607665,
+        3.199,
+        -18.71375
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "kitchen",
+      "id": "kitchen_lamp_3",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.607665,
+        3.199,
+        -15.51125
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "wash",
+      "id": "bowl",
+      "kind": "wc",
+      "asset": "joinery/wc",
+      "at": [
+        -2.3733299999999997,
+        3.816,
+        -21.011000000000003
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "concrete",
+      "size": [
+        0.461,
+        0.827,
+        0.795
+      ],
+      "center": [
+        0,
+        0.4135,
+        0
+      ]
+    },
+    {
+      "room": "wash",
+      "id": "basin",
+      "kind": "basin",
+      "asset": "joinery/basin",
+      "at": [
+        -0.2254014,
+        3.816,
+        -20.43
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "concrete",
+      "size": [
+        1.633,
+        0.901,
+        0.593
+      ],
+      "center": [
+        0,
+        0.4505,
+        0
+      ]
+    },
+    {
+      "room": "wash",
+      "id": "towel_box",
+      "kind": "paper_towel_dispenser",
+      "asset": "valley_props/paper_towel_dispenser",
+      "at": [
+        -3.21033,
+        5.022,
+        -19.658
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "wash",
+      "id": "soap",
+      "kind": "wash_bottle",
+      "asset": "valley_props/wash_bottle",
+      "at": [
+        -0.11040140000000001,
+        4.718,
+        -20.296000000000003
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "wash",
+      "id": "spare_towels",
+      "kind": "steel_locker",
+      "asset": "valley_props/steel_locker",
+      "at": [
+        -2.85933,
+        3.816,
+        -18.309
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.9,
+        1.95,
+        0.58
+      ],
+      "center": [
+        0,
+        0.975,
+        0.041
+      ]
+    },
+    {
+      "room": "wash",
+      "id": "wash_lamp_0",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.5658656999999998,
+        6.711,
+        -20.081
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": true
+    },
+    {
+      "room": "wash",
+      "id": "wash_lamp_1",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.5658656999999998,
+        6.711,
+        -17.363
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "stores",
+      "id": "cartons",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -1.9733299999999998,
+        0,
+        -24.343819999999997
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "market/case_pack",
+          -0.428,
+          1.9435,
+          0.02,
+          8
+        ],
+        [
+          "market/case_pack",
+          0.388,
+          1.9435,
+          -0.022,
+          -4
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "stores",
+      "id": "spare",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        2.00133,
+        0,
+        -24.358819999999998
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "market/case_pack",
+          0.322,
+          1.9435,
+          0.011,
+          0
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "stores",
+      "id": "stores_lamp_0",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.607665,
+        3.199,
+        -22.614910000000002
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": true
+    },
+    {
+      "room": "stores",
+      "id": "stores_lamp_1",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.607665,
+        3.199,
+        -22.614910000000002
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "office",
+      "id": "ledger",
+      "kind": "office_desk",
+      "asset": "kit/office_desk",
+      "at": [
+        0.8055986,
+        3.816,
+        -19.744
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "homestead/loose_pages",
+          -0.078,
+          0.788,
+          0.177,
+          -16
+        ],
+        [
+          "valley_props/portable_radio",
+          0.624,
+          0.788,
+          -0.271,
+          14
+        ],
+        [
+          "main_street/coffee",
+          -0.691,
+          0.788,
+          0.236,
+          25
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        2,
+        0.7875,
+        0.9472
+      ],
+      "center": [
+        0,
+        0.39375,
+        0
+      ]
+    },
+    {
+      "room": "office",
+      "id": "visitor",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        0.9615986,
+        3.816,
+        -17.223
+      ],
+      "yaw": 157,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.442,
+        0.837,
+        0.49
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "office",
+      "id": "office_lamp_0",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.7294643,
+        6.711,
+        -20.081
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": true
+    },
+    {
+      "room": "office",
+      "id": "office_lamp_1",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.7294643,
+        6.711,
+        -17.363
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0",
+      "kind": "trestle",
+      "asset": "joinery/trestle",
+      "at": [
+        -1.62433,
+        3.816,
+        -8.442
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "homestead/place",
+          -0.268,
+          0.7587,
+          1.239,
+          -90
+        ],
+        [
+          "homestead/place",
+          0.268,
+          0.7587,
+          1.239,
+          90
+        ],
+        [
+          "homestead/place",
+          -0.268,
+          0.7587,
+          0.422,
+          -90
+        ],
+        [
+          "homestead/place",
+          0.268,
+          0.7587,
+          0.422,
+          90
+        ],
+        [
+          "homestead/loose_pages",
+          0.182,
+          0.756,
+          -0.406,
+          -12
+        ],
+        [
+          "valley_props/chipped_ceramic_mug",
+          -0.167,
+          0.756,
+          -0.346,
+          15
+        ],
+        [
+          "homestead/place",
+          -0.268,
+          0.7587,
+          -1.212,
+          -90
+        ],
+        [
+          "homestead/place",
+          0.268,
+          0.7587,
+          -1.212,
+          90
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        0.94,
+        0.756,
+        3.42
+      ],
+      "center": [
+        0,
+        0.378,
+        0
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0_-1_0",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -2.44133,
+        3.816,
+        -7.214
+      ],
+      "yaw": 93,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.438,
+        0.837,
+        0.472
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0_1_0",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -0.8073300000000001,
+        3.816,
+        -7.214
+      ],
+      "yaw": -96,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.438,
+        0.837,
+        0.472
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0_-1_1",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -2.44133,
+        3.816,
+        -8.031
+      ],
+      "yaw": 93,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.438,
+        0.837,
+        0.472
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0_1_1",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -0.8073300000000001,
+        3.816,
+        -8.031
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.438,
+        0.837,
+        0.472
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0_-1_2",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -2.44133,
+        3.816,
+        -8.848
+      ],
+      "yaw": 95,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.438,
+        0.837,
+        0.472
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0_-1_3",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -2.44133,
+        3.816,
+        -9.665
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.438,
+        0.837,
+        0.472
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "supper_0_0_1_3",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        -0.8073300000000001,
+        3.816,
+        -9.665
+      ],
+      "yaw": -91,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.438,
+        0.837,
+        0.472
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.039
+      ]
+    },
+    {
+      "room": "banquet",
+      "id": "banquet_lamp_0",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.62433,
+        6.179,
+        -9.412
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "banquet",
+      "id": "banquet_lamp_1",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.62433,
+        6.179,
+        -7.472
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": true
+    },
+    {
+      "room": "banquet",
+      "id": "banquet_lamp_2",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0.63333,
+        6.179,
+        -14.699
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "banquet",
+      "id": "banquet_lamp_3",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -2.00333,
+        6.711,
+        -14.857999999999999
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "banquet",
+      "id": "lithograph",
+      "kind": "landscape",
+      "asset": "homestead/landscape",
+      "at": [
+        -3.20633,
+        5.557,
+        -8.748
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "banquet",
+      "id": "club_print",
+      "kind": "sorrel",
+      "asset": "homestead/sorrel",
+      "at": [
+        1.48333,
+        5.571,
+        -8.314
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "banquet",
+      "id": "waiting",
+      "kind": "bench",
+      "asset": "valley_props/bench",
+      "at": [
+        -2.84633,
+        3.816,
+        -14.350999999999999
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.8,
+        0.87,
+        0.568
+      ],
+      "center": [
+        0,
+        0.435,
+        -0.019
+      ]
+    },
+    {
+      "room": "parlor",
+      "id": "chair_0",
+      "kind": "mid_century_lounge_chair",
+      "asset": "parlor/mid_century_lounge_chair",
+      "at": [
+        -1.90733,
+        3.816,
+        -1.418
+      ],
+      "yaw": 172,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.862,
+        1.045,
+        0.896
+      ],
+      "center": [
+        0,
+        0.5225,
+        0
+      ]
+    },
+    {
+      "room": "parlor",
+      "id": "books_0",
+      "kind": "two_top",
+      "asset": "lunch_room/two_top",
+      "at": [
+        -1.90733,
+        3.816,
+        -2.574
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "valley_props/chipped_ceramic_mug",
+          -0.082,
+          0.757,
+          -0.02,
+          0
+        ],
+        [
+          "lunch_room/napkins",
+          0.235,
+          0.757,
+          0.02,
+          0
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        0.757,
+        0.757,
+        0.757
+      ],
+      "center": [
+        0,
+        0.3785,
+        0
+      ]
+    },
+    {
+      "room": "parlor",
+      "id": "parlor_lamp_0",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.90733,
+        6.179,
+        -2.574
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "parlor",
+      "id": "album",
+      "kind": "home",
+      "asset": "lunch_room/home",
+      "at": [
+        1.48533,
+        5.685,
+        -2.476
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "parlor",
+      "id": "parlor_lamp_1",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0.25633,
+        6.179,
+        -4.576
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "archive",
+      "id": "filing_0",
+      "kind": "steel_locker",
+      "asset": "valley_props/steel_locker",
+      "at": [
+        -2.52133,
+        3.816,
+        -24.35682
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.9,
+        1.95,
+        0.58
+      ],
+      "center": [
+        0,
+        0.975,
+        0.041
+      ]
+    },
+    {
+      "room": "archive",
+      "id": "filing_1",
+      "kind": "steel_locker_damaged",
+      "asset": "valley_props/steel_locker_damaged",
+      "at": [
+        -1.5633299999999999,
+        3.816,
+        -24.35682
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.9,
+        1.95,
+        0.58
+      ],
+      "center": [
+        0,
+        0.975,
+        0.041
+      ]
+    },
+    {
+      "room": "archive",
+      "id": "filing_2",
+      "kind": "steel_locker",
+      "asset": "valley_props/steel_locker",
+      "at": [
+        -0.6053299999999999,
+        3.816,
+        -24.35682
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.9,
+        1.95,
+        0.58
+      ],
+      "center": [
+        0,
+        0.975,
+        0.041
+      ]
+    },
+    {
+      "room": "archive",
+      "id": "sorting",
+      "kind": "shopbench",
+      "asset": "valley_props/shopbench",
+      "at": [
+        1.71233,
+        3.816,
+        -24.27582
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "homestead/loose_pages",
+          0.229,
+          0.901,
+          -0.092,
+          22
+        ],
+        [
+          "valley_props/torn_shipping_envelope",
+          -0.622,
+          0.901,
+          0.055,
+          -19
+        ],
+        [
+          "valley_props/chipped_ceramic_mug",
+          0.817,
+          0.9,
+          0.16,
+          11
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.45,
+        0.9,
+        0.82
+      ],
+      "center": [
+        0,
+        0.45,
+        0
+      ]
+    },
+    {
+      "room": "archive",
+      "id": "archive_lamp_0",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.607665,
+        6.711,
+        -23.177410000000002
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": true
+    },
+    {
+      "room": "archive",
+      "id": "archive_lamp_1",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.607665,
+        6.711,
+        -23.177410000000002
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    },
+    {
+      "room": "hall",
+      "id": "hall_lamp_0",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        2.43333,
+        2.363,
+        -1.318
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.516,
+      "shadow": false
+    },
+    {
+      "room": "return",
+      "id": "return_lamp_0",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        2.43333,
+        6.179,
+        -14.697
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 7.028,
+      "shadow": false
+    }
+  ],
+  "searches": [
+    {
+      "id": "pantry",
+      "fixture": "pantry",
+      "kind": "kitchen_counter",
+      "room": "kitchen",
+      "role": "provisions",
+      "at": [
+        1.11233,
+        0.48015,
+        -19.563
+      ],
+      "yaw": 0,
+      "size": [
+        0.363,
+        0.47,
+        0.1
+      ],
+      "stand": [
+        1.11233,
+        -18.663
+      ]
+    },
+    {
+      "id": "cartons",
+      "fixture": "cartons",
+      "kind": "shelf_metal",
+      "room": "stores",
+      "role": "stock",
+      "at": [
+        -1.51733,
+        0.97,
+        -24.02982
+      ],
+      "yaw": 0,
+      "size": [
+        0.473,
+        0.339,
+        0.1
+      ],
+      "stand": [
+        -1.51733,
+        -23.12982
+      ]
+    },
+    {
+      "id": "ledger",
+      "fixture": "ledger",
+      "kind": "office_desk",
+      "room": "office",
+      "role": "records",
+      "at": [
+        1.2546,
+        4.429,
+        -20.464
+      ],
+      "yaw": 90,
+      "size": [
+        0.39,
+        0.293,
+        0.1
+      ],
+      "stand": [
+        2.1546,
+        -20.464
+      ]
+    }
+  ],
+  "objectives": [],
+  "condition": "",
+  "overrides": {},
+  "site": {
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "id": "way/225102299",
+    "fixture": false,
+    "frontage": {
+      "road": "way/120374946",
+      "street": "East Cary Street",
+      "use": "primary",
+      "wall_xyz": [
+        -311.332,
+        18.229,
+        -21.087
+      ],
+      "curb_xyz": [
+        -315.437,
+        18.138,
+        -15.933
+      ],
+      "gap_m": 6.589,
+      "rise_m": 0.091
+    },
+    "edge": 0,
+    "footprint": [
+      [
+        -314.088938,
+        -23.627803
+      ],
+      [
+        -308.612784,
+        -19.218503
+      ],
+      [
+        -292.899577,
+        -38.733603
+      ],
+      [
+        -298.37573,
+        -43.142903
+      ]
+    ]
+  },
+  "spawn": [
+    -2.49533,
+    -0.867,
+    3.222
+  ],
+  "aprons": [
+    {
+      "portal": "entry",
+      "span": 1.783,
+      "length": 3.0,
+      "drop": 0.867
+    }
+  ],
+  "title": "Harbor Griddle",
+  "history": "The freight clerks came here after the early shift. Their supper society kept a separate account and a long table upstairs.",
+  "seed": 492171,
+  "archetype": "lunch_room/1",
+  "usage": "commercial",
+  "access": "full",
+  "construction": "Cast iron and transom lights under brick with a public stair",
+  "roof": "Rear fall behind a stepped parapet",
+  "party": {
+    "east": "way/224759555",
+    "west": "way/225102297",
+    "rear": "way/224759554"
+  },
+  "lamps": [
+    [
+      -2.49533,
+      2.734,
+      0.414
+    ],
+    [
+      1.85933,
+      2.372,
+      -8.139
+    ],
+    [
+      1.85933,
+      3.7457599999999998,
+      -10.378
+    ],
+    [
+      1.85933,
+      5.11952,
+      -12.616999999999999
+    ]
+  ],
+  "stairs": [
+    {
+      "id": "flight",
+      "floors": [
+        "street",
+        "club"
+      ],
+      "state": "open",
+      "rect": [
+        1.65133,
+        -13.704,
+        3.21533,
+        -7.545
+      ],
+      "a": "hall",
+      "b": "return",
+      "steps": 22,
+      "travel": "-z"
+    }
+  ],
+  "loot_table": "food_supply",
+  "service": {
+    "trade": "grill",
+    "entry": -2.49533,
+    "side": 1,
+    "rise": 3.816,
+    "bays": 4,
+    "foundation": 1.1066,
+    "approach": 6.80784,
+    "curb": [
+      0.66955,
+      0.95963
+    ],
+    "open_sides": [],
+    "service": -13.75,
+    "galley": 6.4306600000000005,
+    "counter_width": 4.70666,
+    "deep": true,
+    "axis": 3.688,
+    "upper_service": -15.844
+  },
+  "bills": [
+    {
+      "id": "prices",
+      "at": [
+        -3.20433,
+        1.972,
+        -5.93
+      ],
+      "size": [
+        1.883,
+        1.251
+      ],
+      "room": "dining",
+      "yaw": 90,
+      "title": "HARBOR GRIDDLE",
+      "offers": [
+        [
+          "Egg   on   toast",
+          "2.10"
+        ],
+        [
+          "Ham   biscuit",
+          "2.50"
+        ],
+        [
+          "Meatloaf   plate",
+          "5.75"
+        ],
+        [
+          "Sweet   tea",
+          "1.20"
+        ]
+      ],
+      "type": "slats"
+    }
+  ],
+  "notices": [
+    {
+      "id": "orders",
+      "room": "kitchen",
+      "at": [
+        -3.20933,
+        1.522,
+        -17.286
+      ],
+      "yaw": 90,
+      "cards": [
+        [
+          "GRILL",
+          "STAFF   MEAL",
+          "11  AM"
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "id": "close",
+      "room": "wash",
+      "at": [
+        -1.5103299999999997,
+        5.43,
+        -21.432000000000002
+      ],
+      "yaw": 0,
+      "cards": [
+        [
+          "GRILL",
+          "WASHROOM",
+          "4  PM"
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "id": "manifest",
+      "room": "stores",
+      "at": [
+        0.0,
+        1.493,
+        -24.747819999999997
+      ],
+      "yaw": 0,
+      "cards": [
+        [
+          "GRILL",
+          "DELIVERY",
+          "NO.  12"
+        ]
+      ],
+      "label": ""
+    },
+    {
+      "id": "schedule",
+      "room": "office",
+      "at": [
+        0.2495986,
+        5.418,
+        -19.744
+      ],
+      "yaw": 90,
+      "cards": [
+        [
+          "LEE",
+          "WASH",
+          "3 PM"
+        ],
+        [
+          "BELL",
+          "BREAD",
+          "3 PM"
+        ],
+        [
+          "ANNE",
+          "TILL",
+          "5 PM"
+        ],
+        [
+          "FRANK",
+          "CLOSE",
+          "8 PM"
+        ]
+      ],
+      "label": "CLOSING   SHIFT"
+    },
+    {
+      "id": "dinners",
+      "room": "banquet",
+      "at": [
+        -3.20733,
+        5.54,
+        -14.280999999999999
+      ],
+      "yaw": 90,
+      "cards": [
+        [
+          "MAY",
+          "LINEN",
+          "5 PM"
+        ],
+        [
+          "WILL",
+          "BREAD",
+          "5 PM"
+        ],
+        [
+          "BEA",
+          "POTS",
+          "6 PM"
+        ],
+        [
+          "JON",
+          "WASH",
+          "8 PM"
+        ]
+      ],
+      "label": "SUPPER   ROTA"
+    },
+    {
+      "id": "accounts",
+      "room": "archive",
+      "at": [
+        1.6343299999999998,
+        5.451,
+        -24.74282
+      ],
+      "yaw": 0,
+      "cards": [
+        [
+          "CLUB",
+          "DUES",
+          "PAID"
+        ],
+        [
+          "GRILL",
+          "HIRE",
+          "CASH"
+        ],
+        [
+          "FOOD",
+          "ORDER",
+          "DUE"
+        ],
+        [
+          "WASH",
+          "LINEN",
+          "PAID"
+        ]
+      ],
+      "label": "CASH   OFFICE"
+    },
+    {
+      "id": "host",
+      "room": "hall",
+      "at": [
+        3.20333,
+        1.416,
+        -1.717
+      ],
+      "yaw": -90,
+      "cards": [
+        [
+          "SUPPER",
+          "CLUB",
+          "UPSTAIRS"
+        ]
+      ],
+      "label": ""
+    }
+  ],
+  "views": {
+    "street": [
+      -7.26208,
+      0.773,
+      9.82,
+      0,
+      2.844,
+      -0.316,
+      57
+    ],
+    "front": [
+      -0.164,
+      1.54,
+      8.648,
+      0,
+      3.752,
+      -0.12,
+      56
+    ],
+    "threshold": [
+      -2.31333,
+      1.398,
+      2.056,
+      -2.49533,
+      1.514,
+      -0.322,
+      69
+    ],
+    "approach": [
+      -2.99233,
+      0.773,
+      3.602,
+      -2.49533,
+      1.992,
+      -0.329,
+      68
+    ],
+    "rear": [
+      2.69274,
+      1.724,
+      -33.63682,
+      0,
+      3.551,
+      -25.05482,
+      59
+    ],
+    "roof": [
+      4.07778,
+      14.423,
+      -29.32482,
+      0,
+      6.328,
+      -12.87818,
+      61
+    ],
+    "east": [
+      19.37503,
+      3.05,
+      -10.49797,
+      0,
+      3.603,
+      -12.9784,
+      54
+    ],
+    "west": [
+      -19.70074,
+      3.784,
+      -17.26277,
+      0,
+      3.81,
+      -11.75071,
+      54
+    ],
+    "sign": [
+      -2.49533,
+      1.53,
+      4.28,
+      0.13,
+      3.418,
+      0.039,
+      41
+    ],
+    "crown": [
+      0.82,
+      6.013,
+      5.448,
+      -0.09,
+      6.974,
+      0.046,
+      54
+    ],
+    "dining": [
+      0.63467,
+      1.598,
+      -1.112,
+      -0.71533,
+      1.137,
+      -6.574,
+      66
+    ],
+    "aisle": [
+      0.90567,
+      1.567,
+      -13.024,
+      -1.26833,
+      1.466,
+      -4.79,
+      68
+    ],
+    "terminal": [
+      -2.71433,
+      1.575,
+      -4.432,
+      -1.78933,
+      1.376,
+      -4.61,
+      49
+    ],
+    "menu": [
+      -2.30333,
+      1.796,
+      -5.805,
+      -3.20133,
+      1.935,
+      -5.93,
+      84
+    ],
+    "counter": [
+      0.20567,
+      1.55,
+      -6.823,
+      -1.61333,
+      1.113,
+      -6.343,
+      45
+    ],
+    "cupboard": [
+      1.11233,
+      1.418,
+      -18.663,
+      1.11233,
+      0.75115,
+      -19.563,
+      66
+    ],
+    "stock": [
+      -1.51733,
+      1.418,
+      -23.12982,
+      -1.51733,
+      1.241,
+      -24.02982,
+      66
+    ],
+    "ledgers": [
+      2.1546,
+      5.234,
+      -20.464,
+      1.2546,
+      4.7,
+      -20.464,
+      66
+    ],
+    "hall": [
+      2.43333,
+      1.611,
+      -0.979,
+      2.43333,
+      3.386,
+      -10.804,
+      62
+    ],
+    "stores": [
+      0.0,
+      1.611,
+      -20.871,
+      -1.97333,
+      1.147,
+      -24.03182,
+      69
+    ],
+    "kitchen": [
+      0.47267,
+      1.611,
+      -14.431,
+      0.0,
+      1.147,
+      -19.03,
+      69
+    ],
+    "return": [
+      2.43333,
+      5.427,
+      -15.275,
+      1.35333,
+      5.022,
+      -14.427,
+      69
+    ],
+    "parlor": [
+      0.36033,
+      5.427,
+      -5.446,
+      -1.77533,
+      4.963,
+      -1.978,
+      69
+    ],
+    "banquet": [
+      0.97333,
+      5.427,
+      -14.79,
+      -1.07033,
+      4.963,
+      -8.896,
+      69
+    ],
+    "archive": [
+      0.0,
+      5.427,
+      -22.104,
+      -2.43133,
+      4.963,
+      -23.98782,
+      69
+    ],
+    "wash": [
+      -1.56587,
+      5.427,
+      -16.54,
+      -1.56587,
+      4.808,
+      -20.598,
+      69
+    ],
+    "office": [
+      2.48733,
+      5.427,
+      -16.531,
+      0.8056,
+      4.963,
+      -20.717,
+      69
+    ]
+  },
+  "survey_frame": "3ff8f8c4c621d90eedfae82a98bf52ae1e1c845c6c26d4e8c16b4aca0e7931c6",
+  "streetscape": [
+    {
+      "kind": "lamp",
+      "at": [
+        1.61,
+        -0.98457,
+        6.2036
+      ],
+      "yaw": 0,
+      "scale": 1.0,
+      "slopes": [
+        -0.057177,
+        0.06789
+      ]
+    }
+  ]
+}

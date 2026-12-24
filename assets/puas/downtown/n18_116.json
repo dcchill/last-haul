@@ -1,0 +1,972 @@
+{
+  "id": "n18_116",
+  "parcel_id": "way/207710041",
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "origin": [
+    287.517304,
+    8.89,
+    224.117216
+  ],
+  "yaw": 51.5801469,
+  "survey_sha256": "58ebd8e21ac832d4dde6fbba976996a12d712d8436315c4ccafba910625c207b",
+  "width": 9.12,
+  "depth": 20.32,
+  "radius": 0,
+  "rooms": [
+    {
+      "id": "vestibule",
+      "floor": "street",
+      "use": "private_stair",
+      "rect": [
+        -4.26,
+        -12.04976,
+        -2.694,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "counter",
+      "floor": "street",
+      "use": "laundry_counter",
+      "rect": [
+        -2.526,
+        -12.04976,
+        4.26,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "steam",
+      "floor": "street",
+      "use": "pressing_room",
+      "rect": [
+        -4.26,
+        -20.02,
+        4.26,
+        -12.229759999999999
+      ],
+      "reachable": false
+    },
+    {
+      "id": "flat_living",
+      "floor": "flat",
+      "use": "parlor",
+      "rect": [
+        -4.26,
+        -8.415,
+        4.26,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "flat_kitchen",
+      "floor": "flat",
+      "use": "kitchen",
+      "rect": [
+        -4.26,
+        -20.02,
+        -0.287,
+        -8.594999999999999
+      ],
+      "reachable": false
+    },
+    {
+      "id": "flat_bedroom",
+      "floor": "flat",
+      "use": "bedroom",
+      "rect": [
+        -0.107,
+        -20.02,
+        4.26,
+        -8.594999999999999
+      ],
+      "reachable": false
+    },
+    {
+      "id": "garret_living",
+      "floor": "garret",
+      "use": "parlor",
+      "rect": [
+        -4.26,
+        -6.998999999999999,
+        4.26,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "garret_kitchen",
+      "floor": "garret",
+      "use": "kitchen",
+      "rect": [
+        -4.26,
+        -20.02,
+        -0.287,
+        -7.1789999999999985
+      ],
+      "reachable": false
+    },
+    {
+      "id": "garret_bedroom",
+      "floor": "garret",
+      "use": "bedroom",
+      "rect": [
+        -0.107,
+        -20.02,
+        4.26,
+        -7.1789999999999985
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -4.56,
+        -20.32,
+        4.56,
+        0
+      ],
+      "height": 4.282
+    },
+    {
+      "id": "flat",
+      "rect": [
+        -4.56,
+        -20.32,
+        4.56,
+        0
+      ],
+      "height": 3.322
+    },
+    {
+      "id": "garret",
+      "rect": [
+        -4.56,
+        -20.32,
+        4.56,
+        0
+      ],
+      "height": 3.182
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.282,
+      "clear": 3.982
+    },
+    {
+      "id": "flat",
+      "y": 4.282,
+      "height": 3.322,
+      "clear": 3.022
+    },
+    {
+      "id": "garret",
+      "y": 7.604,
+      "height": 3.182,
+      "clear": 2.882
+    }
+  ],
+  "openings": [
+    {
+      "id": "private",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "vestibule",
+      "at": [
+        -3.477,
+        0,
+        -0.15
+      ],
+      "u": -3.477,
+      "width": 1.122,
+      "height": 2.46,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "shop",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        1.099,
+        0,
+        -0.15
+      ],
+      "u": 1.099,
+      "width": 1.433,
+      "height": 2.46,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "machine",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        -1.106,
+        0.432,
+        -0.15
+      ],
+      "u": -1.106,
+      "width": 2.538,
+      "height": 2.735,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "forms",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        3.113,
+        0.661,
+        -0.15
+      ],
+      "u": 3.113,
+      "width": 2.021,
+      "height": 2.506,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "through",
+      "floor": "street",
+      "run": "street_steam",
+      "wall": "front",
+      "a": "counter",
+      "b": "steam",
+      "at": [
+        -0.281,
+        0,
+        -12.13976
+      ],
+      "u": -0.281,
+      "width": 1.46,
+      "height": 2.473,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "delivery",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "steam",
+      "at": [
+        1.625,
+        0,
+        -20.17
+      ],
+      "u": -1.625,
+      "width": 1.627,
+      "height": 2.515,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "drying_0",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "steam",
+      "at": [
+        -3.296,
+        1.479,
+        -20.17
+      ],
+      "u": 3.296,
+      "width": 1.162,
+      "height": 1.446,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "drying_1",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "steam",
+      "at": [
+        -1.326,
+        1.479,
+        -20.17
+      ],
+      "u": 1.326,
+      "width": 1.162,
+      "height": 1.446,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "drying_2",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "steam",
+      "at": [
+        3.47,
+        1.479,
+        -20.17
+      ],
+      "u": -3.47,
+      "width": 1.162,
+      "height": 1.446,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_kitchen_link",
+      "floor": "flat",
+      "run": "flat_cross",
+      "wall": "front",
+      "a": "flat_living",
+      "b": "flat_kitchen",
+      "at": [
+        -1.87,
+        4.282,
+        -8.505
+      ],
+      "u": -1.87,
+      "width": 1.169,
+      "height": 2.157,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "flat_bedroom_link",
+      "floor": "flat",
+      "run": "flat_cross",
+      "wall": "front",
+      "a": "flat_living",
+      "b": "flat_bedroom",
+      "at": [
+        2.35,
+        4.282,
+        -8.505
+      ],
+      "u": 2.35,
+      "width": 1.169,
+      "height": 2.157,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "flat_living_0",
+      "floor": "flat",
+      "run": "flat_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "flat_living",
+      "at": [
+        -3.195,
+        4.988,
+        -0.15
+      ],
+      "u": -3.195,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_living_1",
+      "floor": "flat",
+      "run": "flat_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "flat_living",
+      "at": [
+        -1.065,
+        4.988,
+        -0.15
+      ],
+      "u": -1.065,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_living_2",
+      "floor": "flat",
+      "run": "flat_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "flat_living",
+      "at": [
+        1.065,
+        4.988,
+        -0.15
+      ],
+      "u": 1.065,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_living_3",
+      "floor": "flat",
+      "run": "flat_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "flat_living",
+      "at": [
+        3.195,
+        4.988,
+        -0.15
+      ],
+      "u": 3.195,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_porch",
+      "floor": "flat",
+      "run": "flat_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "flat_kitchen",
+      "at": [
+        -1.348,
+        4.282,
+        -20.17
+      ],
+      "u": 1.348,
+      "width": 1.104,
+      "height": 2.366,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "flat_rear_0",
+      "floor": "flat",
+      "run": "flat_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "flat_kitchen",
+      "at": [
+        -3.173,
+        5.119,
+        -20.17
+      ],
+      "u": 3.173,
+      "width": 1.135,
+      "height": 1.785,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_rear_1",
+      "floor": "flat",
+      "run": "flat_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "flat_bedroom",
+      "at": [
+        0.941,
+        5.119,
+        -20.17
+      ],
+      "u": -0.941,
+      "width": 1.135,
+      "height": 1.785,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_rear_2",
+      "floor": "flat",
+      "run": "flat_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "flat_bedroom",
+      "at": [
+        3.146,
+        5.119,
+        -20.17
+      ],
+      "u": -3.146,
+      "width": 1.135,
+      "height": 1.785,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "garret_kitchen_link",
+      "floor": "garret",
+      "run": "garret_cross",
+      "wall": "front",
+      "a": "garret_living",
+      "b": "garret_kitchen",
+      "at": [
+        -1.87,
+        7.604,
+        -7.089
+      ],
+      "u": -1.87,
+      "width": 1.169,
+      "height": 2.157,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "garret_bedroom_link",
+      "floor": "garret",
+      "run": "garret_cross",
+      "wall": "front",
+      "a": "garret_living",
+      "b": "garret_bedroom",
+      "at": [
+        2.35,
+        7.604,
+        -7.089
+      ],
+      "u": 2.35,
+      "width": 1.169,
+      "height": 2.157,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "garret_living_0",
+      "floor": "garret",
+      "run": "garret_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "garret_living",
+      "at": [
+        -3.195,
+        8.31,
+        -0.15
+      ],
+      "u": -3.195,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "garret_living_1",
+      "floor": "garret",
+      "run": "garret_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "garret_living",
+      "at": [
+        -1.065,
+        8.31,
+        -0.15
+      ],
+      "u": -1.065,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "garret_living_2",
+      "floor": "garret",
+      "run": "garret_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "garret_living",
+      "at": [
+        1.065,
+        8.31,
+        -0.15
+      ],
+      "u": 1.065,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "garret_living_3",
+      "floor": "garret",
+      "run": "garret_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "garret_living",
+      "at": [
+        3.195,
+        8.31,
+        -0.15
+      ],
+      "u": 3.195,
+      "width": 1.238,
+      "height": 1.875,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "garret_porch",
+      "floor": "garret",
+      "run": "garret_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "garret_kitchen",
+      "at": [
+        -1.348,
+        7.604,
+        -20.17
+      ],
+      "u": 1.348,
+      "width": 1.104,
+      "height": 2.366,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "garret_rear_0",
+      "floor": "garret",
+      "run": "garret_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "garret_kitchen",
+      "at": [
+        -3.173,
+        8.441,
+        -20.17
+      ],
+      "u": 3.173,
+      "width": 1.135,
+      "height": 1.785,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "garret_rear_1",
+      "floor": "garret",
+      "run": "garret_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "garret_bedroom",
+      "at": [
+        0.941,
+        8.441,
+        -20.17
+      ],
+      "u": -0.941,
+      "width": 1.135,
+      "height": 1.785,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "garret_rear_2",
+      "floor": "garret",
+      "run": "garret_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "garret_bedroom",
+      "at": [
+        3.146,
+        8.441,
+        -20.17
+      ],
+      "u": -3.146,
+      "width": 1.135,
+      "height": 1.785,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 9.12,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -20.32,
+      "span": 9.12,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 4.56,
+      "z": -10.16,
+      "span": 19.72,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -4.56,
+      "z": -10.16,
+      "span": 19.72,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_stair",
+      "floor": "street",
+      "face": "east",
+      "x": -2.526,
+      "z": -6.17488,
+      "span": 11.749759999999998,
+      "thickness": 0.168
+    },
+    {
+      "id": "street_steam",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -12.04976,
+      "span": 8.52,
+      "thickness": 0.18
+    },
+    {
+      "id": "flat_front",
+      "floor": "flat",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 9.12,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_rear",
+      "floor": "flat",
+      "face": "rear",
+      "x": 0,
+      "z": -20.32,
+      "span": 9.12,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_east",
+      "floor": "flat",
+      "face": "east",
+      "x": 4.56,
+      "z": -10.16,
+      "span": 19.72,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_west",
+      "floor": "flat",
+      "face": "west",
+      "x": -4.56,
+      "z": -10.16,
+      "span": 19.72,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_cross",
+      "floor": "flat",
+      "face": "front",
+      "x": 0,
+      "z": -8.415,
+      "span": 8.52,
+      "thickness": 0.18
+    },
+    {
+      "id": "flat_private",
+      "floor": "flat",
+      "face": "east",
+      "x": -0.107,
+      "z": -14.3075,
+      "span": 11.425,
+      "thickness": 0.18
+    },
+    {
+      "id": "garret_front",
+      "floor": "garret",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 9.12,
+      "thickness": 0.3
+    },
+    {
+      "id": "garret_rear",
+      "floor": "garret",
+      "face": "rear",
+      "x": 0,
+      "z": -20.32,
+      "span": 9.12,
+      "thickness": 0.3
+    },
+    {
+      "id": "garret_east",
+      "floor": "garret",
+      "face": "east",
+      "x": 4.56,
+      "z": -10.16,
+      "span": 19.72,
+      "thickness": 0.3
+    },
+    {
+      "id": "garret_west",
+      "floor": "garret",
+      "face": "west",
+      "x": -4.56,
+      "z": -10.16,
+      "span": 19.72,
+      "thickness": 0.3
+    },
+    {
+      "id": "garret_cross",
+      "floor": "garret",
+      "face": "front",
+      "x": 0,
+      "z": -6.998999999999999,
+      "span": 8.52,
+      "thickness": 0.18
+    },
+    {
+      "id": "garret_private",
+      "floor": "garret",
+      "face": "east",
+      "x": -0.107,
+      "z": -13.599499999999999,
+      "span": 12.841000000000001,
+      "thickness": 0.18
+    }
+  ],
+  "fixtures": [],
+  "searches": [],
+  "objectives": [],
+  "condition": "",
+  "overrides": {},
+  "site": {
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "id": "way/207710041",
+    "fixture": false,
+    "frontage": {
+      "road": "way/6037408",
+      "street": "North 18th Street",
+      "use": "primary",
+      "wall_xyz": [
+        287.674,
+        8.578,
+        224.242
+      ],
+      "curb_xyz": [
+        293.002,
+        8.606,
+        228.433
+      ],
+      "gap_m": 6.779,
+      "rise_m": -0.029
+    },
+    "edge": 5,
+    "footprint": [
+      [
+        284.683632,
+        227.689877
+      ],
+      [
+        290.350976,
+        220.544555
+      ],
+      [
+        274.430699,
+        207.917315
+      ],
+      [
+        268.763355,
+        215.062636
+      ]
+    ]
+  },
+  "title": "Laurel Cleaners",
+  "archetype": "shop_flat/1",
+  "seed": 116473,
+  "pattern": "cleaners",
+  "access": "inaccessible",
+  "aprons": [],
+  "loot_table": "",
+  "bays": 4,
+  "history": "Two flats above a steam laundry. A pressing room went in behind the family stair. Boxed returns wait in the front window.",
+  "party": {
+    "west": "way/207710033",
+    "east": "way/207710034"
+  },
+  "construction": "Pressed brick and limestone, riveted bay windows on a cast sill",
+  "roof": "Parapet stairs over paired flue pots. The steam duct exits over the back wall.",
+  "stairs": [
+    {
+      "id": "house",
+      "floors": [
+        "street",
+        "flat",
+        "garret"
+      ],
+      "state": "sealed",
+      "rect": [
+        -4.26,
+        -10.25,
+        -2.694,
+        -0.3
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -3.477,
+      2.666,
+      0.304
+    ],
+    [
+      1.099,
+      2.739,
+      0.359
+    ],
+    [
+      -1.133,
+      2.501,
+      -0.357
+    ],
+    [
+      3.116,
+      2.298,
+      -0.358
+    ],
+    [
+      1.625,
+      2.783,
+      -20.731
+    ]
+  ]
+}

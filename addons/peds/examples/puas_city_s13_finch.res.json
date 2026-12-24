@@ -1,0 +1,117 @@
+{
+  "buildings": {
+    ".": {
+      "classification": [
+        [
+          "brick",
+          "brick",
+          0.72
+        ],
+        [
+          "plaster",
+          "plaster",
+          0.72
+        ]
+      ],
+      "climate": "woodlands",
+      "condition": "maintained",
+      "decal_limit": 9,
+      "details": 0,
+      "hash": "beaa3b51bb960cb84b73be25a29ad6887dddef40dbfe2cfae9878842699ca52e",
+      "openings": 11,
+      "physical": [],
+      "protected": 62,
+      "rooms": [
+        "vestibule",
+        "management",
+        "maintenance",
+        "living_room",
+        "kitchen",
+        "washroom",
+        "passage",
+        "bedroom"
+      ],
+      "samples": 0,
+      "seed": 89629922,
+      "sources": [
+        [
+          "Shell",
+          "",
+          [
+            "brick",
+            "plaster"
+          ]
+        ]
+      ],
+      "stats": {
+        "concave": 6,
+        "connected": 2434,
+        "convex": 3032,
+        "corners": 0,
+        "exposed": 330,
+        "interior": 120,
+        "rejected": 2960,
+        "sheltered": 1374
+      },
+      "usage": "residential",
+      "weights": {
+        "algae": 0.00783216,
+        "chips": 0.15,
+        "contact": 0.2241,
+        "cracks": 0.05,
+        "dust": 0.038,
+        "frost": 0.0,
+        "glass": 0.05,
+        "helix": 0.0,
+        "icicle": 0.0,
+        "leaves": 0.0825,
+        "lichen": 0.00510489,
+        "markings": 0.15,
+        "mildew": 0.0062937,
+        "mineral": 0.05328,
+        "mortar": 0.0405,
+        "moss": 0.006993,
+        "oxidation": 0.07875,
+        "peel": 0.121962,
+        "plaster": 0.05,
+        "rebar": 0.05,
+        "repairs": 0.3612,
+        "root": 0.006993,
+        "rot": 0.00999,
+        "rubble": 0.05,
+        "runoff": 0.0333,
+        "sand": 0.0,
+        "snow": 0.0,
+        "soot": 0.0,
+        "spall": 0.05,
+        "splinter": 0.05,
+        "vine": 0.006993,
+        "water": 0.0666
+      }
+    }
+  },
+  "config": {
+    "budget": 0,
+    "climate": "woodlands",
+    "condition": "maintained",
+    "grade": -0.03,
+    "map": "puas_downtown",
+    "seed": 492424,
+    "usage": "residential"
+  },
+  "dependencies": {
+    "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
+    "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
+    "climate": "07fc7aab62ae3085d5cf425a463686b3faeb4fbfc2502dedf17077b0fbbe163d",
+    "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
+    "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
+    "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
+    "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
+    "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
+  },
+  "digest": "c28dc04d2e51fe84fa8b806d3e5d8381d48c3f95d43369d15491ab1f0c8edb45",
+  "errors": [],
+  "hits": 1,
+  "skipped": [],
+  "version": 2
+}

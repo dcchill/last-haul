@@ -1,0 +1,108 @@
+{
+  "buildings": {
+    ".": {
+      "classification": [
+        [
+          "brick",
+          "brick",
+          0.72
+        ],
+        [
+          "plaster",
+          "plaster",
+          0.72
+        ]
+      ],
+      "climate": "woodlands",
+      "condition": "maintained",
+      "decal_limit": 8,
+      "details": 0,
+      "hash": "09e2a30a53057fd9ddfe7f5777817b6913030fd2dfbc84027978f29acd653b9b",
+      "openings": 2,
+      "physical": [],
+      "protected": 7,
+      "rooms": [],
+      "samples": 0,
+      "seed": 264102452,
+      "sources": [
+        [
+          "Shell",
+          "",
+          [
+            "brick",
+            "plaster"
+          ]
+        ]
+      ],
+      "stats": {
+        "concave": 0,
+        "connected": 452,
+        "convex": 628,
+        "corners": 0,
+        "exposed": 104,
+        "interior": 145,
+        "rejected": 481,
+        "sheltered": 111
+      },
+      "usage": "commercial",
+      "weights": {
+        "algae": 0.0065006928,
+        "chips": 0.15,
+        "contact": 0.3375,
+        "cracks": 0.05,
+        "dust": 0.03154,
+        "frost": 0.0,
+        "glass": 0.05,
+        "helix": 0.0,
+        "icicle": 0.0,
+        "leaves": 0.0825,
+        "lichen": 0.0042370587,
+        "markings": 0.15,
+        "mildew": 0.005223771,
+        "mineral": 0.05328,
+        "mortar": 0.0405,
+        "moss": 0.00580419,
+        "oxidation": 0.07875,
+        "peel": 0.121962,
+        "plaster": 0.05,
+        "rebar": 0.05,
+        "repairs": 0.462,
+        "root": 0.00580419,
+        "rot": 0.00999,
+        "rubble": 0.05,
+        "runoff": 0.0333,
+        "sand": 0.0,
+        "snow": 0.0,
+        "soot": 0.0,
+        "spall": 0.05,
+        "splinter": 0.05,
+        "vine": 0.00580419,
+        "water": 0.0666
+      }
+    }
+  },
+  "config": {
+    "budget": 0,
+    "climate": "woodlands",
+    "condition": "maintained",
+    "grade": -0.03,
+    "map": "puas_downtown",
+    "seed": 134038,
+    "usage": "commercial"
+  },
+  "dependencies": {
+    "adapter": "443f4e41a6f847fff51644b7cab288674bfaa67103b11c6d0374f41572ab8ef5",
+    "analysis": "ed07d24c131a8d022f48b88deea0a49f1c6b3a63f6e7c446593f29234d89f297",
+    "climate": "07fc7aab62ae3085d5cf425a463686b3faeb4fbfc2502dedf17077b0fbbe163d",
+    "library": "48ed12ca0d4f797d5badd9ee32efcfba5d1a3cbe29ca1d6cc13c1123790b3375",
+    "normals": "44edc17d27f01743d9686021a5d10da49b4cef8edfb09753650446a27b43aa75",
+    "profiles": "5d3a82e345d09bc994682d67d6a866d3cfafd53a7861be4ab58a0bb00f670f7e",
+    "relief": "3128b0d4db1f3db14f2b344de9eaa551dcf85c8b08bd232840c4c75f84a80c3b",
+    "shader": "0be26a1760e6f4c79a4134bbe356b997443648745bfaf953852ce91e389816f7"
+  },
+  "digest": "de5efa153c908dabfa0c8b81095c77fb415eb3d3a55fe004aecc3d068ef08030",
+  "errors": [],
+  "hits": 1,
+  "skipped": [],
+  "version": 2
+}

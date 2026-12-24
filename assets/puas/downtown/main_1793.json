@@ -1,0 +1,3813 @@
+{
+  "id": "main_1793",
+  "parcel_id": "way/207703631",
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "origin": [
+    222.95221,
+    7.96,
+    260.135038
+  ],
+  "yaw": -38.1310366,
+  "survey_sha256": "f892ac91a07acf87510f5d5aaccab91aaa9dbb417dc31f90be4567c4658c8d9f",
+  "width": 5.4,
+  "depth": 21.9,
+  "radius": 0,
+  "rooms": [
+    {
+      "id": "hall",
+      "floor": "street",
+      "use": "stair_hall",
+      "rect": [
+        -2.4,
+        -8.06,
+        -0.92,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "sales",
+      "floor": "street",
+      "use": "retail",
+      "rect": [
+        -0.76,
+        -8.06,
+        2.4,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "dispense",
+      "floor": "street",
+      "use": "pharmacy",
+      "rect": [
+        -2.4,
+        -15.82,
+        2.4,
+        -8.22
+      ],
+      "reachable": true
+    },
+    {
+      "id": "reserve",
+      "floor": "street",
+      "use": "stockroom",
+      "rect": [
+        -2.4,
+        -21.599999999999998,
+        2.4,
+        -15.98
+      ],
+      "reachable": true
+    },
+    {
+      "id": "landing",
+      "floor": "flat",
+      "use": "landing",
+      "rect": [
+        -2.4,
+        -9.82,
+        -0.92,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "living",
+      "floor": "flat",
+      "use": "parlor",
+      "rect": [
+        -0.76,
+        -9.82,
+        2.4,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "kitchen",
+      "floor": "flat",
+      "use": "kitchen",
+      "rect": [
+        -2.4,
+        -14.18,
+        2.4,
+        -9.98
+      ],
+      "reachable": true
+    },
+    {
+      "id": "passage",
+      "floor": "flat",
+      "use": "passage",
+      "rect": [
+        -2.4,
+        -17.31,
+        -0.81,
+        -14.34
+      ],
+      "reachable": true
+    },
+    {
+      "id": "bath",
+      "floor": "flat",
+      "use": "washroom",
+      "rect": [
+        -0.65,
+        -17.31,
+        2.4,
+        -14.34
+      ],
+      "reachable": true
+    },
+    {
+      "id": "bedroom",
+      "floor": "flat",
+      "use": "bedroom",
+      "rect": [
+        -2.4,
+        -21.599999999999998,
+        2.4,
+        -17.47
+      ],
+      "reachable": true
+    },
+    {
+      "id": "loft",
+      "floor": "attic",
+      "use": "private_loft",
+      "rect": [
+        -2.4,
+        -21.599999999999998,
+        2.4,
+        -0.3
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -2.7,
+        -21.9,
+        2.7,
+        0
+      ],
+      "height": 3.75
+    },
+    {
+      "id": "flat",
+      "rect": [
+        -2.7,
+        -21.9,
+        2.7,
+        0
+      ],
+      "height": 3.35
+    },
+    {
+      "id": "attic",
+      "rect": [
+        -2.7,
+        -21.9,
+        2.7,
+        0
+      ],
+      "height": 3.21
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 3.75,
+      "clear": 3.45
+    },
+    {
+      "id": "flat",
+      "y": 3.75,
+      "height": 3.35,
+      "clear": 3.05
+    },
+    {
+      "id": "attic",
+      "y": 7.1,
+      "height": 3.21,
+      "clear": 2.91
+    }
+  ],
+  "openings": [
+    {
+      "id": "shop",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        0.111,
+        0,
+        -0.15
+      ],
+      "u": 0.111,
+      "width": 1.37,
+      "height": 2.334,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "hall_light",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "hall",
+      "at": [
+        -1.661,
+        0.63,
+        -0.15
+      ],
+      "u": -1.661,
+      "width": 1.162,
+      "height": 2.321,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "display",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        1.681,
+        0.63,
+        -0.15
+      ],
+      "u": 1.681,
+      "width": 1.144,
+      "height": 2.321,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "vestibule",
+      "floor": "street",
+      "run": "street_string",
+      "wall": "east",
+      "a": "sales",
+      "b": "hall",
+      "at": [
+        -0.84,
+        0,
+        -1.169
+      ],
+      "u": -3.011,
+      "width": 1.4,
+      "height": 2.444,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "consult",
+      "floor": "street",
+      "run": "street_counter",
+      "wall": "front",
+      "a": "sales",
+      "b": "dispense",
+      "at": [
+        0.29,
+        0,
+        -8.14
+      ],
+      "u": 0.29,
+      "width": 1.72,
+      "height": 2.459,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "stock",
+      "floor": "street",
+      "run": "street_back",
+      "wall": "front",
+      "a": "dispense",
+      "b": "reserve",
+      "at": [
+        1.258,
+        0,
+        -15.9
+      ],
+      "u": 1.258,
+      "width": 1.35,
+      "height": 2.271,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "delivery",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "reserve",
+      "at": [
+        1.23,
+        0,
+        -21.75
+      ],
+      "u": -1.23,
+      "width": 1.26,
+      "height": 2.267,
+      "kind": "door",
+      "state": "operable"
+    },
+    {
+      "id": "rear_light",
+      "floor": "street",
+      "run": "street_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "reserve",
+      "at": [
+        -0.723,
+        1.3,
+        -21.75
+      ],
+      "u": 0.723,
+      "width": 1.337,
+      "height": 1.504,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "parlor",
+      "floor": "flat",
+      "run": "flat_string",
+      "wall": "east",
+      "a": "living",
+      "b": "landing",
+      "at": [
+        -0.84,
+        3.75,
+        -8.941
+      ],
+      "u": 3.881,
+      "width": 1.352,
+      "height": 2.343,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "kitchen_entry",
+      "floor": "flat",
+      "run": "flat_meal",
+      "wall": "front",
+      "a": "landing",
+      "b": "kitchen",
+      "at": [
+        -1.66,
+        3.75,
+        -9.9
+      ],
+      "u": -1.66,
+      "width": 1.308,
+      "height": 2.31,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "passage_entry",
+      "floor": "flat",
+      "run": "flat_wash",
+      "wall": "front",
+      "a": "kitchen",
+      "b": "passage",
+      "at": [
+        -1.594,
+        3.75,
+        -14.26
+      ],
+      "u": -1.594,
+      "width": 1.32,
+      "height": 2.264,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "bath_entry",
+      "floor": "flat",
+      "run": "flat_bath",
+      "wall": "west",
+      "a": "passage",
+      "b": "bath",
+      "at": [
+        -0.73,
+        3.75,
+        -15.444
+      ],
+      "u": 0.381,
+      "width": 1.112,
+      "height": 2.205,
+      "kind": "door",
+      "state": "operable"
+    },
+    {
+      "id": "bed_entry",
+      "floor": "flat",
+      "run": "flat_bed",
+      "wall": "front",
+      "a": "passage",
+      "b": "bedroom",
+      "at": [
+        -1.594,
+        3.75,
+        -17.39
+      ],
+      "u": -1.594,
+      "width": 1.32,
+      "height": 2.264,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "flat_front_0",
+      "floor": "flat",
+      "run": "flat_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "landing",
+      "at": [
+        -1.66,
+        4.493,
+        -0.15
+      ],
+      "u": -1.66,
+      "width": 1.086,
+      "height": 1.935,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_front_1",
+      "floor": "flat",
+      "run": "flat_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "living",
+      "at": [
+        0.0,
+        4.493,
+        -0.15
+      ],
+      "u": 0.0,
+      "width": 1.086,
+      "height": 1.935,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_front_2",
+      "floor": "flat",
+      "run": "flat_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "living",
+      "at": [
+        1.66,
+        4.493,
+        -0.15
+      ],
+      "u": 1.66,
+      "width": 1.086,
+      "height": 1.935,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_rear_0",
+      "floor": "flat",
+      "run": "flat_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "bedroom",
+      "at": [
+        -1.16,
+        4.674,
+        -21.75
+      ],
+      "u": 1.16,
+      "width": 1.088,
+      "height": 1.739,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "flat_rear_1",
+      "floor": "flat",
+      "run": "flat_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "bedroom",
+      "at": [
+        1.16,
+        4.674,
+        -21.75
+      ],
+      "u": -1.16,
+      "width": 1.088,
+      "height": 1.739,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_front_0",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "loft",
+      "at": [
+        -1.66,
+        7.843,
+        -0.15
+      ],
+      "u": -1.66,
+      "width": 1.086,
+      "height": 1.935,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_front_1",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "loft",
+      "at": [
+        0.0,
+        7.843,
+        -0.15
+      ],
+      "u": 0.0,
+      "width": 1.086,
+      "height": 1.935,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "attic_front_2",
+      "floor": "attic",
+      "run": "attic_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "loft",
+      "at": [
+        1.66,
+        7.843,
+        -0.15
+      ],
+      "u": 1.66,
+      "width": 1.086,
+      "height": 1.935,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "loft_door",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "loft",
+      "at": [
+        -1.16,
+        7.1,
+        -21.75
+      ],
+      "u": 1.16,
+      "width": 1.068,
+      "height": 2.197,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "attic_rear_1",
+      "floor": "attic",
+      "run": "attic_rear",
+      "wall": "rear",
+      "a": "exterior",
+      "b": "loft",
+      "at": [
+        1.16,
+        8.024,
+        -21.75
+      ],
+      "u": -1.16,
+      "width": 1.088,
+      "height": 1.739,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 5.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -21.9,
+      "span": 5.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 2.7,
+      "z": -10.95,
+      "span": 21.299999999999997,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -2.7,
+      "z": -10.95,
+      "span": 21.299999999999997,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_string",
+      "floor": "street",
+      "face": "east",
+      "x": -0.76,
+      "z": -4.18,
+      "span": 7.76,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_counter",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -8.06,
+      "span": 4.8,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_back",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -15.82,
+      "span": 4.8,
+      "thickness": 0.16
+    },
+    {
+      "id": "flat_front",
+      "floor": "flat",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 5.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_rear",
+      "floor": "flat",
+      "face": "rear",
+      "x": 0,
+      "z": -21.9,
+      "span": 5.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_east",
+      "floor": "flat",
+      "face": "east",
+      "x": 2.7,
+      "z": -10.95,
+      "span": 21.299999999999997,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_west",
+      "floor": "flat",
+      "face": "west",
+      "x": -2.7,
+      "z": -10.95,
+      "span": 21.299999999999997,
+      "thickness": 0.3
+    },
+    {
+      "id": "flat_string",
+      "floor": "flat",
+      "face": "east",
+      "x": -0.76,
+      "z": -5.06,
+      "span": 9.52,
+      "thickness": 0.16
+    },
+    {
+      "id": "flat_meal",
+      "floor": "flat",
+      "face": "front",
+      "x": 0,
+      "z": -9.82,
+      "span": 4.8,
+      "thickness": 0.16
+    },
+    {
+      "id": "flat_wash",
+      "floor": "flat",
+      "face": "front",
+      "x": 0,
+      "z": -14.18,
+      "span": 4.8,
+      "thickness": 0.16
+    },
+    {
+      "id": "flat_bed",
+      "floor": "flat",
+      "face": "front",
+      "x": 0,
+      "z": -17.31,
+      "span": 4.8,
+      "thickness": 0.16
+    },
+    {
+      "id": "flat_bath",
+      "floor": "flat",
+      "face": "west",
+      "x": -0.81,
+      "z": -15.825,
+      "span": 2.97,
+      "thickness": 0.16
+    },
+    {
+      "id": "attic_front",
+      "floor": "attic",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 5.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_rear",
+      "floor": "attic",
+      "face": "rear",
+      "x": 0,
+      "z": -21.9,
+      "span": 5.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_east",
+      "floor": "attic",
+      "face": "east",
+      "x": 2.7,
+      "z": -10.95,
+      "span": 21.299999999999997,
+      "thickness": 0.3
+    },
+    {
+      "id": "attic_west",
+      "floor": "attic",
+      "face": "west",
+      "x": -2.7,
+      "z": -10.95,
+      "span": 21.299999999999997,
+      "thickness": 0.3
+    }
+  ],
+  "fixtures": [
+    {
+      "room": "sales",
+      "id": "bottles_0",
+      "kind": "dispensary",
+      "asset": "main_street/dispensary",
+      "at": [
+        1.878,
+        0,
+        -3.41
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "merchants/sundry1",
+          -1.0625,
+          0.371,
+          0.29758,
+          -2.13
+        ],
+        [
+          "merchants/sundry1",
+          -0.9275,
+          0.371,
+          0.30854,
+          -1.25
+        ],
+        [
+          "merchants/sundry1",
+          -0.6575,
+          0.371,
+          0.31532,
+          -2.4
+        ],
+        [
+          "merchants/sundry1",
+          -0.5225,
+          0.371,
+          0.32911,
+          3.81
+        ],
+        [
+          "merchants/sundry1",
+          -0.3875,
+          0.371,
+          0.32294,
+          -1.26
+        ],
+        [
+          "merchants/sundry1",
+          -0.2525,
+          0.371,
+          0.32717,
+          3.05
+        ],
+        [
+          "merchants/sundry1",
+          -0.1175,
+          0.371,
+          0.31425,
+          -1.8
+        ],
+        [
+          "merchants/sundry0",
+          -1.04,
+          0.673,
+          0.23224,
+          0.32
+        ],
+        [
+          "merchants/sundry0",
+          -1.04,
+          0.673,
+          0.11524,
+          1.14
+        ],
+        [
+          "merchants/sundry0",
+          -0.89,
+          0.673,
+          0.23537,
+          2.55
+        ],
+        [
+          "merchants/sundry0",
+          -0.89,
+          0.673,
+          0.11837,
+          3.66
+        ],
+        [
+          "merchants/sundry0",
+          -0.89,
+          0.673,
+          0.00137,
+          -1.27
+        ],
+        [
+          "merchants/sundry0",
+          -0.74,
+          0.673,
+          0.23086,
+          0.22
+        ],
+        [
+          "merchants/sundry0",
+          -0.59,
+          0.673,
+          0.22434,
+          1.82
+        ],
+        [
+          "merchants/sundry0",
+          -0.44,
+          0.673,
+          0.24002,
+          0.14
+        ],
+        [
+          "merchants/sundry0",
+          -0.44,
+          0.673,
+          0.12302,
+          -0.35
+        ],
+        [
+          "merchants/sundry0",
+          -0.29,
+          0.673,
+          0.21435,
+          -1.77
+        ],
+        [
+          "merchants/sundry0",
+          -0.29,
+          0.673,
+          0.09735,
+          2.96
+        ],
+        [
+          "merchants/sundry0",
+          -0.14,
+          0.673,
+          0.23394,
+          -1.17
+        ],
+        [
+          "merchants/sundry2",
+          0.347,
+          0.673,
+          0.22431,
+          0.46
+        ],
+        [
+          "merchants/sundry2",
+          0.347,
+          0.673,
+          0.10731,
+          -2.58
+        ],
+        [
+          "merchants/sundry2",
+          0.509,
+          0.673,
+          0.23832,
+          -2.38
+        ],
+        [
+          "merchants/sundry2",
+          0.509,
+          0.673,
+          0.12132,
+          2.21
+        ],
+        [
+          "merchants/sundry2",
+          0.671,
+          0.673,
+          0.22873,
+          -1.22
+        ],
+        [
+          "merchants/sundry2",
+          0.833,
+          0.673,
+          0.24304,
+          -0.31
+        ],
+        [
+          "merchants/sundry2",
+          0.833,
+          0.673,
+          0.12604,
+          -0.99
+        ],
+        [
+          "merchants/sundry2",
+          0.833,
+          0.673,
+          0.00904,
+          -0.96
+        ],
+        [
+          "merchants/sundry2",
+          0.995,
+          0.673,
+          0.24466,
+          -0.68
+        ],
+        [
+          "merchants/sundry2",
+          -0.995,
+          0.975,
+          0.15386,
+          1.11
+        ],
+        [
+          "merchants/sundry2",
+          -0.995,
+          0.975,
+          0.03686,
+          -1.93
+        ],
+        [
+          "merchants/sundry2",
+          -0.995,
+          0.975,
+          -0.08014,
+          -3.93
+        ],
+        [
+          "merchants/sundry2",
+          -0.833,
+          0.975,
+          0.15999,
+          0.46
+        ],
+        [
+          "merchants/sundry2",
+          -0.833,
+          0.975,
+          0.04299,
+          -1.67
+        ],
+        [
+          "merchants/sundry2",
+          -0.833,
+          0.975,
+          -0.07401,
+          -2.18
+        ],
+        [
+          "merchants/sundry2",
+          -0.671,
+          0.975,
+          0.15969,
+          -0.04
+        ],
+        [
+          "merchants/sundry2",
+          -0.671,
+          0.975,
+          0.04269,
+          -3.0
+        ],
+        [
+          "merchants/sundry2",
+          -0.509,
+          0.975,
+          0.15781,
+          0.45
+        ],
+        [
+          "merchants/sundry2",
+          -0.509,
+          0.975,
+          0.04081,
+          3.55
+        ],
+        [
+          "merchants/sundry2",
+          -0.347,
+          0.975,
+          0.14165,
+          -0.95
+        ],
+        [
+          "merchants/sundry2",
+          -0.185,
+          0.975,
+          0.13418,
+          0.55
+        ],
+        [
+          "merchants/sundry2",
+          -0.185,
+          0.975,
+          0.01718,
+          0.73
+        ],
+        [
+          "merchants/sundry2",
+          -0.185,
+          0.975,
+          -0.09982,
+          -3.72
+        ],
+        [
+          "merchants/sundry1",
+          0.1175,
+          0.975,
+          0.12207,
+          -1.42
+        ],
+        [
+          "merchants/sundry1",
+          0.2525,
+          0.975,
+          0.13152,
+          1.88
+        ],
+        [
+          "merchants/sundry1",
+          0.2525,
+          0.975,
+          0.01452,
+          1.77
+        ],
+        [
+          "merchants/sundry1",
+          0.3875,
+          0.975,
+          0.15122,
+          -0.65
+        ],
+        [
+          "merchants/sundry1",
+          0.5225,
+          0.975,
+          0.14581,
+          -3.77
+        ],
+        [
+          "merchants/sundry1",
+          0.5225,
+          0.975,
+          0.02881,
+          0.79
+        ],
+        [
+          "merchants/sundry1",
+          0.6575,
+          0.975,
+          0.12114,
+          -1.67
+        ],
+        [
+          "merchants/sundry1",
+          0.7925,
+          0.975,
+          0.14223,
+          -0.72
+        ],
+        [
+          "merchants/sundry1",
+          1.0625,
+          0.975,
+          0.13254,
+          -2.15
+        ],
+        [
+          "merchants/sundry1",
+          1.0625,
+          0.975,
+          0.01554,
+          0.71
+        ],
+        [
+          "merchants/sundry0",
+          -1.04,
+          1.277,
+          0.0536,
+          -1.9
+        ],
+        [
+          "merchants/sundry0",
+          -1.04,
+          1.277,
+          -0.0634,
+          -3.98
+        ],
+        [
+          "merchants/sundry0",
+          -1.04,
+          1.277,
+          -0.1804,
+          -1.65
+        ],
+        [
+          "merchants/sundry0",
+          -0.89,
+          1.277,
+          0.06825,
+          0.22
+        ],
+        [
+          "merchants/sundry0",
+          -0.74,
+          1.277,
+          0.04916,
+          3.63
+        ],
+        [
+          "merchants/sundry0",
+          -0.74,
+          1.277,
+          -0.06784,
+          2.02
+        ],
+        [
+          "merchants/sundry0",
+          -0.74,
+          1.277,
+          -0.18484,
+          -1.52
+        ],
+        [
+          "merchants/sundry0",
+          -0.44,
+          1.277,
+          0.05517,
+          -3.88
+        ],
+        [
+          "merchants/sundry0",
+          -0.44,
+          1.277,
+          -0.06183,
+          -2.23
+        ],
+        [
+          "merchants/sundry0",
+          -0.29,
+          1.277,
+          0.03282,
+          -1.34
+        ],
+        [
+          "merchants/sundry0",
+          -0.29,
+          1.277,
+          -0.08418,
+          -1.66
+        ],
+        [
+          "merchants/sundry0",
+          -0.29,
+          1.277,
+          -0.20118,
+          -0.45
+        ],
+        [
+          "merchants/sundry9",
+          0.131,
+          1.277,
+          0.05914,
+          3.19
+        ],
+        [
+          "merchants/sundry9",
+          0.131,
+          1.277,
+          -0.05786,
+          0.84
+        ],
+        [
+          "merchants/sundry9",
+          0.437,
+          1.277,
+          0.0488,
+          0.39
+        ],
+        [
+          "merchants/sundry9",
+          0.59,
+          1.277,
+          0.02706,
+          2.05
+        ],
+        [
+          "merchants/sundry9",
+          0.59,
+          1.277,
+          -0.08994,
+          -1.53
+        ],
+        [
+          "merchants/sundry9",
+          0.743,
+          1.277,
+          0.03084,
+          2.76
+        ],
+        [
+          "merchants/sundry9",
+          0.743,
+          1.277,
+          -0.08616,
+          2.74
+        ],
+        [
+          "merchants/sundry9",
+          0.896,
+          1.277,
+          0.06478,
+          -2.96
+        ],
+        [
+          "merchants/sundry9",
+          0.896,
+          1.277,
+          -0.05222,
+          3.08
+        ],
+        [
+          "merchants/sundry9",
+          0.896,
+          1.277,
+          -0.16922,
+          0.17
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.4,
+        1.65,
+        0.926
+      ],
+      "center": [
+        0,
+        0.825,
+        0.015
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "label_0",
+      "kind": "department0",
+      "asset": "merchants/department0",
+      "at": [
+        2.351,
+        2.039,
+        -3.41
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "sales",
+      "id": "bottles_1",
+      "kind": "dispensary",
+      "asset": "main_street/dispensary",
+      "at": [
+        1.878,
+        0,
+        -5.822
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "merchants/sundry8",
+          -0.947,
+          0.371,
+          0.32938,
+          0.92
+        ],
+        [
+          "merchants/sundry8",
+          -0.845,
+          0.371,
+          0.33711,
+          -1.13
+        ],
+        [
+          "merchants/sundry8",
+          -0.743,
+          0.371,
+          0.32992,
+          -1.37
+        ],
+        [
+          "merchants/sundry8",
+          -0.743,
+          0.371,
+          0.21292,
+          -1.27
+        ],
+        [
+          "merchants/sundry8",
+          -0.641,
+          0.371,
+          0.33955,
+          1.29
+        ],
+        [
+          "merchants/sundry8",
+          -0.539,
+          0.371,
+          0.32951,
+          -2.49
+        ],
+        [
+          "merchants/sundry8",
+          -0.539,
+          0.371,
+          0.21251,
+          0.57
+        ],
+        [
+          "merchants/sundry8",
+          -0.335,
+          0.371,
+          0.32781,
+          1.38
+        ],
+        [
+          "merchants/sundry8",
+          -0.335,
+          0.371,
+          0.21081,
+          -1.67
+        ],
+        [
+          "merchants/sundry6",
+          0.214,
+          0.371,
+          0.30816,
+          -1.76
+        ],
+        [
+          "merchants/sundry6",
+          0.308,
+          0.371,
+          0.29988,
+          -1.57
+        ],
+        [
+          "merchants/sundry6",
+          0.402,
+          0.371,
+          0.30987,
+          -0.03
+        ],
+        [
+          "merchants/sundry6",
+          0.496,
+          0.371,
+          0.30132,
+          -3.57
+        ],
+        [
+          "merchants/sundry6",
+          0.59,
+          0.371,
+          0.32357,
+          3.34
+        ],
+        [
+          "merchants/sundry6",
+          0.684,
+          0.371,
+          0.30631,
+          0.73
+        ],
+        [
+          "merchants/sundry6",
+          0.778,
+          0.371,
+          0.31008,
+          0.13
+        ],
+        [
+          "merchants/sundry6",
+          0.872,
+          0.371,
+          0.31165,
+          1.12
+        ],
+        [
+          "merchants/sundry6",
+          1.06,
+          0.371,
+          0.31857,
+          -0.57
+        ],
+        [
+          "merchants/sundry10",
+          -0.872,
+          0.673,
+          0.23804,
+          -1.16
+        ],
+        [
+          "merchants/sundry10",
+          -0.684,
+          0.673,
+          0.21529,
+          -1.2
+        ],
+        [
+          "merchants/sundry10",
+          -0.59,
+          0.673,
+          0.23326,
+          3.46
+        ],
+        [
+          "merchants/sundry10",
+          -0.496,
+          0.673,
+          0.23172,
+          -3.78
+        ],
+        [
+          "merchants/sundry10",
+          -0.402,
+          0.673,
+          0.20752,
+          0.83
+        ],
+        [
+          "merchants/sundry10",
+          -0.308,
+          0.673,
+          0.20837,
+          3.31
+        ],
+        [
+          "merchants/sundry10",
+          -0.12,
+          0.673,
+          0.2179,
+          -0.98
+        ],
+        [
+          "merchants/sundry15",
+          0.12,
+          0.673,
+          0.21051,
+          0.93
+        ],
+        [
+          "merchants/sundry15",
+          0.214,
+          0.673,
+          0.22293,
+          -1.73
+        ],
+        [
+          "merchants/sundry15",
+          0.308,
+          0.673,
+          0.24255,
+          -0.54
+        ],
+        [
+          "merchants/sundry15",
+          0.308,
+          0.673,
+          0.12555,
+          -3.78
+        ],
+        [
+          "merchants/sundry15",
+          0.402,
+          0.673,
+          0.24471,
+          -2.72
+        ],
+        [
+          "merchants/sundry15",
+          0.402,
+          0.673,
+          0.12771,
+          2.72
+        ],
+        [
+          "merchants/sundry15",
+          0.59,
+          0.673,
+          0.21602,
+          -2.02
+        ],
+        [
+          "merchants/sundry15",
+          0.778,
+          0.673,
+          0.23427,
+          2.87
+        ],
+        [
+          "merchants/sundry15",
+          0.778,
+          0.673,
+          0.11727,
+          -2.42
+        ],
+        [
+          "merchants/sundry15",
+          0.872,
+          0.673,
+          0.24998,
+          -0.05
+        ],
+        [
+          "merchants/sundry15",
+          0.872,
+          0.673,
+          0.13298,
+          -1.13
+        ],
+        [
+          "merchants/sundry15",
+          0.872,
+          0.673,
+          0.01598,
+          -1.06
+        ],
+        [
+          "merchants/sundry15",
+          0.966,
+          0.673,
+          0.2303,
+          -0.89
+        ],
+        [
+          "merchants/sundry15",
+          0.966,
+          0.673,
+          0.1133,
+          -0.52
+        ],
+        [
+          "merchants/sundry15",
+          1.06,
+          0.673,
+          0.24863,
+          -3.93
+        ],
+        [
+          "merchants/sundry3",
+          -1.0275,
+          0.975,
+          0.11984,
+          2.24
+        ],
+        [
+          "merchants/sundry3",
+          -1.0275,
+          0.975,
+          0.00284,
+          -3.62
+        ],
+        [
+          "merchants/sundry3",
+          -1.0275,
+          0.975,
+          -0.11416,
+          -0.68
+        ],
+        [
+          "merchants/sundry3",
+          -0.9025,
+          0.975,
+          0.14042,
+          0.55
+        ],
+        [
+          "merchants/sundry3",
+          -0.6525,
+          0.975,
+          0.14674,
+          2.11
+        ],
+        [
+          "merchants/sundry3",
+          -0.5275,
+          0.975,
+          0.12285,
+          2.58
+        ],
+        [
+          "merchants/sundry3",
+          -0.5275,
+          0.975,
+          0.00585,
+          -3.97
+        ],
+        [
+          "merchants/sundry3",
+          -0.5275,
+          0.975,
+          -0.11115,
+          3.45
+        ],
+        [
+          "merchants/sundry3",
+          -0.4025,
+          0.975,
+          0.12055,
+          -3.0
+        ],
+        [
+          "merchants/sundry3",
+          -0.4025,
+          0.975,
+          0.00355,
+          -2.57
+        ],
+        [
+          "merchants/sundry3",
+          -0.1525,
+          0.975,
+          0.1249,
+          -3.73
+        ],
+        [
+          "merchants/sundry14",
+          0.12,
+          0.975,
+          0.11821,
+          -0.79
+        ],
+        [
+          "merchants/sundry14",
+          0.12,
+          0.975,
+          0.00121,
+          1.23
+        ],
+        [
+          "merchants/sundry14",
+          0.214,
+          0.975,
+          0.12623,
+          -2.13
+        ],
+        [
+          "merchants/sundry14",
+          0.308,
+          0.975,
+          0.11721,
+          -3.5
+        ],
+        [
+          "merchants/sundry14",
+          0.308,
+          0.975,
+          0.00021,
+          -1.32
+        ],
+        [
+          "merchants/sundry14",
+          0.402,
+          0.975,
+          0.15441,
+          3.95
+        ],
+        [
+          "merchants/sundry14",
+          0.496,
+          0.975,
+          0.1282,
+          -1.32
+        ],
+        [
+          "merchants/sundry14",
+          0.496,
+          0.975,
+          0.0112,
+          3.8
+        ],
+        [
+          "merchants/sundry14",
+          0.59,
+          0.975,
+          0.14534,
+          -3.66
+        ],
+        [
+          "merchants/sundry14",
+          0.59,
+          0.975,
+          0.02834,
+          3.23
+        ],
+        [
+          "merchants/sundry14",
+          0.684,
+          0.975,
+          0.12369,
+          -1.82
+        ],
+        [
+          "merchants/sundry14",
+          0.684,
+          0.975,
+          0.00669,
+          2.06
+        ],
+        [
+          "merchants/sundry14",
+          0.778,
+          0.975,
+          0.13975,
+          -3.3
+        ],
+        [
+          "merchants/sundry14",
+          0.872,
+          0.975,
+          0.12343,
+          0.99
+        ],
+        [
+          "merchants/sundry14",
+          0.966,
+          0.975,
+          0.12723,
+          0.01
+        ],
+        [
+          "merchants/sundry14",
+          1.06,
+          0.975,
+          0.13202,
+          -2.24
+        ],
+        [
+          "merchants/sundry14",
+          1.06,
+          0.975,
+          0.01502,
+          0.81
+        ],
+        [
+          "merchants/sundry14",
+          -1.06,
+          1.277,
+          0.05286,
+          -1.18
+        ],
+        [
+          "merchants/sundry14",
+          -0.872,
+          1.277,
+          0.04014,
+          1.78
+        ],
+        [
+          "merchants/sundry14",
+          -0.684,
+          1.277,
+          0.04682,
+          -0.72
+        ],
+        [
+          "merchants/sundry14",
+          -0.59,
+          1.277,
+          0.02652,
+          0.69
+        ],
+        [
+          "merchants/sundry14",
+          -0.496,
+          1.277,
+          0.05004,
+          1.11
+        ],
+        [
+          "merchants/sundry14",
+          -0.402,
+          1.277,
+          0.03995,
+          -0.33
+        ],
+        [
+          "merchants/sundry14",
+          -0.308,
+          1.277,
+          0.06259,
+          2.24
+        ],
+        [
+          "merchants/sundry6",
+          0.214,
+          1.277,
+          0.04166,
+          -2.07
+        ],
+        [
+          "merchants/sundry6",
+          0.308,
+          1.277,
+          0.05146,
+          2.19
+        ],
+        [
+          "merchants/sundry6",
+          0.402,
+          1.277,
+          0.03177,
+          -0.35
+        ],
+        [
+          "merchants/sundry6",
+          0.496,
+          1.277,
+          0.03376,
+          2.17
+        ],
+        [
+          "merchants/sundry6",
+          0.59,
+          1.277,
+          0.04973,
+          -1.96
+        ],
+        [
+          "merchants/sundry6",
+          0.684,
+          1.277,
+          0.06343,
+          -2.03
+        ],
+        [
+          "merchants/sundry6",
+          0.778,
+          1.277,
+          0.03514,
+          3.6
+        ],
+        [
+          "merchants/sundry6",
+          1.06,
+          1.277,
+          0.02939,
+          -2.5
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.4,
+        1.65,
+        0.926
+      ],
+      "center": [
+        0,
+        0.825,
+        0.015
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "label_1",
+      "kind": "department2",
+      "asset": "merchants/department2",
+      "at": [
+        2.351,
+        2.039,
+        -5.822
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "sales",
+      "id": "waiting",
+      "kind": "bench",
+      "asset": "valley_props/bench",
+      "at": [
+        -0.404,
+        0,
+        -5.311
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.8,
+        0.87,
+        0.57
+      ],
+      "center": [
+        0,
+        0.435,
+        -0.018
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "picture",
+      "kind": "landscape",
+      "asset": "homestead/landscape",
+      "at": [
+        -0.757,
+        1.697,
+        -5.398
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "sales",
+      "id": "hours",
+      "kind": "hours",
+      "asset": "merchants/hours",
+      "at": [
+        -0.716,
+        1.568,
+        -2.834
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "sales",
+      "id": "basket",
+      "kind": "basket",
+      "asset": "market/basket",
+      "at": [
+        1.96,
+        0,
+        -1.574
+      ],
+      "yaw": -21,
+      "stock": []
+    },
+    {
+      "room": "sales",
+      "id": "reminder",
+      "kind": "papers_caught_against_obstacles",
+      "asset": "valley_props/papers_caught_against_obstacles",
+      "at": [
+        -0.405,
+        0.002,
+        -6.882
+      ],
+      "yaw": 21,
+      "stock": []
+    },
+    {
+      "room": "sales",
+      "id": "sales_lamp_9",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0.169,
+        2.363,
+        -2.407
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": false
+    },
+    {
+      "room": "sales",
+      "id": "sales_lamp_10",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.534,
+        3.133,
+        -4.719
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": true
+    },
+    {
+      "room": "sales",
+      "id": "sales_lamp_11",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0.287,
+        2.363,
+        -6.958
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": false
+    },
+    {
+      "room": "dispense",
+      "id": "till",
+      "kind": "checkout",
+      "asset": "main_street/script_counter",
+      "at": [
+        -0.105,
+        0,
+        -11.884
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "main_street/point_of_sale",
+          0,
+          0.06,
+          0,
+          0
+        ],
+        [
+          "merchants/fill_shelf",
+          -0.113,
+          1.045,
+          -1.752,
+          90
+        ],
+        [
+          "merchants/counter_pickup",
+          0.369,
+          1.045,
+          -0.348,
+          79
+        ],
+        [
+          "merchants/drop_tray",
+          -0.168,
+          1.045,
+          -0.191,
+          90
+        ],
+        [
+          "main_street/coffee",
+          -0.226,
+          1.045,
+          2.057,
+          23
+        ],
+        [
+          "merchants/paper_bag",
+          -0.234,
+          1.045,
+          -0.776,
+          44
+        ],
+        [
+          "merchants/paper_bag",
+          -0.011,
+          1.045,
+          -0.9,
+          55
+        ],
+        [
+          "merchants/paper_bag",
+          0.212,
+          1.045,
+          -1.024,
+          66
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        1.152,
+        1.045,
+        4.644
+      ],
+      "center": [
+        0,
+        0.5225,
+        0
+      ],
+      "terminal": [
+        -0.19,
+        1.41,
+        1.32
+      ],
+      "operator": [
+        -1.245,
+        -10.564
+      ]
+    },
+    {
+      "room": "dispense",
+      "id": "prescriptions",
+      "kind": "pill_drawers",
+      "asset": "merchants/pill_drawers",
+      "at": [
+        -2.084,
+        0,
+        -12.528
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "merchants/supply_carton",
+          -1.082,
+          1.189,
+          0.048,
+          0
+        ],
+        [
+          "merchants/supply_carton",
+          -0.762,
+          1.189,
+          0.048,
+          0
+        ],
+        [
+          "merchants/sundry3",
+          0.128,
+          1.189,
+          0.11348,
+          0.43
+        ],
+        [
+          "merchants/sundry3",
+          0.324,
+          1.189,
+          0.05372,
+          -3.82
+        ],
+        [
+          "merchants/sundry3",
+          0.52,
+          1.189,
+          0.05893,
+          3.01
+        ],
+        [
+          "merchants/sundry3",
+          0.912,
+          1.189,
+          0.09585,
+          -5.74
+        ],
+        [
+          "merchants/sundry3",
+          1.108,
+          1.189,
+          0.11812,
+          -3.86
+        ],
+        [
+          "merchants/supply_carton",
+          -1.082,
+          1.49,
+          0.048,
+          2
+        ],
+        [
+          "merchants/supply_carton",
+          -0.762,
+          1.49,
+          0.048,
+          2
+        ],
+        [
+          "merchants/supply_carton",
+          -0.442,
+          1.49,
+          0.048,
+          2
+        ],
+        [
+          "merchants/paper_bag",
+          -0.068,
+          1.49,
+          0.04913,
+          2.63
+        ],
+        [
+          "merchants/paper_bag",
+          0.128,
+          1.49,
+          0.12621,
+          2.98
+        ],
+        [
+          "merchants/paper_bag",
+          0.324,
+          1.49,
+          0.04334,
+          4.98
+        ],
+        [
+          "merchants/paper_bag",
+          0.716,
+          1.49,
+          0.09195,
+          3.78
+        ],
+        [
+          "merchants/paper_bag",
+          0.912,
+          1.49,
+          0.08879,
+          2.21
+        ],
+        [
+          "merchants/paper_bag",
+          1.108,
+          1.49,
+          0.12559,
+          3.05
+        ],
+        [
+          "merchants/supply_carton",
+          -1.082,
+          1.791,
+          0.048,
+          4
+        ],
+        [
+          "merchants/supply_carton",
+          -0.762,
+          1.791,
+          0.048,
+          4
+        ],
+        [
+          "merchants/sundry8",
+          -0.068,
+          1.791,
+          0.12255,
+          -1.39
+        ],
+        [
+          "merchants/sundry8",
+          0.128,
+          1.791,
+          0.04189,
+          4.64
+        ],
+        [
+          "merchants/sundry8",
+          0.52,
+          1.791,
+          0.05072,
+          -0.68
+        ],
+        [
+          "merchants/sundry8",
+          0.716,
+          1.791,
+          0.03696,
+          3.64
+        ],
+        [
+          "merchants/sundry8",
+          0.912,
+          1.791,
+          0.1118,
+          1.76
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.644,
+        2.094,
+        0.51
+      ],
+      "center": [
+        0,
+        1.047,
+        0.011
+      ]
+    },
+    {
+      "room": "dispense",
+      "id": "weigh",
+      "kind": "work_station",
+      "asset": "merchants/work_station",
+      "at": [
+        -2.338,
+        0,
+        -9.764
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "merchants/drop_tray",
+          0.613,
+          0.896,
+          0.227,
+          0
+        ],
+        [
+          "merchants/supply_carton",
+          1.023,
+          0.896,
+          0.221,
+          0
+        ],
+        [
+          "valley_props/wash_bottle",
+          0.16,
+          0.896,
+          0.153,
+          0
+        ],
+        [
+          "valley_props/discarded_disposable_glove",
+          -0.281,
+          0.898,
+          0.231,
+          -17
+        ],
+        [
+          "valley_props/torn_shipping_envelope",
+          -0.899,
+          0.898,
+          0.209,
+          7
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.672,
+        0.896,
+        0.406
+      ],
+      "center": [
+        0,
+        0.448,
+        0.219
+      ]
+    },
+    {
+      "room": "dispense",
+      "id": "clock",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        -2.392,
+        1.954,
+        -9.751
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "dispense",
+      "id": "staff",
+      "kind": "staff_plate",
+      "asset": "merchants/staff_plate",
+      "at": [
+        0.174,
+        1.51,
+        -15.818
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "dispense",
+      "id": "ferns",
+      "kind": "fern",
+      "asset": "homestead/fern",
+      "at": [
+        2.389,
+        1.747,
+        -10.658
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "dispense",
+      "id": "sorrel",
+      "kind": "sorrel",
+      "asset": "homestead/sorrel",
+      "at": [
+        2.389,
+        1.747,
+        -11.102
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "dispense",
+      "id": "mobility",
+      "kind": "wheelchair",
+      "asset": "valley_props/wheelchair",
+      "at": [
+        1.928,
+        0,
+        -13.47
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.598,
+        1.017,
+        0.816
+      ],
+      "center": [
+        0,
+        0.5085,
+        -0.013
+      ]
+    },
+    {
+      "room": "dispense",
+      "id": "dispense_lamp_20",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.005,
+        3.133,
+        -10.086
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": true
+    },
+    {
+      "room": "dispense",
+      "id": "dispense_lamp_21",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        1.293,
+        2.363,
+        -10.086
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": false
+    },
+    {
+      "room": "dispense",
+      "id": "dispense_lamp_22",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -1.005,
+        3.133,
+        -13.417
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": false
+    },
+    {
+      "room": "dispense",
+      "id": "dispense_lamp_23",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        1.293,
+        2.363,
+        -13.417
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": false
+    },
+    {
+      "room": "dispense",
+      "id": "dispense_lamp_24",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0.201,
+        2.363,
+        -14.994
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": false
+    },
+    {
+      "room": "reserve",
+      "id": "supplies",
+      "kind": "medical_cabinet",
+      "asset": "valley_props/medical_cabinet",
+      "at": [
+        2.078,
+        0,
+        -17.638
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.9,
+        1.95,
+        0.582
+      ],
+      "center": [
+        0,
+        0.975,
+        0.041
+      ]
+    },
+    {
+      "room": "reserve",
+      "id": "chiller",
+      "kind": "fridge",
+      "asset": "valley_props/fridge",
+      "at": [
+        1.978,
+        0,
+        -18.628
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.752,
+        1.8,
+        0.78
+      ],
+      "center": [
+        0,
+        0.9,
+        0.034
+      ]
+    },
+    {
+      "room": "reserve",
+      "id": "overstock",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        -2.001,
+        0,
+        -17.158
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "market/case_pack",
+          0.419,
+          1.9435,
+          0.031,
+          0
+        ],
+        [
+          "merchants/supply_carton",
+          -0.439,
+          1.9435,
+          0.084,
+          -4
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.628
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "reserve",
+      "id": "cart",
+      "kind": "medical_cart",
+      "asset": "valley_props/medical_cart",
+      "at": [
+        -0.964,
+        0,
+        -16.492
+      ],
+      "yaw": 167,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.909,
+        1.071,
+        0.549
+      ],
+      "center": [
+        0,
+        0.5355,
+        0.013
+      ]
+    },
+    {
+      "room": "reserve",
+      "id": "returns",
+      "kind": "pharma_case",
+      "asset": "valley_props/pharma_case",
+      "at": [
+        -0.737,
+        0.001,
+        -21.191
+      ],
+      "yaw": 14,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.678,
+        0.398,
+        0.51
+      ],
+      "center": [
+        0,
+        0.199,
+        0.02
+      ]
+    },
+    {
+      "room": "reserve",
+      "id": "staff_sink",
+      "kind": "kitchen_counter",
+      "asset": "valley_props/kitchen_counter",
+      "at": [
+        -1.9989999999999999,
+        0,
+        -20.037
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/wash_bottle",
+          0.126,
+          0.903,
+          -0.117,
+          -6
+        ],
+        [
+          "valley_props/coffee_maker",
+          -0.968,
+          0.903,
+          -0.055,
+          7
+        ],
+        [
+          "main_street/coffee",
+          -0.646,
+          0.903,
+          0.151,
+          17
+        ],
+        [
+          "valley_props/discarded_disposable_glove",
+          -0.245,
+          0.905,
+          0.078,
+          -26
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.43,
+        0.903,
+        0.696
+      ],
+      "center": [
+        0,
+        0.4515,
+        0.022
+      ]
+    },
+    {
+      "room": "reserve",
+      "id": "reserve_lamp_31",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.252,
+        3.133,
+        -17.532
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": false
+    },
+    {
+      "room": "reserve",
+      "id": "reserve_lamp_32",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -0.368,
+        3.133,
+        -19.987
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 3.45,
+      "shadow": true
+    },
+    {
+      "room": "landing",
+      "id": "landing_lamp_33",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.667,
+        6.113,
+        -8.979
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": false
+    },
+    {
+      "room": "living",
+      "id": "rug",
+      "kind": "braid",
+      "asset": "homestead/braid",
+      "at": [
+        0.653,
+        3.75,
+        -3.855
+      ],
+      "yaw": 0,
+      "stock": [],
+      "span": [
+        1.912,
+        2.679
+      ]
+    },
+    {
+      "room": "living",
+      "id": "valley",
+      "kind": "hills",
+      "asset": "lunch_room/hills",
+      "at": [
+        -0.756,
+        5.317,
+        -4.294
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "living",
+      "id": "settee",
+      "kind": "sofa",
+      "asset": "valley_props/sofa",
+      "at": [
+        1.837,
+        3.752,
+        -3.676
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        2.014,
+        0.931,
+        0.946
+      ],
+      "center": [
+        0,
+        0.4655,
+        -0.013
+      ]
+    },
+    {
+      "room": "living",
+      "id": "reading",
+      "kind": "reading",
+      "asset": "homestead/reading",
+      "at": [
+        0.412,
+        3.75,
+        -3.838
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.1,
+        0.44,
+        0.6
+      ],
+      "center": [
+        0,
+        0.22,
+        0
+      ]
+    },
+    {
+      "room": "living",
+      "id": "magazine",
+      "kind": "loose_pages",
+      "asset": "homestead/loose_pages",
+      "at": [
+        0.403,
+        4.19,
+        -3.87
+      ],
+      "yaw": -64,
+      "stock": []
+    },
+    {
+      "room": "living",
+      "id": "floor_lamp",
+      "kind": "standard",
+      "asset": "homestead/standard",
+      "at": [
+        2.018,
+        3.75,
+        -2.287
+      ],
+      "yaw": 37,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.368,
+        1.494,
+        0.368
+      ],
+      "center": [
+        0,
+        0.747,
+        0
+      ]
+    },
+    {
+      "room": "living",
+      "id": "landscape",
+      "kind": "landscape",
+      "asset": "homestead/landscape",
+      "at": [
+        2.389,
+        5.391,
+        -3.625
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "living",
+      "id": "easy_chair",
+      "kind": "mid_century_lounge_chair",
+      "asset": "parlor/mid_century_lounge_chair",
+      "at": [
+        0.323,
+        3.75,
+        -1.454
+      ],
+      "yaw": 144,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.828,
+        0.982,
+        0.828
+      ],
+      "center": [
+        0,
+        0.491,
+        0
+      ]
+    },
+    {
+      "room": "living",
+      "id": "tallboy",
+      "kind": "dresser",
+      "asset": "valley_props/dresser",
+      "at": [
+        2.044,
+        3.75,
+        -7.743
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.2,
+        1.727,
+        0.578
+      ],
+      "center": [
+        0,
+        0.8635,
+        0.018
+      ]
+    },
+    {
+      "room": "living",
+      "id": "clock_home",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        2.388,
+        5.896,
+        -7.751
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "living",
+      "id": "pegs",
+      "kind": "pegboard",
+      "asset": "homestead/pegboard",
+      "at": [
+        0.989,
+        5.563,
+        -9.814
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "living",
+      "id": "drop",
+      "kind": "papers_caught_against_obstacles",
+      "asset": "valley_props/papers_caught_against_obstacles",
+      "at": [
+        1.693,
+        3.752,
+        -8.708
+      ],
+      "yaw": -17,
+      "stock": []
+    },
+    {
+      "room": "living",
+      "id": "living_lamp_46",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0.791,
+        6.113,
+        -3.807
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": true
+    },
+    {
+      "room": "living",
+      "id": "living_lamp_47",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0.539,
+        6.113,
+        -7.523
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": false
+    },
+    {
+      "room": "kitchen",
+      "id": "fridge",
+      "kind": "fridge",
+      "asset": "valley_props/fridge",
+      "at": [
+        1.962,
+        3.75,
+        -10.42
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.752,
+        1.8,
+        0.78
+      ],
+      "center": [
+        0,
+        0.9,
+        0.034
+      ]
+    },
+    {
+      "room": "kitchen",
+      "id": "dish_sink",
+      "kind": "kitchen_counter",
+      "asset": "valley_props/kitchen_counter",
+      "at": [
+        1.996,
+        3.75,
+        -12.043
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "valley_props/coffee_maker",
+          -0.968,
+          0.903,
+          -0.055,
+          6
+        ],
+        [
+          "valley_props/wash_bottle",
+          0.117,
+          0.903,
+          -0.094,
+          18
+        ],
+        [
+          "lunch_room/dish_drain",
+          -0.361,
+          0.903,
+          0.105,
+          0
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.43,
+        0.903,
+        0.696
+      ],
+      "center": [
+        0,
+        0.4515,
+        0.022
+      ]
+    },
+    {
+      "room": "kitchen",
+      "id": "range",
+      "kind": "stove",
+      "asset": "valley_props/stove",
+      "at": [
+        1.988,
+        3.7315,
+        -13.711
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "lunch_room/cook_pot",
+          -0.162,
+          0.963,
+          0.112,
+          0
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        0.761,
+        0.9445,
+        0.649
+      ],
+      "center": [
+        0,
+        0.49075,
+        0
+      ],
+      "flue": 3.0685
+    },
+    {
+      "room": "kitchen",
+      "id": "meal",
+      "kind": "breakfast",
+      "asset": "homestead/breakfast",
+      "at": [
+        -0.094,
+        3.751,
+        -12.163
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.619,
+        0.991,
+        1.666
+      ],
+      "center": [
+        0,
+        0.4955,
+        0
+      ]
+    },
+    {
+      "room": "kitchen",
+      "id": "breakfast",
+      "kind": "place",
+      "asset": "homestead/place",
+      "at": [
+        -0.514,
+        4.517,
+        -11.966
+      ],
+      "yaw": 6,
+      "stock": []
+    },
+    {
+      "room": "kitchen",
+      "id": "cup",
+      "kind": "coffee",
+      "asset": "main_street/coffee",
+      "at": [
+        -0.267,
+        4.515,
+        -12.149
+      ],
+      "yaw": -74,
+      "stock": []
+    },
+    {
+      "room": "kitchen",
+      "id": "mail",
+      "kind": "loose_pages",
+      "asset": "homestead/loose_pages",
+      "at": [
+        0.223,
+        4.515,
+        -12.276
+      ],
+      "yaw": 148,
+      "stock": []
+    },
+    {
+      "room": "kitchen",
+      "id": "plates",
+      "kind": "plate_shelf",
+      "asset": "homestead/plate_shelf",
+      "at": [
+        -0.122,
+        5.433,
+        -14.176
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "kitchen",
+      "id": "view",
+      "kind": "landscape",
+      "asset": "homestead/landscape",
+      "at": [
+        0.181,
+        5.414,
+        -9.985
+      ],
+      "yaw": 180,
+      "stock": []
+    },
+    {
+      "room": "kitchen",
+      "id": "kitchen_lamp_57",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -0.114,
+        6.113,
+        -12.061
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": false
+    },
+    {
+      "room": "kitchen",
+      "id": "kitchen_lamp_58",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        1.275,
+        6.483,
+        -12.122
+      ],
+      "yaw": 90,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": true
+    },
+    {
+      "room": "passage",
+      "id": "passage_lamp_59",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.635,
+        6.113,
+        -15.754
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": false
+    },
+    {
+      "room": "bath",
+      "id": "bowl",
+      "kind": "wc",
+      "asset": "joinery/wc",
+      "at": [
+        0.192,
+        3.75,
+        -16.882
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "concrete",
+      "size": [
+        0.461,
+        0.827,
+        0.795
+      ],
+      "center": [
+        0,
+        0.4135,
+        0
+      ]
+    },
+    {
+      "room": "bath",
+      "id": "basins",
+      "kind": "basin",
+      "asset": "joinery/basin",
+      "at": [
+        2.1,
+        3.75,
+        -15.211
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "concrete",
+      "size": [
+        1.633,
+        0.901,
+        0.593
+      ],
+      "center": [
+        0,
+        0.4505,
+        0
+      ]
+    },
+    {
+      "room": "bath",
+      "id": "hand_soap",
+      "kind": "wash_bottle",
+      "asset": "valley_props/wash_bottle",
+      "at": [
+        2.186,
+        4.652,
+        -15.208
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "bath",
+      "id": "shower",
+      "kind": "shower",
+      "asset": "joinery/shower",
+      "at": [
+        1.743,
+        3.75,
+        -16.689
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "concrete",
+      "size": [
+        1.181,
+        2.109,
+        1.098
+      ],
+      "center": [
+        0,
+        1.0545,
+        0
+      ]
+    },
+    {
+      "room": "bath",
+      "id": "bath_lamp_64",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.677,
+        6.483,
+        -15.743
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": false
+    },
+    {
+      "room": "bedroom",
+      "id": "bed",
+      "kind": "bed_double",
+      "asset": "valley_props/bed_double",
+      "at": [
+        -1.254,
+        3.75,
+        -20.387999999999998
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.644,
+        0.685,
+        2.06
+      ],
+      "center": [
+        0,
+        0.3425,
+        0
+      ]
+    },
+    {
+      "room": "bedroom",
+      "id": "quilt",
+      "kind": "double",
+      "asset": "homestead/double",
+      "at": [
+        -1.254,
+        3.75,
+        -20.387999999999998
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "bedroom",
+      "id": "nightstand",
+      "kind": "nightstand",
+      "asset": "valley_props/nightstand",
+      "at": [
+        0.012,
+        3.75,
+        -21.093999999999998
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.5,
+        0.564,
+        0.55
+      ],
+      "center": [
+        0,
+        0.282,
+        0.018
+      ]
+    },
+    {
+      "room": "bedroom",
+      "id": "teacup",
+      "kind": "coffee",
+      "asset": "main_street/coffee",
+      "at": [
+        -0.067,
+        4.314,
+        -21.026999999999997
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "bedroom",
+      "id": "wardrobe",
+      "kind": "wardrobe",
+      "asset": "valley_props/wardrobe",
+      "at": [
+        0.317,
+        3.75,
+        -17.821
+      ],
+      "yaw": 180,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.22,
+        2.004,
+        0.71
+      ],
+      "center": [
+        0,
+        1.002,
+        0.028
+      ]
+    },
+    {
+      "room": "bedroom",
+      "id": "accounts",
+      "kind": "office_desk",
+      "asset": "kit/office_desk",
+      "at": [
+        1.837,
+        3.75,
+        -19.583999999999996
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "valley_props/portable_radio",
+          0.653,
+          0.788,
+          -0.22,
+          -23
+        ],
+        [
+          "valley_props/torn_shipping_envelope",
+          0.614,
+          0.79,
+          0.165,
+          -9
+        ],
+        [
+          "main_street/coffee",
+          -0.682,
+          0.788,
+          0.272,
+          -21
+        ],
+        [
+          "homestead/loose_pages",
+          -0.072,
+          0.7875,
+          0.126,
+          9
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        2,
+        0.7875,
+        0.9472
+      ],
+      "center": [
+        0,
+        0.39375,
+        0
+      ]
+    },
+    {
+      "room": "bedroom",
+      "id": "chair",
+      "kind": "cafe_chair",
+      "asset": "lunch_room/cafe_chair",
+      "at": [
+        0.756,
+        3.75,
+        -19.900999999999996
+      ],
+      "yaw": 77,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.445,
+        0.837,
+        0.495
+      ],
+      "center": [
+        0,
+        0.4185,
+        -0.038
+      ]
+    },
+    {
+      "room": "bedroom",
+      "id": "print",
+      "kind": "fern",
+      "asset": "homestead/fern",
+      "at": [
+        -2.388,
+        5.247,
+        -19.875999999999998
+      ],
+      "yaw": 90,
+      "stock": []
+    },
+    {
+      "room": "bedroom",
+      "id": "bedroom_lamp_73",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -0.458,
+        6.113,
+        -18.958
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 6.8,
+      "shadow": true
+    }
+  ],
+  "searches": [
+    {
+      "id": "prescriptions",
+      "fixture": "prescriptions",
+      "kind": "pill_drawers",
+      "room": "dispense",
+      "yaw": 90,
+      "role": "health",
+      "at": [
+        -1.828,
+        1.071,
+        -12.316
+      ],
+      "size": [
+        0.74,
+        0.246,
+        0.1
+      ],
+      "stand": [
+        -1.115,
+        -12.316
+      ]
+    },
+    {
+      "id": "supplies",
+      "fixture": "supplies",
+      "kind": "medical_cabinet",
+      "room": "reserve",
+      "yaw": -90,
+      "role": "stock",
+      "at": [
+        1.746,
+        0.929,
+        -17.548
+      ],
+      "size": [
+        0.497,
+        0.396,
+        0.1
+      ],
+      "stand": [
+        0.846,
+        -17.548
+      ]
+    },
+    {
+      "id": "accounts",
+      "fixture": "accounts",
+      "kind": "office_desk",
+      "room": "bedroom",
+      "yaw": -90,
+      "role": "records",
+      "at": [
+        1.388,
+        4.3629999999999995,
+        -18.864
+      ],
+      "size": [
+        0.39,
+        0.293,
+        0.1
+      ],
+      "stand": [
+        0.488,
+        -18.864
+      ]
+    }
+  ],
+  "objectives": [],
+  "condition": "",
+  "overrides": {},
+  "site": {
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "id": "way/207703631",
+    "fixture": false,
+    "frontage": {
+      "road": "way/47969575",
+      "street": "East Main Street",
+      "use": "primary",
+      "wall_xyz": [
+        222.859,
+        7.658,
+        260.189
+      ],
+      "curb_xyz": [
+        219.269,
+        7.544,
+        264.715
+      ],
+      "gap_m": 5.777,
+      "rise_m": 0.114
+    },
+    "edge": 3,
+    "footprint": [
+      [
+        220.828388,
+        258.46789
+      ],
+      [
+        225.076032,
+        261.802186
+      ],
+      [
+        238.598451,
+        244.575631
+      ],
+      [
+        234.350807,
+        241.241336
+      ]
+    ]
+  },
+  "title": "Rowan Remedies",
+  "seed": 179328,
+  "archetype": "shop_flat/1",
+  "access": "partial",
+  "history": "A chemist took the ground shop and left the old apartment stair in use. The former finishing loft has a separate locked entrance from the service court.",
+  "construction": "Common brick party walls, iron and figured glass front, pine floors",
+  "roof": "Shallow fall to a pair of rear leaders, standing seams and paired flue pots",
+  "party": {
+    "west": "way/207703627",
+    "east": "way/207703629"
+  },
+  "spawn": [
+    0.111,
+    -0.32,
+    2.716
+  ],
+  "stairs": [
+    {
+      "id": "street_stair",
+      "floors": [
+        "street",
+        "flat"
+      ],
+      "state": "open",
+      "a": "hall",
+      "b": "landing",
+      "rect": [
+        -2.4,
+        -8.06,
+        -0.92,
+        -2.08
+      ],
+      "steps": 21,
+      "travel": "-z"
+    },
+    {
+      "id": "service",
+      "floors": [
+        "flat",
+        "attic"
+      ],
+      "state": "sealed",
+      "rect": [
+        -2.1,
+        -23.009999999999998,
+        -0.18,
+        -21.93
+      ]
+    }
+  ],
+  "aprons": [
+    {
+      "portal": "shop",
+      "span": 1.72,
+      "length": 1.88,
+      "drop": 0.378
+    },
+    {
+      "portal": "delivery",
+      "span": 1.7,
+      "length": 2.19,
+      "drop": 0.598
+    }
+  ],
+  "lamps": [
+    [
+      -2.04,
+      2.436,
+      -2.674
+    ],
+    [
+      -2.04,
+      3.791,
+      -4.848
+    ],
+    [
+      -2.04,
+      5.14,
+      -7.022
+    ],
+    [
+      0.111,
+      2.701,
+      0.39
+    ],
+    [
+      1.23,
+      2.682,
+      -22.357
+    ],
+    [
+      1.95,
+      4.861,
+      -2.328
+    ]
+  ],
+  "loot_table": "pharmacy_shelf"
+}

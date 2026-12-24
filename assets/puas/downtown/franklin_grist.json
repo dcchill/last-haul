@@ -1,0 +1,6465 @@
+{
+  "site": {
+    "id": "way/207696487",
+    "fixture": false,
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "edge": 3,
+    "raw_edge_xz": [
+      [
+        386.001,
+        264.246
+      ],
+      [
+        376.424,
+        256.393
+      ]
+    ],
+    "frontage": {
+      "road": "way/1121026530",
+      "street": "East Franklin Street",
+      "use": "residential",
+      "wall_xyz": [
+        381.212,
+        12.484,
+        260.319
+      ],
+      "curb_xyz": [
+        385.455,
+        12.454,
+        255.184
+      ],
+      "gap_m": 6.661,
+      "rise_m": 0.029
+    },
+    "reversed": false,
+    "shift_m": 0.04699,
+    "setback_m": 0.25,
+    "front_segments": [
+      3
+    ],
+    "footprint": [
+      [
+        385.635186,
+        264.269338
+      ],
+      [
+        376.400106,
+        256.696708
+      ],
+      [
+        361.199155,
+        275.234784
+      ],
+      [
+        370.434235,
+        282.807414
+      ]
+    ]
+  },
+  "origin": [
+    381.017646,
+    12.769,
+    260.483023
+  ],
+  "yaw": 140.6487482,
+  "parcel_id": "way/207696487",
+  "survey_sha256": "0854d6ee3c88cfe73031d7f8a6f2316a9c3cf4bb495325ec4920e2b5e292123c",
+  "width": 11.94284,
+  "depth": 23.97351,
+  "radius": 0,
+  "id": "franklin_grist",
+  "seed": 41566,
+  "schema": "puas/2",
+  "title": "Tidewater Grist",
+  "trade": "meal",
+  "review_only": true,
+  "fixture": false,
+  "usage": "commercial",
+  "archetype": "corner_store/1",
+  "access": "partial",
+  "condition": "",
+  "party": {
+    "east": "way/207696495",
+    "rear": "way/207696517"
+  },
+  "roof": "Continuous timber cornice with stone coping and stair lantern",
+  "construction": "Fluted iron on a masonry sill with paired public returns and an enclosed stair",
+  "history": "A grain dealer sold small orders from the street counter. Sacks set aside for the relief kitchen still carry their weight slips.",
+  "loot_table": "food_supply",
+  "rooms": [
+    {
+      "id": "sales",
+      "floor": "street",
+      "use": "market",
+      "rect": [
+        -5.67142,
+        -11.91,
+        5.67142,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "stock",
+      "floor": "street",
+      "use": "stockroom",
+      "rect": [
+        -2.2024200000000005,
+        -17.851,
+        5.67142,
+        -12.1
+      ],
+      "reachable": true
+    },
+    {
+      "id": "street_stair",
+      "floor": "street",
+      "use": "private_lobby",
+      "rect": [
+        -5.67142,
+        -17.851,
+        -2.3864200000000007,
+        -12.1
+      ],
+      "reachable": false
+    },
+    {
+      "id": "street_packing",
+      "floor": "street",
+      "use": "kitchen",
+      "rect": [
+        -5.67142,
+        -23.67351,
+        5.67142,
+        -18.041
+      ],
+      "reachable": true
+    },
+    {
+      "id": "rooms_parlor",
+      "floor": "rooms",
+      "use": "private_flat",
+      "rect": [
+        -5.67142,
+        -11.91,
+        5.67142,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "rooms_flat",
+      "floor": "rooms",
+      "use": "private_flat",
+      "rect": [
+        -2.2024200000000005,
+        -17.851,
+        5.67142,
+        -12.1
+      ],
+      "reachable": false
+    },
+    {
+      "id": "rooms_stair",
+      "floor": "rooms",
+      "use": "private_lobby",
+      "rect": [
+        -5.67142,
+        -17.851,
+        -2.3864200000000007,
+        -12.1
+      ],
+      "reachable": false
+    },
+    {
+      "id": "rooms_packing",
+      "floor": "rooms",
+      "use": "office",
+      "rect": [
+        -5.67142,
+        -23.67351,
+        5.67142,
+        -18.041
+      ],
+      "reachable": false
+    },
+    {
+      "id": "print_parlor",
+      "floor": "print",
+      "use": "private_flat",
+      "rect": [
+        -5.67142,
+        -11.91,
+        5.67142,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "print_flat",
+      "floor": "print",
+      "use": "private_flat",
+      "rect": [
+        -2.2024200000000005,
+        -17.851,
+        5.67142,
+        -12.1
+      ],
+      "reachable": false
+    },
+    {
+      "id": "print_stair",
+      "floor": "print",
+      "use": "private_lobby",
+      "rect": [
+        -5.67142,
+        -17.851,
+        -2.3864200000000007,
+        -12.1
+      ],
+      "reachable": false
+    },
+    {
+      "id": "print_packing",
+      "floor": "print",
+      "use": "office",
+      "rect": [
+        -5.67142,
+        -23.67351,
+        5.67142,
+        -18.041
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -5.97142,
+        -23.97351,
+        5.97142,
+        0
+      ],
+      "height": 4.569
+    },
+    {
+      "id": "rooms",
+      "rect": [
+        -5.97142,
+        -23.97351,
+        5.97142,
+        0
+      ],
+      "height": 3.897
+    },
+    {
+      "id": "print",
+      "rect": [
+        -5.97142,
+        -23.97351,
+        5.97142,
+        0
+      ],
+      "height": 3.897
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.569,
+      "clear": 4.269
+    },
+    {
+      "id": "rooms",
+      "y": 4.569,
+      "height": 3.897,
+      "clear": 3.597
+    },
+    {
+      "id": "print",
+      "y": 8.466,
+      "height": 3.897,
+      "clear": 3.597
+    }
+  ],
+  "openings": [
+    {
+      "id": "street_landing",
+      "floor": "street",
+      "run": "street_demise",
+      "wall": "front",
+      "a": "sales",
+      "b": "street_stair",
+      "at": [
+        -4.10142,
+        0,
+        -12.005
+      ],
+      "u": -4.10142,
+      "width": 1.133,
+      "height": 2.239,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "street_office",
+      "floor": "street",
+      "run": "street_demise",
+      "wall": "front",
+      "a": "sales",
+      "b": "stock",
+      "at": [
+        -0.28,
+        0,
+        -12.005
+      ],
+      "u": -0.28,
+      "width": 1.258,
+      "height": 2.391,
+      "kind": "door",
+      "state": "operable"
+    },
+    {
+      "id": "street_boxes",
+      "floor": "street",
+      "run": "street_yard",
+      "wall": "front",
+      "a": "stock",
+      "b": "street_packing",
+      "at": [
+        2.813,
+        0,
+        -17.946
+      ],
+      "u": 2.813,
+      "width": 1.58,
+      "height": 2.476,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "packing",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "street_packing",
+      "at": [
+        -5.82142,
+        2.265,
+        -20.365
+      ],
+      "u": -8.37824,
+      "width": 1.333,
+      "height": 1.147,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "entry",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        -4.95142,
+        0,
+        -0.15
+      ],
+      "u": -4.95142,
+      "width": 1.214,
+      "height": 2.559,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "lease",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "street_stair",
+      "at": [
+        -5.82142,
+        0,
+        -13.554
+      ],
+      "u": -1.56724,
+      "width": 1.319,
+      "height": 2.538,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "window_0",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        3.99461,
+        0.52,
+        -0.15
+      ],
+      "u": 3.99461,
+      "width": 2.701613333333333,
+      "height": 3.1,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "window_1",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        0.887,
+        0.52,
+        -0.15
+      ],
+      "u": 0.887,
+      "width": 2.701613333333333,
+      "height": 3.1,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "window_2",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        -2.22061,
+        0.52,
+        -0.15
+      ],
+      "u": -2.22061,
+      "width": 2.701613333333333,
+      "height": 3.1,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "side_0",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        -5.82142,
+        0.52,
+        -10.27026
+      ],
+      "u": 1.7165,
+      "width": 2.3385000000000002,
+      "height": 3.1,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "side_1",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        -5.82142,
+        0.52,
+        -7.51275
+      ],
+      "u": 4.47401,
+      "width": 2.3385000000000002,
+      "height": 3.1,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "side_2",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        -5.82142,
+        0.52,
+        -4.75525
+      ],
+      "u": 7.23151,
+      "width": 2.3385000000000002,
+      "height": 3.1,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "side_3",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        -5.82142,
+        0.52,
+        -1.99775
+      ],
+      "u": 9.98901,
+      "width": 2.3385000000000002,
+      "height": 3.1,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_landing",
+      "floor": "rooms",
+      "run": "rooms_demise",
+      "wall": "front",
+      "a": "rooms_parlor",
+      "b": "rooms_stair",
+      "at": [
+        -4.10142,
+        4.569,
+        -12.005
+      ],
+      "u": -4.10142,
+      "width": 1.133,
+      "height": 2.239,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "rooms_office",
+      "floor": "rooms",
+      "run": "rooms_demise",
+      "wall": "front",
+      "a": "rooms_parlor",
+      "b": "rooms_flat",
+      "at": [
+        -0.28,
+        4.569,
+        -12.005
+      ],
+      "u": -0.28,
+      "width": 1.258,
+      "height": 2.391,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "rooms_boxes",
+      "floor": "rooms",
+      "run": "rooms_yard",
+      "wall": "front",
+      "a": "rooms_flat",
+      "b": "rooms_packing",
+      "at": [
+        2.813,
+        4.569,
+        -17.946
+      ],
+      "u": 2.813,
+      "width": 1.58,
+      "height": 2.476,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "rooms_end_0",
+      "floor": "rooms",
+      "run": "rooms_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "rooms_packing",
+      "at": [
+        -5.82142,
+        5.562,
+        -22.11188
+      ],
+      "u": -10.12512,
+      "width": 1.292,
+      "height": 2.0869999999999997,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_end_1",
+      "floor": "rooms",
+      "run": "rooms_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "rooms_packing",
+      "at": [
+        -5.82142,
+        5.562,
+        -19.68863
+      ],
+      "u": -7.70187,
+      "width": 1.292,
+      "height": 2.0869999999999997,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_sash_0",
+      "floor": "rooms",
+      "run": "rooms_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        -4.17182,
+        5.492,
+        -0.15
+      ],
+      "u": -4.17182,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_sash_1",
+      "floor": "rooms",
+      "run": "rooms_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        -1.3906,
+        5.492,
+        -0.15
+      ],
+      "u": -1.3906,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_sash_2",
+      "floor": "rooms",
+      "run": "rooms_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        1.3906,
+        5.492,
+        -0.15
+      ],
+      "u": 1.3906,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_sash_3",
+      "floor": "rooms",
+      "run": "rooms_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        4.17181,
+        5.492,
+        -0.15
+      ],
+      "u": 4.17181,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_return_sash_0",
+      "floor": "rooms",
+      "run": "rooms_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        -5.82142,
+        5.492,
+        -10.213
+      ],
+      "u": 1.77376,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_return_sash_1",
+      "floor": "rooms",
+      "run": "rooms_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        -5.82142,
+        5.492,
+        -7.471
+      ],
+      "u": 4.51576,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_return_sash_2",
+      "floor": "rooms",
+      "run": "rooms_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        -5.82142,
+        5.492,
+        -4.729
+      ],
+      "u": 7.25776,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_return_sash_3",
+      "floor": "rooms",
+      "run": "rooms_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "rooms_parlor",
+      "at": [
+        -5.82142,
+        5.492,
+        -1.987
+      ],
+      "u": 9.99976,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "rooms_light",
+      "floor": "rooms",
+      "run": "rooms_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "rooms_stair",
+      "at": [
+        -5.82142,
+        5.855,
+        -14.88049
+      ],
+      "u": -2.89374,
+      "width": 1.266,
+      "height": 1.7919999999999998,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_landing",
+      "floor": "print",
+      "run": "print_demise",
+      "wall": "front",
+      "a": "print_parlor",
+      "b": "print_stair",
+      "at": [
+        -4.10142,
+        8.466,
+        -12.005
+      ],
+      "u": -4.10142,
+      "width": 1.133,
+      "height": 2.239,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "print_office",
+      "floor": "print",
+      "run": "print_demise",
+      "wall": "front",
+      "a": "print_parlor",
+      "b": "print_flat",
+      "at": [
+        -0.28,
+        8.466,
+        -12.005
+      ],
+      "u": -0.28,
+      "width": 1.258,
+      "height": 2.391,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "print_boxes",
+      "floor": "print",
+      "run": "print_yard",
+      "wall": "front",
+      "a": "print_flat",
+      "b": "print_packing",
+      "at": [
+        2.813,
+        8.466,
+        -17.946
+      ],
+      "u": 2.813,
+      "width": 1.58,
+      "height": 2.476,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "print_end_0",
+      "floor": "print",
+      "run": "print_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "print_packing",
+      "at": [
+        -5.82142,
+        9.459,
+        -22.11188
+      ],
+      "u": -10.12512,
+      "width": 1.292,
+      "height": 2.0869999999999997,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_end_1",
+      "floor": "print",
+      "run": "print_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "print_packing",
+      "at": [
+        -5.82142,
+        9.459,
+        -19.68863
+      ],
+      "u": -7.70187,
+      "width": 1.292,
+      "height": 2.0869999999999997,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_arch_0",
+      "floor": "print",
+      "run": "print_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        -4.17182,
+        9.389,
+        -0.15
+      ],
+      "u": -4.17182,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_arch_1",
+      "floor": "print",
+      "run": "print_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        -1.3906,
+        9.389,
+        -0.15
+      ],
+      "u": -1.3906,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_arch_2",
+      "floor": "print",
+      "run": "print_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        1.3906,
+        9.389,
+        -0.15
+      ],
+      "u": 1.3906,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_arch_3",
+      "floor": "print",
+      "run": "print_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        4.17181,
+        9.389,
+        -0.15
+      ],
+      "u": 4.17181,
+      "width": 1.283,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_return_arch_0",
+      "floor": "print",
+      "run": "print_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        -5.82142,
+        9.389,
+        -10.213
+      ],
+      "u": 1.77376,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_return_arch_1",
+      "floor": "print",
+      "run": "print_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        -5.82142,
+        9.389,
+        -7.471
+      ],
+      "u": 4.51576,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_return_arch_2",
+      "floor": "print",
+      "run": "print_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        -5.82142,
+        9.389,
+        -4.729
+      ],
+      "u": 7.25776,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_return_arch_3",
+      "floor": "print",
+      "run": "print_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "print_parlor",
+      "at": [
+        -5.82142,
+        9.389,
+        -1.987
+      ],
+      "u": 9.99976,
+      "width": 1.294,
+      "height": 2.274,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "print_light",
+      "floor": "print",
+      "run": "print_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "print_stair",
+      "at": [
+        -5.82142,
+        9.752,
+        -14.88049
+      ],
+      "u": -2.89374,
+      "width": 1.266,
+      "height": 1.7919999999999998,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 11.94284,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -23.97351,
+      "span": 11.94284,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 5.97142,
+      "z": -11.986755,
+      "span": 23.37351,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -5.97142,
+      "z": -11.986755,
+      "span": 23.37351,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_demise",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -11.91,
+      "span": 11.34284,
+      "thickness": 0.19
+    },
+    {
+      "id": "street_stairs",
+      "floor": "street",
+      "face": "east",
+      "x": -2.2024200000000005,
+      "z": -14.9755,
+      "span": 5.750999999999999,
+      "thickness": 0.184
+    },
+    {
+      "id": "street_yard",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -17.851,
+      "span": 11.34284,
+      "thickness": 0.19
+    },
+    {
+      "id": "rooms_front",
+      "floor": "rooms",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 11.94284,
+      "thickness": 0.3
+    },
+    {
+      "id": "rooms_rear",
+      "floor": "rooms",
+      "face": "rear",
+      "x": 0,
+      "z": -23.97351,
+      "span": 11.94284,
+      "thickness": 0.3
+    },
+    {
+      "id": "rooms_east",
+      "floor": "rooms",
+      "face": "east",
+      "x": 5.97142,
+      "z": -11.986755,
+      "span": 23.37351,
+      "thickness": 0.3
+    },
+    {
+      "id": "rooms_west",
+      "floor": "rooms",
+      "face": "west",
+      "x": -5.97142,
+      "z": -11.986755,
+      "span": 23.37351,
+      "thickness": 0.3
+    },
+    {
+      "id": "rooms_demise",
+      "floor": "rooms",
+      "face": "front",
+      "x": 0,
+      "z": -11.91,
+      "span": 11.34284,
+      "thickness": 0.19
+    },
+    {
+      "id": "rooms_stairs",
+      "floor": "rooms",
+      "face": "east",
+      "x": -2.2024200000000005,
+      "z": -14.9755,
+      "span": 5.750999999999999,
+      "thickness": 0.184
+    },
+    {
+      "id": "rooms_yard",
+      "floor": "rooms",
+      "face": "front",
+      "x": 0,
+      "z": -17.851,
+      "span": 11.34284,
+      "thickness": 0.19
+    },
+    {
+      "id": "print_front",
+      "floor": "print",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 11.94284,
+      "thickness": 0.3
+    },
+    {
+      "id": "print_rear",
+      "floor": "print",
+      "face": "rear",
+      "x": 0,
+      "z": -23.97351,
+      "span": 11.94284,
+      "thickness": 0.3
+    },
+    {
+      "id": "print_east",
+      "floor": "print",
+      "face": "east",
+      "x": 5.97142,
+      "z": -11.986755,
+      "span": 23.37351,
+      "thickness": 0.3
+    },
+    {
+      "id": "print_west",
+      "floor": "print",
+      "face": "west",
+      "x": -5.97142,
+      "z": -11.986755,
+      "span": 23.37351,
+      "thickness": 0.3
+    },
+    {
+      "id": "print_demise",
+      "floor": "print",
+      "face": "front",
+      "x": 0,
+      "z": -11.91,
+      "span": 11.34284,
+      "thickness": 0.19
+    },
+    {
+      "id": "print_stairs",
+      "floor": "print",
+      "face": "east",
+      "x": -2.2024200000000005,
+      "z": -14.9755,
+      "span": 5.750999999999999,
+      "thickness": 0.184
+    },
+    {
+      "id": "print_yard",
+      "floor": "print",
+      "face": "front",
+      "x": 0,
+      "z": -17.851,
+      "span": 11.34284,
+      "thickness": 0.19
+    }
+  ],
+  "fixtures": [
+    {
+      "room": "sales",
+      "id": "till",
+      "kind": "checkout",
+      "asset": "market/till",
+      "at": [
+        3.4534200000000004,
+        0,
+        -5.955
+      ],
+      "yaw": 180,
+      "stock": [
+        [
+          "valley_props/chipped_ceramic_mug",
+          -0.29,
+          0.985,
+          0.812,
+          -11
+        ],
+        [
+          "market/sku_09",
+          0.31,
+          1.0215,
+          -0.111,
+          75
+        ],
+        [
+          "market/sku_09",
+          0.31,
+          1.0215,
+          0.103,
+          75
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        1.051,
+        0.985,
+        4.368
+      ],
+      "center": [
+        0,
+        0.4925,
+        0
+      ],
+      "operator": [
+        4.74742,
+        -7.275
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "clock",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        5.6584200000000004,
+        2.138,
+        -7.478
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "sales",
+      "id": "run_0",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.136,
+        0,
+        -2.188
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/ticket_04",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_20",
+          -0.43,
+          0.165,
+          0.4197,
+          3.71
+        ],
+        [
+          "market/sku_20",
+          -0.258,
+          0.165,
+          0.42428,
+          3.63
+        ],
+        [
+          "market/sku_20",
+          -0.086,
+          0.165,
+          0.45044,
+          -2.4
+        ],
+        [
+          "market/ticket_05",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_21",
+          0.086,
+          0.165,
+          0.43643,
+          3.25
+        ],
+        [
+          "market/sku_21",
+          0.086,
+          0.165,
+          0.33143,
+          3.29
+        ],
+        [
+          "market/ticket_15",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_15",
+          -0.4644,
+          0.525,
+          0.38602,
+          -4.81
+        ],
+        [
+          "market/sku_15",
+          -0.3612,
+          0.525,
+          0.39461,
+          -31.38
+        ],
+        [
+          "market/sku_15",
+          -0.258,
+          0.525,
+          0.37528,
+          -11.88
+        ],
+        [
+          "market/sku_15",
+          -0.1548,
+          0.525,
+          0.37853,
+          35.88
+        ],
+        [
+          "market/sku_15",
+          -0.0516,
+          0.525,
+          0.39402,
+          -25.89
+        ],
+        [
+          "market/ticket_08",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_08",
+          0.0516,
+          0.525,
+          0.3883,
+          -8.72
+        ],
+        [
+          "market/sku_08",
+          0.0516,
+          0.525,
+          0.2733,
+          -7.34
+        ],
+        [
+          "market/sku_08",
+          0.1548,
+          0.525,
+          0.36679,
+          -37.63
+        ],
+        [
+          "market/sku_08",
+          0.1548,
+          0.525,
+          0.25179,
+          -18.05
+        ],
+        [
+          "market/sku_08",
+          0.3612,
+          0.525,
+          0.38441,
+          -28.82
+        ],
+        [
+          "market/sku_08",
+          0.4644,
+          0.525,
+          0.38214,
+          25.71
+        ],
+        [
+          "market/sku_08",
+          0.4644,
+          0.525,
+          0.26714,
+          14.38
+        ],
+        [
+          "market/ticket_10",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_26",
+          -0.473,
+          0.885,
+          0.38492,
+          -25.26
+        ],
+        [
+          "market/sku_26",
+          -0.473,
+          0.885,
+          0.28892,
+          -8.96
+        ],
+        [
+          "market/sku_26",
+          -0.387,
+          0.885,
+          0.37423,
+          -12.43
+        ],
+        [
+          "market/sku_26",
+          -0.387,
+          0.885,
+          0.27823,
+          33.23
+        ],
+        [
+          "market/sku_26",
+          -0.301,
+          0.885,
+          0.36448,
+          -33.65
+        ],
+        [
+          "market/sku_26",
+          -0.215,
+          0.885,
+          0.39511,
+          39.16
+        ],
+        [
+          "market/sku_26",
+          -0.215,
+          0.885,
+          0.29911,
+          32.68
+        ],
+        [
+          "market/sku_26",
+          -0.043,
+          0.885,
+          0.36226,
+          -24.61
+        ],
+        [
+          "market/sku_26",
+          -0.043,
+          0.885,
+          0.26626,
+          -25.84
+        ],
+        [
+          "market/ticket_11",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_27",
+          0.129,
+          0.885,
+          0.36795,
+          -39.48
+        ],
+        [
+          "market/sku_27",
+          0.215,
+          0.885,
+          0.38091,
+          -4.61
+        ],
+        [
+          "market/sku_27",
+          0.301,
+          0.885,
+          0.37033,
+          27.28
+        ],
+        [
+          "market/sku_27",
+          0.387,
+          0.885,
+          0.36434,
+          21.68
+        ],
+        [
+          "market/sku_27",
+          0.473,
+          0.885,
+          0.36226,
+          21.27
+        ],
+        [
+          "market/ticket_05",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_05",
+          -0.43,
+          1.245,
+          0.38311,
+          -2.94
+        ],
+        [
+          "market/sku_05",
+          -0.258,
+          1.245,
+          0.38228,
+          1.76
+        ],
+        [
+          "market/sku_05",
+          -0.086,
+          1.245,
+          0.38051,
+          3.02
+        ],
+        [
+          "market/ticket_06",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "run_1",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.1260000000000001,
+        0,
+        -2.188
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "market/ticket_05",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_21",
+          -0.43,
+          0.165,
+          0.42409,
+          -3.8
+        ],
+        [
+          "market/sku_21",
+          -0.258,
+          0.165,
+          0.42722,
+          -0.02
+        ],
+        [
+          "market/sku_21",
+          -0.086,
+          0.165,
+          0.45149,
+          -3.03
+        ],
+        [
+          "market/sku_21",
+          -0.086,
+          0.165,
+          0.34649,
+          0.5
+        ],
+        [
+          "market/ticket_06",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_22",
+          0.086,
+          0.165,
+          0.41878,
+          2.69
+        ],
+        [
+          "market/sku_22",
+          0.086,
+          0.165,
+          0.31378,
+          -1.7
+        ],
+        [
+          "market/sku_22",
+          0.258,
+          0.165,
+          0.42613,
+          -1.96
+        ],
+        [
+          "market/sku_22",
+          0.258,
+          0.165,
+          0.32113,
+          -1.9
+        ],
+        [
+          "market/sku_22",
+          0.43,
+          0.165,
+          0.4484,
+          -3.2
+        ],
+        [
+          "market/ticket_08",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_08",
+          -0.4644,
+          0.525,
+          0.3613,
+          -2.22
+        ],
+        [
+          "market/sku_08",
+          -0.3612,
+          0.525,
+          0.37838,
+          -27.75
+        ],
+        [
+          "market/sku_08",
+          -0.258,
+          0.525,
+          0.37439,
+          -33.7
+        ],
+        [
+          "market/sku_08",
+          -0.1548,
+          0.525,
+          0.3819,
+          -32.56
+        ],
+        [
+          "market/sku_08",
+          -0.0516,
+          0.525,
+          0.39432,
+          22.08
+        ],
+        [
+          "market/ticket_09",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_09",
+          0.0516,
+          0.525,
+          0.37175,
+          17.0
+        ],
+        [
+          "market/sku_09",
+          0.1548,
+          0.525,
+          0.3827,
+          -10.59
+        ],
+        [
+          "market/sku_09",
+          0.258,
+          0.525,
+          0.37419,
+          -15.97
+        ],
+        [
+          "market/sku_09",
+          0.3612,
+          0.525,
+          0.39093,
+          19.37
+        ],
+        [
+          "market/sku_09",
+          0.4644,
+          0.525,
+          0.36148,
+          1.43
+        ],
+        [
+          "market/ticket_11",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_27",
+          -0.473,
+          0.885,
+          0.39204,
+          -22.98
+        ],
+        [
+          "market/sku_27",
+          -0.301,
+          0.885,
+          0.38648,
+          24.47
+        ],
+        [
+          "market/sku_27",
+          -0.215,
+          0.885,
+          0.38133,
+          49.69
+        ],
+        [
+          "market/sku_27",
+          -0.129,
+          0.885,
+          0.38663,
+          -43.69
+        ],
+        [
+          "market/sku_27",
+          -0.043,
+          0.885,
+          0.38283,
+          31.46
+        ],
+        [
+          "market/ticket_08",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_24",
+          0.043,
+          0.885,
+          0.36779,
+          -37.66
+        ],
+        [
+          "market/sku_24",
+          0.043,
+          0.885,
+          0.27179,
+          15.09
+        ],
+        [
+          "market/sku_24",
+          0.301,
+          0.885,
+          0.37675,
+          3.41
+        ],
+        [
+          "market/sku_24",
+          0.301,
+          0.885,
+          0.28075,
+          44.92
+        ],
+        [
+          "market/sku_24",
+          0.387,
+          0.885,
+          0.39325,
+          18.25
+        ],
+        [
+          "market/sku_24",
+          0.387,
+          0.885,
+          0.29725,
+          18.82
+        ],
+        [
+          "market/sku_24",
+          0.473,
+          0.885,
+          0.35927,
+          17.37
+        ],
+        [
+          "market/sku_24",
+          0.473,
+          0.885,
+          0.26327,
+          7.96
+        ],
+        [
+          "market/ticket_06",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_06",
+          -0.43,
+          1.245,
+          0.38596,
+          0.97
+        ],
+        [
+          "market/sku_06",
+          -0.43,
+          1.245,
+          0.29496,
+          0.34
+        ],
+        [
+          "market/sku_06",
+          -0.258,
+          1.245,
+          0.37402,
+          1.96
+        ],
+        [
+          "market/sku_06",
+          -0.258,
+          1.245,
+          0.28302,
+          -2.14
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          1.245,
+          0.37129,
+          -2.41
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          1.245,
+          0.28029,
+          3.51
+        ],
+        [
+          "market/ticket_07",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          1.245,
+          0.38988,
+          3.56
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          1.245,
+          0.29888,
+          -1.31
+        ],
+        [
+          "market/sku_07",
+          0.258,
+          1.245,
+          0.36874,
+          -1.2
+        ],
+        [
+          "market/sku_07",
+          0.258,
+          1.245,
+          0.27774,
+          3.4
+        ],
+        [
+          "market/sku_07",
+          0.258,
+          1.245,
+          0.18674,
+          1.94
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          1.245,
+          0.37415,
+          3.75
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          1.245,
+          0.28315,
+          0.01
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          1.245,
+          0.19215,
+          2.78
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "run_2",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.136,
+        0,
+        -3.351
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/ticket_06",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_06",
+          -0.43,
+          0.165,
+          0.45219,
+          -3.08
+        ],
+        [
+          "market/sku_06",
+          -0.43,
+          0.165,
+          0.36119,
+          -3.72
+        ],
+        [
+          "market/sku_06",
+          -0.258,
+          0.165,
+          0.44375,
+          -2.82
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          0.165,
+          0.44505,
+          -1.72
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          0.165,
+          0.35405,
+          2.74
+        ],
+        [
+          "market/ticket_07",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          0.165,
+          0.43532,
+          -3.45
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          0.165,
+          0.34432,
+          2.44
+        ],
+        [
+          "market/sku_07",
+          0.258,
+          0.165,
+          0.44706,
+          2.72
+        ],
+        [
+          "market/sku_07",
+          0.258,
+          0.165,
+          0.35606,
+          1.29
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          0.165,
+          0.42174,
+          1.47
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          0.165,
+          0.33074,
+          -1.92
+        ],
+        [
+          "market/ticket_01",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_17",
+          -0.258,
+          0.525,
+          0.37464,
+          -3.43
+        ],
+        [
+          "market/sku_17",
+          -0.258,
+          0.525,
+          0.26964,
+          0.72
+        ],
+        [
+          "market/sku_17",
+          -0.086,
+          0.525,
+          0.35959,
+          3.12
+        ],
+        [
+          "market/sku_17",
+          -0.086,
+          0.525,
+          0.25459,
+          3.22
+        ],
+        [
+          "market/sku_17",
+          -0.086,
+          0.525,
+          0.14959,
+          -3.95
+        ],
+        [
+          "market/ticket_02",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/ticket_08",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_24",
+          -0.387,
+          0.885,
+          0.37561,
+          1.63
+        ],
+        [
+          "market/sku_24",
+          -0.301,
+          0.885,
+          0.36722,
+          6.52
+        ],
+        [
+          "market/sku_24",
+          -0.301,
+          0.885,
+          0.27122,
+          33.4
+        ],
+        [
+          "market/sku_24",
+          -0.301,
+          0.885,
+          0.17522,
+          23.05
+        ],
+        [
+          "market/sku_24",
+          -0.215,
+          0.885,
+          0.38957,
+          10.36
+        ],
+        [
+          "market/sku_24",
+          -0.129,
+          0.885,
+          0.39547,
+          14.46
+        ],
+        [
+          "market/ticket_09",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_25",
+          0.043,
+          0.885,
+          0.36813,
+          4.29
+        ],
+        [
+          "market/sku_25",
+          0.043,
+          0.885,
+          0.27213,
+          25.33
+        ],
+        [
+          "market/sku_25",
+          0.129,
+          0.885,
+          0.36353,
+          -4.47
+        ],
+        [
+          "market/sku_25",
+          0.215,
+          0.885,
+          0.38382,
+          34.26
+        ],
+        [
+          "market/sku_25",
+          0.215,
+          0.885,
+          0.28782,
+          -3.05
+        ],
+        [
+          "market/sku_25",
+          0.387,
+          0.885,
+          0.37131,
+          -28.22
+        ],
+        [
+          "market/sku_25",
+          0.387,
+          0.885,
+          0.27531,
+          -22.64
+        ],
+        [
+          "market/ticket_15",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_15",
+          -0.3612,
+          1.245,
+          0.36345,
+          -33.12
+        ],
+        [
+          "market/sku_15",
+          -0.3612,
+          1.245,
+          0.24845,
+          -3.66
+        ],
+        [
+          "market/sku_15",
+          -0.258,
+          1.245,
+          0.39305,
+          -4.1
+        ],
+        [
+          "market/sku_15",
+          -0.1548,
+          1.245,
+          0.36587,
+          16.9
+        ],
+        [
+          "market/sku_15",
+          -0.1548,
+          1.245,
+          0.25087,
+          -35.14
+        ],
+        [
+          "market/sku_15",
+          -0.0516,
+          1.245,
+          0.37263,
+          -21.7
+        ],
+        [
+          "market/ticket_08",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_08",
+          0.0516,
+          1.245,
+          0.38995,
+          -26.3
+        ],
+        [
+          "market/sku_08",
+          0.0516,
+          1.245,
+          0.27495,
+          47.89
+        ],
+        [
+          "market/sku_08",
+          0.1548,
+          1.245,
+          0.39638,
+          -21.5
+        ],
+        [
+          "market/sku_08",
+          0.258,
+          1.245,
+          0.39448,
+          10.49
+        ],
+        [
+          "market/sku_08",
+          0.258,
+          1.245,
+          0.27948,
+          -33.39
+        ],
+        [
+          "market/sku_08",
+          0.3612,
+          1.245,
+          0.39502,
+          -4.08
+        ],
+        [
+          "market/sku_08",
+          0.4644,
+          1.245,
+          0.38308,
+          17.01
+        ],
+        [
+          "market/sku_08",
+          0.4644,
+          1.245,
+          0.26808,
+          18.26
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "run_3",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.1260000000000001,
+        0,
+        -3.351
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "market/ticket_07",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_07",
+          -0.43,
+          0.165,
+          0.41957,
+          3.59
+        ],
+        [
+          "market/sku_07",
+          -0.258,
+          0.165,
+          0.44002,
+          -2.4
+        ],
+        [
+          "market/sku_07",
+          -0.086,
+          0.165,
+          0.43326,
+          1.04
+        ],
+        [
+          "market/ticket_00",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_00",
+          0.086,
+          0.165,
+          0.45122,
+          -3.29
+        ],
+        [
+          "market/ticket_02",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_18",
+          -0.43,
+          0.525,
+          0.3847,
+          1.76
+        ],
+        [
+          "market/sku_18",
+          -0.258,
+          0.525,
+          0.36296,
+          2.76
+        ],
+        [
+          "market/sku_18",
+          -0.258,
+          0.525,
+          0.25796,
+          -1.19
+        ],
+        [
+          "market/sku_18",
+          -0.086,
+          0.525,
+          0.37902,
+          -3.79
+        ],
+        [
+          "market/ticket_03",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_19",
+          0.086,
+          0.525,
+          0.36328,
+          -2.28
+        ],
+        [
+          "market/sku_19",
+          0.086,
+          0.525,
+          0.25828,
+          3.37
+        ],
+        [
+          "market/sku_19",
+          0.258,
+          0.525,
+          0.38042,
+          -3.68
+        ],
+        [
+          "market/sku_19",
+          0.258,
+          0.525,
+          0.27542,
+          -3.23
+        ],
+        [
+          "market/sku_19",
+          0.43,
+          0.525,
+          0.36809,
+          -1.94
+        ],
+        [
+          "market/ticket_09",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/ticket_10",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_26",
+          0.043,
+          0.885,
+          0.37087,
+          13.82
+        ],
+        [
+          "market/sku_26",
+          0.043,
+          0.885,
+          0.27487,
+          -20.85
+        ],
+        [
+          "market/sku_26",
+          0.043,
+          0.885,
+          0.17887,
+          -40.75
+        ],
+        [
+          "market/sku_26",
+          0.129,
+          0.885,
+          0.38966,
+          -25.35
+        ],
+        [
+          "market/sku_26",
+          0.129,
+          0.885,
+          0.29366,
+          -3.04
+        ],
+        [
+          "market/sku_26",
+          0.215,
+          0.885,
+          0.38179,
+          26.67
+        ],
+        [
+          "market/sku_26",
+          0.215,
+          0.885,
+          0.28579,
+          35.33
+        ],
+        [
+          "market/sku_26",
+          0.301,
+          0.885,
+          0.37794,
+          -36.1
+        ],
+        [
+          "market/sku_26",
+          0.301,
+          0.885,
+          0.28194,
+          46.14
+        ],
+        [
+          "market/sku_26",
+          0.301,
+          0.885,
+          0.18594,
+          49.29
+        ],
+        [
+          "market/sku_26",
+          0.387,
+          0.885,
+          0.36246,
+          -40.91
+        ],
+        [
+          "market/sku_26",
+          0.387,
+          0.885,
+          0.26646,
+          17.0
+        ],
+        [
+          "market/sku_26",
+          0.387,
+          0.885,
+          0.17046,
+          30.82
+        ],
+        [
+          "market/ticket_08",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_08",
+          -0.4644,
+          1.245,
+          0.37282,
+          16.63
+        ],
+        [
+          "market/sku_08",
+          -0.4644,
+          1.245,
+          0.25782,
+          -7.57
+        ],
+        [
+          "market/sku_08",
+          -0.4644,
+          1.245,
+          0.14282,
+          -17.57
+        ],
+        [
+          "market/sku_08",
+          -0.1548,
+          1.245,
+          0.36046,
+          -5.9
+        ],
+        [
+          "market/sku_08",
+          -0.0516,
+          1.245,
+          0.38802,
+          -19.02
+        ],
+        [
+          "market/ticket_09",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_09",
+          0.0516,
+          1.245,
+          0.37768,
+          11.15
+        ],
+        [
+          "market/sku_09",
+          0.0516,
+          1.245,
+          0.26268,
+          14.04
+        ],
+        [
+          "market/sku_09",
+          0.0516,
+          1.245,
+          0.14768,
+          -32.86
+        ],
+        [
+          "market/sku_09",
+          0.258,
+          1.245,
+          0.38962,
+          -44.23
+        ],
+        [
+          "market/sku_09",
+          0.3612,
+          1.245,
+          0.36564,
+          -2.64
+        ],
+        [
+          "market/sku_09",
+          0.3612,
+          1.245,
+          0.25064,
+          48.27
+        ],
+        [
+          "market/sku_09",
+          0.3612,
+          1.245,
+          0.13564,
+          -42.85
+        ],
+        [
+          "market/sku_09",
+          0.4644,
+          1.245,
+          0.39631,
+          31.17
+        ],
+        [
+          "market/sku_09",
+          0.4644,
+          1.245,
+          0.28131,
+          39.54
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "run_4",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.136,
+        0,
+        -4.514
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/ticket_08",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_08",
+          -0.4644,
+          0.165,
+          0.43565,
+          25.21
+        ],
+        [
+          "market/sku_08",
+          -0.3612,
+          0.165,
+          0.43819,
+          19.2
+        ],
+        [
+          "market/sku_08",
+          -0.258,
+          0.165,
+          0.44816,
+          23.32
+        ],
+        [
+          "market/sku_08",
+          -0.1548,
+          0.165,
+          0.44809,
+          14.14
+        ],
+        [
+          "market/sku_08",
+          -0.0516,
+          0.165,
+          0.432,
+          -4.9
+        ],
+        [
+          "market/ticket_09",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_09",
+          0.0516,
+          0.165,
+          0.44639,
+          -16.83
+        ],
+        [
+          "market/sku_09",
+          0.0516,
+          0.165,
+          0.33139,
+          22.0
+        ],
+        [
+          "market/sku_09",
+          0.1548,
+          0.165,
+          0.4525,
+          36.58
+        ],
+        [
+          "market/sku_09",
+          0.3612,
+          0.165,
+          0.45366,
+          -6.81
+        ],
+        [
+          "market/sku_09",
+          0.3612,
+          0.165,
+          0.33866,
+          -34.64
+        ],
+        [
+          "market/sku_09",
+          0.4644,
+          0.165,
+          0.43243,
+          -19.35
+        ],
+        [
+          "market/sku_09",
+          0.4644,
+          0.165,
+          0.31743,
+          5.17
+        ],
+        [
+          "market/ticket_03",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_19",
+          -0.43,
+          0.525,
+          0.37852,
+          -3.02
+        ],
+        [
+          "market/sku_19",
+          -0.43,
+          0.525,
+          0.27352,
+          -3.16
+        ],
+        [
+          "market/sku_19",
+          -0.258,
+          0.525,
+          0.37542,
+          -2.93
+        ],
+        [
+          "market/sku_19",
+          -0.258,
+          0.525,
+          0.27042,
+          -2.2
+        ],
+        [
+          "market/sku_19",
+          -0.086,
+          0.525,
+          0.38148,
+          -1.22
+        ],
+        [
+          "market/ticket_04",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_20",
+          0.086,
+          0.525,
+          0.37601,
+          0.37
+        ],
+        [
+          "market/sku_20",
+          0.086,
+          0.525,
+          0.27101,
+          2.24
+        ],
+        [
+          "market/sku_20",
+          0.086,
+          0.525,
+          0.16601,
+          -1.77
+        ],
+        [
+          "market/sku_20",
+          0.258,
+          0.525,
+          0.39586,
+          -3.54
+        ],
+        [
+          "market/sku_20",
+          0.258,
+          0.525,
+          0.29086,
+          3.79
+        ],
+        [
+          "market/ticket_06",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/ticket_07",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          0.885,
+          0.36044,
+          1.45
+        ],
+        [
+          "market/sku_07",
+          0.258,
+          0.885,
+          0.39248,
+          -0.82
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          0.885,
+          0.37674,
+          2.43
+        ],
+        [
+          "market/ticket_01",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_17",
+          -0.43,
+          1.245,
+          0.36204,
+          -0.72
+        ],
+        [
+          "market/sku_17",
+          -0.43,
+          1.245,
+          0.25704,
+          0.13
+        ],
+        [
+          "market/sku_17",
+          -0.43,
+          1.245,
+          0.15204,
+          0.4
+        ],
+        [
+          "market/sku_17",
+          -0.258,
+          1.245,
+          0.38967,
+          -0.94
+        ],
+        [
+          "market/sku_17",
+          -0.258,
+          1.245,
+          0.28467,
+          -0.44
+        ],
+        [
+          "market/sku_17",
+          -0.086,
+          1.245,
+          0.38855,
+          1.3
+        ],
+        [
+          "market/sku_17",
+          -0.086,
+          1.245,
+          0.28355,
+          2.94
+        ],
+        [
+          "market/sku_17",
+          -0.086,
+          1.245,
+          0.17855,
+          1.71
+        ],
+        [
+          "market/ticket_02",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "run_5",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.1260000000000001,
+        0,
+        -4.514
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "market/ticket_09",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_09",
+          -0.4644,
+          0.165,
+          0.421,
+          -19.58
+        ],
+        [
+          "market/sku_09",
+          -0.3612,
+          0.165,
+          0.43429,
+          33.29
+        ],
+        [
+          "market/sku_09",
+          -0.3612,
+          0.165,
+          0.31929,
+          -35.21
+        ],
+        [
+          "market/sku_09",
+          -0.258,
+          0.165,
+          0.42974,
+          -1.79
+        ],
+        [
+          "market/sku_09",
+          -0.258,
+          0.165,
+          0.31474,
+          -23.2
+        ],
+        [
+          "market/sku_09",
+          -0.1548,
+          0.165,
+          0.44596,
+          -14.9
+        ],
+        [
+          "market/sku_09",
+          -0.0516,
+          0.165,
+          0.44574,
+          -17.18
+        ],
+        [
+          "market/sku_09",
+          -0.0516,
+          0.165,
+          0.33074,
+          -33.2
+        ],
+        [
+          "market/ticket_10",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_10",
+          0.0516,
+          0.165,
+          0.43576,
+          9.08
+        ],
+        [
+          "market/sku_10",
+          0.1548,
+          0.165,
+          0.43456,
+          -22.33
+        ],
+        [
+          "market/sku_10",
+          0.1548,
+          0.165,
+          0.31956,
+          -26.19
+        ],
+        [
+          "market/sku_10",
+          0.258,
+          0.165,
+          0.43898,
+          4.13
+        ],
+        [
+          "market/sku_10",
+          0.258,
+          0.165,
+          0.32398,
+          -10.8
+        ],
+        [
+          "market/sku_10",
+          0.258,
+          0.165,
+          0.20898,
+          -12.52
+        ],
+        [
+          "market/sku_10",
+          0.3612,
+          0.165,
+          0.4291,
+          28.24
+        ],
+        [
+          "market/sku_10",
+          0.3612,
+          0.165,
+          0.3141,
+          45.29
+        ],
+        [
+          "market/sku_10",
+          0.4644,
+          0.165,
+          0.44437,
+          -36.16
+        ],
+        [
+          "market/ticket_04",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_20",
+          -0.43,
+          0.525,
+          0.38678,
+          -3.03
+        ],
+        [
+          "market/sku_20",
+          -0.43,
+          0.525,
+          0.28178,
+          -3.28
+        ],
+        [
+          "market/sku_20",
+          -0.258,
+          0.525,
+          0.36378,
+          0.92
+        ],
+        [
+          "market/sku_20",
+          -0.086,
+          0.525,
+          0.38994,
+          0.48
+        ],
+        [
+          "market/sku_20",
+          -0.086,
+          0.525,
+          0.28494,
+          -2.03
+        ],
+        [
+          "market/ticket_05",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_21",
+          0.086,
+          0.525,
+          0.37591,
+          -3.21
+        ],
+        [
+          "market/sku_21",
+          0.086,
+          0.525,
+          0.27091,
+          3.16
+        ],
+        [
+          "market/sku_21",
+          0.258,
+          0.525,
+          0.37709,
+          -1.74
+        ],
+        [
+          "market/sku_21",
+          0.258,
+          0.525,
+          0.27209,
+          -0.71
+        ],
+        [
+          "market/sku_21",
+          0.43,
+          0.525,
+          0.37337,
+          2.74
+        ],
+        [
+          "market/ticket_07",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/ticket_00",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_00",
+          0.086,
+          0.885,
+          0.38766,
+          -2.91
+        ],
+        [
+          "market/sku_00",
+          0.258,
+          0.885,
+          0.37418,
+          -2.02
+        ],
+        [
+          "market/sku_00",
+          0.258,
+          0.885,
+          0.28318,
+          -0.61
+        ],
+        [
+          "market/sku_00",
+          0.43,
+          0.885,
+          0.38065,
+          -1.29
+        ],
+        [
+          "market/sku_00",
+          0.43,
+          0.885,
+          0.28965,
+          -2.01
+        ],
+        [
+          "market/sku_00",
+          0.43,
+          0.885,
+          0.19865,
+          2.81
+        ],
+        [
+          "market/ticket_02",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_18",
+          -0.43,
+          1.245,
+          0.38324,
+          3.98
+        ],
+        [
+          "market/sku_18",
+          -0.258,
+          1.245,
+          0.36562,
+          1.37
+        ],
+        [
+          "market/ticket_03",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_19",
+          0.086,
+          1.245,
+          0.36267,
+          0.19
+        ],
+        [
+          "market/sku_19",
+          0.258,
+          1.245,
+          0.36691,
+          2.03
+        ],
+        [
+          "market/sku_19",
+          0.43,
+          1.245,
+          0.37884,
+          -2.5
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "run_6",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.136,
+        0,
+        -5.677
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/ticket_10",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_10",
+          -0.3612,
+          0.165,
+          0.44703,
+          14.08
+        ],
+        [
+          "market/sku_10",
+          -0.258,
+          0.165,
+          0.43739,
+          -31.31
+        ],
+        [
+          "market/sku_10",
+          -0.258,
+          0.165,
+          0.32239,
+          34.27
+        ],
+        [
+          "market/sku_10",
+          -0.258,
+          0.165,
+          0.20739,
+          40.81
+        ],
+        [
+          "market/sku_10",
+          -0.0516,
+          0.165,
+          0.44988,
+          -31.43
+        ],
+        [
+          "market/ticket_11",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_11",
+          0.0516,
+          0.165,
+          0.4541,
+          -44.16
+        ],
+        [
+          "market/sku_11",
+          0.1548,
+          0.165,
+          0.42307,
+          -40.29
+        ],
+        [
+          "market/sku_11",
+          0.258,
+          0.165,
+          0.45158,
+          -10.71
+        ],
+        [
+          "market/sku_11",
+          0.3612,
+          0.165,
+          0.44927,
+          37.35
+        ],
+        [
+          "market/sku_11",
+          0.4644,
+          0.165,
+          0.42377,
+          -18.9
+        ],
+        [
+          "market/ticket_05",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_05",
+          -0.43,
+          0.525,
+          0.3808,
+          -3.43
+        ],
+        [
+          "market/sku_05",
+          -0.258,
+          0.525,
+          0.36153,
+          -0.43
+        ],
+        [
+          "market/sku_05",
+          -0.086,
+          0.525,
+          0.36864,
+          -0.11
+        ],
+        [
+          "market/ticket_06",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_06",
+          0.086,
+          0.525,
+          0.38846,
+          1.36
+        ],
+        [
+          "market/sku_06",
+          0.258,
+          0.525,
+          0.37182,
+          -2.81
+        ],
+        [
+          "market/ticket_08",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/ticket_09",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/ticket_03",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_03",
+          -0.43,
+          1.245,
+          0.37809,
+          1.43
+        ],
+        [
+          "market/sku_03",
+          -0.258,
+          1.245,
+          0.37045,
+          -0.28
+        ],
+        [
+          "market/sku_03",
+          -0.086,
+          1.245,
+          0.36726,
+          -3.11
+        ],
+        [
+          "market/ticket_04",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_04",
+          0.086,
+          1.245,
+          0.3845,
+          -2.95
+        ],
+        [
+          "market/sku_04",
+          0.086,
+          1.245,
+          0.2935,
+          2.49
+        ],
+        [
+          "market/sku_04",
+          0.086,
+          1.245,
+          0.2025,
+          -1.53
+        ],
+        [
+          "market/sku_04",
+          0.258,
+          1.245,
+          0.37543,
+          0.07
+        ],
+        [
+          "market/sku_04",
+          0.258,
+          1.245,
+          0.28443,
+          -3.83
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "run_7",
+      "kind": "low_bay",
+      "asset": "market/low_bay",
+      "at": [
+        -1.1260000000000001,
+        0,
+        -5.677
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "market/ticket_11",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_11",
+          -0.4644,
+          0.165,
+          0.43324,
+          11.53
+        ],
+        [
+          "market/sku_11",
+          -0.4644,
+          0.165,
+          0.31824,
+          -23.87
+        ],
+        [
+          "market/sku_11",
+          -0.3612,
+          0.165,
+          0.41707,
+          -17.35
+        ],
+        [
+          "market/sku_11",
+          -0.3612,
+          0.165,
+          0.30207,
+          12.68
+        ],
+        [
+          "market/sku_11",
+          -0.258,
+          0.165,
+          0.45185,
+          24.51
+        ],
+        [
+          "market/sku_11",
+          -0.1548,
+          0.165,
+          0.434,
+          47.76
+        ],
+        [
+          "market/sku_11",
+          -0.1548,
+          0.165,
+          0.319,
+          -19.88
+        ],
+        [
+          "market/sku_11",
+          -0.0516,
+          0.165,
+          0.43525,
+          9.51
+        ],
+        [
+          "market/sku_11",
+          -0.0516,
+          0.165,
+          0.32025,
+          -30.98
+        ],
+        [
+          "market/ticket_12",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/ticket_06",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          0.525,
+          0.3793,
+          3.78
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          0.525,
+          0.2883,
+          2.33
+        ],
+        [
+          "market/ticket_07",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          0.525,
+          0.3871,
+          -0.43
+        ],
+        [
+          "market/sku_07",
+          0.258,
+          0.525,
+          0.382,
+          -3.23
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          0.525,
+          0.38122,
+          0.77
+        ],
+        [
+          "market/ticket_09",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_09",
+          -0.4644,
+          0.885,
+          0.38589,
+          34.91
+        ],
+        [
+          "market/sku_09",
+          -0.3612,
+          0.885,
+          0.37984,
+          38.37
+        ],
+        [
+          "market/sku_09",
+          -0.258,
+          0.885,
+          0.38829,
+          -11.92
+        ],
+        [
+          "market/sku_09",
+          -0.1548,
+          0.885,
+          0.37551,
+          14.19
+        ],
+        [
+          "market/sku_09",
+          -0.0516,
+          0.885,
+          0.36663,
+          13.34
+        ],
+        [
+          "market/ticket_10",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_10",
+          0.0516,
+          0.885,
+          0.36764,
+          4.54
+        ],
+        [
+          "market/sku_10",
+          0.0516,
+          0.885,
+          0.25264,
+          48.61
+        ],
+        [
+          "market/sku_10",
+          0.0516,
+          0.885,
+          0.13764,
+          21.85
+        ],
+        [
+          "market/sku_10",
+          0.1548,
+          0.885,
+          0.36401,
+          48.14
+        ],
+        [
+          "market/sku_10",
+          0.258,
+          0.885,
+          0.38773,
+          -15.01
+        ],
+        [
+          "market/sku_10",
+          0.258,
+          0.885,
+          0.27273,
+          33.57
+        ],
+        [
+          "market/sku_10",
+          0.258,
+          0.885,
+          0.15773,
+          28.85
+        ],
+        [
+          "market/sku_10",
+          0.3612,
+          0.885,
+          0.38287,
+          -20.16
+        ],
+        [
+          "market/sku_10",
+          0.3612,
+          0.885,
+          0.26787,
+          21.65
+        ],
+        [
+          "market/sku_10",
+          0.3612,
+          0.885,
+          0.15287,
+          31.74
+        ],
+        [
+          "market/sku_10",
+          0.4644,
+          0.885,
+          0.37941,
+          47.26
+        ],
+        [
+          "market/sku_10",
+          0.4644,
+          0.885,
+          0.26441,
+          26.46
+        ],
+        [
+          "market/ticket_04",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_04",
+          -0.43,
+          1.245,
+          0.37601,
+          -0.36
+        ],
+        [
+          "market/sku_04",
+          -0.258,
+          1.245,
+          0.37131,
+          -1.2
+        ],
+        [
+          "market/sku_04",
+          -0.086,
+          1.245,
+          0.39251,
+          0.03
+        ],
+        [
+          "market/ticket_05",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_05",
+          0.086,
+          1.245,
+          0.38654,
+          2.56
+        ],
+        [
+          "market/sku_05",
+          0.258,
+          1.245,
+          0.38235,
+          3.46
+        ],
+        [
+          "market/sku_05",
+          0.258,
+          1.245,
+          0.29135,
+          3.05
+        ],
+        [
+          "market/sku_05",
+          0.258,
+          1.245,
+          0.20035,
+          -2.54
+        ],
+        [
+          "market/sku_05",
+          0.43,
+          1.245,
+          0.3938,
+          -3.16
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.615,
+        0.536
+      ],
+      "center": [
+        0,
+        0.8075,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "dry_0",
+      "kind": "wall_bay",
+      "asset": "market/wall_bay",
+      "at": [
+        -2.239,
+        0,
+        -11.819
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "market/ticket_00",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_00",
+          -0.43,
+          0.165,
+          0.42098,
+          0.24
+        ],
+        [
+          "market/sku_00",
+          -0.258,
+          0.165,
+          0.4473,
+          -0.81
+        ],
+        [
+          "market/sku_00",
+          -0.086,
+          0.165,
+          0.43188,
+          -2.58
+        ],
+        [
+          "market/ticket_01",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_01",
+          0.086,
+          0.165,
+          0.44695,
+          -3.0
+        ],
+        [
+          "market/sku_01",
+          0.086,
+          0.165,
+          0.35595,
+          1.96
+        ],
+        [
+          "market/sku_01",
+          0.258,
+          0.165,
+          0.44477,
+          -2.76
+        ],
+        [
+          "market/sku_01",
+          0.43,
+          0.165,
+          0.42663,
+          -1.3
+        ],
+        [
+          "market/sku_01",
+          0.43,
+          0.165,
+          0.33563,
+          3.28
+        ],
+        [
+          "market/ticket_11",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_11",
+          -0.4644,
+          0.525,
+          0.39215,
+          46.18
+        ],
+        [
+          "market/sku_11",
+          -0.3612,
+          0.525,
+          0.37987,
+          -12.81
+        ],
+        [
+          "market/sku_11",
+          -0.3612,
+          0.525,
+          0.26487,
+          38.86
+        ],
+        [
+          "market/sku_11",
+          -0.258,
+          0.525,
+          0.36024,
+          -10.12
+        ],
+        [
+          "market/sku_11",
+          -0.1548,
+          0.525,
+          0.38009,
+          20.35
+        ],
+        [
+          "market/sku_11",
+          -0.1548,
+          0.525,
+          0.26509,
+          -41.97
+        ],
+        [
+          "market/sku_11",
+          -0.0516,
+          0.525,
+          0.36915,
+          45.13
+        ],
+        [
+          "market/sku_11",
+          -0.0516,
+          0.525,
+          0.25415,
+          -38.89
+        ],
+        [
+          "market/ticket_12",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_12",
+          0.0516,
+          0.525,
+          0.37031,
+          -39.76
+        ],
+        [
+          "market/sku_12",
+          0.1548,
+          0.525,
+          0.36941,
+          46.0
+        ],
+        [
+          "market/sku_12",
+          0.258,
+          0.525,
+          0.36508,
+          39.76
+        ],
+        [
+          "market/sku_12",
+          0.3612,
+          0.525,
+          0.38591,
+          13.21
+        ],
+        [
+          "market/sku_12",
+          0.4644,
+          0.525,
+          0.38561,
+          -20.42
+        ],
+        [
+          "market/ticket_06",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_06",
+          -0.43,
+          0.885,
+          0.37803,
+          3.0
+        ],
+        [
+          "market/sku_06",
+          -0.43,
+          0.885,
+          0.28703,
+          -3.5
+        ],
+        [
+          "market/sku_06",
+          -0.43,
+          0.885,
+          0.19603,
+          1.05
+        ],
+        [
+          "market/sku_06",
+          -0.258,
+          0.885,
+          0.37696,
+          -0.46
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          0.885,
+          0.36174,
+          0.46
+        ],
+        [
+          "market/sku_06",
+          -0.086,
+          0.885,
+          0.27074,
+          -1.55
+        ],
+        [
+          "market/ticket_07",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          0.885,
+          0.38767,
+          -3.0
+        ],
+        [
+          "market/sku_07",
+          0.086,
+          0.885,
+          0.29667,
+          -0.96
+        ],
+        [
+          "market/sku_07",
+          0.43,
+          0.885,
+          0.38875,
+          -2.23
+        ],
+        [
+          "market/ticket_01",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_17",
+          -0.43,
+          1.245,
+          0.39611,
+          -3.12
+        ],
+        [
+          "market/sku_17",
+          -0.258,
+          1.245,
+          0.36725,
+          -3.01
+        ],
+        [
+          "market/sku_17",
+          -0.258,
+          1.245,
+          0.26225,
+          1.67
+        ],
+        [
+          "market/sku_17",
+          -0.086,
+          1.245,
+          0.37296,
+          0.85
+        ],
+        [
+          "market/ticket_02",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_18",
+          0.086,
+          1.245,
+          0.3725,
+          -2.82
+        ],
+        [
+          "market/sku_18",
+          0.086,
+          1.245,
+          0.2675,
+          0.41
+        ],
+        [
+          "market/sku_18",
+          0.086,
+          1.245,
+          0.1625,
+          3.7
+        ],
+        [
+          "market/sku_18",
+          0.258,
+          1.245,
+          0.39527,
+          0.2
+        ],
+        [
+          "market/sku_18",
+          0.258,
+          1.245,
+          0.29027,
+          -0.82
+        ],
+        [
+          "market/sku_18",
+          0.43,
+          1.245,
+          0.38798,
+          2.22
+        ],
+        [
+          "market/ticket_04",
+          -0.446,
+          1.601,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_20",
+          -0.43,
+          1.605,
+          0.37408,
+          -1.72
+        ],
+        [
+          "market/sku_20",
+          -0.43,
+          1.605,
+          0.26908,
+          -3.55
+        ],
+        [
+          "market/sku_20",
+          -0.258,
+          1.605,
+          0.36734,
+          -2.2
+        ],
+        [
+          "market/sku_20",
+          -0.086,
+          1.605,
+          0.3937,
+          0.29
+        ],
+        [
+          "market/sku_20",
+          -0.086,
+          1.605,
+          0.2887,
+          1.77
+        ],
+        [
+          "market/sku_20",
+          -0.086,
+          1.605,
+          0.1837,
+          1.17
+        ],
+        [
+          "market/ticket_05",
+          0.079,
+          1.601,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_21",
+          0.086,
+          1.605,
+          0.3666,
+          0.97
+        ],
+        [
+          "market/sku_21",
+          0.258,
+          1.605,
+          0.38559,
+          2.53
+        ],
+        [
+          "market/sku_21",
+          0.43,
+          1.605,
+          0.38829,
+          3.71
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.975,
+        0.536
+      ],
+      "center": [
+        0,
+        0.9875,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "dry_1",
+      "kind": "wall_bay",
+      "asset": "market/wall_bay",
+      "at": [
+        -3.4,
+        0,
+        -11.819
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "market/ticket_01",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_01",
+          -0.43,
+          0.165,
+          0.44332,
+          -0.01
+        ],
+        [
+          "market/sku_01",
+          -0.43,
+          0.165,
+          0.35232,
+          -1.44
+        ],
+        [
+          "market/sku_01",
+          -0.258,
+          0.165,
+          0.45387,
+          -2.37
+        ],
+        [
+          "market/sku_01",
+          -0.258,
+          0.165,
+          0.36287,
+          0.13
+        ],
+        [
+          "market/sku_01",
+          -0.086,
+          0.165,
+          0.44171,
+          3.08
+        ],
+        [
+          "market/sku_01",
+          -0.086,
+          0.165,
+          0.35071,
+          -0.18
+        ],
+        [
+          "market/ticket_02",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_02",
+          0.086,
+          0.165,
+          0.43306,
+          -2.94
+        ],
+        [
+          "market/sku_02",
+          0.258,
+          0.165,
+          0.43195,
+          -2.52
+        ],
+        [
+          "market/sku_02",
+          0.258,
+          0.165,
+          0.34095,
+          -2.59
+        ],
+        [
+          "market/sku_02",
+          0.43,
+          0.165,
+          0.43014,
+          -0.02
+        ],
+        [
+          "market/ticket_12",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_12",
+          -0.4644,
+          0.525,
+          0.37979,
+          31.2
+        ],
+        [
+          "market/sku_12",
+          -0.3612,
+          0.525,
+          0.37605,
+          9.02
+        ],
+        [
+          "market/sku_12",
+          -0.1548,
+          0.525,
+          0.36476,
+          -15.7
+        ],
+        [
+          "market/ticket_13",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_13",
+          0.0516,
+          0.525,
+          0.37984,
+          46.11
+        ],
+        [
+          "market/sku_13",
+          0.0516,
+          0.525,
+          0.26484,
+          36.78
+        ],
+        [
+          "market/sku_13",
+          0.1548,
+          0.525,
+          0.37929,
+          -0.43
+        ],
+        [
+          "market/sku_13",
+          0.1548,
+          0.525,
+          0.26429,
+          -7.89
+        ],
+        [
+          "market/sku_13",
+          0.1548,
+          0.525,
+          0.14929,
+          -1.25
+        ],
+        [
+          "market/sku_13",
+          0.258,
+          0.525,
+          0.37469,
+          -33.47
+        ],
+        [
+          "market/sku_13",
+          0.258,
+          0.525,
+          0.25969,
+          -33.58
+        ],
+        [
+          "market/sku_13",
+          0.258,
+          0.525,
+          0.14469,
+          41.83
+        ],
+        [
+          "market/sku_13",
+          0.3612,
+          0.525,
+          0.39402,
+          7.8
+        ],
+        [
+          "market/sku_13",
+          0.3612,
+          0.525,
+          0.27902,
+          2.21
+        ],
+        [
+          "market/sku_13",
+          0.4644,
+          0.525,
+          0.36835,
+          -17.88
+        ],
+        [
+          "market/ticket_07",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_07",
+          -0.43,
+          0.885,
+          0.39308,
+          3.6
+        ],
+        [
+          "market/sku_07",
+          -0.258,
+          0.885,
+          0.37723,
+          0.25
+        ],
+        [
+          "market/sku_07",
+          -0.086,
+          0.885,
+          0.37738,
+          2.46
+        ],
+        [
+          "market/sku_07",
+          -0.086,
+          0.885,
+          0.28638,
+          3.39
+        ],
+        [
+          "market/sku_07",
+          -0.086,
+          0.885,
+          0.19538,
+          -1.85
+        ],
+        [
+          "market/ticket_00",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_00",
+          0.086,
+          0.885,
+          0.39373,
+          -1.45
+        ],
+        [
+          "market/sku_00",
+          0.086,
+          0.885,
+          0.30273,
+          0.33
+        ],
+        [
+          "market/sku_00",
+          0.258,
+          0.885,
+          0.36691,
+          -2.44
+        ],
+        [
+          "market/sku_00",
+          0.43,
+          0.885,
+          0.36628,
+          1.66
+        ],
+        [
+          "market/sku_00",
+          0.43,
+          0.885,
+          0.27528,
+          -2.06
+        ],
+        [
+          "market/ticket_02",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_18",
+          -0.258,
+          1.245,
+          0.36009,
+          -1.47
+        ],
+        [
+          "market/sku_18",
+          -0.086,
+          1.245,
+          0.3726,
+          3.55
+        ],
+        [
+          "market/ticket_03",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_19",
+          0.086,
+          1.245,
+          0.37895,
+          -3.94
+        ],
+        [
+          "market/sku_19",
+          0.258,
+          1.245,
+          0.38785,
+          1.51
+        ],
+        [
+          "market/sku_19",
+          0.43,
+          1.245,
+          0.36611,
+          -0.8
+        ],
+        [
+          "market/ticket_05",
+          -0.446,
+          1.601,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_21",
+          -0.258,
+          1.605,
+          0.37516,
+          -1.05
+        ],
+        [
+          "market/sku_21",
+          -0.258,
+          1.605,
+          0.27016,
+          -1.71
+        ],
+        [
+          "market/sku_21",
+          -0.258,
+          1.605,
+          0.16516,
+          3.17
+        ],
+        [
+          "market/sku_21",
+          -0.086,
+          1.605,
+          0.3874,
+          -2.42
+        ],
+        [
+          "market/sku_21",
+          -0.086,
+          1.605,
+          0.2824,
+          1.55
+        ],
+        [
+          "market/sku_21",
+          -0.086,
+          1.605,
+          0.1774,
+          -0.14
+        ],
+        [
+          "market/ticket_06",
+          0.079,
+          1.601,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_22",
+          0.258,
+          1.605,
+          0.39666,
+          2.69
+        ],
+        [
+          "market/sku_22",
+          0.43,
+          1.605,
+          0.37627,
+          -1.89
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.975,
+        0.536
+      ],
+      "center": [
+        0,
+        0.9875,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "dry_2",
+      "kind": "wall_bay",
+      "asset": "market/wall_bay",
+      "at": [
+        -4.561,
+        0,
+        -11.819
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "market/ticket_02",
+          -0.446,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_02",
+          -0.43,
+          0.165,
+          0.45189,
+          1.7
+        ],
+        [
+          "market/sku_02",
+          -0.258,
+          0.165,
+          0.41734,
+          -0.47
+        ],
+        [
+          "market/sku_02",
+          -0.086,
+          0.165,
+          0.42863,
+          3.2
+        ],
+        [
+          "market/ticket_03",
+          0.079,
+          0.161,
+          0.538,
+          0
+        ],
+        [
+          "market/sku_03",
+          0.086,
+          0.165,
+          0.44994,
+          2.57
+        ],
+        [
+          "market/sku_03",
+          0.43,
+          0.165,
+          0.43319,
+          -0.05
+        ],
+        [
+          "market/ticket_13",
+          -0.446,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_13",
+          -0.4644,
+          0.525,
+          0.3791,
+          -24.97
+        ],
+        [
+          "market/sku_13",
+          -0.4644,
+          0.525,
+          0.2641,
+          23.17
+        ],
+        [
+          "market/sku_13",
+          -0.3612,
+          0.525,
+          0.38806,
+          -1.49
+        ],
+        [
+          "market/sku_13",
+          -0.3612,
+          0.525,
+          0.27306,
+          5.4
+        ],
+        [
+          "market/sku_13",
+          -0.258,
+          0.525,
+          0.37422,
+          13.98
+        ],
+        [
+          "market/sku_13",
+          -0.1548,
+          0.525,
+          0.37477,
+          -34.15
+        ],
+        [
+          "market/sku_13",
+          -0.0516,
+          0.525,
+          0.38784,
+          27.57
+        ],
+        [
+          "market/ticket_14",
+          0.079,
+          0.521,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_14",
+          0.0516,
+          0.525,
+          0.39067,
+          -9.18
+        ],
+        [
+          "market/sku_14",
+          0.0516,
+          0.525,
+          0.27567,
+          44.91
+        ],
+        [
+          "market/sku_14",
+          0.0516,
+          0.525,
+          0.16067,
+          -31.77
+        ],
+        [
+          "market/sku_14",
+          0.1548,
+          0.525,
+          0.39164,
+          -33.28
+        ],
+        [
+          "market/sku_14",
+          0.1548,
+          0.525,
+          0.27664,
+          -19.51
+        ],
+        [
+          "market/sku_14",
+          0.258,
+          0.525,
+          0.396,
+          22.82
+        ],
+        [
+          "market/sku_14",
+          0.4644,
+          0.525,
+          0.39256,
+          -36.86
+        ],
+        [
+          "market/sku_14",
+          0.4644,
+          0.525,
+          0.27756,
+          2.09
+        ],
+        [
+          "market/sku_14",
+          0.4644,
+          0.525,
+          0.16256,
+          -34.43
+        ],
+        [
+          "market/ticket_00",
+          -0.446,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_00",
+          -0.43,
+          0.885,
+          0.39477,
+          -0.52
+        ],
+        [
+          "market/sku_00",
+          -0.258,
+          0.885,
+          0.36478,
+          -3.54
+        ],
+        [
+          "market/sku_00",
+          -0.258,
+          0.885,
+          0.27378,
+          -1.31
+        ],
+        [
+          "market/sku_00",
+          -0.258,
+          0.885,
+          0.18278,
+          -1.77
+        ],
+        [
+          "market/sku_00",
+          -0.086,
+          0.885,
+          0.36236,
+          0.59
+        ],
+        [
+          "market/sku_00",
+          -0.086,
+          0.885,
+          0.27136,
+          -1.72
+        ],
+        [
+          "market/sku_00",
+          -0.086,
+          0.885,
+          0.18036,
+          -1.08
+        ],
+        [
+          "market/ticket_01",
+          0.079,
+          0.881,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_01",
+          0.086,
+          0.885,
+          0.3645,
+          3.63
+        ],
+        [
+          "market/sku_01",
+          0.086,
+          0.885,
+          0.2735,
+          0.7
+        ],
+        [
+          "market/sku_01",
+          0.258,
+          0.885,
+          0.38052,
+          0.09
+        ],
+        [
+          "market/sku_01",
+          0.43,
+          0.885,
+          0.36934,
+          0.81
+        ],
+        [
+          "market/sku_01",
+          0.43,
+          0.885,
+          0.27834,
+          2.3
+        ],
+        [
+          "market/ticket_03",
+          -0.446,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_19",
+          -0.43,
+          1.245,
+          0.37549,
+          2.9
+        ],
+        [
+          "market/sku_19",
+          -0.258,
+          1.245,
+          0.38405,
+          3.4
+        ],
+        [
+          "market/ticket_04",
+          0.079,
+          1.241,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_20",
+          0.086,
+          1.245,
+          0.36199,
+          3.56
+        ],
+        [
+          "market/sku_20",
+          0.086,
+          1.245,
+          0.25699,
+          -3.33
+        ],
+        [
+          "market/sku_20",
+          0.086,
+          1.245,
+          0.15199,
+          1.82
+        ],
+        [
+          "market/sku_20",
+          0.258,
+          1.245,
+          0.38474,
+          -2.57
+        ],
+        [
+          "market/sku_20",
+          0.258,
+          1.245,
+          0.27974,
+          -1.0
+        ],
+        [
+          "market/sku_20",
+          0.43,
+          1.245,
+          0.38971,
+          2.66
+        ],
+        [
+          "market/ticket_06",
+          -0.446,
+          1.601,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_22",
+          -0.43,
+          1.605,
+          0.39511,
+          -1.89
+        ],
+        [
+          "market/sku_22",
+          -0.43,
+          1.605,
+          0.29011,
+          -3.18
+        ],
+        [
+          "market/sku_22",
+          -0.43,
+          1.605,
+          0.18511,
+          -3.67
+        ],
+        [
+          "market/sku_22",
+          -0.086,
+          1.605,
+          0.38077,
+          -3.83
+        ],
+        [
+          "market/sku_22",
+          -0.086,
+          1.605,
+          0.27577,
+          3.49
+        ],
+        [
+          "market/sku_22",
+          -0.086,
+          1.605,
+          0.17077,
+          -3.94
+        ],
+        [
+          "market/ticket_07",
+          0.079,
+          1.601,
+          0.48,
+          0
+        ],
+        [
+          "market/sku_23",
+          0.086,
+          1.605,
+          0.38277,
+          2.21
+        ],
+        [
+          "market/sku_23",
+          0.258,
+          1.605,
+          0.38637,
+          2.8
+        ],
+        [
+          "market/sku_23",
+          0.43,
+          1.605,
+          0.39308,
+          3.25
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.158,
+        1.975,
+        0.536
+      ],
+      "center": [
+        0,
+        0.9875,
+        0.268
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "collect",
+      "kind": "shopbench",
+      "asset": "valley_props/shopbench",
+      "at": [
+        -5.10642,
+        0,
+        -9.854
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "merchants/paper_bag",
+          -0.848,
+          0.9,
+          -0.076,
+          3
+        ],
+        [
+          "homestead/loose_pages",
+          0.922,
+          0.9,
+          0.101,
+          -8
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.45,
+        0.9,
+        0.82
+      ],
+      "center": [
+        0,
+        0.45,
+        0
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "seed",
+      "kind": "seed_packet_display",
+      "asset": "valley_props/seed_packet_display",
+      "at": [
+        -5.03042,
+        0,
+        -7.864
+      ],
+      "yaw": 12,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.482,
+        1.655,
+        0.482
+      ],
+      "center": [
+        0,
+        0.8275,
+        0
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "to_collect",
+      "kind": "orchard",
+      "asset": "market/orchard",
+      "at": [
+        -5.0494200000000005,
+        0,
+        -6.837
+      ],
+      "yaw": -11,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.674,
+        0.316,
+        0.484
+      ],
+      "center": [
+        0,
+        0.158,
+        0
+      ]
+    },
+    {
+      "room": "sales",
+      "id": "sales_strip_16",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -3.91542,
+        3.5860000000000003,
+        -2.368
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "sales",
+      "id": "sales_strip_17",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -3.91542,
+        3.5860000000000003,
+        -5.481
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "sales",
+      "id": "sales_strip_18",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -3.91542,
+        3.5860000000000003,
+        -9.931000000000001
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "sales",
+      "id": "sales_strip_19",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.5860000000000003,
+        -2.368
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": true
+    },
+    {
+      "room": "sales",
+      "id": "sales_strip_20",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.5860000000000003,
+        -5.481
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": true
+    },
+    {
+      "room": "sales",
+      "id": "sales_strip_21",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        0.0,
+        3.5860000000000003,
+        -9.931000000000001
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": true
+    },
+    {
+      "room": "sales",
+      "id": "sales_pendant_22",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        4.17342,
+        2.53,
+        -2.368
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "sales",
+      "id": "sales_pendant_23",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        4.17342,
+        2.53,
+        -5.481
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "sales",
+      "id": "sales_pendant_24",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        4.17342,
+        2.53,
+        -9.931000000000001
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "stock",
+      "id": "cartons",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        5.25942,
+        0,
+        -13.466
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/case_pack",
+          -0.472,
+          1.9435,
+          -0.014,
+          -4
+        ],
+        [
+          "market/case_pack",
+          0.472,
+          1.9435,
+          -0.014,
+          4
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "stock",
+      "id": "reserve",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        5.25942,
+        0,
+        -15.747
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/case_pack",
+          -0.472,
+          1.9435,
+          -0.014,
+          -4
+        ],
+        [
+          "market/case_pack",
+          0.472,
+          1.9435,
+          -0.014,
+          4
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "stock",
+      "id": "ledger",
+      "kind": "office_desk",
+      "asset": "kit/office_desk",
+      "at": [
+        2.216,
+        0,
+        -12.697
+      ],
+      "yaw": 180,
+      "stock": [
+        [
+          "homestead/loose_pages",
+          0.427,
+          0.788,
+          -0.154,
+          23
+        ],
+        [
+          "valley_props/torn_shipping_envelope",
+          -0.444,
+          0.789,
+          0.11,
+          -17
+        ],
+        [
+          "valley_props/chipped_ceramic_mug",
+          -0.802,
+          0.788,
+          -0.255,
+          13
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        2,
+        0.7875,
+        0.9472
+      ],
+      "center": [
+        0,
+        0.39375,
+        0
+      ]
+    },
+    {
+      "room": "stock",
+      "id": "bin",
+      "kind": "pallet_stack",
+      "asset": "valley_props/pallet_stack",
+      "at": [
+        0.352,
+        0,
+        -16.727
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.21,
+        0.7,
+        1.012
+      ],
+      "center": [
+        0,
+        0.35,
+        0
+      ]
+    },
+    {
+      "room": "stock",
+      "id": "stock_strip_29",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        3.551,
+        3.5860000000000003,
+        -14.9755
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": true
+    },
+    {
+      "room": "stock",
+      "id": "stock_strip_30",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -0.413,
+        3.5860000000000003,
+        -14.9755
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "street_packing",
+      "id": "pantry",
+      "kind": "kitchen_counter",
+      "asset": "valley_props/kitchen_counter",
+      "at": [
+        -5.17942,
+        0,
+        -22.15251
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "lunch_room/dish_drain",
+          -0.391,
+          0.903,
+          0.104,
+          0
+        ],
+        [
+          "valley_props/wash_bottle",
+          0.324,
+          0.903,
+          -0.082,
+          17
+        ],
+        [
+          "valley_props/coffee_maker",
+          -0.968,
+          0.903,
+          -0.055,
+          6
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.43,
+        0.903,
+        0.696
+      ],
+      "center": [
+        0,
+        0.4515,
+        0.022
+      ]
+    },
+    {
+      "room": "street_packing",
+      "id": "bins_0",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        5.204420000000001,
+        0,
+        -22.43251
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/case_pack",
+          0.386,
+          1.9435,
+          0.047,
+          4
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "street_packing",
+      "id": "bins_1",
+      "kind": "shelf_metal",
+      "asset": "valley_props/shelf_metal",
+      "at": [
+        5.204420000000001,
+        0,
+        -20.24251
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "market/case_pack",
+          0.386,
+          1.9435,
+          0.047,
+          4
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        1.964,
+        2,
+        0.627
+      ],
+      "center": [
+        0,
+        1.0,
+        0
+      ]
+    },
+    {
+      "room": "street_packing",
+      "id": "crates",
+      "kind": "shopbench",
+      "asset": "valley_props/shopbench",
+      "at": [
+        -0.585,
+        0,
+        -20.857255000000002
+      ],
+      "yaw": -90,
+      "stock": [
+        [
+          "merchants/paper_bag",
+          -0.842,
+          0.9,
+          -0.08,
+          -5
+        ],
+        [
+          "market/orchard",
+          -0.197,
+          0.9,
+          0.063,
+          0
+        ],
+        [
+          "lunch_room/napkins",
+          0.776,
+          0.9,
+          0.059,
+          0
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.45,
+        0.9,
+        0.82
+      ],
+      "center": [
+        0,
+        0.45,
+        0
+      ]
+    },
+    {
+      "room": "street_packing",
+      "id": "fridge",
+      "kind": "fridge",
+      "asset": "valley_props/fridge",
+      "at": [
+        -2.154,
+        0,
+        -23.19551
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.752,
+        1.8,
+        0.78
+      ],
+      "center": [
+        0,
+        0.9,
+        0.034
+      ]
+    },
+    {
+      "room": "street_packing",
+      "id": "allotments",
+      "kind": "shopbench",
+      "asset": "valley_props/shopbench",
+      "at": [
+        2.315,
+        0,
+        -23.18151
+      ],
+      "yaw": 0,
+      "stock": [
+        [
+          "valley_props/torn_shipping_envelope",
+          0.957,
+          0.901,
+          -0.001,
+          -6
+        ]
+      ],
+      "surface": "wood",
+      "size": [
+        2.45,
+        0.9,
+        0.82
+      ],
+      "center": [
+        0,
+        0.45,
+        0
+      ]
+    },
+    {
+      "room": "street_packing",
+      "id": "trucks",
+      "kind": "pallet_stack",
+      "asset": "valley_props/pallet_stack",
+      "at": [
+        4.21142,
+        0,
+        -22.86351
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.21,
+        0.7,
+        1.012
+      ],
+      "center": [
+        0,
+        0.35,
+        0
+      ]
+    },
+    {
+      "room": "street_packing",
+      "id": "clock_packing",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        -0.936,
+        2.106,
+        -23.66451
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "street_packing",
+      "id": "scraps",
+      "kind": "papers_caught_against_obstacles",
+      "asset": "valley_props/papers_caught_against_obstacles",
+      "at": [
+        -1.698,
+        0.002,
+        -20.857255000000002
+      ],
+      "yaw": 8,
+      "stock": []
+    },
+    {
+      "room": "street_packing",
+      "id": "street_packing_strip_40",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        2.729,
+        3.5860000000000003,
+        -22.13051
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": true
+    },
+    {
+      "room": "street_packing",
+      "id": "street_packing_strip_41",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        2.729,
+        3.5860000000000003,
+        -19.757
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "street_packing",
+      "id": "street_packing_strip_42",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -2.914,
+        3.5860000000000003,
+        -22.13051
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    },
+    {
+      "room": "street_packing",
+      "id": "street_packing_strip_43",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -2.914,
+        3.5860000000000003,
+        -19.757
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.269,
+      "shadow": false
+    }
+  ],
+  "searches": [
+    {
+      "id": "cartons",
+      "fixture": "cartons",
+      "kind": "shelf_metal",
+      "room": "stock",
+      "role": "stock",
+      "at": [
+        4.94542,
+        0.97,
+        -13.01
+      ],
+      "yaw": -90,
+      "size": [
+        0.473,
+        0.339,
+        0.1
+      ],
+      "stand": [
+        4.04542,
+        -13.01
+      ]
+    },
+    {
+      "id": "ledger",
+      "fixture": "ledger",
+      "kind": "office_desk",
+      "room": "stock",
+      "role": "records",
+      "at": [
+        1.496,
+        0.613,
+        -13.146
+      ],
+      "yaw": 180,
+      "size": [
+        0.39,
+        0.293,
+        0.1
+      ],
+      "stand": [
+        1.496,
+        -14.046
+      ]
+    },
+    {
+      "id": "pantry",
+      "fixture": "pantry",
+      "kind": "kitchen_counter",
+      "room": "street_packing",
+      "role": "provisions",
+      "at": [
+        -4.81742,
+        0.48015,
+        -21.40851
+      ],
+      "yaw": 90,
+      "size": [
+        0.363,
+        0.47,
+        0.1
+      ],
+      "stand": [
+        -3.91742,
+        -21.40851
+      ]
+    }
+  ],
+  "objectives": [],
+  "overrides": {},
+  "lamps": [
+    [
+      -4.95142,
+      2.964,
+      0.617
+    ],
+    [
+      -6.348420000000001,
+      2.73,
+      -13.554
+    ]
+  ],
+  "aprons": [
+    {
+      "portal": "entry",
+      "span": 1.84,
+      "length": 3.0,
+      "drop": 0.247
+    }
+  ],
+  "spawn": [
+    -4.95142,
+    -0.247,
+    3.306
+  ],
+  "cross": -11.91,
+  "end": -17.851,
+  "hand": -1,
+  "return_wall": "west",
+  "deep": true,
+  "foot": 0.70793,
+  "grade": [
+    12.63314,
+    12.33507,
+    12.60715,
+    12.4724
+  ],
+  "stairs": [
+    {
+      "id": "private",
+      "floors": [
+        "street",
+        "rooms",
+        "print"
+      ],
+      "state": "sealed",
+      "rect": [
+        -5.46142,
+        -17.663999999999998,
+        -2.5714200000000007,
+        -12.281
+      ]
+    }
+  ],
+  "notices": [
+    {
+      "id": "tickets",
+      "room": "sales",
+      "at": [
+        5.66342,
+        1.831,
+        -5.955
+      ],
+      "yaw": -90,
+      "cards": [
+        [
+          "LOT 1",
+          "CORN",
+          "OUT"
+        ],
+        [
+          "LOT 2",
+          "OATS",
+          "DUE"
+        ],
+        [
+          "LOT 3",
+          "RICE",
+          "DUE"
+        ],
+        [
+          "LOT 4",
+          "MEAL",
+          "DUE"
+        ]
+      ],
+      "label": "DAILY   /   STAPLES"
+    },
+    {
+      "id": "load",
+      "room": "stock",
+      "at": [
+        2.101,
+        1.734,
+        -12.106
+      ],
+      "yaw": 180,
+      "cards": [
+        [
+          "MEAL",
+          "32 LB",
+          "DUE"
+        ],
+        [
+          "RYE",
+          "16 LB",
+          "OUT"
+        ],
+        [
+          "CORN",
+          "50 LB",
+          "LATE"
+        ],
+        [
+          "RICE",
+          "20 LB",
+          "HOLD"
+        ]
+      ],
+      "label": "BULK   WEIGHTS"
+    },
+    {
+      "id": "relief",
+      "room": "street_packing",
+      "at": [
+        2.315,
+        1.993,
+        -23.66751
+      ],
+      "yaw": 0,
+      "cards": [
+        [
+          "01",
+          "WHEAT",
+          "MON"
+        ],
+        [
+          "02",
+          "OATS",
+          "TUE"
+        ],
+        [
+          "03",
+          "RYE",
+          "THU"
+        ],
+        [
+          "04",
+          "CORN",
+          "FRI"
+        ]
+      ],
+      "label": "KITCHEN   ALLOTMENT"
+    }
+  ],
+  "views": {
+    "front": [
+      -0.537,
+      1.3679999999999999,
+      12.251,
+      0,
+      4.781,
+      -0.353,
+      67
+    ],
+    "street": [
+      -14.62342,
+      1.3679999999999999,
+      9.872,
+      -2.131,
+      4.653,
+      -2.466,
+      73
+    ],
+    "approach": [
+      -7.7064200000000005,
+      1.3679999999999999,
+      3.292,
+      -4.95142,
+      2.053,
+      -1.172,
+      69
+    ],
+    "threshold": [
+      -4.95142,
+      1.5259999999999998,
+      2.389,
+      -4.5624199999999995,
+      1.516,
+      -1.574,
+      68
+    ],
+    "west": [
+      -23.400161769999997,
+      1.458,
+      -17.09311263,
+      -5.97142,
+      4.702,
+      -11.099735130000001,
+      72
+    ],
+    "east": [
+      23.400161769999997,
+      1.423,
+      -7.57562916,
+      5.97142,
+      4.581,
+      -11.36344374,
+      72
+    ],
+    "rear": [
+      -0.761,
+      1.12,
+      -36.88051,
+      0,
+      4.533,
+      -23.97351,
+      68
+    ],
+    "roof": [
+      -10.64442,
+      23.854,
+      9.054,
+      0.22,
+      10.434,
+      -10.28463579,
+      66
+    ],
+    "private": [
+      -8.15342,
+      1.376,
+      -12.297,
+      -5.97142,
+      1.273,
+      -13.677,
+      62
+    ],
+    "oriel": [
+      -9.53342,
+      1.648,
+      -3.762,
+      -5.97142,
+      6.504,
+      -0.492,
+      66
+    ],
+    "sales": [
+      -4.73442,
+      1.625,
+      -1.376,
+      -0.342,
+      1.524,
+      -11.824,
+      78
+    ],
+    "checkout": [
+      4.74742,
+      1.683,
+      -7.275,
+      3.64342,
+      1.178,
+      -7.275,
+      71
+    ],
+    "staples": [
+      -2.856,
+      1.507,
+      -2.76,
+      -1.184,
+      1.067,
+      -3.632,
+      65
+    ],
+    "barrow": [
+      -3.65842,
+      1.587,
+      -9.167,
+      -5.29342,
+      1.041,
+      -10.154,
+      64
+    ],
+    "stock": [
+      -0.273,
+      1.613,
+      -13.726,
+      3.24,
+      1.096,
+      -14.141,
+      77
+    ],
+    "ledger": [
+      1.042,
+      1.547,
+      -14.361,
+      2.291,
+      0.943,
+      -12.722,
+      66
+    ],
+    "cartons": [
+      3.5954200000000003,
+      1.512,
+      -14.18,
+      5.31342,
+      1.124,
+      -13.461,
+      69
+    ],
+    "street_packing": [
+      2.691,
+      1.617,
+      -19.011,
+      -1.15,
+      1.128,
+      -22.64251,
+      74
+    ],
+    "pantry": [
+      -3.0994200000000003,
+      1.56,
+      -22.62151,
+      -5.20442,
+      1.09,
+      -22.03151,
+      67
+    ],
+    "allotments": [
+      1.337,
+      1.543,
+      -20.971510000000002,
+      2.473,
+      1.383,
+      -22.96651,
+      63
+    ],
+    "weigh": [
+      -4.10942,
+      1.392,
+      -9.442,
+      -5.10042,
+      1.186,
+      -9.858,
+      52
+    ]
+  },
+  "survey_frame": "d21b7518abf66207d002456a73a13b8b925c5ffcd165ad1fbde8ceb84a446e30",
+  "streetscape": [
+    {
+      "kind": "hydrant",
+      "at": [
+        1.869,
+        -0.30895,
+        6.2644
+      ],
+      "yaw": 184,
+      "scale": 1.0,
+      "slopes": [
+        0.032599,
+        -0.066723
+      ]
+    }
+  ]
+}

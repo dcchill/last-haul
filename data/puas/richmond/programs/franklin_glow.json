@@ -1,0 +1,257 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "shop_flat",
+  "brief": {
+    "id": "franklin_glow",
+    "title": "Pine Lamp Works",
+    "trade": "lamps",
+    "seed": 169863,
+    "parcel": "way/207696495",
+    "history": "A repairer dressed the lights in both windows with samples of turned brass. The last workroom closed with its delivery slips still pinned to the bench."
+  },
+  "frame": {
+    "origin": [
+      373.125296,
+      12.694,
+      254.011973
+    ],
+    "yaw": 140.6548682,
+    "parcel_id": "way/207696495",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "3f7959b6806732aaf335b82082a04d71702e507152feb2dbe959d01238fcc03c",
+    "width": 7.59089,
+    "depth": 23.97933,
+    "level_depth_m": 23.97933,
+    "total_depth_m": 23.97933,
+    "site": {
+      "id": "way/207696495",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          376.424,
+          256.393
+        ],
+        [
+          370.214,
+          251.302
+        ]
+      ],
+      "frontage": {
+        "road": "way/1121026530",
+        "street": "East Franklin Street",
+        "use": "residential",
+        "wall_xyz": [
+          373.319,
+          12.198,
+          253.847
+        ],
+        "curb_xyz": [
+          377.547,
+          12.122,
+          248.729
+        ],
+        "gap_m": 6.639,
+        "rise_m": 0.076
+      },
+      "reversed": false,
+      "shift_m": 0.045525,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          376.060469,
+          256.418248
+        ],
+        [
+          370.190123,
+          251.605698
+        ],
+        [
+          354.987462,
+          270.149898
+        ],
+        [
+          360.857809,
+          274.962448
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        12.12301,
+        12.61385
+      ],
+      "corners_y_m": [
+        12.32425,
+        12.12301,
+        12.29898,
+        12.59287
+      ],
+      "rise_per_m_x": -0.03261,
+      "rise_per_m_inward": 0.00927,
+      "floor_clearance_m": [
+        0.08015,
+        0.57099
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": "blocked by way/207696517",
+      "left": "blocked by way/207696487",
+      "right": "blocked by way/207696488"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 16.894,
+      "full_depth_floor_y_m": 12.694,
+      "footprint": [
+        [
+          376.060469,
+          256.418248
+        ],
+        [
+          370.190123,
+          251.605698
+        ],
+        [
+          354.987462,
+          270.149898
+        ],
+        [
+          360.857809,
+          274.962448
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98015,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Market",
+      "group": "Market arcades",
+      "family": "shop_flat",
+      "proposed_storeys": 3,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/207696487 way/207696488"
+    },
+    "party_walls": [
+      {
+        "owner": "way/207696487",
+        "owner_edge": 0,
+        "edge": 4,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.969879,
+            -24.131865
+          ],
+          [
+            -4.060571,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.97933,
+            0
+          ],
+          "overlap_m": 23.97933,
+          "end_gaps_m": [
+            0.175001,
+            0.264196
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.97933,
+            0
+          ],
+          "overlap_m": 23.97933,
+          "end_gaps_m": [
+            0.175001,
+            0.264196
+          ]
+        }
+      },
+      {
+        "owner": "way/207696488",
+        "owner_edge": 3,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            3.969521,
+            0.25
+          ],
+          [
+            4.059439,
+            -24.131231
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.97933,
+            0
+          ],
+          "overlap_m": 23.97933,
+          "end_gaps_m": [
+            0.263434,
+            0.174998
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.97933,
+            0
+          ],
+          "overlap_m": 23.97933,
+          "end_gaps_m": [
+            0.263434,
+            0.174998
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "e8c0ab722519a84c5e8882e3985a094541a19ab3e811925d3f234290fade9f1a",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/207696495",
+    "frame": "e8c0ab722519a84c5e8882e3985a094541a19ab3e811925d3f234290fade9f1a",
+    "requests": [
+      {
+        "part": "lamp",
+        "axis": -0.226,
+        "turn": 0
+      }
+    ],
+    "items": [
+      {
+        "kind": "lamp",
+        "at": [
+          -0.226,
+          -0.5152,
+          6.2393
+        ],
+        "yaw": 0,
+        "scale": 1.0,
+        "slopes": [
+          -0.036777,
+          0.078118
+        ]
+      }
+    ]
+  }
+}

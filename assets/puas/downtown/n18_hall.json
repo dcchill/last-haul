@@ -1,0 +1,1941 @@
+{
+  "id": "n18_hall",
+  "parcel_id": "way/207696494",
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "origin": [
+    298.237682,
+    9.873,
+    244.547522
+  ],
+  "yaw": -129.560432,
+  "survey_sha256": "5a71673f671ea59dea07a06b9cb2264185170a91f0a82ec37d6792680ed53b1d",
+  "width": 17.6,
+  "depth": 12.54,
+  "radius": 0,
+  "rooms": [
+    {
+      "id": "vestibule",
+      "floor": "street",
+      "use": "reception",
+      "rect": [
+        -3.81,
+        -4.51,
+        3.81,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "chamber",
+      "floor": "street",
+      "use": "meeting_room",
+      "rect": [
+        -3.81,
+        -12.24,
+        3.81,
+        -4.67
+      ],
+      "reachable": true
+    },
+    {
+      "id": "shift",
+      "floor": "street",
+      "use": "coat_room",
+      "rect": [
+        -6.5600000000000005,
+        -4.51,
+        -3.97,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "dispatch",
+      "floor": "street",
+      "use": "records_office",
+      "rect": [
+        -6.5600000000000005,
+        -12.24,
+        -3.97,
+        -4.67
+      ],
+      "reachable": true
+    },
+    {
+      "id": "tenants",
+      "floor": "street",
+      "use": "private_hall",
+      "rect": [
+        -8.5,
+        -12.24,
+        -6.72,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "council",
+      "floor": "street",
+      "use": "committee_room",
+      "rect": [
+        3.97,
+        -12.24,
+        8.5,
+        -0.3
+      ],
+      "reachable": true
+    },
+    {
+      "id": "upper_hall",
+      "floor": "upper",
+      "use": "private_hall",
+      "rect": [
+        -8.5,
+        -12.24,
+        -6.72,
+        -10.17
+      ],
+      "reachable": false
+    },
+    {
+      "id": "lodge",
+      "floor": "upper",
+      "use": "private_meeting",
+      "rect": [
+        -6.5600000000000005,
+        -12.24,
+        3.81,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "former",
+      "floor": "upper",
+      "use": "private_office",
+      "rect": [
+        3.97,
+        -12.24,
+        8.5,
+        -0.3
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -8.8,
+        -12.54,
+        8.8,
+        0
+      ],
+      "height": 4.535
+    },
+    {
+      "id": "upper",
+      "rect": [
+        -8.8,
+        -12.54,
+        8.8,
+        0
+      ],
+      "height": 3.944
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.535,
+      "clear": 4.235
+    },
+    {
+      "id": "upper",
+      "y": 4.535,
+      "height": 3.944,
+      "clear": 3.644
+    }
+  ],
+  "openings": [
+    {
+      "id": "porch",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "vestibule",
+      "at": [
+        0.0,
+        0,
+        -0.15
+      ],
+      "u": 0.0,
+      "width": 1.38,
+      "height": 2.5,
+      "kind": "door",
+      "state": "conditional",
+      "condition": "n18_hall_entry",
+      "reader": [
+        1.042,
+        1.341,
+        0.154
+      ]
+    },
+    {
+      "id": "registry",
+      "floor": "street",
+      "run": "street_records",
+      "wall": "east",
+      "a": "vestibule",
+      "b": "shift",
+      "at": [
+        -3.89,
+        0,
+        -2.292
+      ],
+      "u": -3.978,
+      "width": 1.491,
+      "height": 2.53,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "office",
+      "floor": "street",
+      "run": "street_records",
+      "wall": "east",
+      "a": "chamber",
+      "b": "dispatch",
+      "at": [
+        -3.89,
+        0,
+        -6.17
+      ],
+      "u": -0.1,
+      "width": 1.23,
+      "height": 2.36,
+      "kind": "door",
+      "state": "operable"
+    },
+    {
+      "id": "public",
+      "floor": "street",
+      "run": "street_rostrum",
+      "wall": "front",
+      "a": "vestibule",
+      "b": "chamber",
+      "at": [
+        -0.0,
+        0,
+        -4.59
+      ],
+      "u": 1.375,
+      "width": 2.28,
+      "height": 2.954,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "meeting",
+      "floor": "street",
+      "run": "street_east_wing",
+      "wall": "west",
+      "a": "vestibule",
+      "b": "council",
+      "at": [
+        3.89,
+        0,
+        -2.518
+      ],
+      "u": 3.752,
+      "width": 1.61,
+      "height": 2.51,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "private",
+      "floor": "street",
+      "run": "street_string",
+      "wall": "east",
+      "a": "shift",
+      "b": "tenants",
+      "at": [
+        -6.64,
+        0,
+        -1.409
+      ],
+      "u": -4.861,
+      "width": 1.114,
+      "height": 2.276,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "porter_0",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "tenants",
+      "at": [
+        -7.59,
+        0.919,
+        -0.15
+      ],
+      "u": -7.59,
+      "width": 1.181,
+      "height": 2.572,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "porter_1",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "shift",
+      "at": [
+        -5.226,
+        0.919,
+        -0.15
+      ],
+      "u": -5.226,
+      "width": 1.181,
+      "height": 2.572,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "porter_2",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "vestibule",
+      "at": [
+        -2.459,
+        0.919,
+        -0.15
+      ],
+      "u": -2.459,
+      "width": 1.181,
+      "height": 2.572,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "porter_3",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "vestibule",
+      "at": [
+        2.459,
+        0.919,
+        -0.15
+      ],
+      "u": 2.459,
+      "width": 1.181,
+      "height": 2.572,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "porter_4",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "council",
+      "at": [
+        5.124,
+        0.919,
+        -0.15
+      ],
+      "u": 5.124,
+      "width": 1.181,
+      "height": 2.572,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "porter_5",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "council",
+      "at": [
+        7.53,
+        0.919,
+        -0.15
+      ],
+      "u": 7.53,
+      "width": 1.181,
+      "height": 2.572,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "stair_day",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "tenants",
+      "at": [
+        -8.65,
+        0.927,
+        -2.347
+      ],
+      "u": 3.923,
+      "width": 1.243,
+      "height": 2.553,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "stair_high",
+      "floor": "street",
+      "run": "street_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "tenants",
+      "at": [
+        -8.65,
+        2.809,
+        -6.213
+      ],
+      "u": 0.057,
+      "width": 1.112,
+      "height": 1.132,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "upper_landing",
+      "floor": "upper",
+      "run": "upper_string",
+      "wall": "east",
+      "a": "lodge",
+      "b": "upper_hall",
+      "at": [
+        -6.64,
+        4.535,
+        -11.23
+      ],
+      "u": 4.96,
+      "width": 1.128,
+      "height": 2.287,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "supper",
+      "floor": "upper",
+      "run": "upper_side",
+      "wall": "west",
+      "a": "lodge",
+      "b": "former",
+      "at": [
+        3.89,
+        4.535,
+        -8.613
+      ],
+      "u": -2.343,
+      "width": 1.124,
+      "height": 2.29,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "lodge_0",
+      "floor": "upper",
+      "run": "upper_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lodge",
+      "at": [
+        -5.191,
+        5.377,
+        -0.15
+      ],
+      "u": -5.191,
+      "width": 1.226,
+      "height": 2.171,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lodge_1",
+      "floor": "upper",
+      "run": "upper_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lodge",
+      "at": [
+        -2.627,
+        5.377,
+        -0.15
+      ],
+      "u": -2.627,
+      "width": 1.226,
+      "height": 2.171,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lodge_2",
+      "floor": "upper",
+      "run": "upper_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lodge",
+      "at": [
+        0.0,
+        5.377,
+        -0.15
+      ],
+      "u": 0.0,
+      "width": 1.226,
+      "height": 2.171,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lodge_3",
+      "floor": "upper",
+      "run": "upper_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "lodge",
+      "at": [
+        2.627,
+        5.377,
+        -0.15
+      ],
+      "u": 2.627,
+      "width": 1.226,
+      "height": 2.171,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lodge_4",
+      "floor": "upper",
+      "run": "upper_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "former",
+      "at": [
+        5.191,
+        5.377,
+        -0.15
+      ],
+      "u": 5.191,
+      "width": 1.226,
+      "height": 2.171,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "lodge_5",
+      "floor": "upper",
+      "run": "upper_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "former",
+      "at": [
+        7.53,
+        5.377,
+        -0.15
+      ],
+      "u": 7.53,
+      "width": 1.226,
+      "height": 2.171,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "high_landing",
+      "floor": "upper",
+      "run": "upper_west",
+      "wall": "west",
+      "a": "exterior",
+      "b": "upper_hall",
+      "at": [
+        -8.65,
+        5.537,
+        -11.196
+      ],
+      "u": -4.926,
+      "width": 1.122,
+      "height": 2.012,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 17.6,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -12.54,
+      "span": 17.6,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 8.8,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -8.8,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_string",
+      "floor": "street",
+      "face": "east",
+      "x": -6.5600000000000005,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_records",
+      "floor": "street",
+      "face": "east",
+      "x": -3.81,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_east_wing",
+      "floor": "street",
+      "face": "west",
+      "x": 3.81,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.16
+    },
+    {
+      "id": "street_rostrum",
+      "floor": "street",
+      "face": "front",
+      "x": -1.3750000000000002,
+      "z": -4.51,
+      "span": 10.370000000000001,
+      "thickness": 0.16
+    },
+    {
+      "id": "upper_front",
+      "floor": "upper",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 17.6,
+      "thickness": 0.3
+    },
+    {
+      "id": "upper_rear",
+      "floor": "upper",
+      "face": "rear",
+      "x": 0,
+      "z": -12.54,
+      "span": 17.6,
+      "thickness": 0.3
+    },
+    {
+      "id": "upper_east",
+      "floor": "upper",
+      "face": "east",
+      "x": 8.8,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.3
+    },
+    {
+      "id": "upper_west",
+      "floor": "upper",
+      "face": "west",
+      "x": -8.8,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.3
+    },
+    {
+      "id": "upper_string",
+      "floor": "upper",
+      "face": "east",
+      "x": -6.5600000000000005,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.16
+    },
+    {
+      "id": "upper_side",
+      "floor": "upper",
+      "face": "west",
+      "x": 3.81,
+      "z": -6.27,
+      "span": 11.94,
+      "thickness": 0.16
+    }
+  ],
+  "fixtures": [
+    {
+      "room": "vestibule",
+      "id": "dispatch",
+      "kind": "desk",
+      "asset": "joinery/ward_register",
+      "at": [
+        2.442,
+        0,
+        -4.054
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.92,
+        0.934,
+        0.78
+      ],
+      "center": [
+        0,
+        0.467,
+        0
+      ],
+      "terminal": [
+        0.246,
+        1.257,
+        0.105
+      ],
+      "operator": [
+        2.688,
+        -2.756
+      ]
+    },
+    {
+      "room": "vestibule",
+      "id": "notices",
+      "kind": "ward_board",
+      "asset": "joinery/ward_board",
+      "at": [
+        2.447,
+        2.081,
+        -4.501
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "vestibule",
+      "id": "arrival",
+      "kind": "landscape",
+      "asset": "homestead/landscape",
+      "at": [
+        -2.441,
+        2.119,
+        -4.5
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "vestibule",
+      "id": "bench",
+      "kind": "ward_seat",
+      "asset": "joinery/ward_seat",
+      "at": [
+        -2.429,
+        0,
+        -4.088
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.958,
+        0.963,
+        0.601
+      ],
+      "center": [
+        0,
+        0.4815,
+        0
+      ]
+    },
+    {
+      "room": "vestibule",
+      "id": "rug",
+      "kind": "entry_mat",
+      "asset": "main_street/entry_mat",
+      "at": [
+        0,
+        0,
+        -2.012
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "vestibule",
+      "id": "vestibule_lamp_5",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -2.463,
+        2.363,
+        -2.225
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "vestibule",
+      "id": "vestibule_lamp_6",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        0,
+        2.363,
+        -2.225
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "vestibule",
+      "id": "vestibule_lamp_7",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        2.463,
+        2.363,
+        -2.225
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": true
+    },
+    {
+      "room": "shift",
+      "id": "coats",
+      "kind": "dresser",
+      "asset": "joinery/coat_rail",
+      "at": [
+        -5.234,
+        0,
+        -4.159
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        2.195,
+        1.869,
+        0.625
+      ],
+      "center": [
+        0,
+        0.9345,
+        0
+      ]
+    },
+    {
+      "room": "shift",
+      "id": "shift_lamp_9",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.19,
+        3.918,
+        -2.527
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": true
+    },
+    {
+      "room": "dispatch",
+      "id": "ledgers",
+      "kind": "dresser",
+      "asset": "joinery/ward_archive",
+      "at": [
+        -5.242,
+        0,
+        -11.883
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        2.19,
+        2.13,
+        0.592
+      ],
+      "center": [
+        0,
+        1.065,
+        0
+      ]
+    },
+    {
+      "room": "dispatch",
+      "id": "radio",
+      "kind": "office_desk",
+      "asset": "kit/office_desk",
+      "at": [
+        -5.979,
+        0,
+        -8.321
+      ],
+      "yaw": 90,
+      "stock": [
+        [
+          "valley_props/portable_radio",
+          0.694,
+          0.788,
+          -0.207,
+          11
+        ],
+        [
+          "homestead/loose_pages",
+          0.116,
+          0.7875,
+          0.114,
+          26
+        ],
+        [
+          "valley_props/chipped_ceramic_mug",
+          -0.637,
+          0.7875,
+          0.143,
+          -15
+        ]
+      ],
+      "surface": "metal",
+      "size": [
+        2,
+        0.7875,
+        0.9472
+      ],
+      "center": [
+        0,
+        0.39375,
+        0
+      ]
+    },
+    {
+      "room": "dispatch",
+      "id": "clerk",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        -6.038,
+        0,
+        -9.939
+      ],
+      "yaw": 14,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "dispatch",
+      "id": "archives",
+      "kind": "ward_board",
+      "asset": "joinery/ward_board",
+      "at": [
+        -5.246,
+        1.987,
+        -4.686
+      ],
+      "yaw": 180,
+      "stock": []
+    },
+    {
+      "room": "dispatch",
+      "id": "file",
+      "kind": "steel_locker",
+      "asset": "valley_props/steel_locker",
+      "at": [
+        -6.016,
+        0,
+        -5.313
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "metal",
+      "size": [
+        0.9,
+        1.95,
+        0.58
+      ],
+      "center": [
+        0,
+        0.975,
+        0.041
+      ]
+    },
+    {
+      "room": "dispatch",
+      "id": "dispatch_lamp_15",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.331,
+        3.918,
+        -6.047
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "dispatch",
+      "id": "dispatch_lamp_16",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.331,
+        3.918,
+        -8.267
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": true
+    },
+    {
+      "room": "dispatch",
+      "id": "dispatch_lamp_17",
+      "kind": "housing",
+      "asset": "lunch_room/housing",
+      "at": [
+        -5.331,
+        3.918,
+        -10.689
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "chamber",
+      "id": "aisle_-1_0",
+      "kind": "ward_seat",
+      "asset": "joinery/ward_seat",
+      "at": [
+        -1.224,
+        0,
+        -8.219
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.958,
+        0.963,
+        0.601
+      ],
+      "center": [
+        0,
+        0.4815,
+        0
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "aisle_-1_1",
+      "kind": "ward_seat",
+      "asset": "joinery/ward_seat",
+      "at": [
+        -2.221,
+        0,
+        -8.219
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.958,
+        0.963,
+        0.601
+      ],
+      "center": [
+        0,
+        0.4815,
+        0
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "aisle_-1_2",
+      "kind": "ward_seat",
+      "asset": "joinery/ward_seat",
+      "at": [
+        -3.218,
+        0,
+        -8.219
+      ],
+      "yaw": 90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.958,
+        0.963,
+        0.601
+      ],
+      "center": [
+        0,
+        0.4815,
+        0
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "delegate_-1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        -1.716,
+        0,
+        -11.422
+      ],
+      "yaw": 19,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "chamber_lamp_22",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.879,
+        2.363,
+        -5.863
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "chamber",
+      "id": "chamber_lamp_23",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.879,
+        2.363,
+        -8.171
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "chamber",
+      "id": "chamber_lamp_24",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        -1.879,
+        2.363,
+        -10.769
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": true
+    },
+    {
+      "room": "chamber",
+      "id": "aisle_1_0",
+      "kind": "ward_seat",
+      "asset": "joinery/ward_seat",
+      "at": [
+        1.224,
+        0,
+        -8.219
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.958,
+        0.963,
+        0.601
+      ],
+      "center": [
+        0,
+        0.4815,
+        0
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "aisle_1_1",
+      "kind": "ward_seat",
+      "asset": "joinery/ward_seat",
+      "at": [
+        2.221,
+        0,
+        -8.219
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.958,
+        0.963,
+        0.601
+      ],
+      "center": [
+        0,
+        0.4815,
+        0
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "aisle_1_2",
+      "kind": "ward_seat",
+      "asset": "joinery/ward_seat",
+      "at": [
+        3.218,
+        0,
+        -8.219
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.958,
+        0.963,
+        0.601
+      ],
+      "center": [
+        0,
+        0.4815,
+        0
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "delegate_1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        1.716,
+        0,
+        -11.422
+      ],
+      "yaw": -19,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "chamber_lamp_29",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        1.879,
+        2.363,
+        -5.863
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "chamber",
+      "id": "chamber_lamp_30",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        1.879,
+        2.363,
+        -8.171
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "chamber",
+      "id": "chamber_lamp_31",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        1.879,
+        2.363,
+        -10.769
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": true
+    },
+    {
+      "room": "chamber",
+      "id": "roll",
+      "kind": "lectern",
+      "asset": "joinery/lectern",
+      "at": [
+        0,
+        0,
+        -10.618
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.877,
+        1.265,
+        0.592
+      ],
+      "center": [
+        0,
+        0.6325,
+        0
+      ]
+    },
+    {
+      "room": "chamber",
+      "id": "bell",
+      "kind": "wall_clock",
+      "asset": "lunch_room/wall_clock",
+      "at": [
+        0,
+        2.361,
+        -12.221
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "council",
+      "id": "minutes",
+      "kind": "ward_board",
+      "asset": "joinery/ward_board",
+      "at": [
+        6.235,
+        2.24,
+        -12.223
+      ],
+      "yaw": 0,
+      "stock": []
+    },
+    {
+      "room": "council",
+      "id": "council",
+      "kind": "ward_table",
+      "asset": "joinery/ward_table",
+      "at": [
+        6.235,
+        0,
+        -7.716
+      ],
+      "yaw": 0,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.59,
+        0.782,
+        4.124
+      ],
+      "center": [
+        0,
+        0.391,
+        0
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_0_-1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        4.974,
+        0,
+        -6.202
+      ],
+      "yaw": 84.3077430318529,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_0_1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        7.496,
+        0,
+        -6.202
+      ],
+      "yaw": -95.32500644856222,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_1_-1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        4.974,
+        0,
+        -7.188
+      ],
+      "yaw": 91.23754435955526,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_1_1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        7.496,
+        0,
+        -7.188
+      ],
+      "yaw": -87.4647896077957,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_2_-1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        4.974,
+        0,
+        -8.174
+      ],
+      "yaw": 95.39715953937502,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_2_1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        7.496,
+        0,
+        -8.174
+      ],
+      "yaw": -91.00701823959082,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_3_-1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        4.974,
+        0,
+        -9.16
+      ],
+      "yaw": 86.10865721589344,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "seat_3_1",
+      "kind": "chair",
+      "asset": "valley_props/chair",
+      "at": [
+        7.496,
+        0,
+        -9.16
+      ],
+      "yaw": -85.30111871264538,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.534,
+        0.982,
+        0.598
+      ],
+      "center": [
+        0,
+        0.491,
+        -0.008
+      ]
+    },
+    {
+      "room": "council",
+      "id": "guest_0",
+      "kind": "mid_century_lounge_chair",
+      "asset": "parlor/mid_century_lounge_chair",
+      "at": [
+        7.57,
+        0,
+        -1.42
+      ],
+      "yaw": -129,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.862,
+        1.045,
+        0.896
+      ],
+      "center": [
+        0,
+        0.5225,
+        0
+      ]
+    },
+    {
+      "room": "council",
+      "id": "guest_1",
+      "kind": "mid_century_lounge_chair",
+      "asset": "parlor/mid_century_lounge_chair",
+      "at": [
+        7.57,
+        0,
+        -3.858
+      ],
+      "yaw": -67,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        0.862,
+        1.045,
+        0.896
+      ],
+      "center": [
+        0,
+        0.5225,
+        0
+      ]
+    },
+    {
+      "room": "council",
+      "id": "folio",
+      "kind": "reading",
+      "asset": "homestead/reading",
+      "at": [
+        8.089,
+        0,
+        -2.594
+      ],
+      "yaw": -90,
+      "stock": [],
+      "surface": "wood",
+      "size": [
+        1.098,
+        0.44,
+        0.598
+      ],
+      "center": [
+        0,
+        0.22,
+        0
+      ]
+    },
+    {
+      "room": "council",
+      "id": "scenery",
+      "kind": "sorrel",
+      "asset": "homestead/sorrel",
+      "at": [
+        8.483,
+        1.973,
+        -7.183
+      ],
+      "yaw": -90,
+      "stock": []
+    },
+    {
+      "room": "council",
+      "id": "council_lamp_48",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        6.235,
+        2.363,
+        -2.456
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "council",
+      "id": "council_lamp_49",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        6.235,
+        2.363,
+        -5.178
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    },
+    {
+      "room": "council",
+      "id": "council_lamp_50",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        6.235,
+        2.363,
+        -7.673
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": true
+    },
+    {
+      "room": "council",
+      "id": "council_lamp_51",
+      "kind": "pendant",
+      "asset": "main_street/pendant",
+      "at": [
+        6.235,
+        2.363,
+        -10.209
+      ],
+      "yaw": 0,
+      "stock": [],
+      "ceiling": 4.235,
+      "shadow": false
+    }
+  ],
+  "searches": [
+    {
+      "id": "dispatch",
+      "fixture": "dispatch",
+      "room": "vestibule",
+      "kind": "desk",
+      "yaw": 0,
+      "at": [
+        1.852,
+        0.755,
+        -3.624
+      ],
+      "stand": [
+        1.852,
+        -2.714
+      ],
+      "size": [
+        0.44,
+        0.152,
+        0.1
+      ],
+      "role": "service"
+    },
+    {
+      "id": "coats",
+      "fixture": "coats",
+      "room": "shift",
+      "kind": "dresser",
+      "yaw": 0,
+      "at": [
+        -4.781,
+        0.251,
+        -3.839
+      ],
+      "stand": [
+        -4.781,
+        -2.929
+      ],
+      "size": [
+        0.41,
+        0.184,
+        0.1
+      ],
+      "role": "personal"
+    },
+    {
+      "id": "ledgers",
+      "fixture": "ledgers",
+      "room": "dispatch",
+      "kind": "dresser",
+      "yaw": 0,
+      "at": [
+        -4.835,
+        0.964,
+        -11.577
+      ],
+      "stand": [
+        -4.835,
+        -10.667
+      ],
+      "size": [
+        0.443,
+        0.221,
+        0.1
+      ],
+      "role": "records"
+    }
+  ],
+  "objectives": [],
+  "condition": "n18_hall_entry",
+  "overrides": {},
+  "site": {
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "id": "way/207696494",
+    "fixture": false,
+    "frontage": {
+      "road": "way/6037408",
+      "street": "North 18th Street",
+      "use": "primary",
+      "wall_xyz": [
+        298.163,
+        8.968,
+        244.437
+      ],
+      "curb_xyz": [
+        292.244,
+        8.76,
+        239.548
+      ],
+      "gap_m": 7.677,
+      "rise_m": 0.209
+    },
+    "edge": 1,
+    "footprint": [
+      [
+        303.842329,
+        237.763133
+      ],
+      [
+        292.633035,
+        251.331911
+      ],
+      [
+        302.300789,
+        259.318533
+      ],
+      [
+        313.510083,
+        245.749756
+      ]
+    ]
+  },
+  "title": "Porters\u2019 Exchange",
+  "seed": 18165,
+  "archetype": "neighborhood_hall/1",
+  "access": "conditional",
+  "usage": "civic",
+  "loot_table": "office_desk",
+  "history": "Porters met here for shift assignments. The relief register moved downstairs when the mutual society lost the use of its reading rooms.",
+  "construction": "Stone base and brick hall below a timber lodge. A cast-iron gallery spans the public entrance.",
+  "roof": "Return cornice, balanced twin end gables and west cupola",
+  "hall": {
+    "duty": "SHIFT ROSTER",
+    "rows": 3
+  },
+  "party": {
+    "east": "way/207696496",
+    "rear": "way/207696500"
+  },
+  "spawn": [
+    0,
+    -1.112,
+    4.638
+  ],
+  "aprons": [
+    {
+      "portal": "porch",
+      "span": 2.256,
+      "landing": 1.542,
+      "length": 3.681,
+      "drop": 1.109,
+      "steps": 7
+    }
+  ],
+  "lamps": [
+    [
+      0,
+      2.926,
+      0.79
+    ],
+    [
+      3.893,
+      2.781,
+      0.433
+    ],
+    [
+      -3.893,
+      2.781,
+      0.433
+    ]
+  ],
+  "stairs": [
+    {
+      "id": "tenant",
+      "floors": [
+        "street",
+        "upper"
+      ],
+      "state": "sealed",
+      "rect": [
+        -8.5,
+        -10.17,
+        -6.718,
+        -2.04
+      ]
+    }
+  ]
+}

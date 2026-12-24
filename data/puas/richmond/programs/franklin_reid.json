@@ -1,0 +1,259 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "row_house",
+  "brief": {
+    "id": "franklin_reid",
+    "title": "Reid House",
+    "parcel": "way/822799800",
+    "seed": 508713,
+    "paint": "wine",
+    "fit": {
+      "upper_rise": 3.463
+    }
+  },
+  "frame": {
+    "origin": [
+      262.012352,
+      6.79,
+      164.478822
+    ],
+    "yaw": 143.0818555,
+    "parcel_id": "way/822799800",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "3c2a05253d7c79d34c0f441759537d5789efc1f2d25130d015ac64926248dfbf",
+    "width": 5.00401,
+    "depth": 27.26765,
+    "level_depth_m": 27.26765,
+    "total_depth_m": 27.26765,
+    "site": {
+      "id": "way/822799800",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 5,
+      "raw_edge_xz": [
+        [
+          265.156,
+          166.528
+        ],
+        [
+          260.029,
+          162.676
+        ]
+      ],
+      "frontage": {
+        "road": "way/94668486",
+        "street": "East Franklin Street",
+        "use": "residential",
+        "wall_xyz": [
+          262.603,
+          6.508,
+          164.61
+        ],
+        "curb_xyz": [
+          266.737,
+          6.409,
+          159.479
+        ],
+        "gap_m": 6.589,
+        "rise_m": 0.099
+      },
+      "reversed": false,
+      "shift_m": 0.537815,
+      "setback_m": 0.25,
+      "front_segments": [
+        5
+      ],
+      "footprint": [
+        [
+          264.012691,
+          165.98171
+        ],
+        [
+          260.012013,
+          162.975934
+        ],
+        [
+          243.63306,
+          184.77627
+        ],
+        [
+          247.633738,
+          187.782046
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        6.39242,
+        6.70988
+      ],
+      "corners_y_m": [
+        6.58229,
+        6.39242,
+        6.49381,
+        6.70988
+      ],
+      "rise_per_m_x": -0.04056,
+      "rise_per_m_inward": 0.0042,
+      "floor_clearance_m": [
+        0.08012,
+        0.39758
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": "blocked by way/822799797",
+      "left": "blocked by way/822799799",
+      "right": "blocked by way/207703617"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 3.463,
+      "depth_m": 0.0,
+      "floor_y_m": 10.253,
+      "full_depth_floor_y_m": 6.79,
+      "footprint": [
+        [
+          264.012691,
+          165.98171
+        ],
+        [
+          260.012013,
+          162.975934
+        ],
+        [
+          243.63306,
+          184.77627
+        ],
+        [
+          247.633738,
+          187.782046
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.24312,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Market",
+      "group": "Market arcades",
+      "family": "row_house",
+      "proposed_storeys": 2,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/207703633 way/822799801"
+    },
+    "party_walls": [
+      {
+        "owner": "way/207703633",
+        "owner_edge": 1,
+        "edge": 6,
+        "wall": "east",
+        "local_xz": [
+          [
+            2.668586,
+            0.249999
+          ],
+          [
+            3.433857,
+            -22.230053
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -22.230053,
+            0
+          ],
+          "overlap_m": 22.230053,
+          "end_gaps_m": [
+            0.931852,
+            0.175092
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -22.230053,
+            0
+          ],
+          "overlap_m": 22.230053,
+          "end_gaps_m": [
+            0.931852,
+            0.175092
+          ]
+        }
+      },
+      {
+        "owner": "way/822799801",
+        "owner_edge": 3,
+        "edge": 4,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.234641,
+            -15.455035
+          ],
+          [
+            -3.744216,
+            0.249999
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -15.455035,
+            0
+          ],
+          "overlap_m": 15.455035,
+          "end_gaps_m": [
+            0.732636,
+            1.234099
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -15.455035,
+            0
+          ],
+          "overlap_m": 15.455035,
+          "end_gaps_m": [
+            0.732636,
+            1.234099
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "a620127bc322c207125cb55293a78220f81c4364b6814570899dc97409281354",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/822799800",
+    "frame": "a620127bc322c207125cb55293a78220f81c4364b6814570899dc97409281354",
+    "requests": [
+      {
+        "part": "forked_maple",
+        "axis": -0.68,
+        "turn": 168
+      }
+    ],
+    "items": [
+      {
+        "kind": "forked_maple",
+        "at": [
+          -0.68,
+          -0.37196,
+          5.8081
+        ],
+        "yaw": 168,
+        "scale": 0.555,
+        "slopes": [
+          0.01135,
+          -0.100565
+        ]
+      }
+    ]
+  }
+}

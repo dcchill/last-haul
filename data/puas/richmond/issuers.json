@@ -1,0 +1,13 @@
+{
+  "passes": {
+    "main_1787_service": {"source":"main_1785", "fixture":"till", "target":"main_1787", "portal":"shop", "pass":"Service pass"},
+    "main_1813_claims": {"source":"main_1801", "fixture":"till", "target":"main_1813", "portal":"shop", "pass":"Claims pass"},
+    "n19_101_lease": {"source":"main_1801", "fixture":"till", "target":"n19_101", "portal":"tenant", "pass":"Lease pass"},
+    "n18_hall_entry": {"source":"main_1801", "fixture":"till", "target":"n18_hall", "portal":"porch", "pass":"Hall pass"}
+  },
+  "operators": {
+    "main_1785/till": [-2.394, -3.378],
+    "main_1801/till": [5.61, -6.26],
+    "main_1787/dispatch": [-0.845, -3.04]
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "id": "franklin_arcade",
+  "title": "Arcade Reading Room",
+  "parcel": "way/207696511",
+  "seed": 93807,
+  "association": "library",
+  "credential": {
+    "source": "franklin_porter",
+    "fixture": "manager",
+    "pass": "Reader card"
+  },
+  "frontage": [
+    {
+      "part": "lamp",
+      "axis": -1.861,
+      "turn": 0,
+      "junction": [
+        "E FRANKLIN ST",
+        "N 18TH ST"
+      ]
+    },
+    {
+      "part": "hoop",
+      "axis": 1.92,
+      "turn": 7
+    },
+    {
+      "part": "hoop",
+      "axis": 3.1,
+      "turn": 7
+    },
+    {
+      "part": "hoop",
+      "axis": 4.28,
+      "turn": 7
+    }
+  ]
+}

@@ -1,0 +1,406 @@
+{
+  "schema": "puas-richmond-program/1",
+  "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "sites_sha256": "fa51d4ca64c76a82f3dc186553c93f48166f5399ad7148fd4c4b12823e11804b",
+  "photos_sha256": "ab93d6a6a6575abdc6fbf969ac180097bed22dfe8817b0335210cc230431e595",
+  "ranking": {
+    "narrow_m": 4.5,
+    "span_m": 72,
+    "step_m": 1.5
+  },
+  "study_windows": [
+    "Main at 18th",
+    "Cary at 13th"
+  ],
+  "families": {
+    "iron_druggist/1": {
+      "width_m": [13,32], "depth_m": [20,34], "area_m2": [290,950], "levels": [3,3],
+      "mapped_uses": ["apartments"], "need": "",
+      "photos": ["03_cast_iron_storefront_detail","05_historic_facade_corner","07_rear_side_masonry_ghost_sign","columbian_block_06"]
+    },
+    "counter_shop": {
+      "width_m": [4.5,16], "depth_m": [7,48], "area_m2": [100,320], "levels": [1,2],
+      "mapped_uses": ["retail","commercial"], "need": "key_review",
+      "photos": ["10_varied_masonry_commercial_fronts","27_shopfront_and_tree_context","stearns_iron_front_01"]
+    },
+    "corner_store": {
+      "width_m": [10,24], "depth_m": [10,30], "area_m2": [140,500], "levels": [2,4],
+      "mapped_uses": ["commercial","retail"], "need": "",
+      "photos": ["01_commercial_corner_streetscape","05_historic_facade_corner","columbian_block_01","columbian_block_02"]
+    },
+    "shop_flat": {
+      "width_m": [5,16], "depth_m": [15,48], "area_m2": [100,450], "levels": [2,4],
+      "mapped_uses": ["retail","commercial","apartments"], "need": "",
+      "photos": ["04_historic_street_wall","columbian_block_04","columbian_block_05","27_shopfront_and_tree_context"]
+    },
+    "lunch_room": {
+      "width_m": [7,18], "depth_m": [10,32], "area_m2": [120,500], "levels": [1,2],
+      "mapped_uses": ["retail","commercial"], "need": "",
+      "photos": ["03_cast_iron_storefront_detail","09_tree_lined_commercial_street","27_shopfront_and_tree_context"]
+    },
+    "market_hall": {
+      "width_m": [20,55], "depth_m": [15,65], "area_m2": [250,2000], "levels": [2,3],
+      "mapped_uses": ["retail","commercial"], "need": "",
+      "photos": ["30_17th_street_market_and_buildings","55_main_street_station_interior","02_cary_and_14th_street"]
+    },
+    "row_house": {
+      "width_m": [5.5,18], "depth_m": [10,28], "area_m2": [100,280], "levels": [2,3],
+      "mapped_uses": ["house","semidetached_house"], "need": "key_review",
+      "photos": ["57_masons_hall_front","masons_hall_02","04_historic_street_wall"]
+    },
+    "walkup": {
+      "width_m": [9,45], "depth_m": [9,55], "area_m2": [210,1050], "levels": [3,5],
+      "mapped_uses": ["apartments"], "need": "key_review",
+      "photos": ["columbian_block_02","columbian_block_04","46_mutual_building_stairwell"]
+    },
+    "court_flats": {
+      "width_m": [30,105], "depth_m": [30,85], "area_m2": [1000,4600], "levels": [4,6],
+      "mapped_uses": ["apartments"], "need": "",
+      "photos": ["02_cary_and_14th_street","39_john_tyler_building","columbian_block_03"]
+    },
+    "loft_conversion": {
+      "width_m": [15,55], "depth_m": [25,70], "area_m2": [850,2450], "levels": [3,5],
+      "mapped_uses": ["apartments"], "need": "key_review",
+      "photos": ["35_industrial_masonry_building","phillip_morris_leaf_storage_03","columbian_block_07","ellet_todd_lawrence_03"]
+    },
+    "boarding_house": {
+      "width_m": [7,28], "depth_m": [21,55], "area_m2": [300,1100], "levels": [3,4],
+      "mapped_uses": ["apartments","commercial"], "need": "key_review",
+      "photos": ["columbian_block_01","columbian_block_07","46_mutual_building_stairwell","08_mounted_clock_detail"]
+    },
+    "counting_house": {
+      "width_m": [8,42], "depth_m": [12,50], "area_m2": [180,1600], "levels": [3,8],
+      "mapped_uses": ["commercial","office"], "need": "credential_review",
+      "photos": ["38_american_national_bank","virginia_fire_marine_insurance_01","virginia_fire_marine_insurance_02","virginia_fire_marine_insurance_03"]
+    },
+    "office_slab": {
+      "width_m": [28,70], "depth_m": [35,110], "area_m2": [1400,3100], "levels": [6,11],
+      "mapped_uses": ["office"], "need": "credential_review",
+      "photos": ["06_commercial_highrise_contrast","39_john_tyler_building","41_james_monroe_tower","42_james_monroe_skyline_context"]
+    },
+    "civic_chambers": {
+      "width_m": [22,80], "depth_m": [15,95], "area_m2": [750,3800], "levels": [3,6],
+      "mapped_uses": ["government","civic"], "need": "credential_review",
+      "photos": ["45_mutual_building_entrance","46_mutual_building_stairwell","38_american_national_bank"]
+    },
+    "neighborhood_hall": {
+      "width_m": [11,24], "depth_m": [11,29], "area_m2": [145,430], "levels": [2,3],
+      "mapped_uses": ["civic"], "need": "key_review",
+      "photos": ["masons_hall_01","masons_hall_02","57_masons_hall_front"]
+    },
+    "hospital_annex": {
+      "width_m": [30,50], "depth_m": [40,70], "area_m2": [1100,2800], "levels": [4,6],
+      "mapped_uses": ["hospital"], "need": "credential_review",
+      "photos": ["39_john_tyler_building","45_mutual_building_entrance","46_mutual_building_stairwell"]
+    },
+    "workshop": {
+      "width_m": [6,35], "depth_m": [13,55], "area_m2": [160,680], "levels": [1,3],
+      "mapped_uses": ["commercial"], "need": "key_review",
+      "photos": ["ellet_todd_lawrence_01","ellet_todd_lawrence_02","ellet_todd_lawrence_03","07_rear_side_masonry_ghost_sign"]
+    },
+    "freight_depot": {
+      "width_m": [15,85], "depth_m": [35,100], "area_m2": [1300,4300], "levels": [2,5],
+      "mapped_uses": ["commercial"], "need": "credential_review",
+      "photos": ["phillip_morris_leaf_storage_01","phillip_morris_leaf_storage_02","phillip_morris_leaf_storage_04","35_industrial_masonry_building"]
+    },
+    "parking_deck": {
+      "width_m": [48,75], "depth_m": [45,65], "area_m2": [2100,3600], "levels": [3,6],
+      "mapped_uses": [], "need": "",
+      "photos": ["02_cary_and_14th_street","42_james_monroe_skyline_context"]
+    },
+    "fire_house": {
+      "width_m": [8,15], "depth_m": [18,32], "area_m2": [160,380], "levels": [2,3],
+      "mapped_uses": ["fire_station"], "need": "key_review",
+      "photos": ["53_main_street_station_exterior","10_varied_masonry_commercial_fronts","stearns_iron_front_02"]
+    }
+  },
+  "groups": {
+    "Bank and Governor": {
+      "district": "Financial",
+      "full": [],
+      "partial": [
+        ["way/263127149","counting_house",4],
+        ["way/301428794","civic_chambers",5],
+        ["way/113029209","hospital_annex",5],
+        ["way/263127151","counting_house",7],
+        ["way/301428791","market_hall",3],
+        ["way/264523639","walkup",4],
+        ["way/301428793","market_hall",2]
+      ],
+      "conditional": [
+        ["way/113038418","civic_chambers",4],
+        ["way/113029212","hospital_annex",4],
+        ["way/263127150","office_slab",8],
+        ["way/236488187","office_slab",10],
+        ["way/113038421","civic_chambers",4],
+        ["way/113029215","civic_chambers",5],
+        ["way/1468587128","counting_house",3]
+      ],
+      "inaccessible": [
+        ["way/236488177","office_slab",10],
+        ["way/236488175","office_slab",7],
+        ["way/113038423","civic_chambers",5],
+        ["way/113038416","civic_chambers",3],
+        ["way/264518636","walkup",4],
+        ["way/301428792","market_hall",3],
+        ["way/224757096","office_slab",7],
+        ["way/225274664","parking_deck",4]
+      ]
+    },
+    "Cary at 13th": {
+      "district": "Slip",
+      "full": [
+        ["way/225102299","lunch_room",2],
+        ["way/225102308","counter_shop",2],
+        ["way/225102310","lunch_room",2]
+      ],
+      "partial": [
+        ["way/225102292","market_hall",3],
+        ["way/225102294","workshop",2],
+        ["way/225102302","corner_store",3],
+        ["way/224759549","walkup",4],
+        ["way/225102314","loft_conversion",5],
+        ["way/225102304","walkup",3],
+        ["way/225102307","market_hall",3]
+      ],
+      "conditional": [
+        ["way/225102301","counting_house",3],
+        ["way/224759551","counting_house",3],
+        ["way/113030477","workshop",2],
+        ["way/224759555","counting_house",4]
+      ],
+      "inaccessible": [
+        ["way/225102293","counter_shop",2],
+        ["way/225102297","shop_flat",3],
+        ["way/225102309","shop_flat",3],
+        ["way/225102311","counter_shop",2],
+        ["way/426871705","counter_shop",2],
+        ["way/224759550","boarding_house",4]
+      ]
+    },
+    "Slip returns": {
+      "district": "Slip",
+      "full": [
+        ["way/225274641","workshop",2],
+        ["way/225274642","lunch_room",2],
+        ["way/224759546","counter_shop",2]
+      ],
+      "partial": [
+        ["way/225102328","counting_house",4],
+        ["way/225274633","counting_house",3],
+        ["way/225274634","loft_conversion",4],
+        ["way/225102324","walkup",3],
+        ["way/224759547","boarding_house",4],
+        ["way/225586216","workshop",2],
+        ["way/225274635","lunch_room",2],
+        ["way/225102317","corner_store",3],
+        ["way/224759553","workshop",3]
+      ],
+      "conditional": [
+        ["way/225102322","workshop",2],
+        ["way/225102325","counting_house",4],
+        ["way/224759548","workshop",3],
+        ["way/224759552","counting_house",3],
+        ["way/225102326","freight_depot",4]
+      ],
+      "inaccessible": [
+        ["way/225274632","boarding_house",3],
+        ["way/225102315","counter_shop",2],
+        ["way/225102316","shop_flat",3],
+        ["way/225274637","counter_shop",2],
+        ["way/225274636","shop_flat",3],
+        ["way/224759554","walkup",4]
+      ]
+    },
+    "Tracks and East Cary": {
+      "district": "Service",
+      "full": [
+        ["way/225586218","counter_shop",2],
+        ["way/225586219","lunch_room",2],
+        ["way/207703637","lunch_room",2],
+        ["way/207771794","counter_shop",2]
+      ],
+      "partial": [
+        ["way/426916243","iron_druggist/1",3],
+        ["way/207715510","workshop",2],
+        ["way/207771798","loft_conversion",4],
+        ["way/207771780","walkup",3],
+        ["way/207703636","market_hall",3],
+        ["way/225586222","corner_store",3],
+        ["way/207703619","shop_flat",3],
+        ["way/207703640","market_hall",2]
+      ],
+      "conditional": [
+        ["way/266954829","freight_depot",4],
+        ["way/358975549","freight_depot",3],
+        ["way/207703634","loft_conversion",4],
+        ["way/225586220","workshop",2],
+        ["way/207696493","workshop",2]
+      ],
+      "inaccessible": [
+        ["way/207771779","workshop",2],
+        ["way/207771792","loft_conversion",5],
+        ["way/225586238","freight_depot",4],
+        ["way/207703635","boarding_house",4],
+        ["way/225361988","shop_flat",3]
+      ]
+    },
+    "Grace and upper Franklin": {
+      "district": "Grace",
+      "full": [
+        ["way/207711436","row_house",2],
+        ["way/207711419","row_house",2],
+        ["way/207711433","counter_shop",2],
+        ["way/266954825","row_house",2],
+        ["way/266954807","counter_shop",2],
+        ["way/207693029","row_house",2],
+        ["way/207693027","row_house",2],
+        ["way/207719000","row_house",2]
+      ],
+      "partial": [
+        ["way/207711421","neighborhood_hall",2],
+        ["way/207693040","boarding_house",4],
+        ["way/207771805","walkup",3],
+        ["way/207771789","shop_flat",3],
+        ["way/207771802","walkup",4],
+        ["way/207711422","shop_flat",3],
+        ["way/207711428","boarding_house",3],
+        ["way/207693030","lunch_room",2],
+        ["way/207693031","shop_flat",3],
+        ["way/207693032","walkup",4],
+        ["way/207693039","boarding_house",3],
+        ["way/207693028","neighborhood_hall",2],
+        ["way/207771784","walkup",3],
+        ["way/371544513","walkup",4],
+        ["way/371544514","court_flats",5],
+        ["way/371544519","walkup",4]
+      ],
+      "conditional": [
+        ["way/207693037","counting_house",4],
+        ["way/207718998","fire_house",2],
+        ["way/207711425","row_house",2],
+        ["way/266954805","counting_house",3],
+        ["way/207693043","counting_house",3],
+        ["way/207718999","neighborhood_hall",2],
+        ["way/371544507","neighborhood_hall",2],
+        ["way/371544509","neighborhood_hall",2],
+        ["way/266954826","walkup",3]
+      ],
+      "inaccessible": [
+        ["way/207711429","counter_shop",2],
+        ["way/207711437","shop_flat",3],
+        ["way/207693035","shop_flat",3],
+        ["way/207771791","walkup",4],
+        ["way/207718996","row_house",2],
+        ["way/207771778","court_flats",5],
+        ["way/371544518","walkup",3],
+        ["way/207711420","counter_shop",2],
+        ["way/207711431","shop_flat",3],
+        ["way/207693041","row_house",2],
+        ["way/266954808","row_house",2],
+        ["way/266954816","row_house",2],
+        ["way/371544510","row_house",2],
+        ["way/371544508","boarding_house",3],
+        ["way/499567537","row_house",2],
+        ["relation/11269673","court_flats",5]
+      ]
+    },
+    "Main at 18th": {
+      "district": "Market",
+      "full": [
+        ["way/207703630","lunch_room",2],
+        ["way/207703627","lunch_room",2],
+        ["way/207696505","counter_shop",2]
+      ],
+      "partial": [
+        ["way/207703642","neighborhood_hall",2],
+        ["way/207703631","shop_flat",3],
+        ["way/207703629","workshop",3],
+        ["way/207706411","corner_store",3],
+        ["way/207696506","workshop",2],
+        ["way/207696496","walkup",4],
+        ["way/207710033","lunch_room",2]
+      ],
+      "conditional": [
+        ["way/207703625","workshop",2],
+        ["way/207696512","counting_house",3],
+        ["way/207696494","neighborhood_hall",2],
+        ["way/207696517","loft_conversion",4]
+      ],
+      "inaccessible": [
+        ["way/207703632","boarding_house",3],
+        ["way/207703626","counter_shop",2],
+        ["way/207696513","shop_flat",3],
+        ["way/207706410","counter_shop",2],
+        ["way/207710041","shop_flat",3],
+        ["way/207710034","counter_shop",2]
+      ]
+    },
+    "Market arcades": {
+      "district": "Market",
+      "full": [
+        ["way/207703653","counter_shop",1],
+        ["way/207710038","lunch_room",2],
+        ["way/207696488","counter_shop",2],
+        ["way/207696515","workshop",2],
+        ["way/207696523","lunch_room",2],
+        ["way/207696501","counter_shop",2]
+      ],
+      "partial": [
+        ["way/207703633","shop_flat",3],
+        ["way/207710032","boarding_house",4],
+        ["way/207710039","corner_store",3],
+        ["way/207696491","walkup",3],
+        ["way/207696487","corner_store",3],
+        ["way/207696498","workshop",2],
+        ["way/207696489","shop_flat",3],
+        ["way/207696504","shop_flat",3],
+        ["way/207696507","shop_flat",3],
+        ["way/207696509","lunch_room",2]
+      ],
+      "conditional": [
+        ["way/207696511","neighborhood_hall",2],
+        ["way/207696490","workshop",2],
+        ["way/207696502","counter_shop",2]
+      ],
+      "inaccessible": [
+        ["way/822799800","row_house",2],
+        ["way/207696495","shop_flat",3],
+        ["way/207696503","counter_shop",2],
+        ["way/207696522","row_house",2],
+        ["way/823768827","lunch_room",2],
+        ["way/207696508","row_house",2],
+        ["way/207696516","counter_shop",2]
+      ]
+    },
+    "19th to 21st": {
+      "district": "East",
+      "full": [
+        ["way/365615564","counter_shop",2],
+        ["way/365615565","lunch_room",2],
+        ["way/365615573","counter_shop",2]
+      ],
+      "partial": [
+        ["way/207771797","loft_conversion",5],
+        ["way/207771785","loft_conversion",4],
+        ["way/225586245","court_flats",5],
+        ["way/365615563","shop_flat",3],
+        ["way/225586242","court_flats",5],
+        ["way/225586243","shop_flat",3]
+      ],
+      "conditional": [
+        ["way/207771788","counting_house",3],
+        ["way/365615566","workshop",2],
+        ["way/207771810","counting_house",4]
+      ],
+      "inaccessible": [
+        ["way/365615562","workshop",2],
+        ["way/365615569","counter_shop",2],
+        ["way/207771807","court_flats",5],
+        ["way/225586240","market_hall",3],
+        ["way/225586244","walkup",4],
+        ["way/207771786","counting_house",3]
+      ]
+    }
+  }
+}

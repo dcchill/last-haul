@@ -1,0 +1,280 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "workshop",
+  "brief": {
+    "id": "cary_overland",
+    "parcel": "way/225102294",
+    "title": "Overland Starter",
+    "trade": "starters",
+    "seed": 134066,
+    "fit": {
+      "upper_rise": 4.2,
+      "flight": true
+    }
+  },
+  "frame": {
+    "origin": [
+      -321.821779,
+      20.968,
+      -29.981734
+    ],
+    "yaw": -38.7234314,
+    "parcel_id": "way/225102294",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "73cb40555b286d3a12889a2614b4f8e26ef43de34910af1f7232ad18a0c1214b",
+    "width": 6.74714,
+    "depth": 24.62077,
+    "level_depth_m": 24.62077,
+    "total_depth_m": 24.62077,
+    "site": {
+      "id": "way/225102294",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          -324.746,
+          -32.006
+        ],
+        [
+          -319.15,
+          -27.519
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374946",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -321.952,
+          19.019,
+          -29.766
+        ],
+        "curb_xyz": [
+          -326.025,
+          18.85,
+          -24.654
+        ],
+        "gap_m": 6.536,
+        "rise_m": 0.168
+      },
+      "reversed": false,
+      "shift_m": -0.03867,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          -324.453753,
+          -32.09211
+        ],
+        [
+          -319.189805,
+          -27.871358
+        ],
+        [
+          -303.787993,
+          -47.079858
+        ],
+        [
+          -309.05194,
+          -51.300611
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        18.84048,
+        20.88799
+      ],
+      "corners_y_m": [
+        19.22213,
+        18.84048,
+        19.84043,
+        20.87325
+      ],
+      "rise_per_m_x": -0.10482,
+      "rise_per_m_inward": 0.05384,
+      "floor_clearance_m": [
+        0.08001,
+        2.12752
+      ]
+    },
+    "entry": {
+      "road": "way/120374946",
+      "street": "East Cary Street",
+      "gap_m": 6.75343,
+      "kind": "stair",
+      "offset_m": -2.35357,
+      "length_m": 5.0,
+      "landing_m": 0.9,
+      "drop_m": 2.034,
+      "toe_m": [
+        -0.15151,
+        -0.0216
+      ],
+      "slope": 0.4961,
+      "floor_y_m": 20.968,
+      "level_depth_m": 24.62077,
+      "max_walk_step_m": 0.04921,
+      "span_m": 1.84,
+      "standard_slope": false,
+      "door_xz_m": [
+        -2.35357,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -2.35357,
+        0.45
+      ],
+      "landing_xyz": [
+        -323.939477,
+        20.968,
+        -31.102959
+      ],
+      "ray_xyz": [
+        [
+          -323.657975,
+          20.968,
+          -31.454037
+        ],
+        [
+          -327.882662,
+          19.00739985091043,
+          -26.185183
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/224759554",
+      "left": "blocked by way/225102292",
+      "right": "blocked by way/225102297"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0,
+      "floor_y_m": 25.168,
+      "full_depth_floor_y_m": 20.968,
+      "footprint": [
+        [
+          -324.453753,
+          -32.09211
+        ],
+        [
+          -319.189805,
+          -27.871358
+        ],
+        [
+          -303.787993,
+          -47.079858
+        ],
+        [
+          -309.05194,
+          -51.300611
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98001,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "extended approach",
+      "undercroft review",
+      "stair design"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "workshop",
+      "proposed_storeys": 2,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225102293 way/225102297"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102293",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.634365,
+            -24.768487
+          ],
+          [
+            -3.547706,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -24.62077,
+            0
+          ],
+          "overlap_m": 24.62077,
+          "end_gaps_m": [
+            0.260283,
+            0.175002
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -24.62077,
+            0
+          ],
+          "overlap_m": 24.62077,
+          "end_gaps_m": [
+            0.260283,
+            0.175002
+          ]
+        }
+      },
+      {
+        "owner": "way/225102297",
+        "owner_edge": 3,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            3.625046,
+            0.25
+          ],
+          [
+            3.547798,
+            -24.873447
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -24.62077,
+            0
+          ],
+          "overlap_m": 24.62077,
+          "end_gaps_m": [
+            0.175005,
+            0.250707
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -24.62077,
+            0
+          ],
+          "overlap_m": 24.62077,
+          "end_gaps_m": [
+            0.175005,
+            0.250707
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "2cd6eb4db0360ee6c52154518be23ef1b536440dbda046433ada74d0389bd46c"
+}

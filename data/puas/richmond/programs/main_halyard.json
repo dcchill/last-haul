@@ -1,0 +1,306 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "counting_house",
+  "brief": {
+    "parcel": "way/224759551",
+    "id": "main_halyard",
+    "title": "Halyard Relief",
+    "trade": "pensions",
+    "seed": 730153,
+    "pitch": 2.867,
+    "credential": {
+      "source": "main_davis",
+      "fixture": "manager",
+      "pass": "Relief pass"
+    },
+    "history": "The rooming agent two doors down registered retired deckhands. A list of watchers shares a file with their emergency allowances."
+  },
+  "frame": {
+    "origin": [
+      -235.588501,
+      22.585,
+      -86.022824
+    ],
+    "yaw": 139.9108103,
+    "parcel_id": "way/224759551",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "5a6c3371628a71909965a9484f694d0731706b6e75e273677b2ee643ec203e35",
+    "width": 14.80921,
+    "depth": 26.88203,
+    "level_depth_m": 26.88203,
+    "total_depth_m": 26.88203,
+    "site": {
+      "id": "way/224759551",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 2,
+      "raw_edge_xz": [
+        [
+          -229.63,
+          -81.334
+        ],
+        [
+          -241.226,
+          -91.095
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374949",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          -235.374,
+          21.935,
+          -86.169
+        ],
+        "curb_xyz": [
+          -232.525,
+          21.944,
+          -89.554
+        ],
+        "gap_m": 4.424,
+        "rise_m": -0.009
+      },
+      "reversed": false,
+      "shift_m": -0.000645,
+      "setback_m": 0.25,
+      "front_segments": [
+        2
+      ],
+      "footprint": [
+        [
+          -229.92366,
+          -81.254412
+        ],
+        [
+          -241.253342,
+          -90.791236
+        ],
+        [
+          -258.564812,
+          -70.22533
+        ],
+        [
+          -247.235131,
+          -60.688505
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        19.39822,
+        22.5048
+      ],
+      "corners_y_m": [
+        21.17446,
+        22.5048,
+        19.93687,
+        19.39822
+      ],
+      "rise_per_m_x": 0.0631,
+      "rise_per_m_inward": -0.0808,
+      "floor_clearance_m": [
+        0.0802,
+        3.18678
+      ]
+    },
+    "entry": {
+      "road": "way/120374949",
+      "street": "East Main Street",
+      "gap_m": 4.39901,
+      "kind": "slab",
+      "offset_m": 6.38461,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.28,
+      "toe_m": [
+        -0.15983,
+        -0.02148
+      ],
+      "slope": 0.09333,
+      "floor_y_m": 22.585,
+      "level_depth_m": 26.88203,
+      "max_walk_step_m": 0.00931,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        6.38461,
+        -0.15
+      ],
+      "landing_xz_m": [
+        6.38461,
+        0.0
+      ],
+      "landing_xyz": [
+        -240.473002,
+        22.585,
+        -90.134381
+      ],
+      "ray_xyz": [
+        [
+          -240.473002,
+          22.585,
+          -90.134381
+        ],
+        [
+          -237.64013,
+          22.320464574032222,
+          -93.499812
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/323660157",
+        "street": null,
+        "gap_m": 24.12921
+      },
+      "left": {
+        "road": "way/426871709",
+        "street": "South 13th Street",
+        "gap_m": 2.90865
+      },
+      "right": "blocked by way/224759549"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 26.785,
+      "full_depth_floor_y_m": 22.585,
+      "footprint": [
+        [
+          -229.92366,
+          -81.254412
+        ],
+        [
+          -241.253342,
+          -90.791236
+        ],
+        [
+          -258.564812,
+          -70.22533
+        ],
+        [
+          -247.235131,
+          -60.688505
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.9802,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "counting_house",
+      "proposed_storeys": 3,
+      "proposed_access": "conditional",
+      "need": "credential_review",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/224759550"
+    },
+    "party_walls": [
+      {
+        "owner": "way/224759550",
+        "owner_edge": 5,
+        "edge": 3,
+        "wall": "east",
+        "local_xz": [
+          [
+            7.579305,
+            0.25
+          ],
+          [
+            7.612104,
+            -27.447952
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -26.88203,
+            0
+          ],
+          "overlap_m": 26.88203,
+          "end_gaps_m": [
+            0.206829,
+            0.174996
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -26.88203,
+            0
+          ],
+          "overlap_m": 26.88203,
+          "end_gaps_m": [
+            0.206829,
+            0.174996
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "d079b125a2be17f580296f73e6a85c1c58aaedb0c6604480816c8473aa9dacf1",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/224759551",
+    "frame": "d079b125a2be17f580296f73e6a85c1c58aaedb0c6604480816c8473aa9dacf1",
+    "requests": [
+      {
+        "part": "lamp",
+        "axis": -6.45,
+        "turn": 0,
+        "junction": [
+          "E MAIN ST",
+          "S 13TH ST"
+        ]
+      },
+      {
+        "part": "forked_maple",
+        "axis": -1.433,
+        "turn": 89
+      }
+    ],
+    "items": [
+      {
+        "kind": "lamp",
+        "at": [
+          -6.45,
+          -1.02049,
+          4.3
+        ],
+        "yaw": 0,
+        "scale": 1.0,
+        "slopes": [
+          0.090876,
+          0.082685
+        ],
+        "junction": [
+          "E MAIN ST",
+          "S 13TH ST"
+        ]
+      },
+      {
+        "kind": "forked_maple",
+        "at": [
+          -1.433,
+          -0.66405,
+          3.7046
+        ],
+        "yaw": 89,
+        "scale": 0.555,
+        "slopes": [
+          -0.063204,
+          0.078372
+        ]
+      }
+    ]
+  }
+}

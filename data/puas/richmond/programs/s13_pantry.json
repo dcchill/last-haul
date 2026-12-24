@@ -1,0 +1,282 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "market_hall",
+  "brief": {
+    "parcel": "way/225102307",
+    "id": "s13_pantry",
+    "title": "Canal Night Market",
+    "trade": "pantry",
+    "seed": 113527,
+    "fit": {
+      "width": 18.35,
+      "depth": 18.58
+    }
+  },
+  "frame": {
+    "origin": [
+      -275.151577,
+      16.925,
+      1.340506
+    ],
+    "yaw": -123.0858407,
+    "parcel_id": "way/225102307",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "05f5cd46daf45e6ae58d04311b49d74e679a00bf3321941053994ae797c6a5ab",
+    "width": 18.35,
+    "depth": 18.58,
+    "level_depth_m": 18.58,
+    "total_depth_m": 18.58,
+    "site": {
+      "id": "way/225102307",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 4,
+      "raw_edge_xz": [
+        [
+          -270.021,
+          -6.992
+        ],
+        [
+          -280.473,
+          9.05
+        ]
+      ],
+      "frontage": {
+        "road": "way/426871709",
+        "street": "South 13th Street",
+        "use": "residential",
+        "wall_xyz": [
+          -275.826,
+          16.438,
+          1.917
+        ],
+        "curb_xyz": [
+          -278.002,
+          16.501,
+          0.441
+        ],
+        "gap_m": 2.63,
+        "rise_m": -0.063
+      },
+      "reversed": false,
+      "shift_m": 0.208905,
+      "setback_m": 0.25,
+      "front_segments": [
+        4
+      ],
+      "footprint": [
+        [
+          -270.142991,
+          -6.346801
+        ],
+        [
+          -280.160163,
+          9.027813
+        ],
+        [
+          -264.592842,
+          19.170541
+        ],
+        [
+          -254.57567,
+          3.795926
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        15.0043,
+        16.84471
+      ],
+      "corners_y_m": [
+        16.84471,
+        16.06966,
+        15.0043,
+        15.53488
+      ],
+      "rise_per_m_x": -0.03558,
+      "rise_per_m_inward": -0.06392,
+      "floor_clearance_m": [
+        0.08029,
+        1.9207
+      ]
+    },
+    "entry": {
+      "road": "way/426871709",
+      "street": "South 13th Street",
+      "gap_m": 2.63682,
+      "kind": "slab",
+      "offset_m": -5.68379,
+      "length_m": 1.75,
+      "landing_m": 0.0,
+      "drop_m": 0.103,
+      "toe_m": [
+        -0.08928,
+        -0.02128
+      ],
+      "slope": 0.05886,
+      "floor_y_m": 16.925,
+      "level_depth_m": 18.58,
+      "max_walk_step_m": 0.00976,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -5.68379,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -5.68379,
+        0.0
+      ],
+      "landing_xyz": [
+        -272.048825,
+        16.925,
+        -3.421678
+      ],
+      "ray_xyz": [
+        [
+          -272.048825,
+          16.925,
+          -3.421678
+        ],
+        [
+          -274.258094,
+          16.84733305855228,
+          -4.861105
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/225102308",
+      "left": "blocked by way/225102304",
+      "right": {
+        "road": "way/426853680",
+        "street": "East Cary Street",
+        "gap_m": 5.51642
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 21.125,
+      "full_depth_floor_y_m": 16.925,
+      "footprint": [
+        [
+          -270.142991,
+          -6.346801
+        ],
+        [
+          -280.160163,
+          9.027813
+        ],
+        [
+          -264.592842,
+          19.170541
+        ],
+        [
+          -254.57567,
+          3.795926
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98029,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "market_hall",
+      "proposed_storeys": 3,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225102308 way/426871705"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102308",
+        "owner_edge": 3,
+        "edge": 1,
+        "wall": "rear",
+        "local_xz": [
+          [
+            11.8763,
+            -20.642971
+          ],
+          [
+            -7.669726,
+            -22.161045
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -7.669726,
+            9.175
+          ],
+          "overlap_m": 16.844726,
+          "end_gaps_m": [
+            3.581045,
+            2.272772
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -7.669726,
+            9.175
+          ],
+          "overlap_m": 16.844726,
+          "end_gaps_m": [
+            3.581045,
+            2.272772
+          ]
+        }
+      },
+      {
+        "owner": "way/426871705",
+        "owner_edge": 0,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -9.362019,
+            -22.17917
+          ],
+          [
+            -9.782176,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -18.58,
+            0
+          ],
+          "overlap_m": 18.58,
+          "end_gaps_m": [
+            0.254441,
+            0.602493
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -18.58,
+            0
+          ],
+          "overlap_m": 18.58,
+          "end_gaps_m": [
+            0.254441,
+            0.602493
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "1484ba33667e127fca95241b0ef8071c8cdead173b825a917b03cf135dc60ff8"
+}

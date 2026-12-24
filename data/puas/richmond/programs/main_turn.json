@@ -1,0 +1,363 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "boarding_house",
+  "brief": {
+    "parcel": "way/224759550",
+    "id": "main_turn",
+    "title": "Turner House",
+    "trade": "rail",
+    "seed": 145103,
+    "number": 1321,
+    "rise": 3.578,
+    "fit": {
+      "depth": 42.66
+    },
+    "history": "Turner rented beds to crews changing at Main Street. Travelers left cases with the bell clerk on the morning the station closed."
+  },
+  "frame": {
+    "origin": [
+      -246.673164,
+      23.536,
+      -95.548098
+    ],
+    "yaw": 138.6974283,
+    "parcel_id": "way/224759550",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "60c2765665d7097c20e147d250476a1e2c7a99cd106e4367b6aad857deb9350c",
+    "width": 13.72253,
+    "depth": 42.66,
+    "level_depth_m": 42.66,
+    "total_depth_m": 42.66,
+    "site": {
+      "id": "way/224759550",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 6,
+      "raw_edge_xz": [
+        [
+          -241.226,
+          -91.095
+        ],
+        [
+          -253.063,
+          -101.495
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374949",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          -247.144,
+          23.029,
+          -96.295
+        ],
+        "curb_xyz": [
+          -244.851,
+          22.897,
+          -99.057
+        ],
+        "gap_m": 3.59,
+        "rise_m": 0.132
+      },
+      "reversed": false,
+      "shift_m": -0.847065,
+      "setback_m": 0.25,
+      "front_segments": [
+        6
+      ],
+      "footprint": [
+        [
+          -241.518745,
+          -91.01942
+        ],
+        [
+          -251.827583,
+          -100.076776
+        ],
+        [
+          -279.984693,
+          -68.029112
+        ],
+        [
+          -269.675855,
+          -58.971756
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        19.50463,
+        23.45564
+      ],
+      "corners_y_m": [
+        22.52948,
+        23.44799,
+        20.46481,
+        19.54351
+      ],
+      "rise_per_m_x": 0.06704,
+      "rise_per_m_inward": -0.06996,
+      "floor_clearance_m": [
+        0.08036,
+        4.03137
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": {
+        "road": "way/323660157",
+        "street": null,
+        "gap_m": 9.31304
+      },
+      "left": "blocked by way/224759551",
+      "right": "blocked by way/224759547"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 27.736,
+      "full_depth_floor_y_m": 23.536,
+      "footprint": [
+        [
+          -241.518745,
+          -91.01942
+        ],
+        [
+          -251.827583,
+          -100.076776
+        ],
+        [
+          -279.984693,
+          -68.029112
+        ],
+        [
+          -269.675855,
+          -58.971756
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98036,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "boarding_house",
+      "proposed_storeys": 4,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/224759549 way/224759551"
+    },
+    "party_walls": [
+      {
+        "owner": "way/224759549",
+        "owner_edge": 2,
+        "edge": 0,
+        "wall": "east",
+        "local_xz": [
+          [
+            8.440357,
+            -9.933026
+          ],
+          [
+            7.738664,
+            -32.254762
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -32.254762,
+            -9.933026
+          ],
+          "overlap_m": 22.321736,
+          "end_gaps_m": [
+            0.877399,
+            1.579092
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -32.254762,
+            -9.933026
+          ],
+          "overlap_m": 22.321736,
+          "end_gaps_m": [
+            0.877399,
+            1.579092
+          ]
+        }
+      },
+      {
+        "owner": "way/224759549",
+        "owner_edge": 1,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            7.738664,
+            -32.254762
+          ],
+          [
+            7.162174,
+            -47.094996
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -42.66,
+            -32.254762
+          ],
+          "overlap_m": 10.405238,
+          "end_gaps_m": [
+            0.473193,
+            0.877399
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -42.66,
+            -32.254762
+          ],
+          "overlap_m": 10.405238,
+          "end_gaps_m": [
+            0.473193,
+            0.877399
+          ]
+        }
+      },
+      {
+        "owner": "way/224759549",
+        "owner_edge": 3,
+        "edge": 7,
+        "wall": "east",
+        "local_xz": [
+          [
+            8.725431,
+            0.25
+          ],
+          [
+            8.440357,
+            -9.933026
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -9.933026,
+            0
+          ],
+          "overlap_m": 9.933026,
+          "end_gaps_m": [
+            1.579092,
+            1.857167
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -9.933026,
+            0
+          ],
+          "overlap_m": 9.933026,
+          "end_gaps_m": [
+            1.579092,
+            1.857167
+          ]
+        }
+      },
+      {
+        "owner": "way/224759551",
+        "owner_edge": 3,
+        "edge": 5,
+        "wall": "west",
+        "local_xz": [
+          [
+            -7.585038,
+            -27.442435
+          ],
+          [
+            -7.0313,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -27.442435,
+            0
+          ],
+          "overlap_m": 27.442435,
+          "end_gaps_m": [
+            0.723773,
+            0.175034
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -27.442435,
+            0
+          ],
+          "overlap_m": 27.442435,
+          "end_gaps_m": [
+            0.723773,
+            0.175034
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "9d8347f04d3f50f1ba7bf4b856d86f7eb00f27bf9ce7f0c41bbd047c5d5c4b53",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/224759550",
+    "frame": "9d8347f04d3f50f1ba7bf4b856d86f7eb00f27bf9ce7f0c41bbd047c5d5c4b53",
+    "requests": [
+      {
+        "part": "bin",
+        "axis": -4.83,
+        "turn": 38
+      },
+      {
+        "part": "lamp",
+        "axis": 4.78,
+        "turn": 0
+      }
+    ],
+    "items": [
+      {
+        "kind": "bin",
+        "at": [
+          -4.83,
+          -0.86519,
+          3.5131
+        ],
+        "yaw": 38,
+        "scale": 1.0,
+        "slopes": [
+          0.046425,
+          0.03776
+        ]
+      },
+      {
+        "kind": "lamp",
+        "at": [
+          4.78,
+          -0.29134,
+          2.9445
+        ],
+        "yaw": 0,
+        "scale": 1.0,
+        "slopes": [
+          0.065783,
+          0.013597
+        ]
+      }
+    ]
+  }
+}

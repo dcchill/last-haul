@@ -1,0 +1,336 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "corner_store",
+  "brief": {
+    "parcel": "way/225102302",
+    "id": "cary_moss",
+    "title": "Moss Dairy",
+    "trade": "dairy",
+    "seed": 806721,
+    "rise": 3.801,
+    "pitch": 2.69,
+    "history": "The dairy collected glass bottles from the lunch counter. The last crate for the tenants waits by the side stair."
+  },
+  "frame": {
+    "origin": [
+      -295.159609,
+      18.159,
+      -7.993051
+    ],
+    "yaw": -39.3887154,
+    "parcel_id": "way/225102302",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "ec3fc4887c4ce8f34a274d01e9c165c201aab2bc28418d5b9c626c8db1cfd5ad",
+    "width": 11.18715,
+    "depth": 22.72311,
+    "level_depth_m": 22.72311,
+    "total_depth_m": 22.72311,
+    "site": {
+      "id": "way/225102302",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          -299.776,
+          -11.46
+        ],
+        [
+          -290.364,
+          -3.732
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374946",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -295.07,
+          17.114,
+          -7.596
+        ],
+        "curb_xyz": [
+          -299.189,
+          16.995,
+          -2.55
+        ],
+        "gap_m": 6.514,
+        "rise_m": 0.119
+      },
+      "reversed": false,
+      "shift_m": -0.321215,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          -299.482651,
+          -11.542612
+        ],
+        [
+          -290.836567,
+          -4.44349
+        ],
+        [
+          -276.416974,
+          -22.00524
+        ],
+        [
+          -285.063059,
+          -29.104363
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        16.77639,
+        18.07865
+      ],
+      "corners_y_m": [
+        17.41584,
+        16.77639,
+        17.58488,
+        18.07865
+      ],
+      "rise_per_m_x": -0.05065,
+      "rise_per_m_inward": 0.03237,
+      "floor_clearance_m": [
+        0.08035,
+        1.38261
+      ]
+    },
+    "entry": {
+      "road": "way/120374946",
+      "street": "East Cary Street",
+      "gap_m": 6.75623,
+      "kind": "slab",
+      "offset_m": -4.57357,
+      "length_m": 5.0,
+      "landing_m": 0.0,
+      "drop_m": 1.044,
+      "toe_m": [
+        -0.10754,
+        -0.02152
+      ],
+      "slope": 0.2088,
+      "floor_y_m": 18.159,
+      "level_depth_m": 22.72311,
+      "max_walk_step_m": 0.02072,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -4.57357,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -4.57357,
+        0.0
+      ],
+      "landing_xyz": [
+        -298.694332,
+        18.159,
+        -10.895339
+      ],
+      "ray_xyz": [
+        [
+          -298.694332,
+          18.159,
+          -10.895339
+        ],
+        [
+          -302.981689,
+          17.204588322578772,
+          -5.673729
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/224759555",
+      "left": "blocked by way/225102294",
+      "right": {
+        "road": "way/426871709",
+        "street": "South 13th Street",
+        "gap_m": 6.4911
+      }
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 22.359,
+      "full_depth_floor_y_m": 18.159,
+      "footprint": [
+        [
+          -299.482651,
+          -11.542612
+        ],
+        [
+          -290.836567,
+          -4.44349
+        ],
+        [
+          -276.416974,
+          -22.00524
+        ],
+        [
+          -285.063059,
+          -29.104363
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98035,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "extended approach"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "corner_store",
+      "proposed_storeys": 3,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "South 13th Street",
+      "repeat_review": "",
+      "shared_edge": "way/224759555 way/225102301"
+    },
+    "party_walls": [
+      {
+        "owner": "way/224759555",
+        "owner_edge": 4,
+        "edge": 3,
+        "wall": "rear",
+        "local_xz": [
+          [
+            3.788744,
+            -23.06011
+          ],
+          [
+            -5.8332,
+            -22.870066
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -5.593575,
+            3.788744
+          ],
+          "overlap_m": 9.382319,
+          "end_gaps_m": [
+            0.151689,
+            0.337
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -5.593575,
+            3.788744
+          ],
+          "overlap_m": 9.382319,
+          "end_gaps_m": [
+            0.151689,
+            0.337
+          ]
+        }
+      },
+      {
+        "owner": "way/225102301",
+        "owner_edge": 1,
+        "edge": 4,
+        "wall": "west",
+        "local_xz": [
+          [
+            -5.8332,
+            -22.870066
+          ],
+          [
+            -5.767868,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -22.72311,
+            0
+          ],
+          "overlap_m": 22.72311,
+          "end_gaps_m": [
+            0.23921,
+            0.174999
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -22.72311,
+            0
+          ],
+          "overlap_m": 22.72311,
+          "end_gaps_m": [
+            0.23921,
+            0.174999
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "6e614e6a8b3212749f06032abe9363b928c5ac48e77ba37d61909c50c6d5fee5",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/225102302",
+    "frame": "6e614e6a8b3212749f06032abe9363b928c5ac48e77ba37d61909c50c6d5fee5",
+    "requests": [
+      {
+        "part": "bin",
+        "axis": -0.52,
+        "turn": 43
+      },
+      {
+        "part": "lamp",
+        "axis": 4.64,
+        "turn": 0,
+        "junction": [
+          "E CARY ST",
+          "S 13TH ST"
+        ]
+      }
+    ],
+    "items": [
+      {
+        "kind": "bin",
+        "at": [
+          -0.52,
+          -1.07667,
+          6.0646
+        ],
+        "yaw": 43,
+        "scale": 1.0,
+        "slopes": [
+          -0.087363,
+          0.015468
+        ]
+      },
+      {
+        "kind": "lamp",
+        "at": [
+          4.64,
+          -1.34576,
+          6.1207
+        ],
+        "yaw": 0,
+        "scale": 1.0,
+        "slopes": [
+          -0.042154,
+          0.082785
+        ],
+        "junction": [
+          "E CARY ST",
+          "S 13TH ST"
+        ]
+      }
+    ]
+  }
+}

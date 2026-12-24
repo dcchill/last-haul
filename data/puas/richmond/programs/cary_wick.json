@@ -1,0 +1,258 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "shop_flat",
+  "brief": {
+    "id": "cary_wick",
+    "title": "Wick Lighting",
+    "seed": 492232,
+    "parcel": "way/225102309",
+    "trade": "lamps",
+    "courses": 4,
+    "history": "Two brothers fitted replacement lamp shades while their mother kept the rooms above. They left the display switch on when they locked up."
+  },
+  "frame": {
+    "origin": [
+      -255.729905,
+      14.936,
+      28.784713
+    ],
+    "yaw": -37.2067823,
+    "parcel_id": "way/225102309",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "cde5bc77da02fa140298ce37b6957d651240cbeaf0f91d560f01af330a384620",
+    "width": 6.96585,
+    "depth": 19.1998,
+    "level_depth_m": 19.1998,
+    "total_depth_m": 19.1998,
+    "site": {
+      "id": "way/225102309",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          -258.876,
+          26.71
+        ],
+        [
+          -252.97,
+          31.194
+        ]
+      ],
+      "frontage": {
+        "road": "way/426853680",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -255.873,
+          14.373,
+          28.99
+        ],
+        "curb_xyz": [
+          -258.336,
+          14.248,
+          32.198
+        ],
+        "gap_m": 4.045,
+        "rise_m": 0.125
+      },
+      "reversed": false,
+      "shift_m": 0.052635,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          -258.50391,
+          26.678611
+        ],
+        [
+          -252.9559,
+          30.890815
+        ],
+        [
+          -241.345908,
+          15.598974
+        ],
+        [
+          -246.893917,
+          11.38677
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        14.16216,
+        14.85574
+      ],
+      "corners_y_m": [
+        14.52375,
+        14.16216,
+        14.58989,
+        14.85574
+      ],
+      "rise_per_m_x": -0.04504,
+      "rise_per_m_inward": 0.01978,
+      "floor_clearance_m": [
+        0.08026,
+        0.77384
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": "blocked by way/225102305",
+      "left": "blocked by way/225102307",
+      "right": "blocked by way/225102310"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 19.136,
+      "full_depth_floor_y_m": 14.936,
+      "footprint": [
+        [
+          -258.50391,
+          26.678611
+        ],
+        [
+          -252.9559,
+          30.890815
+        ],
+        [
+          -241.345908,
+          15.598974
+        ],
+        [
+          -246.893917,
+          11.38677
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98026,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "shop_flat",
+      "proposed_storeys": 3,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225102308 way/225102310"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102308",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.657138,
+            -19.349745
+          ],
+          [
+            -3.760299,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -19.1998,
+            0
+          ],
+          "overlap_m": 19.1998,
+          "end_gaps_m": [
+            0.175002,
+            0.276058
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -19.1998,
+            0
+          ],
+          "overlap_m": 19.1998,
+          "end_gaps_m": [
+            0.175002,
+            0.276058
+          ]
+        }
+      },
+      {
+        "owner": "way/225102310",
+        "owner_edge": 3,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            3.655029,
+            0.25
+          ],
+          [
+            3.882746,
+            -19.357677
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -19.1998,
+            0
+          ],
+          "overlap_m": 19.1998,
+          "end_gaps_m": [
+            0.397987,
+            0.175007
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -19.1998,
+            0
+          ],
+          "overlap_m": 19.1998,
+          "end_gaps_m": [
+            0.397987,
+            0.175007
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "cff4be5f9af7dff038340791829694ca5cd29ce6af0fc437d1732beaae93f115",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/225102309",
+    "frame": "cff4be5f9af7dff038340791829694ca5cd29ce6af0fc437d1732beaae93f115",
+    "requests": [
+      {
+        "part": "lamp",
+        "axis": -0.51,
+        "turn": 0
+      }
+    ],
+    "items": [
+      {
+        "kind": "lamp",
+        "at": [
+          -0.51,
+          -0.59535,
+          3.6342
+        ],
+        "yaw": 0,
+        "scale": 1.0,
+        "slopes": [
+          -0.030986,
+          0.031378
+        ]
+      }
+    ]
+  }
+}

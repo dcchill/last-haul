@@ -16,6 +16,7 @@ from pathlib import Path
 import phase2
 import overhaul
 from historical import with_phase2
+from puas import check as puas
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -414,6 +415,7 @@ def ledgers(land):
                       "Aisle and close view inspected. Other player layouts open" if row[4]=="open"
                       else "Expansion retained. Player placement review open"]
     habitat_neighbors(rows)
+    puas.extend_coverage(rows)
     return {"coverage.csv":rows,"summary.csv":summary,"archetypes.csv":catalog,"structures.csv":extra}
 
 
@@ -535,6 +537,7 @@ def main():
 
 
 def verify(args):
+    puas.verify()
     land=read(BEND)
     validate_bend(land)
     tables=ledgers(land)

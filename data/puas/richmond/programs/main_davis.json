@@ -1,0 +1,357 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "walkup",
+  "brief": {
+    "id": "main_davis",
+    "title": "Davis Rooms",
+    "seed": 492333,
+    "parcel": "way/224759549",
+    "base": "retaining",
+    "trade": "rooms",
+    "rise": 3.732,
+    "history": "The railway lodgers shared a back passage to the laundry. The manager brought a spare cot downstairs while the crew worked on a leaking pipe."
+  },
+  "frame": {
+    "origin": [
+      -258.703073,
+      24.52,
+      -105.987726
+    ],
+    "yaw": 139.4732774,
+    "parcel_id": "way/224759549",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "a7ff1af9935e7080c05f3a1807ab27d733dc1597e2f5cb395b62f25e105bc2b7",
+    "width": 14.07003,
+    "depth": 47.0,
+    "level_depth_m": 47.0,
+    "total_depth_m": 47.0,
+    "site": {
+      "id": "way/224759549",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 4,
+      "raw_edge_xz": [
+        [
+          -253.063,
+          -101.495
+        ],
+        [
+          -264.275,
+          -111.08
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374949",
+        "street": "East Main Street",
+        "use": "primary",
+        "wall_xyz": [
+          -258.446,
+          23.944,
+          -106.097
+        ],
+        "curb_xyz": [
+          -256.688,
+          23.881,
+          -108.183
+        ],
+        "gap_m": 2.728,
+        "rise_m": 0.063
+      },
+      "reversed": false,
+      "shift_m": -0.168895,
+      "setback_m": 0.25,
+      "front_segments": [
+        4
+      ],
+      "footprint": [
+        [
+          -253.355737,
+          -101.416355
+        ],
+        [
+          -264.050409,
+          -110.559097
+        ],
+        [
+          -294.591132,
+          -74.834257
+        ],
+        [
+          -283.896461,
+          -65.691515
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        20.55602,
+        24.43989
+      ],
+      "corners_y_m": [
+        23.56379,
+        24.43989,
+        21.46105,
+        20.57349
+      ],
+      "rise_per_m_x": 0.06267,
+      "rise_per_m_inward": -0.0635,
+      "floor_clearance_m": [
+        0.08011,
+        3.96398
+      ]
+    },
+    "entry": {
+      "road": "way/120374949",
+      "street": "East Main Street",
+      "gap_m": 2.67013,
+      "kind": "slab",
+      "offset_m": 6.01501,
+      "length_m": 2.0,
+      "landing_m": 0.0,
+      "drop_m": 0.23,
+      "toe_m": [
+        -0.13952,
+        -0.02152
+      ],
+      "slope": 0.115,
+      "floor_y_m": 24.52,
+      "level_depth_m": 47.0,
+      "max_walk_step_m": 0.01134,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        6.01501,
+        -0.15
+      ],
+      "landing_xz_m": [
+        6.01501,
+        0.0
+      ],
+      "landing_xyz": [
+        -263.2751,
+        24.52,
+        -109.896295
+      ],
+      "ray_xyz": [
+        [
+          -263.2751,
+          24.52,
+          -109.896295
+        ],
+        [
+          -261.540043,
+          24.277452867093892,
+          -111.925869
+        ]
+      ]
+    },
+    "returns": {
+      "rear": {
+        "road": "way/323660157",
+        "street": null,
+        "gap_m": 5.97917
+      },
+      "left": "blocked by way/224759550",
+      "right": "blocked by way/224759546"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 28.72,
+      "full_depth_floor_y_m": 24.52,
+      "footprint": [
+        [
+          -253.355737,
+          -101.416355
+        ],
+        [
+          -264.050409,
+          -110.559097
+        ],
+        [
+          -294.591132,
+          -74.834257
+        ],
+        [
+          -283.896461,
+          -65.691515
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98011,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [
+      "undercroft review"
+    ],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "walkup",
+      "proposed_storeys": 4,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/224759548 way/224759550"
+    },
+    "party_walls": [
+      {
+        "owner": "way/224759548",
+        "owner_edge": 4,
+        "edge": 5,
+        "wall": "east",
+        "local_xz": [
+          [
+            7.544211,
+            0.25
+          ],
+          [
+            7.204071,
+            -47.840821
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -47.0,
+            0
+          ],
+          "overlap_m": 47.0,
+          "end_gaps_m": [
+            0.175003,
+            0.507428
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -47.0,
+            0
+          ],
+          "overlap_m": 47.0,
+          "end_gaps_m": [
+            0.175003,
+            0.507428
+          ]
+        }
+      },
+      {
+        "owner": "way/224759550",
+        "owner_edge": 1,
+        "edge": 1,
+        "wall": "west",
+        "local_xz": [
+          [
+            -8.128451,
+            -47.111823
+          ],
+          [
+            -7.75296,
+            -32.265144
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -47.0,
+            -32.265144
+          ],
+          "overlap_m": 14.734856,
+          "end_gaps_m": [
+            1.090608,
+            0.717945
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -47.0,
+            -32.265144
+          ],
+          "overlap_m": 14.734856,
+          "end_gaps_m": [
+            1.090608,
+            0.717945
+          ]
+        }
+      },
+      {
+        "owner": "way/224759550",
+        "owner_edge": 0,
+        "edge": 2,
+        "wall": "west",
+        "local_xz": [
+          [
+            -7.75296,
+            -32.265144
+          ],
+          [
+            -7.353584,
+            -9.935953
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -32.265144,
+            -9.935953
+          ],
+          "overlap_m": 22.329191,
+          "end_gaps_m": [
+            0.717945,
+            0.318569
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -32.265144,
+            -9.935953
+          ],
+          "overlap_m": 22.329191,
+          "end_gaps_m": [
+            0.717945,
+            0.318569
+          ]
+        }
+      },
+      {
+        "owner": "way/224759550",
+        "owner_edge": 7,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -7.353584,
+            -9.935953
+          ],
+          [
+            -7.206421,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -9.935953,
+            0
+          ],
+          "overlap_m": 9.935953,
+          "end_gaps_m": [
+            0.318569,
+            0.175018
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -9.935953,
+            0
+          ],
+          "overlap_m": 9.935953,
+          "end_gaps_m": [
+            0.318569,
+            0.175018
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "f020df52d29ea22fe6baa9ce0ccc8389755abe18e0287953b2efe718a3ddbcb9"
+}

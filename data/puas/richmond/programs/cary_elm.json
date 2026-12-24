@@ -1,0 +1,258 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "shop_flat",
+  "brief": {
+    "id": "cary_elm",
+    "title": "Elm Alterations",
+    "seed": 492231,
+    "parcel": "way/225102297",
+    "trade": "tailor",
+    "rise": 3.829,
+    "history": "A seamstress repaired work clothes downstairs and slept behind the upstairs parlor. A few finished pieces still face the street."
+  },
+  "frame": {
+    "origin": [
+      -316.82354,
+      19.797,
+      -25.904423
+    ],
+    "yaw": -39.8256546,
+    "parcel_id": "way/225102297",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "cb739640c29b1ea6e9a1c621e7149d1e59bf15a873eb1b5b64758527140b83fe",
+    "width": 5.30263,
+    "depth": 24.72537,
+    "level_depth_m": 24.72537,
+    "total_depth_m": 24.72537,
+    "site": {
+      "id": "way/225102297",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          -319.15,
+          -27.519
+        ],
+        [
+          -314.381,
+          -23.542
+        ]
+      ],
+      "frontage": {
+        "road": "way/120374946",
+        "street": "East Cary Street",
+        "use": "primary",
+        "wall_xyz": [
+          -316.766,
+          18.638,
+          -25.531
+        ],
+        "curb_xyz": [
+          -320.855,
+          18.465,
+          -20.396
+        ],
+        "gap_m": 6.564,
+        "rise_m": 0.173
+      },
+      "reversed": false,
+      "shift_m": -0.284055,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          -318.859742,
+          -27.602467
+        ],
+        [
+          -314.787338,
+          -24.206379
+        ],
+        [
+          -298.951885,
+          -43.195385
+        ],
+        [
+          -303.024288,
+          -46.591473
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        18.49755,
+        19.71687
+      ],
+      "corners_y_m": [
+        18.81743,
+        18.49755,
+        19.0587,
+        19.71687
+      ],
+      "rise_per_m_x": -0.09222,
+      "rise_per_m_inward": 0.02954,
+      "floor_clearance_m": [
+        0.08013,
+        1.29945
+      ]
+    },
+    "entry": null,
+    "returns": {
+      "rear": "blocked by way/224759554",
+      "left": "blocked by way/225102292",
+      "right": "blocked by way/225102299"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 23.997,
+      "full_depth_floor_y_m": 19.797,
+      "footprint": [
+        [
+          -318.859742,
+          -27.602467
+        ],
+        [
+          -314.787338,
+          -24.206379
+        ],
+        [
+          -298.951885,
+          -43.195385
+        ],
+        [
+          -303.024288,
+          -46.591473
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98013,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Slip",
+      "group": "Cary at 13th",
+      "family": "shop_flat",
+      "proposed_storeys": 3,
+      "proposed_access": "inaccessible",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/225102294 way/225102299"
+    },
+    "party_walls": [
+      {
+        "owner": "way/225102294",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -3.381291,
+            -24.867312
+          ],
+          [
+            -2.820776,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -24.72537,
+            0
+          ],
+          "overlap_m": 24.72537,
+          "end_gaps_m": [
+            0.726808,
+            0.17504
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -24.72537,
+            0
+          ],
+          "overlap_m": 24.72537,
+          "end_gaps_m": [
+            0.726808,
+            0.17504
+          ]
+        }
+      },
+      {
+        "owner": "way/225102299",
+        "owner_edge": 4,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            3.388885,
+            0.25
+          ],
+          [
+            2.815707,
+            -25.197899
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -24.72537,
+            0
+          ],
+          "overlap_m": 24.72537,
+          "end_gaps_m": [
+            0.175035,
+            0.731939
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -24.72537,
+            0
+          ],
+          "overlap_m": 24.72537,
+          "end_gaps_m": [
+            0.175035,
+            0.731939
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "30f7cdf157e7a62b15ff5e6cf0a1367317f7f70d14348c7a247f63e97441454b",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/225102297",
+    "frame": "30f7cdf157e7a62b15ff5e6cf0a1367317f7f70d14348c7a247f63e97441454b",
+    "requests": [
+      {
+        "part": "forked_maple",
+        "axis": -0.49,
+        "turn": 243
+      }
+    ],
+    "items": [
+      {
+        "kind": "forked_maple",
+        "at": [
+          -0.49,
+          -1.25064,
+          5.7877
+        ],
+        "yaw": 243,
+        "scale": 0.555,
+        "slopes": [
+          0.084996,
+          0.028493
+        ]
+      }
+    ]
+  }
+}

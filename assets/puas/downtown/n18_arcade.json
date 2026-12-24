@@ -1,0 +1,655 @@
+{
+  "id": "n18_arcade",
+  "parcel_id": "way/207706410",
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "origin": [
+    270.849397,
+    8.82,
+    245.123599
+  ],
+  "yaw": 51.5373243,
+  "survey_sha256": "22fbb46701d22b8f92521faed0e5b420006c0648bdde23591acd9a840aa52913",
+  "width": 9.4,
+  "depth": 13.24,
+  "radius": 0,
+  "rooms": [
+    {
+      "id": "counter",
+      "floor": "street",
+      "use": "optician",
+      "rect": [
+        -4.4,
+        -7.626239999999999,
+        4.4,
+        -1.74
+      ],
+      "reachable": false
+    },
+    {
+      "id": "test",
+      "floor": "street",
+      "use": "testing_room",
+      "rect": [
+        -4.4,
+        -12.94,
+        -0.242,
+        -7.806239999999999
+      ],
+      "reachable": false
+    },
+    {
+      "id": "bench",
+      "floor": "street",
+      "use": "lens_bench",
+      "rect": [
+        -0.062,
+        -12.94,
+        4.4,
+        -7.806239999999999
+      ],
+      "reachable": false
+    },
+    {
+      "id": "grinding",
+      "floor": "loft",
+      "use": "optical_workshop",
+      "rect": [
+        -4.4,
+        -8.35444,
+        4.4,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "supply",
+      "floor": "loft",
+      "use": "parts_and_stair",
+      "rect": [
+        -4.4,
+        -12.94,
+        4.4,
+        -8.53444
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -4.7,
+        -13.24,
+        4.7,
+        0
+      ],
+      "height": 4.174
+    },
+    {
+      "id": "loft",
+      "rect": [
+        -4.7,
+        -13.24,
+        4.7,
+        0
+      ],
+      "height": 3.963
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.174,
+      "clear": 3.874
+    },
+    {
+      "id": "loft",
+      "y": 4.174,
+      "height": 3.963,
+      "clear": 3.663
+    }
+  ],
+  "openings": [
+    {
+      "id": "door",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        0.0,
+        0,
+        -1.59
+      ],
+      "u": 0.0,
+      "width": 1.57,
+      "height": 2.56,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "to_test",
+      "floor": "street",
+      "run": "street_cross",
+      "wall": "front",
+      "a": "counter",
+      "b": "test",
+      "at": [
+        -1.288,
+        0,
+        -7.71624
+      ],
+      "u": -1.288,
+      "width": 1.09,
+      "height": 2.211,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "cases_test",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        -2.8336,
+        0.718,
+        -1.59
+      ],
+      "u": -2.8336,
+      "width": 2.6488,
+      "height": 2.395,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "to_bench",
+      "floor": "street",
+      "run": "street_cross",
+      "wall": "front",
+      "a": "counter",
+      "b": "bench",
+      "at": [
+        1.288,
+        0,
+        -7.71624
+      ],
+      "u": 1.288,
+      "width": 1.09,
+      "height": 2.211,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "cases_bench",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        2.8336,
+        0.718,
+        -1.59
+      ],
+      "u": 2.8336,
+      "width": 2.6488,
+      "height": 2.395,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "east_0",
+      "floor": "street",
+      "run": "street_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        4.55,
+        1.883,
+        -3.383
+      ],
+      "u": -3.957,
+      "width": 1.335,
+      "height": 1.182,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "east_1",
+      "floor": "street",
+      "run": "street_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "counter",
+      "at": [
+        4.55,
+        1.883,
+        -5.97724
+      ],
+      "u": -1.36276,
+      "width": 1.335,
+      "height": 1.182,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "east_2",
+      "floor": "street",
+      "run": "street_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "bench",
+      "at": [
+        4.55,
+        1.883,
+        -10.832
+      ],
+      "u": 3.492,
+      "width": 1.335,
+      "height": 1.182,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "store",
+      "floor": "loft",
+      "run": "loft_parts",
+      "wall": "front",
+      "a": "grinding",
+      "b": "supply",
+      "at": [
+        -0.582,
+        4.174,
+        -8.44444
+      ],
+      "u": -0.582,
+      "width": 1.208,
+      "height": 2.15,
+      "kind": "passage",
+      "state": "open"
+    },
+    {
+      "id": "grinding_arch_0",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        -3.52,
+        4.717,
+        -0.15
+      ],
+      "u": -3.52,
+      "width": 1.21968,
+      "height": 2.764,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "grinding_arch_1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        -1.76,
+        4.717,
+        -0.15
+      ],
+      "u": -1.76,
+      "width": 1.21968,
+      "height": 2.764,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "grinding_arch_2",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        0.0,
+        4.717,
+        -0.15
+      ],
+      "u": 0.0,
+      "width": 1.21968,
+      "height": 2.764,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "grinding_arch_3",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        1.76,
+        4.717,
+        -0.15
+      ],
+      "u": 1.76,
+      "width": 1.21968,
+      "height": 2.764,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "grinding_arch_4",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        3.52,
+        4.717,
+        -0.15
+      ],
+      "u": 3.52,
+      "width": 1.21968,
+      "height": 2.764,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "return_0",
+      "floor": "loft",
+      "run": "loft_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        4.55,
+        5.119,
+        -2.17136
+      ],
+      "u": -4.44864,
+      "width": 1.182,
+      "height": 1.971,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "return_1",
+      "floor": "loft",
+      "run": "loft_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        4.55,
+        5.119,
+        -4.42216
+      ],
+      "u": -2.19784,
+      "width": 1.182,
+      "height": 1.971,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "return_2",
+      "floor": "loft",
+      "run": "loft_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "grinding",
+      "at": [
+        4.55,
+        5.119,
+        -6.62
+      ],
+      "u": 0.0,
+      "width": 1.182,
+      "height": 1.971,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "return_3",
+      "floor": "loft",
+      "run": "loft_east",
+      "wall": "east",
+      "a": "exterior",
+      "b": "supply",
+      "at": [
+        4.55,
+        5.119,
+        -10.6582
+      ],
+      "u": 4.0382,
+      "width": 1.182,
+      "height": 1.971,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": -1.44,
+      "span": 9.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -13.24,
+      "span": 9.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 4.7,
+      "z": -7.34,
+      "span": 11.200000000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -4.7,
+      "z": -7.34,
+      "span": 11.200000000000001,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_cross",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -7.626239999999999,
+      "span": 8.8,
+      "thickness": 0.18
+    },
+    {
+      "id": "street_blind",
+      "floor": "street",
+      "face": "east",
+      "x": -0.062,
+      "z": -10.37312,
+      "span": 5.1337600000000005,
+      "thickness": 0.18
+    },
+    {
+      "id": "loft_front",
+      "floor": "loft",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 9.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_rear",
+      "floor": "loft",
+      "face": "rear",
+      "x": 0,
+      "z": -13.24,
+      "span": 9.4,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_east",
+      "floor": "loft",
+      "face": "east",
+      "x": 4.7,
+      "z": -6.62,
+      "span": 12.64,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_west",
+      "floor": "loft",
+      "face": "west",
+      "x": -4.7,
+      "z": -6.62,
+      "span": 12.64,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_parts",
+      "floor": "loft",
+      "face": "front",
+      "x": 0,
+      "z": -8.35444,
+      "span": 8.8,
+      "thickness": 0.18
+    }
+  ],
+  "fixtures": [],
+  "searches": [],
+  "objectives": [],
+  "condition": "",
+  "overrides": {
+    "recess": {
+      "value": 1.44,
+      "reason": "Retain the covered waiting strip between the optical windows and the cast columns, clear of the curb approach."
+    },
+    "count": {
+      "value": 5,
+      "reason": "Keep a central patient entrance between two pairs of display bays on the short frontage."
+    }
+  },
+  "site": {
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "id": "way/207706410",
+    "fixture": false,
+    "frontage": {
+      "road": "way/6037408",
+      "street": "North 18th Street",
+      "use": "primary",
+      "wall_xyz": [
+        271.003,
+        8.566,
+        245.251
+      ],
+      "curb_xyz": [
+        276.13,
+        8.643,
+        249.29
+      ],
+      "gap_m": 6.527,
+      "rise_m": -0.077
+    },
+    "edge": 0,
+    "footprint": [
+      [
+        267.925975,
+        248.803763
+      ],
+      [
+        273.772819,
+        241.443435
+      ],
+      [
+        263.40572,
+        233.208093
+      ],
+      [
+        257.558876,
+        240.56842
+      ]
+    ]
+  },
+  "title": "Harlan Optical",
+  "seed": 184316,
+  "pattern": "arcade",
+  "archetype": "counter_shop/1",
+  "access": "inaccessible",
+  "aprons": [],
+  "loot_table": "",
+  "history": "The optician kept a blind testing room behind the counter. A second workroom above the arcade took the lens grinders.",
+  "construction": "Cast iron colonnade with riveted spandrel and returned brick service flank",
+  "roof": "Raised lead cornice, internal fall and screened extractor above the grinding bench",
+  "party": {
+    "west": "way/207706413"
+  },
+  "recess": 1.44,
+  "bays": 5,
+  "stairs": [
+    {
+      "id": "service",
+      "floors": [
+        "street",
+        "loft"
+      ],
+      "state": "sealed",
+      "rect": [
+        -4.4,
+        -12.94,
+        -3.0900000000000003,
+        -7.806239999999999
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -2.9524000000000004,
+      3.159,
+      -0.8799999999999999
+    ],
+    [
+      0,
+      3.159,
+      -0.8799999999999999
+    ],
+    [
+      2.9524000000000004,
+      3.159,
+      -0.8799999999999999
+    ],
+    [
+      -2.8336,
+      2.247,
+      -1.787
+    ],
+    [
+      2.8336,
+      2.247,
+      -1.787
+    ]
+  ]
+}

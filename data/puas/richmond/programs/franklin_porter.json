@@ -1,0 +1,320 @@
+{
+  "schema": "puas-site-program/1",
+  "family": "walkup",
+  "brief": {
+    "id": "franklin_porter",
+    "trade": "porters",
+    "parcel": "way/207696491",
+    "title": "Hudson Lodge",
+    "seed": 184678,
+    "history": "Late shifts filled two floors above a caretaker who changed the call bell every winter. The service shelf still holds a carton of replacements."
+  },
+  "frame": {
+    "origin": [
+      358.947791,
+      12.055,
+      242.395733
+    ],
+    "yaw": 140.6492791,
+    "parcel_id": "way/207696491",
+    "review_only": true,
+    "radius": 0,
+    "survey_sha256": "023e69468b567a1216c8db765ab53c4f872fb064f0bf039de5afa193f510a22c",
+    "width": 13.29978,
+    "depth": 23.97347,
+    "level_depth_m": 23.97347,
+    "total_depth_m": 23.97347,
+    "site": {
+      "id": "way/207696491",
+      "fixture": false,
+      "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+      "edge": 0,
+      "raw_edge_xz": [
+        [
+          364.456,
+          246.589
+        ],
+        [
+          353.83,
+          237.876
+        ]
+      ],
+      "frontage": {
+        "road": "way/1121026530",
+        "street": "East Franklin Street",
+        "use": "residential",
+        "wall_xyz": [
+          359.119,
+          11.483,
+          242.213
+        ],
+        "curb_xyz": [
+          363.327,
+          11.386,
+          237.121
+        ],
+        "gap_m": 6.606,
+        "rise_m": 0.097
+      },
+      "reversed": false,
+      "shift_m": 0.04745,
+      "setback_m": 0.25,
+      "front_segments": [
+        0
+      ],
+      "footprint": [
+        [
+          364.090013,
+          246.6122
+        ],
+        [
+          353.805569,
+          238.179266
+        ],
+        [
+          338.604815,
+          256.717452
+        ],
+        [
+          348.889259,
+          265.150386
+        ]
+      ]
+    },
+    "grade": {
+      "terrain_m": [
+        11.16374,
+        11.97451
+      ],
+      "corners_y_m": [
+        11.81451,
+        11.2049,
+        11.37911,
+        11.97451
+      ],
+      "rise_per_m_x": -0.0453,
+      "rise_per_m_inward": 0.00697,
+      "floor_clearance_m": [
+        0.08049,
+        0.89126
+      ]
+    },
+    "entry": {
+      "road": "way/1121026530",
+      "street": "East Franklin Street",
+      "gap_m": 6.86838,
+      "kind": "slab",
+      "offset_m": -5.62989,
+      "length_m": 3.0,
+      "landing_m": 0.0,
+      "drop_m": 0.504,
+      "toe_m": [
+        -0.11504,
+        -0.02159
+      ],
+      "slope": 0.168,
+      "floor_y_m": 12.055,
+      "level_depth_m": 23.97347,
+      "max_walk_step_m": 0.0167,
+      "span_m": 1.84,
+      "standard_slope": true,
+      "door_xz_m": [
+        -5.62989,
+        -0.15
+      ],
+      "landing_xz_m": [
+        -5.62989,
+        0.0
+      ],
+      "landing_xyz": [
+        363.301268,
+        12.055,
+        245.965453
+      ],
+      "ray_xyz": [
+        [
+          363.301268,
+          12.055,
+          245.965453
+        ],
+        [
+          367.656272,
+          11.61871073741577,
+          240.654277
+        ]
+      ]
+    },
+    "returns": {
+      "rear": "blocked by way/207696517",
+      "left": "blocked by way/207696487",
+      "right": "blocked by way/207696509"
+    },
+    "upper_extension": {
+      "required": false,
+      "feasible": false,
+      "rise_m": 4.2,
+      "depth_m": 0.0,
+      "floor_y_m": 16.255,
+      "full_depth_floor_y_m": 12.055,
+      "footprint": [
+        [
+          364.090013,
+          246.6122
+        ],
+        [
+          353.805569,
+          238.179266
+        ],
+        [
+          338.604815,
+          256.717452
+        ],
+        [
+          348.889259,
+          265.150386
+        ]
+      ],
+      "bridge_review": [],
+      "clearance_under_slab_m": 3.98049,
+      "minimum_rise_m": 0.3
+    },
+    "issues": [],
+    "proposal": {
+      "district": "Market",
+      "group": "Market arcades",
+      "family": "walkup",
+      "proposed_storeys": 3,
+      "proposed_access": "partial",
+      "need": "",
+      "corner_review": "",
+      "repeat_review": "",
+      "shared_edge": "way/207696488 way/207696517"
+    },
+    "party_walls": [
+      {
+        "owner": "way/207696488",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -6.82431,
+            -24.123507
+          ],
+          [
+            -6.91819,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.97347,
+            0
+          ],
+          "overlap_m": 23.97347,
+          "end_gaps_m": [
+            0.174998,
+            0.267337
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.97347,
+            0
+          ],
+          "overlap_m": 23.97347,
+          "end_gaps_m": [
+            0.174998,
+            0.267337
+          ]
+        }
+      },
+      {
+        "owner": "way/207696517",
+        "owner_edge": 4,
+        "edge": 2,
+        "wall": "rear",
+        "local_xz": [
+          [
+            6.979572,
+            -24.129414
+          ],
+          [
+            -6.82431,
+            -24.123507
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -6.64989,
+            6.64989
+          ],
+          "overlap_m": 13.29978,
+          "end_gaps_m": [
+            0.150112,
+            0.155803
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -6.64989,
+            6.64989
+          ],
+          "overlap_m": 13.29978,
+          "end_gaps_m": [
+            0.150112,
+            0.155803
+          ]
+        }
+      }
+    ]
+  },
+  "frame_sha256": "a1b2e21ffe0662f2d12678afa2325af5750d0fde56872995b9076f12629a23a5",
+  "verge": {
+    "schema": "puas-verge/1",
+    "parcel": "way/207696491",
+    "frame": "a1b2e21ffe0662f2d12678afa2325af5750d0fde56872995b9076f12629a23a5",
+    "requests": [
+      {
+        "part": "forked_maple",
+        "axis": -0.643,
+        "turn": 229
+      },
+      {
+        "part": "bin",
+        "axis": 3.843,
+        "turn": 0
+      }
+    ],
+    "items": [
+      {
+        "kind": "forked_maple",
+        "at": [
+          -0.643,
+          -0.6176,
+          5.8276
+        ],
+        "yaw": 229,
+        "scale": 0.555,
+        "slopes": [
+          0.053347,
+          0.018266
+        ]
+      },
+      {
+        "kind": "bin",
+        "at": [
+          3.843,
+          -0.78837,
+          6.15
+        ],
+        "yaw": 0,
+        "scale": 1.0,
+        "slopes": [
+          -0.047199,
+          0.054164
+        ]
+      }
+    ]
+  }
+}
