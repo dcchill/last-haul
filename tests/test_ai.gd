@@ -32,11 +32,23 @@ func test_scavengers_share_targets_and_leave_a_searchable_body() -> void:
 	t.eq(wing.weapon_stack.id, lead_weapon, "weapon roll follows the raid RNG seed")
 	t.eq(wing.weapon_stack.ammo_type, lead.weapon_stack.ammo_type, "matching ammo follows the weapon definition")
 	t.check(r.are_hostile(lead, r.player), "scavengers are hostile to the player")
-	lead._set_target(r.player)
-	# A squad call reaches its mates only after a short delay.
-	for i in 60:
-		await t.get_tree().physics_frame
-	t.eq(wing.target, r.player, "squad mate shares the target")
+	if OS.get_environment("LH_LEGACY_SCAVS") == "1":
+		lead._set_target(r.player)
+		await _sim(r, 1.0)
+		t.eq(wing.target, r.player, "legacy wing follows the delayed call")
+	else:
+		t.check(wing is ScavAgent, "native wing created")
+		if not wing is ScavAgent:
+			await _done(r)
+			return
+		var director := r.scav_director
+		var id := (wing as ScavAgent).record_id
+		director.communicate(wing.squad_id, r.player, r.player.global_position)
+		var early: Dictionary = director.sim.inspect(id)
+		t.check(early.memory.is_empty(), "no immediate radio contact")
+		await _sim(r, 1.8)
+		var later: Dictionary = director.sim.inspect(id)
+		t.check(later.memory.any(func(m): return m.source == "ally" and m.target == director.player_actor and not m.identified), "native report supplies evidence without personal sight")
 	t.eq(r.squad_rank(lead), 0, "first squad member holds the firing position")
 	t.eq(r.squad_rank(wing), 1, "second squad member takes the flanking role")
 	var infected := r.spawn_infected("runner", _f(r, -4, 0.1, 4))

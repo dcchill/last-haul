@@ -171,11 +171,27 @@ func radio(id: String, urgent := false) -> void:
 	if delivered:
 		next_radio = now + 85
 
+func _observed_signal(member: Player, distance: float) -> float:
+	var strength := 0.0
+	for e in active.values():
+		if e.id in ["checkpoint","quarantine","recovery","tech_recovery","research","containment"] and e.p.distance_to(member.global_position)<19:
+			strength = 1.35
+			break
+	var symptoms: Dictionary = member.survivor.infection
+	if distance < 18 and Infection.sway_mult(symptoms)>1.35:
+		strength = maxf(strength, .52)
+	if distance < 26 and not Infection.adaptation_dampened(symptoms):
+		strength = maxf(strength, Infection.mod(symptoms,"baseline_c_add")*3)
+	if member.helix.hands_busy() or member.helix.is_active("reinforcement"):
+		strength = 4
+	if member.condition.spasm_warning > 0:
+		strength = 2
+	return strength
+
 func observe(dt: float) -> void:
 	var player := raid.player
 	var signal_strength := 0.0
-	var restricted := false
-	var near := INF
+	var distances := {}
 	var observers := raid.field_squad()
 	for a in raid.scavengers:
 		if not is_instance_valid(a) or a.kind != Redline.FACTION or not raid.is_valid_combatant(a):
@@ -184,7 +200,7 @@ func observe(dt: float) -> void:
 			if member.down:
 				continue
 			var d := a.global_position.distance_to(member.global_position)
-			if d > 44 or (d >= near and raid.redline_involved.is_empty()):
+			if d >= 44 or (d >= float(distances.get(member, INF)) and raid.redline_involved.is_empty()):
 				continue
 			var toward := a.global_position.direction_to(member.global_position)
 			if d > 6 and Vector3.FORWARD.rotated(Vector3.UP,a._facing).dot(toward) < .21:
@@ -193,33 +209,20 @@ func observe(dt: float) -> void:
 				continue
 			if Coop.phase=="active":
 				raid.witness_support(a,member)
-			if d>=near:
-				continue
-			near = d
+			distances[member] = minf(d, distances.get(member, INF))
+	# Use the strongest witnessed signal once per tick, even in a crowded squad.
+	for member: Player in distances:
+		var strength := _observed_signal(member, distances[member])
+		if strength > signal_strength:
+			signal_strength = strength
 			player = member
-	if near < 44:
-		for e in active.values():
-			if e.id in ["checkpoint","quarantine","recovery","tech_recovery","research","containment"] and e.p.distance_to(player.global_position)<19:
-				restricted = true
-		# Squad risk changes the existing assessment only after visual contact.
-		var symptoms: Dictionary = player.survivor.infection
-		if near < 18 and Infection.sway_mult(symptoms)>1.35:
-			signal_strength = .52
-		if near < 26 and not Infection.adaptation_dampened(symptoms):
-			signal_strength = maxf(signal_strength,Infection.mod(symptoms,"baseline_c_add")*3)
-		if player.helix.hands_busy() or player.helix.is_active("reinforcement"):
-			signal_strength = 4
-		if player.condition.spasm_warning > 0:
-			signal_strength = 2
-		if restricted:
-			signal_strength = maxf(signal_strength,1.35)
 	if now < heard_until:
 		signal_strength = maxf(signal_strength,.55)
 	var prev := stage
 	suspicion = clampf(suspicion+dt*(signal_strength if signal_strength > 0 else -1.65),0,18)
 	if signal_strength < 1 and not raid.redline_alert:
 		suspicion = minf(suspicion,7.9)
-	if suspicion >= 12 and near < 44:
+	if suspicion >= 12 and not distances.is_empty():
 		raid.redline_alert = true
 		if raid.scav_director:
 			raid.scav_director.sim.set_redline_alert(true)

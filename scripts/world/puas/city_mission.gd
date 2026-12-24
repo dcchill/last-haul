@@ -71,16 +71,17 @@ func install(session: Raid, market: Node3D, encounter: bool) -> bool:
 
 func visible_assignments() -> Array:
 	var result := super()
+	var cove := raid.zone is ZoneWoodlands
 	if result.is_empty():
 		return [{"id":"puas_downtown/coil_plans","source":"Franklin Coil","title":"Shop plans",
 			"location":"Juniper Lunch","state":"Find the service pass",
-			"description":"From Deane Market, follow East Main west to Juniper Lunch. At the register, download the service pass in Network.",
+			"description":"From Deane Market, follow East Main %s to Juniper Lunch. At the register, download the service pass in Network." % ("south" if cove else "west"),
 			"objectives":[{"progress":"Service pass   0/1"}],"actions":["track"]}]
 	var assignment: Dictionary = result.front()
 	if assignment.state == "In progress":
 		assignment.description = "At Franklin Coil beside Juniper, release the front door in Network. Copy both plans at dispatch."
 	elif assignment.state == "Copied":
-		assignment.description = "Return east along the shops. Signal at the radio outside Deane Market and stay inside the painted circle."
+		assignment.description = "Return %s along the shops. Signal at the radio outside Deane Market and stay inside the painted circle." % ("north" if cove else "east")
 		assignment.objectives.append({"progress":"Extract at Deane Market"})
 	return result
 

@@ -8,12 +8,20 @@ func _ready() -> void:
 	dem.load_data()
 	var bounds := dem.extent()
 	var size := Vector2i(1264,765)
+	var cuts: PackedVector3Array = load("res://assets/puas/woodlands/grade.res").get_meta("cuts")
+	dem.grade_streets(cuts)
+	var yards := {}
+	for cut in cuts:
+		var pixel := Vector2i((Vector2(cut.x,cut.z)-bounds.position)/bounds.size * Vector2(size))
+		yards[pixel] = true
 	var aerial := Image.create_empty(size.x,size.y,false,Image.FORMAT_RGB8)
 	for y in size.y:
 		for x in size.x:
 			var pos := bounds.position + (Vector2(x,y)+Vector2.ONE*0.5) / Vector2(size) * bounds.size
 			var forest := dem.forest_at(pos.x,pos.y)
 			var col := Color("807e57").lerp(Color("304f3a"),forest)
+			if yards.has(Vector2i(x,y)):
+				col = col.lerp(Color("978f7c"),.78)
 			var shade := clampf((dem.height_at(pos.x+10,pos.y+10) - dem.height_at(pos.x-10,pos.y-10))/70.0,-0.32,0.33)
 			col *= 1.0+shade
 			var features := dem.feature_at(pos.x,pos.y)

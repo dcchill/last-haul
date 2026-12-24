@@ -27,7 +27,12 @@ var rooms_by_id := {}
 
 
 func _build_volumes(rooms: Array) -> void:
+	var ordinary := rooms.filter(func(r): return not r.has("frame"))
+	if ordinary:
+		super(ordinary)
 	for room: Dictionary in rooms:
+		if not room.has("frame"):
+			continue
 		var volume := Chamber.new(room)
 		rooms_by_id[volume.label] = volume
 		add_volume(volume)
@@ -36,6 +41,7 @@ func _build_volumes(rooms: Array) -> void:
 
 
 func link_doors(doors: Array) -> void:
+	super(doors.filter(func(d): return not d.has_meta("rooms")))
 	for door: Door in doors:
 		if not door.has_meta("rooms"):
 			continue

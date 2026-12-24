@@ -2,7 +2,29 @@
 
 December 24, 2026 · Working tree based on `23dde44b` · Godot 4.7.2 on Linux x86-64
 
-## Findings at a glance
+## Repair status
+
+The changes based on `b3eca112` address findings 1–10. The original audit below describes the earlier build.
+
+- **Squad reports and perception (1, 2, 8).** The simulation keeps an observation in transit while newer sightings arrive. Death, removal and retirement clear identities from personal, shared and pending memory. A missed ray budget defers the check without refreshing the sighting. The body checks sight again before direct fire.
+- **Movement and targeting (4–7, 9).** Redline checks eligible pilots across the squad and evaluates each visible member's evidence once per observation. The strongest signal counts once. Sentries rank visible contacts independently of list order. Native movement honors cover tolerances and applies crouch speed once.
+- **Tests (3, 10).** Shared GDScript fixtures select the legacy backend explicitly. Native fixtures inspect delivered reports, sound evidence and synchronized ammunition. The search test starts after the contact grace period and checks two hidden destinations.
+
+### Verification after repair
+
+| Run | Result |
+|---|---|
+| [Core tests](../native/tests/core_tests.cpp) | 2,278 checks passed on Linux and 2,278 under Wine. The Windows debug DLL loaded and exported the expected entry point under Wine. A Windows Godot session remains unverified. |
+| Combined Badlands, Redline, world events, rockets and Scav AI | 642 checks passed on the first repair build. The Woodlands worker crash did not recur. Its root cause remains open. |
+| Final Linux extension in Flatpak Godot 4.7.2 | 137 focused checks passed, including native retaliation, sharing, hearing, supplies, sentry targeting, pilot selection, cover, movement and airspace. Both factions returned fire in 20 of 20 trials each. |
+| Legacy comparison | 35 checks passed, including all previously failing lost-sight assertions. |
+| Co-op checks | 111 checks passed. A two-process Everglades raid also passed guest pilot, passenger, seat release and cargo checks after test teardown released the extraction cues. Launcher targeting was verified in a separate controlled fixture. |
+
+The 200-record native benchmark completed 30 simulated minutes with median tick time 0.008 ms, p99 0.070 ms and worst latency 0.03 s. The audit measured p99 0.052 ms. The repaired run also simulated 450 encounters against 270 previously, so these are different workloads. Review encounter frequency in live raids before drawing balance conclusions.
+
+These runs overlap. The Linux debug extension links against the Godot Flatpak 25.08 SDK's libm for compatibility with its runtime. The existing Linux latency-upscaling extension error and navigation warnings remain separate. No terrain, encounter tuning or campaign affiliation changes were made.
+
+## Original findings at a glance
 
 **Fix squad memory first.** Native Scavs and Redline can miss reports while the observer maintains contact, then receive a target ID after the target has died or left. The existing tests can miss both failures because several inspect the retired GDScript brain on native bodies.
 

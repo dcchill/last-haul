@@ -145,9 +145,7 @@ void ScavRegistry::kill(SimState &s, ScavRecord &r, Id killer, bool abstract_dea
 	s.reservations.erase(std::remove_if(s.reservations.begin(), s.reservations.end(), [&](const Reservation &v) { return v.holder == r.id; }), s.reservations.end());
 	r.reserved = 0;
 	// Everyone forgets the dead as a live threat.
-	for (ScavRecord &o : s.records) {
-		if (o.alive) o.mem.drop_actor(r.id);
-	}
+	s.forget_actor(r.id);
 	// Allies close enough to know react now; others find out from the body.
 	if (Group *g = s.group_of(r)) {
 		for (Id m : g->members) {
@@ -319,13 +317,22 @@ Id Sim::add_actor(ActorKind kind, int faction, uint64_t body) {
 	return a.id;
 }
 
-void Sim::remove_actor(Id id) {
-	if (id < ACTOR_BASE) return; // scav actors live as long as their records
-	for (ScavRecord &r : st.records) {
+void SimState::forget_actor(Id id) {
+	for (Group &g : groups) {
+		g.intel.drop_actor(id);
+		g.pending.drop_actor(id);
+	}
+	for (ScavRecord &r : records) {
 		if (r.alive) r.mem.drop_actor(id);
 		if (r.visual_target == id) r.visual_target = NONE;
+		if (r.seen_attacker == id) r.seen_attacker = NONE;
 		if (r.action.target == id) r.urgent = true;
 	}
+}
+
+void Sim::remove_actor(Id id) {
+	if (id < ACTOR_BASE) return; // scav actors live as long as their records
+	st.forget_actor(id);
 	st.actors.erase(id);
 	st.players.erase(std::remove(st.players.begin(), st.players.end(), id), st.players.end());
 }
@@ -482,12 +489,8 @@ void Sim::retire(Id scav) {
 	}
 	st.reservations.erase(std::remove_if(st.reservations.begin(), st.reservations.end(), [&](const Reservation &v) { return v.holder == r->id; }), st.reservations.end());
 	r->reserved = 0;
-	for (ScavRecord &o : st.records) {
-		if (o.alive) o.mem.drop_actor(r->id);
-		if (o.visual_target == r->id) o.visual_target = NONE;
-	}
+	st.forget_actor(r->id);
 	if (Group *g = st.group_of(*r)) {
-		g->intel.drop_actor(r->id);
 		if (g->leader == r->id) {
 			// No LEADER_LOST: the record is gone from play, not dead.
 			g->leader = NONE;
@@ -548,6 +551,10 @@ void Sim::sound(const Vec3 &pos, float radius, int kind, Id source, bool hostile
 void Sim::communicate(const std::string &squad_key, Id actor, const Vec3 &pos, double age) {
 	auto it = st.group_by_key.find(squad_key);
 	if (it == st.group_by_key.end()) return;
+	// A late external call must not reintroduce a removed identity. Anonymous
+	// objectives still convey a place to investigate.
+	const Actor *source = st.actor(actor);
+	if (!source || !source->alive) actor = NONE;
 	Group &g = st.groups[it->second];
 	ThreatRecord t;
 	t.target = actor;
@@ -563,7 +570,7 @@ void Sim::communicate(const std::string &squad_key, Id actor, const Vec3 &pos, d
 	t.informant = NONE;
 	t.last_visual = t.time;
 	// Stored verbatim; members receive it through the usual delayed, attributed delivery.
-	g.intel.assign(t);
+	g.report(t);
 }
 
 void Sim::tick(double now, float dt, WorldInterface &world_if) {

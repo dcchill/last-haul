@@ -136,7 +136,7 @@ void GroupManager::share(SimState &s, ScavRecord &from, int record_index) {
 	ThreatRecord copy = *t;
 	copy.source = Source::ALLY;
 	copy.informant = from.id;
-	g->intel.assign(copy);
+	g->report(copy);
 }
 
 void GroupManager::update(SimState &s, Group &g, const RegionGraph &graph, const InventoryEvaluator &inv) {
@@ -152,13 +152,27 @@ void GroupManager::update(SimState &s, Group &g, const RegionGraph &graph, const
 	lead = s.rec(g.leader);
 	if (!lead) return;
 	g.intel.decay(1.0f, 0.5f, s.cfg.perception, s.now);
-	// Members hear the group's intel after a short delay, with uncertainty and attribution.
+	// Dispatch the frozen report first. A later observation can only replace it
+	// once that observation has also completed the radio delay.
+	constexpr double delay = 0.6;
+	ThreatMemory ready;
+	for (int i = g.pending.count - 1; i >= 0; --i) {
+		const ThreatRecord &t = g.pending.r[i];
+		if (s.now - t.time < delay) continue;
+		ready.assign(t);
+		g.pending.remove(i);
+	}
+	for (int i = 0; i < g.intel.count; ++i) {
+		const ThreatRecord &t = g.intel.r[i];
+		if (s.now - t.time >= delay) ready.assign(t);
+		else g.queue_report(t);
+	}
 	for (Id m : g.members) {
 		ScavRecord *r = s.rec(m);
 		if (!r || !r->alive || r->left_group) continue;
-		for (int i = 0; i < g.intel.count; i++) {
-			const ThreatRecord &t = g.intel.r[i];
-			if (t.informant == r->id || s.now - t.time < 0.6) continue;
+		for (int i = 0; i < ready.count; i++) {
+			const ThreatRecord &t = ready.r[i];
+			if (t.informant == r->id) continue;
 			int j = r->mem.match(t.target, t.pos, t.uncertainty + 4.0f);
 			double before = j >= 0 ? r->mem.r[j].time : -1e9;
 			int k = r->mem.communicated(t, t.informant, s.now);

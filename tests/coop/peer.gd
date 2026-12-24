@@ -151,6 +151,12 @@ func _ready() -> void:
 			done = true
 			await get_tree().create_timer(0.6).timeout
 			Coop.stop()
+			# Let the mixer release extraction cues before the headless peer exits.
+			for cue in Sfx.get_children():
+				if cue is AudioStreamPlayer:
+					cue.stop()
+					cue.queue_free()
+			await get_tree().create_timer(0.15).timeout
 			get_tree().quit())
 	if restart==2:
 		if not Coop.resume_guest() or Profile.currency!=currency or OS.get_process_id()==OS.get_environment("LH_COOP_ORIGINAL").to_int():

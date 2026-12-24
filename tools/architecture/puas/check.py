@@ -1,4 +1,5 @@
 """Cross-check the opt-in Richmond review against its inputs and emitted resources."""
+import csv
 import json
 import math
 import re
@@ -124,7 +125,35 @@ def extend_coverage(rows):
     # Review placements in the smaller eastern scene have their own transforms.
     district = json.loads((ROOT/"data/puas/richmond/east.json").read_text())
     folder = ROOT/"assets/puas/downtown"
-    for key in district["properties"]:
+    placement = json.loads((ROOT/"data/puas/woodlands/district.json").read_text())
+    built = ROOT/"assets/puas/woodlands"
+    for name in ("grade.res", "streets.scn", "routes.res"):
+        require((built/name).is_file(), "Missing West End resource "+name)
+    with (DOCS/"woodlands/manifest.csv").open() as source:
+        records = list(csv.DictReader(source))
+    receipt = json.loads((DOCS/"woodlands/runtime.json").read_text())
+    require(set(receipt["buildings"]) == set(placement["properties"])
+            and set(receipt["charts"]) == {"res://"+p.relative_to(ROOT).as_posix()
+                                           for p in built.glob("*_plan.res")},
+            "Recheck the Woodlands deployment with district-report")
+    require(placement["properties"] == district["properties"] == [r["id"] for r in records]
+            and len(set(placement["properties"])) == len(records), "West End census mismatch")
+    angle = math.radians(placement["yaw"])
+    def placed(x, y, z):
+        a, b, c = (v-o for v, o in zip((x,y,z), placement["source"]))
+        return [round(t+v,4) for t,v in zip(placement["anchor"],
+                (a*math.cos(angle)+c*math.sin(angle),b,c*math.cos(angle)-a*math.sin(angle)))]
+
+    def deployed(row, position):
+        spec = dict(row, map="woodlands", instance="WestEnd/"+row["instance"],
+                    source="scripts/world/terrain/cove_district.gd", position=position, after_search=0,
+                    scope="Woodlands exploration. Storage and Deane mission active only in disposable practice.",
+                    status="open", regional_evidence="Richmond/woodlands/README.md",
+                    regional_review="Review individual approaches, rooms, terrain seams and streaming tails.")
+        rows.append([spec.get(col,"") for col in rows[0]])
+
+    for record in records:
+        key = record["id"]
         path = folder/("east" if key.startswith("east_") else "")/(key+".json")
         parcel = json.loads(path.read_text())
         require(parcel["id"] == key, "Mismatched eastern placement "+key)
@@ -139,6 +168,38 @@ def extend_coverage(rows):
                     regional_work=parcel["construction"], regional_evidence="Richmond/east/condition/README.md",
                     regional_review="Open. See parcel and room condition register.")
         rows.append([east.get(col,"") for col in rows[0]])
+        position = placed(*parcel["origin"])
+        observed = receipt["buildings"][key]
+        require(observed["access"]==parcel["access"]
+                and set(observed["rooms"])=={r["id"] for r in parcel["rooms"] if r["reachable"]}
+                and len(observed["rooms"])==int(record["rooms"])
+                and observed["searches"]==[s["id"] for s in sockets]
+                and set(observed["doors"])=={"Door_"+o["id"] for o in parcel["openings"]
+                                             if o["state"] in ("operable","conditional")}
+                and observed["history"] in ("flight","searched","secured","growth","breached")
+                and all(abs(x-y)<.001 for x,y in zip(position,map(float,observed["origin"].strip("()").split(",")),strict=True)),
+                "Stale Woodlands deployment evidence "+key)
+        assembly = json.loads(path.with_suffix(".assembly.json").read_text())
+        model = folder/(key+".glb")
+        require(record["model"]==model.relative_to(ROOT).as_posix()
+                and record["deployment"]=="WestEnd/Blocks/"+key
+                and record["use"]==parcel["archetype"] and record["title"]==parcel["title"]
+                and json.loads(record["groups"])==assembly["groups"]
+                and sha256(model.read_bytes()).hexdigest()==assembly["geometry_sha256"]
+                and sha256(path.read_bytes()).hexdigest()==assembly["manifest_sha256"],
+                "Stale Woodlands source "+key)
+        require(record["access"]==parcel["access"] and int(record["searches"])==len(sockets)
+                and int(record["seed"])==parcel["seed"] and record["plan"]==path.relative_to(ROOT).as_posix()
+                and abs(float(record["turn"])-placement["yaw"]-parcel["yaw"])<.0001
+                and all(abs(x-y)<.0001 for x,y in zip(position,json.loads(record["destination"]),strict=True)),
+                "Stale Woodlands placement "+key)
+        for level in parcel["floors"]:
+            if not any(r["reachable"] and r["floor"]==level["id"] for r in parcel["rooms"]):
+                continue
+            if any(f["id"]=="till" or "terminal" in f for f in parcel["fixtures"]):
+                suffix = "" if level==parcel["floors"][0] else "_floor_"+level["id"]
+                require((ROOT/"assets/puas/woodlands"/(key+suffix+"_plan.res")).is_file(), "Missing chart "+key)
+        deployed(east,position)
     for site in json.loads((ROOT/"data/puas/richmond/blasts.json").read_text()):
         ruin = dict(map="puas_east", instance="blast_"+site["id"], title=site["title"],
                     archetype="blast_ruin", access="inaccessible", after_search=0, after_loose=0,
@@ -147,6 +208,7 @@ def extend_coverage(rows):
                     regional_work=site["detail"], regional_evidence="Richmond/east/blasts/README.md",
                     regional_review="Open. Static ruins, no interiors or loot.")
         rows.append([ruin.get(col,"") for col in rows[0]])
+        deployed(ruin, placement["ruins"].get(site["id"].capitalize(),placed(site["x"],0,site["z"])[::2]))
 
 
 if __name__ == "__main__":

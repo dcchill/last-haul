@@ -375,6 +375,115 @@ static void test_retaliation() {
 	}
 }
 
+static void test_radio_lifecycle() {
+	Id observer;
+	Sim *sim = ready_sim(311, observer);
+	auto &s = sim->st;
+	SpawnDesc d;
+	d.squad_key = s.group_of(*s.rec(observer))->key;
+	Id wing = sim->spawn(d);
+	d.squad_key = "other";
+	Id victim = sim->spawn(d);
+	Id retired = sim->spawn(d);
+	auto &r = *s.rec(observer);
+	auto &g = *s.group_of(r);
+	auto &mem = s.rec(wing)->mem;
+	Id player = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 20);
+	auto update = [&]() { sim->groups.update(s, g, sim->graph, sim->inventory); };
+	for (int i = 0; i <= 50; ++i) {
+		s.now = i * 0.2;
+		sim->groups.share(s, r, r.mem.seen(player, Vec3(i, 0, -10), 1, s.now));
+		if (i == 2) {
+			update();
+			CHECK(mem.count == 0, "radio delay respected");
+		}
+		if (i > 0 && i % 5 == 0) {
+			update();
+			CHECK(mem.count == 1 && mem.r[0].target == player && !mem.r[0].identified(), "sustained sight yields indirect evidence");
+			CHECK(mem.r[0].time <= s.now - 0.6 && mem.r[0].time >= s.now - 1.01, "delivered observation has the right age");
+			CHECK(mem.r[0].pos.x == i - 5, "a newer position cannot ride an older report");
+		}
+	}
+	sim->groups.share(s, r, r.mem.seen(victim, Vec3(0,0,-20), 1, s.now));
+	sim->groups.share(s, r, r.mem.seen(retired, Vec3(0,0,20), 1, s.now));
+	sim->body_died(victim, s.rec(victim)->generation, NONE);
+	sim->retire(retired);
+	s.now += 1;
+	update();
+	CHECK(mem.r[0].target == player, "unrelated target survives cleanup");
+	sim->remove_actor(player);
+	sim->communicate(g.key, player, Vec3(0,0,-10), 0);
+	s.now += 1;
+	update();
+	for (auto *records : {&mem, &g.intel, &g.pending, &r.mem}) {
+		for (int i = 0; i < records->count; ++i)
+			CHECK(!records->r[i].target && !records->r[i].candidate, "removed, dead and retired IDs stay forgotten");
+	}
+	delete sim;
+}
+
+static void test_deferred_sight() {
+	Id id;
+	Sim *sim = ready_sim(312, id);
+	auto &s = sim->st;
+	auto &r = *s.rec(id);
+	r.rep = Rep::PHYSICAL;
+	r.yaw = 0;
+	TestWorld world;
+	s.world = &world;
+	Id player = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 20);
+	Actor *p = s.actor(player);
+	p->present = true;
+	p->pos = Vec3(0,0,-10);
+	r.mem.seen(player, p->pos, 1, s.now);
+	s.rays_left = 2;
+	sim->perceive(r, .2f);
+	CHECK(r.visual_target == player, "initial sight");
+	s.now += .2;
+	p->pos.z = -12;
+	s.rays_left = 0;
+	sim->perceive(r, .2f);
+	CHECK(r.sight_deferred && r.visual_target == player, "ray denial does not mean lost contact");
+	CHECK(r.mem.r[0].pos.z == -10 && r.last_visual_t == 0, "no new evidence during deferral");
+	world.walls.push_back({Vec3(-3,-1,-8), Vec3(3,4,-7)});
+	s.rays_left = 2;
+	sim->perceive(r, .2f);
+	CHECK(!r.sight_deferred && r.visual_target == NONE, "real occlusion ends sight");
+	delete sim;
+}
+
+static void test_sight_budget_retry() {
+	Sim *sim = make_sim(319);
+	auto &s = sim->st;
+	TestWorld w;
+	s.world = &w;
+	Id player = sim->add_actor(ActorKind::PLAYER, FACTION_PLAYER, 20);
+	s.actor(player)->pos = Vec3(0,0,-10);
+	int budget = s.cfg.perception.ray_budget;
+	for (int i = 0; i < budget + 2; ++i) {
+		Id id = sim->spawn(SpawnDesc());
+		auto &r = *s.rec(id);
+		r.rep = Rep::PHYSICAL;
+		r.tier = Tier::COMBAT;
+		r.yaw = 0;
+		r.next_perceive = 0.1;
+		r.next_decide = 10;
+		r.visual_target = player;
+		r.last_visual_t = 0;
+		r.mem.seen(player, s.actor(player)->pos, 1, 0);
+	}
+	s.now = 0.1;
+	s.rays_left = budget;
+	sim->scheduler.run(s, *sim, 1000);
+	CHECK(s.metrics.rays_denied == 2, "budget exhausted for last two observers");
+	CHECK(s.records.back().visual_target == player && s.records.back().last_visual_t == 0, "deferred contact is not refreshed");
+	s.now += 0.016;
+	s.rays_left = budget;
+	sim->scheduler.run(s, *sim, 1000);
+	CHECK(s.records.back().last_visual_t == s.now, "denied observers retry on the next frame");
+	delete sim;
+}
+
 static void test_contact_evidence() {
 	Id id;
 	Sim *sim = ready_sim(311, id);
@@ -869,6 +978,9 @@ int main() {
 			{"reservations", test_reservations},
 			{"utility", test_utility},
 			{"retaliation", test_retaliation},
+			{"radio_lifecycle", test_radio_lifecycle},
+			{"deferred_sight", test_deferred_sight},
+			{"sight_budget_retry", test_sight_budget_retry},
 			{"contact_evidence", test_contact_evidence},
 			{"cover_contact", test_cover_contact},
 			{"attacker_priority", test_attacker_priority},

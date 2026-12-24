@@ -13,6 +13,7 @@ var cells := {}
 var solid_count := 0
 var terrain_count := 0
 var _routes := PATH
+var base_height := 0.
 var _area := {}
 
 
@@ -392,7 +393,7 @@ func _tile(cell: Vector2i) -> NavigationMesh:
 	mesh.agent_radius = .4
 	mesh.agent_max_climb = .2
 	mesh.border_size = BORDER
-	mesh.filter_baking_aabb = AABB(Vector3(cell.x*TILE-BORDER,-10.,cell.y*TILE-BORDER),
+	mesh.filter_baking_aabb = AABB(Vector3(cell.x*TILE-BORDER,base_height-10.,cell.y*TILE-BORDER),
 		Vector3(TILE+BORDER*2,128.,TILE+BORDER*2))
 	for interval in [6.,5.,7.,4.,8.]:
 		mesh.detail_sample_distance = interval

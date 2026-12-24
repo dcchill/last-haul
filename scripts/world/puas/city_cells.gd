@@ -26,6 +26,7 @@ var drops := 0
 var work_us := 0
 var worst_us := 0
 var _initialized := false
+var local_ranges := false
 
 
 static func _solids(node: Node, root: Node) -> void:
@@ -67,6 +68,8 @@ func register(host: Node3D, plan: Dictionary) -> bool:
 	var origin := host.to_global(Vector3(0,0,-extent.z))
 	_cells.append({"host":host,"plan":plan,"center":origin,"radius":extent.length(),
 		"layer":null,"shop":null,"next":0,"distance":INF,"ever":false})
+	if local_ranges:
+		_pending = true
 	return true
 
 
@@ -111,8 +114,17 @@ func _step(cell: Dictionary, deadline: int) -> bool:
 	for node: Node in layer.find_children("*","Node3D",true,false):
 		if node.has_meta("fixture_id"):
 			node.remove_meta("fixture_id")
+		if local_ranges and node is Light3D and node.shadow_enabled:
+			node.distance_fade_enabled = true
+			node.distance_fade_shadow = 8.
+			node.distance_fade_length = 6.
 		if node is GeometryInstance3D and node.visibility_range_end == 0:
-			DistanceFade.settle(node,Zone.INDOOR_RANGE,5.)
+			var reach := Zone.INDOOR_RANGE
+			if local_ranges:
+				# Shelf goods and small hardware have no street silhouette.
+				var span: float = node.get_aabb().size.length()
+				reach = 22. if span<.7 else (38. if span<3.5 else reach)
+			DistanceFade.settle(node,reach,5.)
 	layer.name = "RetailDetail"
 	cell.host.add_child(layer)
 	cell.layer = layer
@@ -144,14 +156,14 @@ func _process(_delta: float) -> void:
 		var offset: Vector3 = position-cell.center
 		offset.y = 0
 		cell.distance = offset.length()-cell.radius
-		if cell.distance <= REQUEST and not cell.layer:
+		if cell.distance <= (48. if local_ranges else REQUEST) and not cell.layer:
 			due.append(cell)
-		elif cell.distance > RETIRE and (cell.layer or cell.shop):
+		elif cell.distance > (62. if local_ranges else RETIRE) and (cell.layer or cell.shop):
 			_release(cell)
 	due.sort_custom(func(a,b): return a.distance < b.distance)
 	_pending = false
 	for cell in due:
-		var close: bool = cell.distance <= REQUIRED
+		var close: bool = cell.distance <= (30. if local_ranges else REQUIRED)
 		if close and _initialized:
 			urgent += 1
 		if not close and Time.get_ticks_usec() >= begin+BUDGET_US:

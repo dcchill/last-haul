@@ -1,5 +1,7 @@
 # Main, Cary and Franklin · playable downtown review
 
+See the [Woodlands integration review](woodlands/README.md) for the transferred register, preserved center, exclusion boundary and measured results.
+
 The launcher now opens [Eastern Downtown](east/README.md), a 30.01 ha playable area with 49 buildings. The 51-building survey, gallery and rebuild instructions below cover the preserved original scene.
 
 The original [downtown scene](../../../scenes/puas/downtown.tscn) uses the cut from 9th to 21st between East Broad and the East Canal corridor. Follow [the boundary](Survey.md) to see the southern continuation and estimated widths. The owner’s USGS one-metre tile supplies the grades. Street and outline data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The scene uses the imported road graph and local metres. Business names, replacement structures, street addresses and occupations are fictional.

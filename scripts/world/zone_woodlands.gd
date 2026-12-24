@@ -19,6 +19,9 @@ const INSERTION_TITLES := {
 const STATION := preload("res://scripts/world/terrain/cove_station.gd")
 var terrain: DemTerrain
 var school: Node3D
+var district: Node3D
+var lots: Dictionary:
+	get: return district.index.lots if district else {}
 var _dispatch: STATION
 var _mist: FogMaterial
 var _meadow_spill: Array[SpotLight3D] = []
@@ -76,12 +79,17 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 		var post := STATION.new()
 		add_child(post)
 		post.build(terrain,insertion)
+	bld("HELIX • Station 07",Rect2(terrain.OFFICE.x-2.4,terrain.OFFICE.z-2.0,4.8,4.0))
+	if "district-baseline" not in OS.get_cmdline_user_args():
+		district = load("res://scripts/world/terrain/cove_district.gd").new()
+		add_child(district)
+		if not district.build(self,terrain):
+			push_error("Woodlands district installation failed")
 	terrain.prime(spots)
 	_dispatch = STATION.new()
 	add_child(_dispatch)
 	_dispatch.build(terrain)
 	landmarks["station_07"] = terrain.OFFICE
-	bld("HELIX • Station 07",Rect2(terrain.OFFICE.x-2.4,terrain.OFFICE.z-2.0,4.8,4.0))
 
 	if RenderingServer.get_current_rendering_method() == "forward_plus":
 		_mist = FogMaterial.new()
@@ -113,3 +121,12 @@ func light_for_hour(hour: float) -> void:
 			_mist.density = (.002+.018*maxf(damp,atmosphere.wet)) * stillness * (1.+grade.late*.42)
 		if _dispatch:
 			_dispatch.set_rain(atmosphere.wet)
+
+func update_visited(pos: Vector3) -> void:
+	if district and Rect2(-2520,-64,346,440).has_point(Vector2(pos.x,pos.z)):
+		district.index.update_visited(pos)
+		current_building = district.index.current_building
+		if current_building >= 0:
+			visited_buildings[current_building] = true
+		return
+	super.update_visited(pos)

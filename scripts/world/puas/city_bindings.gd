@@ -60,7 +60,7 @@ static func _paint(image: Image, bounds: Rect2, polygon: PackedVector2Array, col
 			image.fill_rect(Rect2i(left,y,right-left,1), color)
 
 
-static func _bake_plan(host: Node3D, plan: Dictionary, sheet: Dictionary) -> bool:
+static func _bake_plan(host: Node3D, plan: Dictionary, sheet: Dictionary, placement := Transform3D.IDENTITY) -> bool:
 	var xf := host.global_transform
 	var bounds := Zone.flat_rect(xf, sheet.rect)
 	var scale := minf(Chart.SCALE, 1536.0 / maxf(bounds.size.x, bounds.size.y))
@@ -68,6 +68,9 @@ static func _bake_plan(host: Node3D, plan: Dictionary, sheet: Dictionary) -> boo
 	var image := Image.create_empty(size.x,size.y,false,Image.FORMAT_RGB8)
 	image.fill(Color("142526"))
 	var footprint := District.perimeter(plan)
+	for i in footprint.size():
+		var point := placement * Vector3(footprint[i].x,0,footprint[i].y)
+		footprint[i] = Vector2(point.x,point.z)
 	if sheet.rect != Layout.footprint(plan):
 		var local := Geometry2D.intersect_polygons(footprint,District.outline(xf, sheet.rect))
 		if local.size() != 1:
@@ -195,7 +198,7 @@ static func wear(host: Node3D, plan: Dictionary, raid: Raid, tier: int) -> bool:
 	return true
 
 
-static func station(host: Node3D, plan: Dictionary) -> bool:
+static func station(host: Node3D, plan: Dictionary, zone_id := ZONE_ID, chart_dir := "") -> bool:
 	for fixture: Dictionary in plan.fixtures:
 		if not Access.is_terminal(fixture):
 			continue
@@ -212,13 +215,15 @@ static func station(host: Node3D, plan: Dictionary) -> bool:
 		desk.coverage_m = 2.35
 		desk.positioning = true
 		for sheet: Dictionary in _charts(plan):
+			if chart_dir:
+				sheet.path = chart_dir.path_join(sheet.path.get_file())
 			var box := Zone.flat_rect(host.global_transform, sheet.rect)
 			var texture := load(sheet.path) as Texture2D
 			if not texture or texture.get_meta("puas_plan","") != signature(plan):
 				desk.free()
 				return false
 			desk.catalog[sheet.key] = {"title":sheet.title, "type":"floorplan", "floor":sheet.floor,
-				"sector":_sector(plan,sheet.floor), "zone":ZONE_ID, "path":sheet.path, "mb":1, "seconds":2.,
+				"sector":_sector(plan,sheet.floor), "zone":zone_id, "path":sheet.path, "mb":1, "seconds":2.,
 				"bounds":[box.position.x,box.position.y,box.size.x,box.size.y]}
 		desk.catalog["software/plans"] = {"type":"software","title":"Plan reader",
 			"app":"Plan reader","mb":9,"seconds":3.}

@@ -50,6 +50,7 @@ double Scheduler::run(SimState &s, Sim &sim, double budget_ms) {
 			float pc = perceive_cadence(s, r);
 			if (pc > 0.0f && s.now >= r.next_perceive) {
 				float late = (float)(s.now - r.next_perceive) / pc;
+				if (r.sight_deferred) late += 1.0f;
 				work_.push_back({tier * 10.0f - (r.urgent ? 5.0f : 0.0f) - std::min(late, 4.0f) - 0.5f, r.id, 0, r.next_perceive});
 			}
 		}
@@ -84,9 +85,13 @@ double Scheduler::run(SimState &s, Sim &sim, double budget_ms) {
 		auto a = clock::now();
 		if (w.kind == 0) {
 			float dt = (float)std::min(1.0, std::max(0.0, s.now - r->last_perceive));
+			int rays_before = s.rays_left;
 			sim.perceive(*r, dt);
-			r->last_perceive = s.now;
-			r->next_perceive = s.now + cad;
+			// A fully denied pass stays due and keeps its accumulated sensing time.
+			if (!r->sight_deferred || s.rays_left < rays_before) {
+				r->last_perceive = s.now;
+				r->next_perceive = r->sight_deferred ? s.now : s.now + cad;
+			}
 			tm.perceptions++;
 		} else {
 			if (r->rep == Rep::ABSTRACT) {

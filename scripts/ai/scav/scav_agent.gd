@@ -389,9 +389,9 @@ func _walk(dt: float) -> bool:
 		_stop()
 		_report(Ev.ARRIVED, _move_seq, global_position)
 		return false
-	var speed := move_speed * _goal_speed * (CROUCH_SPEED if crouched else 1.0)
+	var speed := move_speed * _goal_speed
 	var keep_face := _facing
-	var arrived := _move_to(_goal, dt, speed)
+	var arrived := _move_to(_goal, dt, speed, _goal_tol)
 	if _path.is_empty() and _repath_t > 0.55:
 		_goal = Vector3.INF
 		_stop()
@@ -476,6 +476,11 @@ func _fire_control(dt: float, moving: bool) -> void:
 		var semi := String(weapon_def.get("mode", "semi")) == "semi"
 		_shots_left = 1 if semi else _burst
 	if _shot_t <= 0.0 and _muzzle_clear(aim):
+		# Cached tracking can outlive a clear sightline between perception ticks.
+		if has_target and _sees and not line_of_sight(eye_pos(), raid_ref.actor_eye_pos(_attack_node)):
+			_sees = false
+			_sight_t = 0.0
+			return
 		_shoot(moving)
 		_shots_left -= 1
 		_shot_t = 60.0 / maxf(float(weapon_def.get("rpm", 400)), 1.0)
@@ -645,7 +650,7 @@ func _hold_cover(dt: float) -> void:
 	var spot := _peek_target() if _peeking and _hold_kind == 1 else _hold_spot
 	var flat := Vector2(spot.x - global_position.x, spot.z - global_position.z).length()
 	if flat > 0.5:
-		_move_to(spot, dt, move_speed * 0.8)
+		_move_to(spot, dt, move_speed * 0.8, 0.5)
 	else:
 		_stop()
 	if _hold_kind == 2:

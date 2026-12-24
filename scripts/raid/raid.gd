@@ -194,7 +194,10 @@ func _ready() -> void:
 	await _stage(LOAD_CLIMATE, "Reading the weather")
 	if not is_inside_tree():
 		return
-	thermal = ThermalWorld.new()
+	if zone is ZoneWoodlands and zone.district:
+		thermal = load("res://scripts/world/puas/city_climate.gd").new()
+	else:
+		thermal = ThermalWorld.new()
 	add_child(thermal)
 	thermal.setup(conditions, zone.thermal_rooms, headless_test)
 	if zone_id == "whiteout":

@@ -207,6 +207,12 @@ func grade_plot(rect: Rect2, level: float, blend: float) -> void:
 			var h := lerpf(level,_sample(i,j),smoothstep(0,blend,dist))
 			_raw.encode_u16((j*_nx+i)*2,roundi(h/_step))
 
+## Pre-sampled street subgrade, aligned to the four-metre survey grid.
+func grade_streets(cuts: PackedVector3Array) -> void:
+	for p in cuts:
+		var cell := Vector2i((Vector2(p.x,p.z)-_origin)/_cell)
+		_raw.encode_u16((cell.y*_nx+cell.x)*2,roundi(p.y/_step))
+
 # The tractor is parked parallel to the farm drive (world X).
 func mark_tractor(at: Vector3) -> void:
 	_parked = Vector2(at.x,at.z)

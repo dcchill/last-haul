@@ -1,0 +1,139 @@
+{
+  "survey": [
+    "Counter({'partial': 17, 'inaccessible': 14, 'full': 9, 'conditional': 9}) 202 94"
+  ],
+  "bake": [
+    "STREETS 14 tiles 6166 samples 75 fixtures"
+  ],
+  "pilot": [
+    "CHECK 9 properties 48 rooms 21 searches 9 doors 1 locks"
+  ],
+  "deployed": [
+    "CHECK 49 properties 202 rooms 94 searches 47 doors 9 locks",
+    "NAV 23 regions 160 points (-2270.0, 220.9925, 295.9925)",
+    "RETURN 47 doors 23 regions 0 failures",
+    "RETURN 47 doors 23 regions 0 failures"
+  ],
+  "donor": [
+    "CITY READY {\"buildings\":49,\"id\":\"main_1801\",\"nav_ms\":218,\"polygons\":36409,\"regions\":48,\"rooms\":202,\"spawn\":\"(238.6774, 8.457251, 276.2004)\",\"storage\":94}",
+    "CITY sealed space probes=340 reference=false",
+    "CITY assignment puas_downtown/coil_plans In progress Plans copied   0/2",
+    "CITY door shop open=true route_m=1.9",
+    "CITY door shop open=false route_m=0.75",
+    "CITY assignment puas_downtown/coil_plans Copied Plans copied   2/2",
+    "CITY departure after deletion locked, after second copy available",
+    "PUAS storage main_1787/cabinet stacks=0 first and third person",
+    "CITY stairs (3.973694, -0.009707, -1.411026) to (4.024689, 4.162181, -10.26941)",
+    "CITY stairs (3.973663, 4.163017, -10.31921) to (4.024719, -0.009354, -1.456833)",
+    "PUAS storage main_1787/winding stacks=1 first and third person",
+    "PUAS storage main_1787/spares stacks=1 first and third person",
+    "CITY door shop open=true route_m=1.9",
+    "CITY door shop open=false route_m=0.75",
+    "CITY encounter at (240.2251, 8.682398, 274.9716) state=ambush: back turned signal=calling",
+    "CITY pursuit contact=0.69 m signal_ticks=320",
+    "CITY departure nearest=0.69 m result=done",
+    "CITY assignment puas_downtown/coil_plans Recovered Plans copied   2/2",
+    "CITY WALK PASS {\"checks\":681,\"door_transitions\":4,\"id\":\"main_1787\",\"metres\":261.27,\"nav_polygons\":36409,\"nav_sync_ms\":218,\"source_units\":{\"maint_lube_general\":2,\"maint_warmer\":2},\"stacks\":2,\"storage_views\":6}"
+  ],
+  "weather": [
+    "CITY READY {\"buildings\":49,\"id\":\"main_1801\",\"nav_ms\":3901,\"polygons\":20261,\"regions\":23,\"rooms\":202,\"spawn\":\"(-2281.841, 222.9573, 220.7799)\",\"storage\":94}",
+    "CITY cover rooms=202 streets=35 supports=218",
+    "CITY weather street rain=0.70 shelter=0.00 wind=9.10 air_C=3.244 wetness=0.00733 core_C=36.9889",
+    "CITY weather sales rain=0.00 shelter=1.00 wind=0.35 air_C=5.854 wetness=0.00679 core_C=36.9849",
+    "CITY door staff open=true route_m=1.9",
+    "CITY air staff target_C=5.861 -> 5.617 air_C=5.8541 -> 5.8541 voices=1",
+    "CITY weather office rain=0.00 shelter=1.00 wind=0.34 air_C=5.851 wetness=0.00000 core_C=36.9791",
+    "CITY door staff open=false route_m=0.71",
+    "CITY air staff target_C=5.590 -> 5.846 air_C=5.8493 -> 5.8492 voices=2",
+    "CITY weather service_closed rain=0.00 shelter=1.00 wind=1.66 air_C=5.249 wetness=0.00000 core_C=36.9713",
+    "CITY door delivery open=true route_m=1.9",
+    "CITY air delivery target_C=5.866 -> 5.616 air_C=5.8541 -> 5.8533 voices=3",
+    "CITY weather service_open rain=0.00 shelter=1.00 wind=1.81 air_C=5.248 wetness=0.00000 core_C=36.9670",
+    "CITY door delivery open=false route_m=31.78",
+    "CITY air delivery target_C=5.625 -> 5.870 air_C=5.8517 -> 5.8510 voices=4",
+    "CITY weather apron rain=0.70 shelter=0.00 wind=6.84 air_C=3.252 wetness=0.01274 core_C=36.9540",
+    "CITY WALK PASS {\"checks\":377,\"door_transitions\":4,\"id\":\"main_1801\",\"metres\":69.01,\"storage_views\":0,\"voices\":4}"
+  ],
+  "mission": [
+    "CITY READY {\"buildings\":49,\"id\":\"main_1801\",\"nav_ms\":3720,\"polygons\":20254,\"regions\":23,\"rooms\":202,\"spawn\":\"(-2281.841, 222.9573, 220.7799)\",\"storage\":94}",
+    "CITY sealed space probes=340 reference=false",
+    "CITY assignment puas_downtown/coil_plans In progress Plans copied   0/2",
+    "CITY door shop open=true route_m=1.9",
+    "CITY door shop open=false route_m=0.67",
+    "CITY assignment puas_downtown/coil_plans Copied Plans copied   2/2",
+    "CITY departure after deletion locked, after second copy available",
+    "PUAS storage main_1787/cabinet stacks=0 first and third person",
+    "CITY stairs (3.973709, -0.009705, -1.411133) to (4.024734, 4.16275, -10.27246)",
+    "CITY stairs (3.973648, 4.161972, -10.31885) to (4.024734, -0.009811, -1.45752)",
+    "PUAS storage main_1787/winding stacks=1 first and third person",
+    "PUAS storage main_1787/spares stacks=1 first and third person",
+    "CITY door shop open=true route_m=1.9",
+    "CITY door shop open=false route_m=0.67",
+    "CITY encounter at (-2286.807, 223.0161, 210.6675) state=acquired by proximity signal=calling",
+    "CITY pursuit contact=11.79 m signal_ticks=410",
+    "CITY departure nearest=14.02 m result=done",
+    "CITY assignment puas_downtown/coil_plans Recovered Plans copied   2/2",
+    "CITY WALK PASS {\"checks\":682,\"door_transitions\":4,\"id\":\"main_1787\",\"metres\":261.28,\"nav_polygons\":20254,\"nav_sync_ms\":3720,\"source_units\":{\"maint_lube_general\":2,\"maint_warmer\":2},\"stacks\":2,\"storage_views\":6}",
+    "CITY reentry first teardown clean",
+    "CITY reentry profile loaded",
+    "CITY reentry second scene installed",
+    "CITY READY {\"buildings\":49,\"id\":\"main_1801\",\"nav_ms\":3458,\"polygons\":20254,\"regions\":23,\"rooms\":202,\"spawn\":\"(-2281.841, 222.9573, 220.7799)\",\"storage\":94}",
+    "CITY sealed space probes=340 reference=false",
+    "CITY assignment puas_downtown/coil_plans Recovered Plans copied   2/2",
+    "CITY reentry ticket renewed, replay refused, gear retained, pass recovered, plans=2, gate locked, radio locked",
+    "CITY door shop open=true route_m=1.9",
+    "CITY door shop open=false route_m=0.67",
+    "CITY assignment puas_downtown/coil_plans In progress Plans copied   1/2",
+    "CITY departure after deletion locked, after second copy available",
+    "CITY assignment puas_downtown/coil_plans Copied Plans copied   2/2",
+    "PUAS storage main_1787/cabinet stacks=0 first and third person",
+    "CITY stairs (3.974045, -0.008911, -1.411133) to (4.024734, 4.162842, -10.27246)",
+    "CITY stairs (3.973801, 4.162079, -10.31885) to (4.024765, -0.009811, -1.45752)",
+    "PUAS storage main_1787/winding stacks=1 first and third person",
+    "PUAS storage main_1787/spares stacks=1 first and third person",
+    "CITY door shop open=true route_m=1.9",
+    "CITY door shop open=false route_m=0.67",
+    "CITY encounter at (-2283.924, 223.0376, 219.3788) state=watched signal=calling",
+    "CITY pursuit contact=7.06 m signal_ticks=326",
+    "CITY departure nearest=7.06 m result=done",
+    "CITY assignment puas_downtown/coil_plans Recovered Plans copied   2/2",
+    "CITY reentry extractions=2 admissions=2 visits=1",
+    "CITY WALK PASS {\"checks\":720,\"door_transitions\":4,\"id\":\"main_1787\",\"metres\":225.61,\"nav_polygons\":20254,\"nav_sync_ms\":3458,\"source_units\":{\"maint_lube_general\":2,\"maint_warmer\":2},\"stacks\":2,\"storage_views\":6}",
+    "CITY reentry second teardown clean"
+  ],
+  "woodlands_features/roads/day_cycle/architecture": [
+    "5695 checks, 0 failures"
+  ],
+  "field_os/profile_migration/map_availability": [
+    "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] loose parts respond to wear",
+    "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] attachment studio",
+    "FAIL [test_field_os.test_modify_after_embedded_popup] right click opens embedded commands",
+    "FAIL [test_field_os.test_modify_after_embedded_popup] Modify opens the panel",
+    "1562 checks, 4 failures"
+  ],
+  "HEAD world scripts, two failing FIELD OS tests": [
+    "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] loose parts respond to wear",
+    "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] attachment studio",
+    "FAIL [test_field_os.test_modify_after_embedded_popup] right click opens embedded commands",
+    "FAIL [test_field_os.test_modify_after_embedded_popup] Modify opens the panel",
+    "13 checks, 4 failures"
+  ],
+  "compile": [
+    "compiled 824 scripts, 0 failures"
+  ],
+  "verify": [
+    "Using 3351 missing Phase 2 files from 0cb14b49406924258f1ffa4bea42949f06176552. Live files take precedence.",
+    "Richmond downtown 51 review buildings, 9158270 exterior and fitted triangles, 0 diversity findings, 62 ground tiles. No production credit.",
+    "Richmond review only: wharf_17, 33 openings, 48 fittings, 200 proposals, 9 reserves. City count 0.",
+    "Phase 2 coverage {'excluded': 108, 'reconstructed': 94, 'revised': 234, 'retained': 92}",
+    "Phase 2 1775 pairs, 4812 frames",
+    "coverage.csv 685",
+    "summary.csv 8",
+    "archetypes.csv 239",
+    "structures.csv 178",
+    "scenes.csv 178",
+    "retired_owens.csv 124",
+    "339 screenshots",
+    "Validated map coverage, room programs, placements, protected inventory, seed parity and capture index."
+  ]
+}

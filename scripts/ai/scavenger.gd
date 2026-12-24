@@ -434,9 +434,7 @@ func _perceive(dt := 0.2) -> void:
 			continue
 		var delta := candidate.global_position - global_position
 		var distance := delta.length()
-		if visible and candidate.is_in_group("wildlife") and not visible.is_in_group("wildlife"):
-			continue
-		if distance >= (vision if candidate == target else best):
+		if distance >= vision:
 			continue
 		var flat := Vector3(delta.x, 0, delta.z).normalized()
 		var ang := rad_to_deg(forward.angle_to(flat))
@@ -446,11 +444,12 @@ func _perceive(dt := 0.2) -> void:
 			continue
 		if candidate == target:
 			target_seen = true
-		if distance >= best:
-			continue
 		var centre := 1.0 - clampf(ang / maxf(view_deg, 1.0), 0.0, 1.0)
 		var score := (1.0 - distance / maxf(vision, 0.01)) * (0.4 + 0.6 * centre)
-		if score > best_score:
+		# Wildlife remains a defensive fallback regardless of enumeration order.
+		if candidate.is_in_group("wildlife"):
+			score -= 1.0
+		if visible == null or score > best_score or (score == best_score and candidate.get_instance_id() < visible.get_instance_id()):
 			best_score = score
 			visible = candidate
 			best = distance
@@ -1227,13 +1226,28 @@ func _squad_rank() -> int:
 ## The pilot can be hidden inside the cabin. Check the aircraft itself,
 ## independently of the infantry brain's current target.
 func _engage_aircraft(dt: float) -> bool:
-	if kind != Redline.FACTION or not raid_ref.redline_alert or weapon_stack == null or weapon_stack.id != Rocket.ITEM:
+	if kind != Redline.FACTION or weapon_stack == null or weapon_stack.id != Rocket.ITEM:
 		_air_lock.clear()
 		return false
-	var p := raid_ref.player
-	var craft := p.aircraft if is_instance_valid(p) and not p.dead else null
 	var origin := eye_pos()
-	if not _air_lock.visible_from(self, origin, craft) or origin.distance_to(Rocket.aim_point(craft)) < 12.0:
+	var craft: Aircraft
+	var nearest := INF
+	for member: Player in raid_ref.field_squad():
+		var candidate := member.aircraft
+		if member.down or not Rocket.live(candidate) or candidate.pilot() != member:
+			continue
+		if not raid_ref.are_hostile(self, member):
+			continue
+		var distance := origin.distance_to(Rocket.aim_point(candidate))
+		if distance < 12.0 or not _air_lock.visible_from(self, origin, candidate):
+			continue
+		if candidate == _air_lock.candidate:
+			craft = candidate
+			break
+		if distance < nearest:
+			craft = candidate
+			nearest = distance
+	if craft == null:
 		_air_lock.clear()
 		return false
 	_face(Rocket.aim_point(craft))
@@ -1395,10 +1409,10 @@ func _patrol(dt: float) -> void:
 		patrol_i = (patrol_i + 1) % patrol.size()
 		state = S.PATROL
 
-func _move_to(goal: Vector3, dt: float, speed: float) -> bool:
+func _move_to(goal: Vector3, dt: float, speed: float, tolerance := 0.9) -> bool:
 	goal = limit_goal(goal)
 	speed *= lerpf(1.0, CROUCH_SPEED, _crouch_blend)
-	if Vector2(goal.x - global_position.x, goal.z - global_position.z).length() < 0.9:
+	if Vector2(goal.x - global_position.x, goal.z - global_position.z).length() <= tolerance:
 		velocity.x = move_toward(velocity.x, 0.0, dt * 10.0)
 		velocity.z = move_toward(velocity.z, 0.0, dt * 10.0)
 		return true
@@ -1414,7 +1428,7 @@ func _move_to(goal: Vector3, dt: float, speed: float) -> bool:
 		_path_i = 1 if _path.size() > 1 else 0
 		_path_goal = goal
 		_repath_t = 0.6
-	while _path_i < _path.size() and global_position.distance_to(_path[_path_i]) < 0.65:
+	while _path_i < _path.size() and global_position.distance_to(_path[_path_i]) < minf(0.65, tolerance):
 		_path_i += 1
 	if _path_i >= _path.size():
 		# Path ran out short of the goal: stop instead of sliding on the old velocity.

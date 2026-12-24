@@ -54,6 +54,36 @@ static func _record(archive: Dictionary, id: String, lot: Node3D, at: Vector3, a
 
 static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 	var order := ROUTE.duplicate()
+	if args.has("district-fronts"):
+		order.clear()
+		for id: String in zone.lots:
+			var pose: Transform3D = zone.lots[id].inverse.affine_inverse()
+			var eye := pose * Vector3(1.8,1.47,12.)
+			var aim := pose * Vector3(0.,3.1,0.)
+			archive[id] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
+			order.append(id)
+		return order
+	if args.has("district"):
+		var poses := {
+			"verge_west":[-2259,228.2,104,-2241,228.,129],
+			"north":[-2271,229.4,67,-2272,224.,192],
+			"mill_ruin":[-2519,229.,182,-2560,227.,154],
+			"warehouse_ruin":[-2188,228.65,77,-2192,227.,42],
+			"shops_ruin":[-2408,228.35,122,-2437,229.,129],
+			"franklin":[-2393,225.22,217,-2394,224.,286],
+			"east_row":[-2275,224.4,249,-2256,225.,231],
+			"approach":[-2269,222.64,376,-2272,224.,284],
+			"overview":[-2260,528,219,-2260,220,203],
+			"join":[-2169,223.55,245,-2192,223.,203],
+			"deane":[-2272,224.55,204,-2285,225.,220],
+			"juniper":[-2277,223.2,277,-2285,223.,277],
+			"counter":[-2289,223.25,277,-2293,223.,274],
+			"service":[-2325,224.16,268,-2303,224.,248],
+			"crossing":[-2270,223.63,303,-2270,223.,193],
+			"core":[-2143,223.5,325,-2144,223.,266]
+		}
+		archive.merge(poses,true)
+		order.append_array(poses.keys())
 	for id: String in EXTRA:
 		var v: Array = EXTRA[id]
 		var ground = zone.terrain

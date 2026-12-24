@@ -47,7 +47,9 @@ func sample(p: Vector3, s: ThermalSample) -> void:
 ## Room air stops at each finish face. Cover continues over narrow doorway
 ## thresholds and through the open stair wells, within the surveyed outline.
 func _lintel(p: Vector3) -> bool:
-	for chamber: Chamber in _cells.get(_cell_of(p),_no_cell):
+	for chamber in _cells.get(_cell_of(p),_no_cell):
+		if not chamber is Chamber:
+			continue
 		if chamber.local.grow(.125).has_point(chamber.inverse * p) \
 				and Geometry2D.is_point_in_polygon(Vector2(p.x,p.z),chamber.footprint):
 			return true

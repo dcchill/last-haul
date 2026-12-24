@@ -180,9 +180,24 @@ func _survey() -> void:
 		if args.has("select") and not args.has(key):
 			continue
 		await _place(key)
+		if region=="woodlands" and args.has("district-fronts"):
+			for step in 180:
+				if raid.zone.district.complete:
+					break
+				await RenderingServer.frame_post_draw
+			assert(raid.zone.district.complete)
 		for frame in (24 if args.has("preview") else 65):
 			await RenderingServer.frame_post_draw
 		await _frame(key,"clear",hour,0.)
+		if region=="woodlands" and args.has("district"):
+			var sample: Dictionary = rows[key+"_clear"]
+			sample.nodes = Performance.get_monitor(Performance.OBJECT_NODE_COUNT)
+			sample.heap = Performance.get_monitor(Performance.MEMORY_STATIC)
+			sample.textures = Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
+			sample.objects = Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
+			sample.physics_ms = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.
+			if raid.zone.district and raid.zone.district.complete:
+				sample.cells = raid.zone.district.city._cells.stats()
 		if region=="woodlands" and args.has("range") and key.ends_with("_evening"):
 			await _frame(key,"west",16.35,.13)
 		var check_state: bool = key in STATES[region] or (region=="woodlands" and args.has("recovery_states"))

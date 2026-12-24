@@ -110,6 +110,9 @@ func test_lock_and_impact() -> void:
 	await t.get_tree().process_frame
 
 class TestRaid extends Raid:
+	var guest: Player
+	func squad() -> Array:
+		return [player, guest] if guest else [player]
 	func _ready() -> void:
 		pass
 
@@ -134,7 +137,22 @@ func test_redline_engagement() -> void:
 		raid.add_child(operator)
 		t.eq(operator.weapon_stack.id, Rocket.ITEM, "operator has launcher")
 		t.check(not operator._engage_aircraft(2.0), "ignores unoccupied craft")
+		raid.guest = Player.new()
+		raid.guest.aircraft = craft
+		craft.occupants.pilot = raid.guest
+		raid.redline_alert = false
+		raid.redline_involved[raid.guest] = true
+		t.check(operator._engage_aircraft(0.25), "secondary aggressor draws lock")
+		raid.redline_involved.clear()
+		t.check(not operator._engage_aircraft(0.25), "neutral guest clears lock")
+		raid.redline_alert = true
+		t.check(operator._engage_aircraft(0.25), "global alert includes secondary pilot")
+		craft.occupants.clear()
+		t.check(not operator._engage_aircraft(0.25), "passenger cannot maintain lock")
+		raid.guest.free()
+		raid.guest = null
 		raid.player.aircraft = craft
+		craft.occupants.pilot = raid.player
 		raid.redline_alert = false
 		t.check(not operator._engage_aircraft(2.0), "neutral pilot is left alone")
 		raid.provoke_redline(raid.player, operator)
@@ -150,6 +168,7 @@ func test_redline_engagement() -> void:
 		operator._engage_aircraft(0.1)
 		t.check(operator._reload_t > 0, "starts reload while tracking helicopter")
 		raid.player.aircraft = null
+		craft.occupants.clear()
 	raid.player.free()
 	raid.free()
 

@@ -204,6 +204,7 @@ struct SimState {
 
 	ScavRecord *rec(Id id) { return (id >= 1 && id <= records.size()) ? &records[id - 1] : nullptr; }
 	const ScavRecord *rec(Id id) const { return (id >= 1 && id <= records.size()) ? &records[id - 1] : nullptr; }
+	void forget_actor(Id id);
 	Actor *actor(Id id) {
 		auto it = actors.find(id);
 		return it == actors.end() ? nullptr : &it->second;
@@ -272,7 +273,7 @@ public:
 	void perceive(SimState &s, ScavRecord &r, float dt);
 	void hear(SimState &s, const Vec3 &pos, float radius, int kind, Id source, bool hostile_act);
 	void damaged(SimState &s, ScavRecord &r, float amount, int zone, Id attacker, const Vec3 &dir, bool attacker_seen);
-	bool can_see(SimState &s, ScavRecord &r, Actor &a, float *out_centre, float *out_dist);
+	bool can_see(SimState &s, ScavRecord &r, Actor &a, float *out_centre, float *out_dist, bool &deferred);
 };
 
 class UtilityEvaluator {

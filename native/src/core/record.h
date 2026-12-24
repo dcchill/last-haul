@@ -153,6 +153,7 @@ struct ScavRecord {
 	// Scheduling.
 	double next_decide = 0.0;
 	double next_perceive = 0.0;
+	bool sight_deferred = false;
 	double next_abstract = 0.0;
 	double last_perceive = 0.0;
 	double last_abstract = 0.0;
@@ -214,8 +215,19 @@ struct Group {
 	float morale = 60.0f;
 	// Attributed group knowledge: what members reported, when, and who said it.
 	ThreatMemory intel;
+	// Keep the first in-flight observation independent of the latest objective intel.
+	ThreatMemory pending;
 	double formed = 0.0;
 	bool dissolved = false;
+
+	void queue_report(const ThreatRecord &t) {
+		int i = pending.match(t.target != NONE ? t.target : t.candidate, t.pos, t.uncertainty + 2.0f);
+		if (i < 0) pending.assign(t);
+	}
+	void report(const ThreatRecord &t) {
+		queue_report(t);
+		intel.assign(t);
+	}
 };
 
 enum class RegionKind : uint8_t { OUTDOOR, BUILDING, CAMP, POI, TRAIL, SHELTER, COUNT };

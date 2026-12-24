@@ -146,6 +146,9 @@ func _exit_tree() -> void:
 		"nav":FileAccess.get_sha256("res://assets/puas/downtown/baked/east_routes.res" if eastern else "res://assets/puas/downtown/baked/routes.res"),
 		"heap_mib":_high_water/1048576.,"video_mib":_video/1048576.,
 		"infected_peak":_max_actors,"frames_with_infected":_actors,"timing":{}}
+	if _raid.zone is ZoneWoodlands:
+		record.registry = FileAccess.get_sha256("res://data/puas/woodlands/district.json")
+		record.nav = FileAccess.get_sha256("res://assets/puas/woodlands/routes.res")
 	record["slow_intervals"] = _longest
 	record["route_work"] = {"path_us":_path_us,"closest_us":_snap_us,
 		"trips":_trip_count,"snaps":_snap_count,"largest_trip_us":_routes.worst_trip,

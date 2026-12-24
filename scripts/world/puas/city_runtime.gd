@@ -23,6 +23,31 @@ func _reject(reason: String) -> void:
 	get_tree().quit(1)
 
 
+func _review_display() -> void:
+	if _capture or (testing and "city-meter" in _args):
+		Game.settings.merge(Graphics.PRESETS.Low if "low" in _args else Graphics.PRESETS.High, true)
+		Game.settings.show_fps = false
+		if "city-profile" in _args:
+			Game.settings.merge({"vsync":false, "fps_limit":0, "fps_background":0}, true)
+			Engine.max_fps = 0
+			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		ScreenFx.apply()
+		get_window().mode = Window.MODE_WINDOWED
+		get_window().position = Vector2i(-5000,-5000)
+		get_window().borderless = true
+		get_window().size = Vector2i(1920,1080)
+
+
+func _prepare_weather(time: String) -> void:
+	if "city-rain" in _args:
+		# Use a real rolled weather front, already raining at insertion.
+		var exclude := ThermalDB.climates().keys()
+		exclude.erase("cold_rain")
+		var front := Climate.roll(conditions.seed,time,exclude)
+		front.front_start = -120.
+		conditions.climate = front
+
+
 func _ready() -> void:
 	if Game.main != null or Game.raid != null or Coop.active() or Profile.coop_pending or Profile.raid_in_progress:
 		push_error("Start the downtown review in its own session")
@@ -36,28 +61,11 @@ func _ready() -> void:
 		# Guard failed deferred test/camera loads as well as the walk.
 		var timeout := 1800. if "bench" in _args or "city-traverse=west" in _args else 300.
 		get_tree().create_timer(timeout,true,false,true).timeout.connect(_reject.bind("Review timed out"))
-	if _capture or (testing and "city-meter" in _args):
-		Game.settings.merge(Graphics.PRESETS.Low if "low" in _args else Graphics.PRESETS.High, true)
-		Game.settings.show_fps = false
-		if "city-profile" in _args:
-			Game.settings.merge({"vsync":false, "fps_limit":0, "fps_background":0}, true)
-			Engine.max_fps = 0
-			DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-		ScreenFx.apply()
-		get_window().mode = Window.MODE_WINDOWED
-		get_window().position = Vector2i(-5000,-5000)
-		get_window().borderless = true
-		get_window().size = Vector2i(1920,1080)
+	_review_display()
 	var time := "night" if "night" in _args else ("dusk" if "dusk" in _args else "day")
 	setup({"zone":Binding.ZONE_ID, "time":time,"weather":"fog" if "fog" in _args else "clear",
 		"population":"none", "seed":1801, "raid_no":1})
-	if "city-rain" in _args:
-		# Use a real rolled weather front, already raining at insertion.
-		var exclude := ThermalDB.climates().keys()
-		exclude.erase("cold_rain")
-		var front := Climate.roll(conditions.seed,time,exclude)
-		front.front_start = -120.
-		conditions.climate = front
+	_prepare_weather(time)
 	var district := District.new()
 	zone = district
 	add_child(zone)

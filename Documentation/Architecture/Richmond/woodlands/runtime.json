@@ -1,0 +1,1184 @@
+{
+  "buildings": {
+    "east_cary_ash": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "growth",
+      "origin": "(-2281.458, 228.114, 48.76776)",
+      "rooms": [],
+      "searches": []
+    },
+    "east_cary_cates": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "growth",
+      "origin": "(-2260.992, 222.368, 247.8949)",
+      "rooms": [],
+      "searches": []
+    },
+    "east_cary_chandler": {
+      "access": "conditional",
+      "doors": [
+        "Door_shop"
+      ],
+      "history": "growth",
+      "origin": "(-2339.533, 229.106, -6.931213)",
+      "rooms": [
+        "lobby",
+        "clerks",
+        "files"
+      ],
+      "searches": [
+        "ledger",
+        "cartons"
+      ]
+    },
+    "east_cary_elm": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "flight",
+      "origin": "(-2428.339, 221.752, 296.2437)",
+      "rooms": [],
+      "searches": []
+    },
+    "east_cary_harbor": {
+      "access": "full",
+      "doors": [
+        "Door_accounts"
+      ],
+      "history": "secured",
+      "origin": "(-2260.744, 223.135, 227.4073)",
+      "rooms": [
+        "dining",
+        "hall",
+        "stores",
+        "kitchen",
+        "return",
+        "banquet",
+        "archive",
+        "wash",
+        "office"
+      ],
+      "searches": [
+        "pantry",
+        "cartons",
+        "ledger"
+      ]
+    },
+    "east_cary_hicks": {
+      "access": "full",
+      "doors": [
+        "Door_accounts_entry"
+      ],
+      "history": "flight",
+      "origin": "(-2212.033, 222.71, 214.4803)",
+      "rooms": [
+        "hall",
+        "sales",
+        "packing",
+        "receiving",
+        "office",
+        "landing",
+        "repair"
+      ],
+      "searches": [
+        "ledger",
+        "cartons",
+        "tools"
+      ]
+    },
+    "east_cary_linden": {
+      "access": "full",
+      "doors": [
+        "Door_accounts"
+      ],
+      "history": "searched",
+      "origin": "(-2282.049, 227.054, 71.05649)",
+      "rooms": [
+        "dining",
+        "hall",
+        "kitchen",
+        "return",
+        "banquet",
+        "wash",
+        "office"
+      ],
+      "searches": [
+        "pantry",
+        "cartons",
+        "ledger"
+      ]
+    },
+    "east_cary_overland": {
+      "access": "partial",
+      "doors": [],
+      "history": "secured",
+      "origin": "(-2261.427, 221.411, 283.7497)",
+      "rooms": [
+        "intake",
+        "work",
+        "parts"
+      ],
+      "searches": [
+        "cabinet",
+        "winding",
+        "spares"
+      ]
+    },
+    "east_cary_wick": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "searched",
+      "origin": "(-2403.725, 224.456, 236.5595)",
+      "rooms": [],
+      "searches": []
+    },
+    "east_main_davis": {
+      "access": "partial",
+      "doors": [
+        "Door_flat",
+        "Door_bath"
+      ],
+      "history": "searched",
+      "origin": "(-2402.643, 228.56, 71.61401)",
+      "rooms": [
+        "lobby",
+        "office",
+        "repair",
+        "living",
+        "kitchen",
+        "bedroom",
+        "bath"
+      ],
+      "searches": [
+        "cartons",
+        "pantry"
+      ]
+    },
+    "east_main_freshet": {
+      "access": "partial",
+      "doors": [
+        "Door_records"
+      ],
+      "history": "flight",
+      "origin": "(-2382.446, 228.308, 69.69193)",
+      "rooms": [
+        "showroom",
+        "archive",
+        "studio"
+      ],
+      "searches": [
+        "depot",
+        "tools",
+        "drawers"
+      ]
+    },
+    "east_main_halyard": {
+      "access": "conditional",
+      "doors": [
+        "Door_shop"
+      ],
+      "history": "searched",
+      "origin": "(-2469.92, 225.809, 193.4257)",
+      "rooms": [
+        "lobby",
+        "clerks",
+        "files"
+      ],
+      "searches": [
+        "ledger",
+        "cartons"
+      ]
+    },
+    "east_main_turn": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "breached",
+      "origin": "(-2290.148, 220.35, 342.5672)",
+      "rooms": [],
+      "searches": []
+    },
+    "east_s13_exchange": {
+      "access": "conditional",
+      "doors": [
+        "Door_contracts_gate",
+        "Door_shop"
+      ],
+      "history": "searched",
+      "origin": "(-2261.525, 221.068, 292.1695)",
+      "rooms": [
+        "intake",
+        "hall",
+        "work",
+        "parts",
+        "contracts",
+        "gallery",
+        "testing"
+      ],
+      "searches": [
+        "cabinet",
+        "winding",
+        "spares"
+      ]
+    },
+    "east_s13_finch": {
+      "access": "partial",
+      "doors": [
+        "Door_flat",
+        "Door_bath"
+      ],
+      "history": "searched",
+      "origin": "(-2430.721, 228.769, 92.1528)",
+      "rooms": [
+        "lobby",
+        "office",
+        "repair",
+        "living",
+        "kitchen",
+        "bedroom",
+        "bath"
+      ],
+      "searches": [
+        "cartons",
+        "pantry"
+      ]
+    },
+    "east_s13_garnet": {
+      "access": "conditional",
+      "doors": [
+        "Door_shop"
+      ],
+      "history": "secured",
+      "origin": "(-2381.834, 228.829, 19.24597)",
+      "rooms": [
+        "lobby",
+        "clerks",
+        "files"
+      ],
+      "searches": [
+        "ledger",
+        "cartons"
+      ]
+    },
+    "east_s13_harper": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "searched",
+      "origin": "(-2404.106, 222.332, 253.6911)",
+      "rooms": [],
+      "searches": []
+    },
+    "east_s13_pantry": {
+      "access": "partial",
+      "doors": [],
+      "history": "secured",
+      "origin": "(-2261.012, 220.704, 329.071)",
+      "rooms": [
+        "market",
+        "cart",
+        "wash",
+        "dispatch"
+      ],
+      "searches": [
+        "cartons",
+        "pantry",
+        "ledger"
+      ]
+    },
+    "franklin_arcade": {
+      "access": "conditional",
+      "doors": [
+        "Door_porch",
+        "Door_registry"
+      ],
+      "history": "flight",
+      "origin": "(-2377.953, 225.698, 166.9738)",
+      "rooms": [
+        "foyer",
+        "hall",
+        "assembly",
+        "archive",
+        "gallery",
+        "committee",
+        "reading"
+      ],
+      "searches": [
+        "dispatch",
+        "coats",
+        "ledgers"
+      ]
+    },
+    "franklin_clark": {
+      "access": "full",
+      "doors": [
+        "Door_accounts_entry"
+      ],
+      "history": "breached",
+      "origin": "(-2383.231, 226.862, 137.3813)",
+      "rooms": [
+        "hall",
+        "sales",
+        "packing",
+        "receiving",
+        "office",
+        "landing",
+        "repair"
+      ],
+      "searches": [
+        "ledger",
+        "cartons",
+        "tools"
+      ]
+    },
+    "franklin_ferry": {
+      "access": "partial",
+      "doors": [
+        "Door_entry"
+      ],
+      "history": "breached",
+      "origin": "(-2383.793, 222.624, 245.7447)",
+      "rooms": [
+        "arrival",
+        "clerk",
+        "baggage"
+      ],
+      "searches": [
+        "ledger",
+        "cartons"
+      ]
+    },
+    "franklin_glow": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "breached",
+      "origin": "(-2383.14, 227.194, 129.6374)",
+      "rooms": [],
+      "searches": []
+    },
+    "franklin_grist": {
+      "access": "partial",
+      "doors": [
+        "Door_street_office"
+      ],
+      "history": "breached",
+      "origin": "(-2383.016, 227.269, 119.4321)",
+      "rooms": [
+        "sales",
+        "stock",
+        "street_packing"
+      ],
+      "searches": [
+        "cartons",
+        "ledger",
+        "pantry"
+      ]
+    },
+    "franklin_ives": {
+      "access": "partial",
+      "doors": [
+        "Door_stock",
+        "Door_bath"
+      ],
+      "history": "secured",
+      "origin": "(-2383.585, 221.163, 278.3133)",
+      "rooms": [
+        "hall",
+        "sales",
+        "counter",
+        "reserve",
+        "living",
+        "landing",
+        "kitchen",
+        "bath",
+        "passage",
+        "bedroom"
+      ],
+      "searches": [
+        "prescriptions",
+        "supplies",
+        "ledger"
+      ]
+    },
+    "franklin_orchard": {
+      "access": "partial",
+      "doors": [
+        "Door_street_office"
+      ],
+      "history": "searched",
+      "origin": "(-2383.986, 223.303, 221.4326)",
+      "rooms": [
+        "sales",
+        "stock"
+      ],
+      "searches": [
+        "cartons",
+        "ledger"
+      ]
+    },
+    "franklin_porter": {
+      "access": "partial",
+      "doors": [
+        "Door_flat",
+        "Door_bath"
+      ],
+      "history": "flight",
+      "origin": "(-2383.357, 226.555, 147.9647)",
+      "rooms": [
+        "lobby",
+        "office",
+        "repair",
+        "living",
+        "kitchen",
+        "bath",
+        "passage",
+        "bedroom"
+      ],
+      "searches": [
+        "cartons",
+        "pantry"
+      ]
+    },
+    "franklin_pot": {
+      "access": "full",
+      "doors": [
+        "Door_accounts"
+      ],
+      "history": "searched",
+      "origin": "(-2383.884, 223.3, 234.0936)",
+      "rooms": [
+        "dining",
+        "hall",
+        "stores",
+        "kitchen",
+        "return",
+        "banquet",
+        "wash",
+        "office"
+      ],
+      "searches": [
+        "pantry",
+        "cartons",
+        "ledger"
+      ]
+    },
+    "franklin_reid": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "searched",
+      "origin": "(-2383.666, 221.29, 272.3328)",
+      "rooms": [],
+      "searches": []
+    },
+    "franklin_view": {
+      "access": "full",
+      "doors": [],
+      "history": "breached",
+      "origin": "(-2383.572, 220.802, 288.5698)",
+      "rooms": [
+        "sales",
+        "office",
+        "receiving"
+      ],
+      "searches": [
+        "ledger",
+        "cartons",
+        "tools"
+      ]
+    },
+    "main_1783": {
+      "access": "partial",
+      "doors": [
+        "Door_catalog"
+      ],
+      "history": "growth",
+      "origin": "(-2284.212, 221.865, 289.2341)",
+      "rooms": [
+        "foyer",
+        "hall",
+        "cloak",
+        "assembly",
+        "gallery",
+        "committee",
+        "reading",
+        "archive"
+      ],
+      "searches": [
+        "dispatch",
+        "coats",
+        "ledgers"
+      ]
+    },
+    "main_1785": {
+      "access": "full",
+      "doors": [
+        "Door_office_entry"
+      ],
+      "history": "growth",
+      "origin": "(-2284.269, 221.64, 277.3147)",
+      "rooms": [
+        "dining",
+        "hall",
+        "kitchen",
+        "stock",
+        "gallery",
+        "banquet",
+        "office",
+        "wc"
+      ],
+      "searches": [
+        "pantry",
+        "cartons",
+        "ledger"
+      ]
+    },
+    "main_1787": {
+      "access": "conditional",
+      "doors": [
+        "Door_shop"
+      ],
+      "history": "searched",
+      "origin": "(-2284.358, 221.76, 266.7792)",
+      "rooms": [
+        "intake",
+        "hall",
+        "work",
+        "parts",
+        "gallery",
+        "contracts"
+      ],
+      "searches": [
+        "cabinet",
+        "winding",
+        "spares"
+      ]
+    },
+    "main_1789": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "searched",
+      "origin": "(-2284.481, 222.28, 257.9187)",
+      "rooms": [],
+      "searches": []
+    },
+    "main_1791": {
+      "access": "full",
+      "doors": [
+        "Door_office"
+      ],
+      "history": "secured",
+      "origin": "(-2284.524, 222.22, 250.1809)",
+      "rooms": [
+        "tea",
+        "lobby",
+        "bake",
+        "stores",
+        "return",
+        "club",
+        "library",
+        "count",
+        "wash"
+      ],
+      "searches": [
+        "pantry",
+        "cartons",
+        "ledger"
+      ]
+    },
+    "main_1793": {
+      "access": "partial",
+      "doors": [
+        "Door_delivery",
+        "Door_bath_entry"
+      ],
+      "history": "flight",
+      "origin": "(-2284.566, 222.46, 243.0947)",
+      "rooms": [
+        "hall",
+        "sales",
+        "dispense",
+        "reserve",
+        "landing",
+        "living",
+        "kitchen",
+        "passage",
+        "bath",
+        "bedroom"
+      ],
+      "searches": [
+        "prescriptions",
+        "supplies",
+        "accounts"
+      ]
+    },
+    "main_1795": {
+      "access": "partial",
+      "doors": [
+        "Door_shop"
+      ],
+      "history": "breached",
+      "origin": "(-2284.742, 222.74, 237.2861)",
+      "rooms": [
+        "display",
+        "repair",
+        "timing"
+      ],
+      "searches": [
+        "cases",
+        "balances",
+        "spares"
+      ]
+    },
+    "main_1799": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "secured",
+      "origin": "(-2284.644, 223.34, 231.6472)",
+      "rooms": [],
+      "searches": []
+    },
+    "main_1801": {
+      "access": "partial",
+      "doors": [
+        "Door_staff",
+        "Door_delivery"
+      ],
+      "history": "searched",
+      "origin": "(-2284.681, 223.36, 221.9528)",
+      "rooms": [
+        "sales",
+        "office",
+        "prep",
+        "receiving"
+      ],
+      "searches": [
+        "ledger",
+        "pantry",
+        "cartons"
+      ]
+    },
+    "main_1809": {
+      "access": "partial",
+      "doors": [
+        "Door_shop",
+        "Door_lane"
+      ],
+      "history": "searched",
+      "origin": "(-2283.19, 225.035, 170.6888)",
+      "rooms": [
+        "counter",
+        "fitting",
+        "machine",
+        "dispatch"
+      ],
+      "searches": [
+        "axles",
+        "cabinet",
+        "spares"
+      ]
+    },
+    "main_1813": {
+      "access": "conditional",
+      "doors": [
+        "Door_shop",
+        "Door_issue"
+      ],
+      "history": "growth",
+      "origin": "(-2283.02, 225.44, 158.9882)",
+      "rooms": [
+        "lobby",
+        "claims",
+        "archive"
+      ],
+      "searches": [
+        "ledger",
+        "cartons"
+      ]
+    },
+    "main_1821": {
+      "access": "full",
+      "doors": [
+        "Door_delivery",
+        "Door_staff"
+      ],
+      "history": "secured",
+      "origin": "(-2283.399, 224.11, 190.3452)",
+      "rooms": [
+        "hall",
+        "sales",
+        "receiving",
+        "landing",
+        "repair",
+        "office",
+        "wash",
+        "stock"
+      ],
+      "searches": [
+        "cartons",
+        "ledger",
+        "tools"
+      ]
+    },
+    "main_1891": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "secured",
+      "origin": "(-2301.017, 226.79, 119.7448)",
+      "rooms": [],
+      "searches": []
+    },
+    "n18_102": {
+      "access": "partial",
+      "doors": [
+        "Door_apartment",
+        "Door_bath_entry"
+      ],
+      "history": "searched",
+      "origin": "(-2322.73, 225.015, 194.2989)",
+      "rooms": [
+        "vestibule",
+        "office",
+        "repair",
+        "landing",
+        "living",
+        "kitchen",
+        "bath",
+        "bedroom"
+      ],
+      "searches": [
+        "cartons",
+        "pantry"
+      ]
+    },
+    "n18_116": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "growth",
+      "origin": "(-2353.02, 223.39, 215.1663)",
+      "rooms": [],
+      "searches": []
+    },
+    "n18_arcade": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "growth",
+      "origin": "(-2326.204, 223.32, 215.0637)",
+      "rooms": [],
+      "searches": []
+    },
+    "n18_cafe": {
+      "access": "partial",
+      "doors": [
+        "Door_wc"
+      ],
+      "history": "flight",
+      "origin": "(-2342.604, 223.32, 215.0383)",
+      "rooms": [
+        "bar",
+        "kitchen",
+        "wash"
+      ],
+      "searches": [
+        "pantry",
+        "cartons"
+      ]
+    },
+    "n18_hall": {
+      "access": "conditional",
+      "doors": [
+        "Door_porch",
+        "Door_office"
+      ],
+      "history": "flight",
+      "origin": "(-2343.76, 224.373, 194.0339)",
+      "rooms": [
+        "vestibule",
+        "chamber",
+        "shift",
+        "dispatch",
+        "council"
+      ],
+      "searches": [
+        "dispatch",
+        "coats",
+        "ledgers"
+      ]
+    },
+    "n18_studio": {
+      "access": "inaccessible",
+      "doors": [],
+      "history": "searched",
+      "origin": "(-2363.591, 223.43, 215.2057)",
+      "rooms": [],
+      "searches": []
+    },
+    "n19_101": {
+      "access": "conditional",
+      "doors": [
+        "Door_tenant",
+        "Door_cage_entry",
+        "Door_clerks"
+      ],
+      "history": "breached",
+      "origin": "(-2347.252, 227.24, 114.0121)",
+      "rooms": [
+        "hall",
+        "shipper",
+        "workroom",
+        "stores",
+        "loading",
+        "landing",
+        "draft",
+        "office",
+        "break"
+      ],
+      "searches": [
+        "depot",
+        "tools",
+        "drawers"
+      ]
+    }
+  },
+  "charts": {
+    "res://assets/puas/woodlands/east_cary_chandler_plan.res": [
+      -2344.58813476562,
+      -27.3395233154297,
+      10.2666015625,
+      20.4472236633301
+    ],
+    "res://assets/puas/woodlands/east_cary_harbor_floor_club_plan.res": [
+      -2260.8037109375,
+      222.151290893555,
+      23.6142578125,
+      10.7809753417969
+    ],
+    "res://assets/puas/woodlands/east_cary_harbor_plan.res": [
+      -2260.8037109375,
+      222.151290893555,
+      23.6142578125,
+      10.7809753417969
+    ],
+    "res://assets/puas/woodlands/east_cary_hicks_floor_loft_plan.res": [
+      -2218.52294921875,
+      214.380676269531,
+      12.6640625,
+      19.7272491455078
+    ],
+    "res://assets/puas/woodlands/east_cary_hicks_plan.res": [
+      -2218.52294921875,
+      214.380676269531,
+      12.6640625,
+      19.7272491455078
+    ],
+    "res://assets/puas/woodlands/east_cary_linden_floor_club_plan.res": [
+      -2298.767578125,
+      67.0733108520508,
+      16.86572265625,
+      7.20908355712891
+    ],
+    "res://assets/puas/woodlands/east_cary_linden_plan.res": [
+      -2298.767578125,
+      67.0733108520508,
+      16.86572265625,
+      7.20908355712891
+    ],
+    "res://assets/puas/woodlands/east_cary_overland_plan.res": [
+      -2261.48950195312,
+      278.761444091797,
+      27.682861328125,
+      10.3191833496094
+    ],
+    "res://assets/puas/woodlands/east_main_davis_plan.res": [
+      -2417.3740234375,
+      51.4348602294922,
+      15.09619140625,
+      40.6183090209961
+    ],
+    "res://assets/puas/woodlands/east_main_freshet_plan.res": [
+      -2382.73510742188,
+      45.9774703979492,
+      46.799560546875,
+      47.992546081543
+    ],
+    "res://assets/puas/woodlands/east_main_halyard_plan.res": [
+      -2474.64135742188,
+      181.351165771484,
+      9.63623046875,
+      12.1505432128906
+    ],
+    "res://assets/puas/woodlands/east_s13_exchange_floor_loft_plan.res": [
+      -2261.55883789062,
+      289.210693359375,
+      18.578369140625,
+      6.12887573242188
+    ],
+    "res://assets/puas/woodlands/east_s13_exchange_plan.res": [
+      -2261.55883789062,
+      289.210693359375,
+      27.626708984375,
+      6.23214721679688
+    ],
+    "res://assets/puas/woodlands/east_s13_finch_plan.res": [
+      -2443.22290039062,
+      80.2800445556641,
+      24.8349609375,
+      12.0513305664062
+    ],
+    "res://assets/puas/woodlands/east_s13_garnet_plan.res": [
+      -2381.91357421875,
+      12.6950092315674,
+      15.157958984375,
+      13.2839069366455
+    ],
+    "res://assets/puas/woodlands/east_s13_pantry_plan.res": [
+      -2261.12329101562,
+      319.896667480469,
+      18.80078125,
+      18.5735473632812
+    ],
+    "res://assets/puas/woodlands/franklin_arcade_floor_upper_plan.res": [
+      -2378.04638671875,
+      159.105255126953,
+      15.357666015625,
+      15.9166259765625
+    ],
+    "res://assets/puas/woodlands/franklin_arcade_plan.res": [
+      -2378.04638671875,
+      159.105255126953,
+      15.357666015625,
+      15.9166259765625
+    ],
+    "res://assets/puas/woodlands/franklin_clark_floor_loft_plan.res": [
+      -2383.2705078125,
+      133.88948059082,
+      24.05126953125,
+      7.25584411621094
+    ],
+    "res://assets/puas/woodlands/franklin_clark_plan.res": [
+      -2383.2705078125,
+      133.88948059082,
+      24.05126953125,
+      7.25584411621094
+    ],
+    "res://assets/puas/woodlands/franklin_ferry_plan.res": [
+      -2383.84204101562,
+      239.427322387695,
+      47.052978515625,
+      12.2491912841797
+    ],
+    "res://assets/puas/woodlands/franklin_grist_plan.res": [
+      -2383.08862304688,
+      113.461097717285,
+      24.11767578125,
+      12.2353515625
+    ],
+    "res://assets/puas/woodlands/franklin_ives_floor_flat_plan.res": [
+      -2383.58569335938,
+      275.267700195312,
+      22.09130859375,
+      6.08963012695312
+    ],
+    "res://assets/puas/woodlands/franklin_ives_plan.res": [
+      -2383.58569335938,
+      275.267700195312,
+      22.09130859375,
+      6.08963012695312
+    ],
+    "res://assets/puas/woodlands/franklin_orchard_plan.res": [
+      -2384.03466796875,
+      215.212661743164,
+      11.919921875,
+      12.3457336425781
+    ],
+    "res://assets/puas/woodlands/franklin_porter_plan.res": [
+      -2383.4384765625,
+      141.315322875977,
+      24.13427734375,
+      13.5919799804688
+    ],
+    "res://assets/puas/woodlands/franklin_pot_floor_club_plan.res": [
+      -2383.92211914062,
+      228.820678710938,
+      15.846923828125,
+      10.4299621582031
+    ],
+    "res://assets/puas/woodlands/franklin_pot_plan.res": [
+      -2383.92211914062,
+      228.820678710938,
+      15.846923828125,
+      10.4299621582031
+    ],
+    "res://assets/puas/woodlands/franklin_view_plan.res": [
+      -2383.58471679688,
+      281.734985351562,
+      6.716552734375,
+      13.6568908691406
+    ],
+    "res://assets/puas/woodlands/main_1783_floor_upper_plan.res": [
+      -2295.970703125,
+      282.694396972656,
+      11.817626953125,
+      13.1852416992188
+    ],
+    "res://assets/puas/woodlands/main_1783_plan.res": [
+      -2295.970703125,
+      282.694396972656,
+      11.817626953125,
+      13.1852416992188
+    ],
+    "res://assets/puas/woodlands/main_1785_floor_salon_plan.res": [
+      -2298.36499023438,
+      272.19482421875,
+      14.1328125,
+      10.3399963378906
+    ],
+    "res://assets/puas/woodlands/main_1785_plan.res": [
+      -2298.36499023438,
+      272.19482421875,
+      14.1328125,
+      10.3399963378906
+    ],
+    "res://assets/puas/woodlands/main_1787_floor_loft_plan.res": [
+      -2296.31225585938,
+      261.649353027344,
+      11.99853515625,
+      10.3628540039062
+    ],
+    "res://assets/puas/woodlands/main_1787_plan.res": [
+      -2313.80151367188,
+      261.649353027344,
+      29.48779296875,
+      10.5143737792969
+    ],
+    "res://assets/puas/woodlands/main_1791_floor_club_plan.res": [
+      -2301.71313476562,
+      246.130981445312,
+      17.21826171875,
+      8.22386169433594
+    ],
+    "res://assets/puas/woodlands/main_1791_plan.res": [
+      -2301.71313476562,
+      246.130981445312,
+      17.21826171875,
+      8.22386169433594
+    ],
+    "res://assets/puas/woodlands/main_1793_floor_flat_plan.res": [
+      -2306.4892578125,
+      240.394805908203,
+      21.947998046875,
+      5.59814453125
+    ],
+    "res://assets/puas/woodlands/main_1793_plan.res": [
+      -2306.4892578125,
+      240.394805908203,
+      21.947998046875,
+      5.59814453125
+    ],
+    "res://assets/puas/woodlands/main_1795_plan.res": [
+      -2307.02172851562,
+      234.506195068359,
+      22.299072265625,
+      5.71762084960938
+    ],
+    "res://assets/puas/woodlands/main_1801_plan.res": [
+      -2300.21875,
+      214.753051757812,
+      15.595703125,
+      14.5242309570312
+    ],
+    "res://assets/puas/woodlands/main_1809_plan.res": [
+      -2294.6337890625,
+      164.840377807617,
+      11.508544921875,
+      11.5680084228516
+    ],
+    "res://assets/puas/woodlands/main_1813_plan.res": [
+      -2304.27294921875,
+      154.240921020508,
+      21.307373046875,
+      9.2369384765625
+    ],
+    "res://assets/puas/woodlands/main_1821_floor_loft_plan.res": [
+      -2295.97338867188,
+      185.593933105469,
+      12.63037109375,
+      9.35096740722656
+    ],
+    "res://assets/puas/woodlands/main_1821_plan.res": [
+      -2295.97338867188,
+      185.593933105469,
+      12.63037109375,
+      9.35096740722656
+    ],
+    "res://assets/puas/woodlands/n18_102_floor_one_plan.res": [
+      -2333.40893554688,
+      178.028564453125,
+      21.617431640625,
+      16.4427490234375
+    ],
+    "res://assets/puas/woodlands/n18_102_plan.res": [
+      -2333.40893554688,
+      178.028564453125,
+      21.617431640625,
+      16.4427490234375
+    ],
+    "res://assets/puas/woodlands/n18_cafe_plan.res": [
+      -2348.09448242188,
+      215.015167236328,
+      11.034423828125,
+      12.9661560058594
+    ],
+    "res://assets/puas/woodlands/n18_hall_plan.res": [
+      -2352.55834960938,
+      181.355682373047,
+      17.796875,
+      12.8180847167969
+    ],
+    "res://assets/puas/woodlands/n19_101_floor_loft_plan.res": [
+      -2358.68432617188,
+      113.832862854004,
+      22.630615234375,
+      14.9565811157227
+    ],
+    "res://assets/puas/woodlands/n19_101_plan.res": [
+      -2358.91162109375,
+      113.832862854004,
+      22.85791015625,
+      29.1547470092773
+    ]
+  },
+  "door_states": 47,
+  "nav_regions": 23,
+  "polygons": 20254,
+  "residency": [
+    {
+      "heap_bytes": 2883466871,
+      "nodes": 37012,
+      "regions": 23,
+      "stations": 44
+    },
+    {
+      "heap_bytes": 2186720410,
+      "nodes": 27019,
+      "regions": 0,
+      "stations": 0
+    },
+    {
+      "heap_bytes": 2908260863,
+      "nodes": 41549,
+      "regions": 23,
+      "stations": 44
+    },
+    {
+      "heap_bytes": 2179501918,
+      "nodes": 26484,
+      "regions": 0,
+      "stations": 0
+    },
+    {
+      "heap_bytes": 2907682175,
+      "nodes": 41549,
+      "regions": 23,
+      "stations": 44
+    }
+  ]
+}

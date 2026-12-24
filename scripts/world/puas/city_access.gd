@@ -247,7 +247,7 @@ func visible_assignments() -> Array:
 	var recovered := 0
 	for id: String in ["plan/main_1787","plan/main_1787_floor_loft"]:
 		var sheet: Dictionary = files.get(id,{})
-		if sheet.get("type") != "floorplan" or sheet.get("zone") != "puas_downtown":
+		if sheet.get("type") != "floorplan" or sheet.get("zone") not in ["puas_downtown","woodlands"]:
 			continue
 		if sheet.get("state") in ["local","recovered","archive"]:
 			copies += 1

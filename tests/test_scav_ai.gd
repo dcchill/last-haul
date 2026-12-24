@@ -38,15 +38,19 @@ func _measure(r: Raid, s: Scavenger, shots: int, batch: int) -> int:
 func _f(r: Raid, x: float, y: float, z: float) -> Vector3:
 	return (r.zone.landmarks.ai_field as Vector3) + Vector3(x, y, z)
 
-func _raid(n: int) -> Raid:
+# The body-level fixtures exercise the same brain as the Ellis watch.
+func _raid(n: int, native := false) -> Raid:
 	Profile.new_profile()
 	var r := Raid.new()
 	r.headless_test = true
-	r.setup(Raid.roll_conditions(n, []))
+	var conditions := Raid.roll_conditions(n, [])
+	conditions.legacy_scavs = not native
+	r.setup(conditions)
 	t.add_child(r)
 	var start := Time.get_ticks_msec()
 	while not r.started and Time.get_ticks_msec() - start < 60000:
 		await t.get_tree().process_frame
+	t.eq(r.scav_director != null, native, "requested scav backend loaded")
 	r.clear_infected()
 	r.clear_scavengers()
 	await t.get_tree().physics_frame
@@ -264,18 +268,17 @@ func test_breaking_line_of_sight_keeps_the_last_known_position() -> void:
 	r.add_child(wall)
 	wall.global_position = _f(r, 7, 1.5, 2)
 	await t.get_tree().physics_frame
-	var moved := _f(r, 14, 0.1, 6)
-	r.player.global_position = moved
-	var d_old0 := s.global_position.distance_to(old)
-	var d_new0 := s.global_position.distance_to(moved)
-	await _sim(r, 1.2, func(_i):
+	# Begin after the contact grace period, when the brain actually chooses search.
+	s._last_seen_t = Scavenger.CONTACT_S + 0.1
+	s._think_t = 0.0
+	var start := s.global_position.distance_to(old)
+	for moved in [_f(r, 14, 0.1, 6), _f(r, 16, 0.1, -4)]:
 		r.player.global_position = moved
-		return false)
-	var d_old1 := s.global_position.distance_to(old)
-	var d_new1 := s.global_position.distance_to(moved)
-	t.check(s.knowledge.position.distance_to(old) < 1.5, "its belief stays at the last seen position")
-	t.check(d_old1 < d_old0 - 0.5, "the scav moves toward the last seen position (closed %.1f m)" % (d_old0 - d_old1))
-	t.check(d_new1 >= d_new0 - 0.5, "and not toward the player's new position")
+		await _sim(r, 0.6)
+		t.check(not s._sees_actor(r.player), "wall still hides the new position")
+		t.check(s.knowledge.position.distance_to(old) < 0.5, "belief stays at last sight")
+		t.check(s._search_goal.distance_to(old) < 0.5, "search ignores hidden movement")
+	t.check(s.global_position.distance_to(old) < start - 0.5, "search makes progress")
 	await _done(r)
 
 func test_squad_knowledge_expires() -> void:
@@ -697,3 +700,133 @@ func test_scav_gives_up_a_lost_search() -> void:
 	await _sim(r, 8.0)
 	t.check(s.target == null, "the scav gives up the search and drops the target")
 	await _done(r)
+
+func test_native_stimulus_and_supplies() -> void:
+	if OS.get_environment("LH_LEGACY_SCAVS") == "1":
+		return
+	var raid := await _raid(47, true)
+	var agent := raid.spawn_scavenger({"pos": _f(raid, 0, 0.1, 0)}) as ScavAgent
+	t.check(agent != null, "native body created")
+	if not agent:
+		await _done(raid)
+		return
+	var director := raid.scav_director
+	var point := _f(raid, 0, 0.1, -20)
+	raid.player.global_position = point
+	director.on_stimulus(point, 100.0, "gunshot", raid.player, 20.0)
+	var record: Dictionary = director.sim.inspect(agent.record_id)
+	t.check(record.memory.any(func(m): return m.evidence == "gunshot" and not m.identified and m.pos.distance_to(point) > 0.5), "native sound remains approximate")
+	t.eq(record.visual_target, 0, "hearing alone cannot provide sight")
+	agent.weapon_stack.rounds = 0
+	for stack in agent.inv.pack.stacks():
+		if ItemDB.category(stack.id) == "ammo":
+			agent.inv.pack.remove(stack)
+	director.supplies_changed(agent.record_id)
+	record = director.sim.inspect(agent.record_id)
+	t.eq(record.supplies.mag, 0, "native magazine is empty")
+	t.eq(record.supplies.reserve, 0, "native pack is empty of ammunition")
+	await _done(raid)
+
+class TrialRaid extends Raid:
+	var contacts: Array[Node3D] = []
+	var members := []
+	func _ready() -> void:
+		pass
+	func hostile_targets_for(_who: Object) -> Array[Node3D]:
+		return contacts
+	func squad() -> Array:
+		return members
+
+class TrialSentry extends "res://scripts/world/badlands/watch.gd":
+	var blocked := Vector3.INF
+	func _ready() -> void:
+		pass
+	func line_of_sight(_from: Vector3, to: Vector3) -> bool:
+		return to != blocked
+
+class TrialMember extends Player:
+	func _ready() -> void:
+		condition = PlayerCondition.new()
+		helix = HelixController.new()
+	func eye_pos() -> Vector3:
+		return global_position + Vector3.UP
+	func _exit_tree() -> void:
+		condition.free()
+		helix.free()
+
+func test_sentry_scoring_and_squad_observation() -> void:
+	Profile.new_profile()
+	var raid := TrialRaid.new()
+	raid.process_mode = Node.PROCESS_MODE_DISABLED
+	raid.headless_test = true
+	t.add_child(raid)
+	var guard := TrialSentry.new()
+	guard.raid_ref = raid
+	raid.add_child(guard)
+	guard._facing = 0
+	var side := TrialMember.new()
+	var centre := TrialMember.new()
+	raid.add_child(side)
+	raid.add_child(centre)
+	side.position = Vector3(8.66, 0, -5)
+	centre.position = Vector3(0, 0, -11)
+	raid.contacts.assign([side, centre])
+	for i in 2:
+		guard._perceive(0.05)
+		t.eq(guard._aware_actor, centre, "central contact wins in both orders")
+		raid.contacts.reverse()
+	guard.blocked = centre.eye_pos()
+	guard._perceive(0.05)
+	t.eq(guard._aware_actor, side, "blocked target cannot win")
+	# A quiet bystander must not mask another visible member's symptoms.
+	raid.player = side
+	raid.members = [side, centre]
+	guard._configure_redline()
+	raid.scavengers.append(guard)
+	var events := preload("res://scripts/events/director.gd").new()
+	events.raid = raid
+	centre.condition.spasm_warning = 1.0
+	events.observe(0.25)
+	t.eq(events.suspicion, 0.0, "hidden symptoms are private")
+	guard.blocked = Vector3.INF
+	events.observe(0.25)
+	t.eq(events.suspicion, 0.5, "second visible member contributes")
+	raid.members.reverse()
+	side.condition.spasm_warning = 1.0
+	events.observe(0.25)
+	t.eq(events.suspicion, 1.0, "squad evidence counts once per tick")
+	events.free()
+	raid.free()
+
+func test_agent_cover_tolerance_and_speed() -> void:
+	var agent := ScavAgent.new()
+	agent._goal_speed = 1.0
+	agent._goal_tol = 0.6
+	agent._goal = Vector3(0, 0, -0.8)
+	agent._path_goal = agent._goal
+	agent._path = PackedVector3Array([agent._goal])
+	agent._repath_t = 0.5
+	agent._door_t = 1.0
+	agent.process_mode = Node.PROCESS_MODE_DISABLED
+	var raid := TrialRaid.new()
+	raid.headless_test = true
+	raid.process_mode = Node.PROCESS_MODE_DISABLED
+	t.add_child(raid)
+	agent.setup_agent(null, raid, 1, 1, ScavInventory.roll(1, "rifle_m16_service"), Vector3.ZERO, 0, "scavenger", "", "")
+	raid.add_child(agent)
+	t.check(agent._walk(0.15), "0.8 m is outside the 0.6 m cover tolerance")
+	t.check(is_equal_approx(agent.velocity.length(), agent.move_speed), "standing speed")
+	agent.set_crouched(true)
+	agent._update_crouch(1.0)
+	agent._walk(0.15)
+	t.check(is_equal_approx(agent.velocity.length(), agent.move_speed * Scavenger.CROUCH_SPEED), "crouch applied once")
+	agent.position.z = -0.25
+	t.check(not agent._walk(0.1) and agent._goal == Vector3.INF, "arrived within 0.6 m")
+	agent._hold_spot = agent._path_goal
+	agent._hold_kind = 2
+	agent._hold_cover(0.1)
+	t.check(agent.velocity.length() > 0.0, "hide corrects the final 0.55 m")
+	agent.position.z = -0.35
+	agent._hold_cover(0.1)
+	t.check(agent.velocity.is_zero_approx(), "stops inside 0.5 m")
+	raid.free()

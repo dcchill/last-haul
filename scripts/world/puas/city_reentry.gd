@@ -8,24 +8,28 @@ class RepeatRaid extends "city_runtime.gd":
 	var snapshot: PackedByteArray
 
 	func _prepare_profile() -> bool:
-		if not testing or "city-reentry" not in _args or "city-mission" not in _args \
-				or Profile.save_path != _profile_path or not _profile_path.begins_with("user://puas_") \
-				or FileAccess.file_exists(_profile_path) or snapshot.is_empty():
-			return false
-		var file := FileAccess.open(_profile_path,FileAccess.WRITE)
-		if not file:
-			return false
-		file.store_buffer(snapshot)
-		file.close()
-		if FileAccess.get_file_as_bytes(_profile_path) != snapshot:
-			return false
-		snapshot.clear()
-		if not Profile.load_save() or Profile.raid_in_progress or Profile.raid_counter != 1 \
-				or Profile.stats.extracts != 1 or Profile.career.last != 1:
-			return false
-		print("CITY reentry profile loaded")
-		conditions.raid_no = 2
-		return true
+		return load("res://scripts/world/puas/city_reentry.gd").restore_snapshot(self)
+
+
+static func restore_snapshot(session) -> bool:
+	if not session.testing or "city-reentry" not in session._args or "city-mission" not in session._args \
+			or Profile.save_path != session._profile_path or not session._profile_path.begins_with("user://puas_") \
+			or FileAccess.file_exists(session._profile_path) or session.snapshot.is_empty():
+		return false
+	var file := FileAccess.open(session._profile_path,FileAccess.WRITE)
+	if not file:
+		return false
+	file.store_buffer(session.snapshot)
+	file.close()
+	if FileAccess.get_file_as_bytes(session._profile_path) != session.snapshot:
+		return false
+	session.snapshot.clear()
+	if not Profile.load_save() or Profile.raid_in_progress or Profile.raid_counter != 1 \
+			or Profile.stats.extracts != 1 or Profile.career.last != 1:
+		return false
+	print("CITY reentry profile loaded")
+	session.conditions.raid_no = 2
+	return true
 
 
 static func _carried() -> Dictionary:
@@ -54,6 +58,7 @@ func restart(session: Raid, ticket: String) -> void:
 		"carried":_carried(),"stations":get_tree().get_nodes_in_group("field_stations").size()}
 	var old_id := session.get_instance_id()
 	var eastern: bool = session.get("east_only")
+	var valley := session.zone is ZoneWoodlands
 	session.queue_free()
 	await get_tree().process_frame
 	await get_tree().physics_frame
@@ -71,7 +76,7 @@ func restart(session: Raid, ticket: String) -> void:
 	if old.navigation_map == get_tree().root.world_3d.navigation_map:
 		_fail("Reused the old navigation map")
 		return
-	var next := RepeatRaid.new()
+	var next = load("res://scripts/world/puas/woodlands_practice.gd").new() if valley else RepeatRaid.new()
 	next.east_only = eastern
 	next.name = "Downtown"
 	next.snapshot = image

@@ -48,7 +48,7 @@ CapabilityInputs cap_inputs(const ScavRecord &r) {
 
 } // namespace
 
-bool PerceptionManager::can_see(SimState &s, ScavRecord &r, Actor &a, float *out_centre, float *out_dist) {
+bool PerceptionManager::can_see(SimState &s, ScavRecord &r, Actor &a, float *out_centre, float *out_dist, bool &deferred) {
 	if (!s.world) return false;
 	Actor *self = s.actor(r.id);
 	Vec3 eye = r.pos + Vec3(0, scav_eye(r), 0);
@@ -68,6 +68,7 @@ bool PerceptionManager::can_see(SimState &s, ScavRecord &r, Actor &a, float *out
 	uint64_t ex_a = self ? self->body : 0;
 	if (s.rays_left <= 0) {
 		s.metrics.rays_denied++;
+		deferred = true;
 		return false;
 	}
 	s.rays_left--;
@@ -75,7 +76,12 @@ bool PerceptionManager::can_see(SimState &s, ScavRecord &r, Actor &a, float *out
 	if (s.world->ray_clear(eye, head, ex_a, a.body)) return true;
 	// A target ducking behind low cover can still show its chest, and the reverse.
 	bool tracked = r.visual_target == a.id || (r.mem.primary() >= 0 && r.mem.r[r.mem.primary()].target == a.id);
-	if (tracked && s.rays_left > 0) {
+	if (tracked && s.rays_left == 0) {
+		s.metrics.rays_denied++;
+		deferred = true;
+		return false;
+	}
+	if (tracked) {
 		s.rays_left--;
 		s.metrics.rays++;
 		Vec3 chest = a.pos + Vec3(0, a.crouched ? 0.6f : 0.95f, 0);
@@ -91,6 +97,8 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 	float range = pc.vision_range * cap.vision_mult * (s.dark ? pc.dark_mult : 1.0f) * (s.fog ? pc.fog_mult : 1.0f);
 	if (r.action.id == A_OBSERVE) range *= 1.15f;
 	Id previous_visual = r.visual_target;
+	r.sight_deferred = false;
+	bool previous_deferred = false;
 	// Candidates: hostile actors in range, nearest first, the tracked one always included.
 	struct Cand {
 		Actor *a;
@@ -128,7 +136,15 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 	for (int i = 0; i < n; i++) {
 		Actor &a = *cands[i].a;
 		float centre = 0.0f, dist = 0.0f;
-		if (!can_see(s, r, a, &centre, &dist)) continue;
+		bool deferred = false;
+		if (!can_see(s, r, a, &centre, &dist, deferred)) {
+			if (deferred) {
+				// Don't let a crowd of secondary candidates monopolize every frame.
+				if (i == 0 || a.id == previous_visual) r.sight_deferred = true;
+				if (a.id == previous_visual) previous_deferred = true;
+			}
+			continue;
+		}
 		int m = r.mem.match(a.id, a.pos, 2.0f);
 		ThreatRecord *t = r.mem.get(m);
 		bool known = t && t->target == a.id && t->identified() && t->confidence > 0.3f;
@@ -175,6 +191,9 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 		ThreatRecord &t = r.mem.r[i];
 		if (!t.identified() && s.now - t.time > 0.5) t.ident = std::max(0.0f, t.ident - 0.5f * dt);
 	}
+	// A missed budget slot is not fresh sight. Never refresh memory or radio
+	// evidence here. The body independently checks LOS before firing.
+	if (best == NONE && previous_deferred && s.now - r.last_visual_t < pc.contact_s) return;
 	r.visual_target = best;
 	if (best != NONE) {
 		r.last_visual_t = s.now;
@@ -185,7 +204,7 @@ void PerceptionManager::perceive(SimState &s, ScavRecord &r, float dt) {
 				ThreatRecord copy = r.mem.r[k];
 				copy.source = Source::ALLY;
 				copy.informant = r.id;
-				g->intel.assign(copy);
+				g->report(copy);
 			}
 		}
 	} else if (previous_visual != NONE) {
