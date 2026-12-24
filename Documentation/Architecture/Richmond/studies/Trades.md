@@ -1,0 +1,31 @@
+# Trade floors and service returns
+
+These independent builds use surveyed streets, the USGS surface and the [shared source library](../Sources.md). Their tenants are fictional. They are excluded from the installed census. [Photo numbers](../photos.csv) refer to the supplied Richmond images. Use the [General Store](../../Benchmark/) for shelf and threshold comparisons, the [approved aisle](../../../Environment/Photoreal/Woodlands/Pass/after/hay_barn_inside.jpg) for the overhead span and [Station 07](../../../Woodlands/station07/after-desk.jpg) for handled surfaces.
+
+## Exchange buildings
+
+The [three Millrace alternatives](../market/README.md) established the wide truss, short transverse stand and longer double row. The next two surveyed sites use different lengths, office wings and street slopes. Each has its own three searches. The front remains open. The stair and the braced delivery gate are locked. Photo 30 gave the individual valances and exposed merchandise. The steel ribs and high light come from 55. The stepped masonry rear follows 02.
+
+| Test | Growers Exchange | Meal and Pottery Hall |
+|---|---|---|
+| Exterior | [Approach](bank_growers/day/street.jpg) · [roof](bank_growers/day/roof.jpg) · [dock](bank_growers/day/dock.jpg) | [Approach](twelfth_meal/day/street.jpg) · [roof](twelfth_meal/day/roof.jpg) · [dock](twelfth_meal/day/dock.jpg) |
+| Customer floor | [Truss](bank_growers/day/truss.jpg) · [produce](bank_growers/day/stall_fruit.jpg) · [preserves](bank_growers/day/stall_canning.jpg) | [Reverse view](twelfth_meal/day/return.jpg) · [bread](twelfth_meal/day/stall_bread.jpg) · [ceramics](twelfth_meal/day/stall_pots.jpg) |
+| Service | [Cartons](bank_growers/day/cart.jpg) · [wash](bank_growers/day/wash.jpg) · [tickets](bank_growers/day/weights.jpg) | [Packing](twelfth_meal/day/packing.jpg) · [wash](twelfth_meal/day/wash.jpg) · [tickets](twelfth_meal/day/weights.jpg) |
+| Review | [42 positions across conditions](bank_growers/study.json) · [108 checks over 98.74 m](bank_growers/bank_growers.txt) | [41 positions across conditions](twelfth_meal/study.json) · [101 checks over 84.0 m](twelfth_meal/twelfth_meal.txt) |
+
+The original rear offices had the [same handling surface](before/twelfth_meal_ledger.jpg) and [too similar a cart lane](before/twelfth_meal_cart.jpg). The short hall now turns the ledger towards the lane, provides a bench for wrapping pottery, leaves fired samples at the drain and brings a cart inside. The larger exchange keeps the cooler, radio office and second rack. The tender desk and sink are shared equipment. The backlit [night entrance](bank_growers/night/threshold.jpg) remains readable. [Fog return](twelfth_meal/fog/street.jpg) retains the depth of the brick arcade. All 83 views inspected, including close examination of the four playable rooms on each site. Both routes passed and 954 barrier rays held. The 36 plan permutations in the market regression exercise combinations of trade, lot and bay pattern.
+
+**Local decision** — use the exchange version of market_hall/1 for the independent review. Test party walls, shorter spans, raised street arrivals and views among actual neighbors again on installation. The decision excludes the much wider detached hall.
+
+## Converted warehouse and inn
+
+* [Moore Cut & Pattern](franklin_cut/study.json) uses the tall piers from 35 with the deep leaf store section. A planning table originally carried the wrong trade. The [cutting board](franklin_cut/day/table.jpg) now carries paired pattern pieces and the [press view](franklin_cut/day/print.jpg) clears the rolls. The [order desk](franklin_cut/day/showroom.jpg) and [archive](franklin_cut/day/archive.jpg) leave turning room for stock. The [street view](franklin_cut/day/street.jpg) reads as one long five-storey conversion. Its [walk](franklin_cut/franklin_cut.txt) completed 150 checks over 75.79 m. Inspected 37 views.
+* [Pilots Rest](cary_pension/study.json) follows the brick and shop proportions of 05 with the projecting sign cue in 08. The [blade](cary_pension/day/blade.jpg) now clears the canopy in the inspection view. The [bolted entrance](cary_pension/day/threshold.jpg), worn [calls](cary_pension/day/bell.jpg), barred [cellar](cary_pension/day/service.jpg) and [collector boot](cary_pension/day/drain.jpg) hold together over 3.61 m of grade change. Both blind returns serve adjacent lots. [Insertion refused](cary_pension/cary_pension.txt). Inspected 26 views.
+
+The paired run had 4,374 barrier rays. Keep the warehouse workroom and the sealed inn in the next comparison. Both are building studies on otherwise bare streets. None of the isolated renders qualifies the surrounding district.
+
+## Two public shop returns
+
+The [short orchard lease](franklin_fruits/day/street.jpg) has a shaded left entrance, two storeroom searches and an upper apartment door on the return. The [mill supplier](main_mill/day/street.jpg) has an additional rear passage, [packing floor](main_mill/day/street_packing.jpg) and kitchen search. Photographs 03 and 05 supplied the fluted corner and scalloped stays. Compare [the bar and keeper](main_mill/day/private.jpg) with [the opposite stair](franklin_fruits/day/private.jpg), and the [short aisle](franklin_fruits/day/staples.jpg) with the [longer fixture run](main_mill/day/staples.jpg). Both have plain rear masonry. They were tested in isolation. Verify any exposed rear alongside its actual yard in the city.
+
+The sales fixtures originally required the same bay count as Deane. The shared installation now assigns shadow columns to the actual island run and then the wall units. The original 16 plus 2 arrangement is still required at Deane. The [31 orchard views](franklin_fruits/study.json) and [35 mill views](main_mill/study.json) include [fog](franklin_fruits/fog/street.jpg) and [night](main_mill/night/sales.jpg). Both versions were reviewed across all rooms. [Orchard](franklin_fruits/franklin_fruits.txt) completed 104 checks over 49.25 m and [mill](main_mill/main_mill.txt) 122 over 85.79 m. The paired barrier test cast 954 rays. Shared packing tables and bare wall areas are conspicuous in the long version. Differentiate the work and inventory in the next dairy lease. Its slope also needs a door opposite the upper return.

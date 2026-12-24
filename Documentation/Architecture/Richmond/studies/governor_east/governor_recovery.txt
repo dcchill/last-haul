@@ -1,0 +1,11 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":2,"id":"governor_recovery","nav_ms":354,"polygons":47135,"regions":99,"rooms":14,"spawn":"(-74.19716, 45.5653, -386.7247)","storage":4}
+CITY door entry open=true route_m=1.9
+PUAS storage governor_recovery/ledger stacks=1 first and third person
+CITY door to_exam open=true route_m=1.9
+CITY door to_exam open=false route_m=0.71
+PUAS storage governor_recovery/supplies stacks=2 first and third person
+CITY door entry open=false route_m=0.75
+CITY program governor_recovery rooms=["waiting", "gallery", "lifts", "consult", "exam", "care", "linen"] crossings=["entry", "triage", "wards", "to_consult", "to_exam", "to_care", "to_linen"]
+CITY WALK PASS {"checks":146,"door_transitions":4,"id":"governor_recovery","metres":170.03,"nav_polygons":47135,"nav_sync_ms":354,"source_units":{"med_bandage":2,"med_kit":1,"treat_suppressant":1},"stacks":3,"storage_views":4}

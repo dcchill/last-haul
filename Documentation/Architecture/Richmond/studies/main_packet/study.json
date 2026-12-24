@@ -1,0 +1,214 @@
+{
+  "schema": "puas-family-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "assembly": "1f89f634fbf5262ddc03b0d3e27b18d9d26cea8d36bac222d34204654a4aa1b4",
+  "plan": "b89aff5a28f99390df8bcf420e959c4bf345e45f54fd5bb81fd3046380fce6cd",
+  "origin": [
+    11.435595,
+    8.077,
+    121.846275
+  ],
+  "access": "partial",
+  "history": "The rail lunch supplier issued flood meal tins under a hand-stamped coupon system. The lease office bolted the stair when the afternoon shift stopped reporting.",
+  "seed": 150117,
+  "lot": {
+    "id": "main_packet",
+    "parcel": "way/225586222",
+    "files": {
+      "assets/puas/downtown/main_packet.json": "b89aff5a28f99390df8bcf420e959c4bf345e45f54fd5bb81fd3046380fce6cd",
+      "assets/puas/downtown/main_packet.assembly.json": "1365e10c95d059c0476452d8c8216a00e463ccd41115bb8912a417ef8377d8c3",
+      "assets/puas/downtown/main_packet.glb": "1f89f634fbf5262ddc03b0d3e27b18d9d26cea8d36bac222d34204654a4aa1b4"
+    },
+    "faces": 250384,
+    "solids": 241,
+    "vehicle_solids": [],
+    "terrain_y_m": [
+      6.88709,
+      7.99695
+    ],
+    "floor_clearance_m": [
+      0.08005,
+      1.18991
+    ],
+    "nearest_street_m": 2.49412,
+    "escaped_footprint_m2": 0.0,
+    "uncovered_ground_m2": 0.0,
+    "closest_ground_xz": [
+      -6.0,
+      133.0222
+    ],
+    "support": [
+      {
+        "solid": 0,
+        "above_surface_m": [
+          0.06905,
+          1.17891
+        ],
+        "minimum_embedment_m": 0.20909
+      }
+    ],
+    "road_conflicts": {},
+    "elevated_review": [],
+    "neighbors": [],
+    "access": "partial",
+    "approaches": [
+      {
+        "portal": "entry",
+        "issues": [],
+        "apron_grade": 0.308,
+        "toe_above_paving_m": [
+          -0.03717,
+          -0.02162
+        ],
+        "apron_solid": 240,
+        "way": "way/1366154365",
+        "street": "East Main Street",
+        "wall_to_street_m": 2.51367,
+        "missing_ground_m2": 0.0,
+        "max_rise_per_station_m": 0.02974
+      }
+    ],
+    "issues": []
+  },
+  "companions": [],
+  "walk": {
+    "checks": 116,
+    "door_transitions": 2,
+    "id": "main_packet",
+    "metres": 88.32,
+    "nav_polygons": 46326,
+    "nav_sync_ms": 102,
+    "source_units": {
+      "drink_water": 6
+    },
+    "stacks": 3,
+    "storage_views": 6
+  },
+  "barriers": {
+    "coverage": {
+      "main_packet": {
+        "openings": 48,
+        "rays": 864,
+        "assembly": "1365e10c95d059c0476452d8c8216a00e463ccd41115bb8912a417ef8377d8c3"
+      }
+    },
+    "failed": {},
+    "nav": "b52b4ff6c94e0b0503baeba481b4cf32ee14d9a0cf0748490abe28b02815bebe",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  },
+  "views": {
+    "id": "main_packet",
+    "title": "Packet Provisions",
+    "site": "way/225586222",
+    "access": "partial",
+    "street": "East Main Street",
+    "story": "The rail lunch supplier issued flood meal tins under a hand-stamped coupon system. The lease office bolted the stair when the afternoon shift stopped reporting.",
+    "family": "corner_store/3",
+    "ring": [
+      [
+        16.366431,
+        125.89595
+      ],
+      [
+        6.504759,
+        117.7966
+      ],
+      [
+        -10.487682,
+        138.486395
+      ],
+      [
+        -0.626009,
+        146.585745
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "threshold",
+      "sales",
+      "kitchen",
+      "dispatch",
+      "books",
+      "cartons",
+      "counter",
+      "coupons",
+      "dock",
+      "east",
+      "leases",
+      "ledger",
+      "oriel",
+      "pantry",
+      "pickup",
+      "rear",
+      "roof",
+      "stock",
+      "till",
+      "tins",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "books",
+        "cartons",
+        "counter",
+        "coupons",
+        "dispatch",
+        "dock",
+        "east",
+        "front",
+        "kitchen",
+        "leases",
+        "ledger",
+        "oriel",
+        "pantry",
+        "pickup",
+        "rear",
+        "roof",
+        "sales",
+        "stock",
+        "street",
+        "threshold",
+        "till",
+        "tins",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "books",
+        "dispatch",
+        "front",
+        "kitchen",
+        "rear",
+        "sales",
+        "stock",
+        "street",
+        "threshold"
+      ],
+      "fog": [
+        "approach",
+        "books",
+        "dispatch",
+        "front",
+        "kitchen",
+        "rear",
+        "sales",
+        "stock",
+        "street",
+        "threshold"
+      ]
+    },
+    "rooms": {
+      "sales": "market",
+      "kitchen": "kitchen",
+      "dispatch": "stockroom",
+      "books": "office"
+    },
+    "floors": 3
+  }
+}

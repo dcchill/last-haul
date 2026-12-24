@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":2,"id":"n19_wells","nav_ms":91,"polygons":46894,"regions":99,"rooms":18,"spawn":"(459.7462, 13.64067, 176.6905)","storage":6}
+CITY door entry open=true route_m=1.9
+CITY stairs (0.010452, -0.006687, -2.469666) to (0.000076, 3.474155, -9.458984)
+PUAS storage n19_wells/ledger stacks=0 first and third person
+CITY door bedroom_entry open=true route_m=1.9
+PUAS storage n19_wells/linen stacks=0 first and third person
+CITY door bedroom_entry open=false route_m=0.75
+CITY door inner open=true route_m=1.9
+CITY door inner open=false route_m=0.78
+CITY stairs (-0.003677, 3.474049, -9.557373) to (-0.000031, -0.006689, -2.571106)
+PUAS storage n19_wells/pantry stacks=1 first and third person
+CITY door entry open=false route_m=0.76
+CITY program n19_wells rooms=["hall", "landing", "workroom", "bedroom", "bath", "parlor", "dining", "kitchen", "study"] crossings=["entry", "landing_gate", "bedroom_entry", "inner", "vestibule", "supper", "galley", "breakfast"]
+CITY WALK PASS {"checks":151,"door_transitions":6,"id":"n19_wells","metres":102.81,"nav_polygons":46894,"nav_sync_ms":91,"source_units":{"food_canned":1},"stacks":1,"storage_views":6}

@@ -1,0 +1,169 @@
+{
+  "schema": "puas-family-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "assembly": "24fba4b0733abc9350b0b5a65c06780ba9ca651c315d478ca75654eced956525",
+  "plan": "4b802aa86c66c56ac4aaac16bb8679213cac8ba9abd212c169fcc3eaeb8c985b",
+  "origin": [
+    148.75331,
+    5.85,
+    193.64845
+  ],
+  "access": "inaccessible",
+  "history": "Rail crews once ate at the west windows before signing on. The station agent removed the register when the last relief train failed to arrive.",
+  "seed": 177304,
+  "lot": {
+    "id": "rail_hotel",
+    "parcel": "way/207703635",
+    "files": {
+      "assets/puas/downtown/rail_hotel.json": "4b802aa86c66c56ac4aaac16bb8679213cac8ba9abd212c169fcc3eaeb8c985b",
+      "assets/puas/downtown/rail_hotel.assembly.json": "3e292b54ed5a1071793d3c2c96ab41150e4952025b57064b8a120aa5012c90bc",
+      "assets/puas/downtown/rail_hotel.glb": "24fba4b0733abc9350b0b5a65c06780ba9ca651c315d478ca75654eced956525"
+    },
+    "faces": 275750,
+    "solids": 748,
+    "vehicle_solids": [],
+    "terrain_y_m": [
+      4.27812,
+      5.76992
+    ],
+    "floor_clearance_m": [
+      0.08008,
+      1.57188
+    ],
+    "nearest_street_m": 4.73708,
+    "escaped_footprint_m2": 0.0,
+    "uncovered_ground_m2": 0.0,
+    "closest_ground_xz": [
+      164.0,
+      184.0
+    ],
+    "support": [
+      {
+        "solid": 0,
+        "above_surface_m": [
+          0.08008,
+          1.57188
+        ],
+        "minimum_embedment_m": 0.251
+      }
+    ],
+    "road_conflicts": {},
+    "elevated_review": [],
+    "neighbors": [],
+    "access": "inaccessible",
+    "approaches": [],
+    "issues": []
+  },
+  "companions": [
+    "main_1791"
+  ],
+  "walk": {
+    "checks": 219,
+    "door_transitions": 2,
+    "id": "main_1791",
+    "metres": 108.1,
+    "nav_polygons": 47138,
+    "nav_sync_ms": 101,
+    "source_units": {
+      "drink_water": 2,
+      "food_ration": 2
+    },
+    "stacks": 2,
+    "storage_views": 6
+  },
+  "barriers": {
+    "coverage": {
+      "main_1791": {
+        "openings": 10,
+        "rays": 180,
+        "assembly": "3b840def5e93f64f2d20cb0ab1fd6423ed8856bd7a13be192ede88e65dd665c7"
+      },
+      "rail_hotel": {
+        "openings": 176,
+        "rays": 3168,
+        "assembly": "3e292b54ed5a1071793d3c2c96ab41150e4952025b57064b8a120aa5012c90bc"
+      }
+    },
+    "failed": {},
+    "nav": "33431c49eb91d31a4d5dd87e3eaf718268f8eaea847226744f42d467323a74a0",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  },
+  "views": {
+    "id": "rail_hotel",
+    "title": "Cypress Hotel",
+    "site": "way/207703635",
+    "access": "inaccessible",
+    "street": "East Main Street",
+    "story": "Rail crews once ate at the west windows before signing on. The station agent removed the register when the last relief train failed to arrive.",
+    "family": "boarding_house/1",
+    "ring": [
+      [
+        141.826688,
+        187.967599
+      ],
+      [
+        155.679932,
+        199.329301
+      ],
+      [
+        182.588983,
+        166.519283
+      ],
+      [
+        168.73574,
+        155.157582
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "threshold",
+      "bell",
+      "dock",
+      "east",
+      "parlor",
+      "rear",
+      "roof",
+      "schedule",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "bell",
+        "dock",
+        "east",
+        "front",
+        "parlor",
+        "rear",
+        "roof",
+        "schedule",
+        "street",
+        "threshold",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "front",
+        "parlor",
+        "rear",
+        "street",
+        "threshold"
+      ],
+      "fog": [
+        "approach",
+        "front",
+        "parlor",
+        "rear",
+        "street",
+        "threshold"
+      ]
+    },
+    "rooms": {},
+    "floors": 4
+  }
+}

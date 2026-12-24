@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":6,"id":"virginia_scale","nav_ms":238,"polygons":49690,"regions":99,"rooms":26,"spawn":"(-227.1582, 11.25039, 81.41828)","storage":15}
+CITY virginia_scale pass=false locked=true open=false
+CITY credential credential/virginia_scale_access from=virginia_relay/dispatch target=virginia_scale/entry source_door=false
+CITY virginia_scale pass=true locked=false open=false
+CITY door entry open=true route_m=1.89
+PUAS storage virginia_scale/ledger stacks=1 first and third person
+PUAS storage virginia_scale/cartons stacks=0 first and third person
+CITY door entry open=false route_m=3.42
+CITY program virginia_scale rooms=["inbound", "claims", "scales", "holds"] crossings=["entry", "port_inbound", "port_claims", "port_scales"]
+CITY WALK PASS {"checks":172,"door_transitions":2,"id":"virginia_scale","metres":106.99,"nav_polygons":49690,"nav_sync_ms":238,"source_units":{"elec_board":1},"stacks":1,"storage_views":4}

@@ -1,0 +1,237 @@
+{
+  "schema": "puas-program-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "brief": {
+    "id": "n10_byrd",
+    "title": "Byrd Exchange",
+    "seed": 308117,
+    "parcel": "way/263127150",
+    "fit": {
+      "upper_rise": 4.84
+    },
+    "credential": {
+      "source": "main_foster",
+      "fixture": "till",
+      "pass": "Exchange pass"
+    }
+  },
+  "frame_sha256": "963905499304127ef50f4318621af50910daa6dbe156b18bdcb75ed945355056",
+  "views": {
+    "id": "n10_byrd",
+    "title": "Byrd Exchange",
+    "site": "way/263127150",
+    "access": "conditional",
+    "street": "North 10th Street",
+    "story": "A locksmith logged returned office keys while the upper floors were being vacated.",
+    "family": "office_slab/1",
+    "ring": [
+      [
+        -428.331142,
+        -269.136213
+      ],
+      [
+        -398.082912,
+        -307.639437
+      ],
+      [
+        -434.021199,
+        -335.872647
+      ],
+      [
+        -464.26943,
+        -297.369423
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "reader",
+      "lobby",
+      "lifts",
+      "keys",
+      "records",
+      "wash",
+      "board",
+      "button",
+      "directory",
+      "east",
+      "hook",
+      "ledger",
+      "plinth",
+      "rear",
+      "returns",
+      "roof",
+      "spares",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "board",
+        "button",
+        "directory",
+        "east",
+        "front",
+        "hook",
+        "keys",
+        "ledger",
+        "lifts",
+        "lobby",
+        "plinth",
+        "reader",
+        "rear",
+        "records",
+        "returns",
+        "roof",
+        "spares",
+        "street",
+        "wash",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "board",
+        "front",
+        "keys",
+        "lifts",
+        "lobby",
+        "reader",
+        "rear",
+        "records",
+        "street",
+        "wash"
+      ],
+      "fog": [
+        "approach",
+        "board",
+        "front",
+        "keys",
+        "lifts",
+        "lobby",
+        "reader",
+        "rear",
+        "records",
+        "street",
+        "wash"
+      ]
+    },
+    "rooms": {
+      "lobby": "reception",
+      "lifts": "stair_hall",
+      "keys": "office",
+      "records": "records_office",
+      "wash": "washroom",
+      "board": "meeting_room"
+    },
+    "floors": 8
+  },
+  "routes": [
+    "main_foster 143 checks 122.97 m",
+    "n10_byrd 182 checks 564.89 m",
+    "CITY SUITE PASS 2 puas-detail"
+  ],
+  "measurements": {
+    "schema": "puas-route-study/1",
+    "inputs": {
+      "data/puas/richmond/stage.json": "26a267cf7cfdea6f2f30b670767efe5231093ec87ceabf54c4a3c73d3d0ecaf6",
+      "data/puas/richmond/issuers.json": "9bea78b5916b054a822d151683d331c73935ddcd73398d0ac8e886f787862d22",
+      "assets/puas/downtown/baked/routes.res": "07260721a171297cadbc406ac0bd2980389e839b6430d194ebd9a53233e9f628",
+      "assets/puas/streets.scn": "f72797137bfe8b7c8566e75fec67ff4077f081d51ae3cdbf71c7f568fdfd52f8",
+      "tools/architecture/puas/route_suite.py": "58988fc77ab4bff60f1c5c09a9a3e10d322ede297b3e746db2bd1cc063a03741",
+      "assets/puas/downtown/n10_byrd.json": "7c3ba18367cc327fd9c5b731204a1861c7ba9d17ed332d5da12a5283551ef801",
+      "assets/puas/downtown/n10_byrd.glb": "a49cd0d87b6c31cdc8ce90dcbbe23fa2b716a0d32bd7ae529f1660d94584c548",
+      "assets/puas/downtown/n10_byrd.assembly.json": "bbcf47cbb437dedb089e79759526ff1797befad1b9e39ca04fd4204c670ed623",
+      "assets/puas/downtown/main_foster.json": "bc7c359fabd8312f5754625eed588180230c79460a19ec5dd78ac54ff6e0cb77",
+      "assets/puas/downtown/main_foster.glb": "5ec7121dfc88577a077d2e89f5ba83d6faf97812497a7232adacdeb8b3e22550",
+      "assets/puas/downtown/main_foster.assembly.json": "f405d50d828e44ffe18ab38c431f7e990dbb72e54082bf89963d17ba6cbfb30f",
+      "scripts/world/puas/accounts_poses.gd": "82e8706c39afdf167346b5eb1640315550e73c73590907f6f261ac3b322f1158",
+      "scripts/world/puas/apartments_poses.gd": "7cbb253012f831e5065d8a87abc67713ac9d6f04463ab7c2559980fc3b291f47",
+      "scripts/world/puas/bell_poses.gd": "dd5bcee5f5f4667877f8f94b1c045e4ffeeb5d2b22b56ad3dca1ccf79dc9c6e5",
+      "scripts/world/puas/boarding_house_poses.gd": "caa9db1f754d9f54a810d5136bf57ac68a3bd69775d3ea5b5214857f3ea90d58",
+      "scripts/world/puas/boarding_poses.gd": "ba4c3d786edb8b532a6f0e2ca7db058d495c3adec502dfeeb0b438477b34452c",
+      "scripts/world/puas/capture.gd": "a4adaf319b4152839d15d2fa3ad67b3cc81199a1c69fe08da46112be6e328f7a",
+      "scripts/world/puas/catering_poses.gd": "c6df9a2528e272534bf9d6b255979602ba3795f6dc55ab295880b6a6a167ecf3",
+      "scripts/world/puas/city.gd": "67e3111947bf7b89654ae2de9920fd9bd68c9b6065c04ae944fa3a8e239b2452",
+      "scripts/world/puas/city_access.gd": "d6d15d3b7c2102255281214c264036d0c8a7e6aa236b48ba11761c19d5f4214c",
+      "scripts/world/puas/city_actor.gd": "545d9a68e9b0d53787a83bc2798af8e4d96b3b79c19239bb60516705fd77df99",
+      "scripts/world/puas/city_barriers.gd": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f",
+      "scripts/world/puas/city_bindings.gd": "c5ab87da970413c40df59e81881eb891f604b540b6b144aaacbd3c6e3d943ca8",
+      "scripts/world/puas/city_cells.gd": "6bcabf7116a76b07bbbf90cb7f6638a5ce8854dc3c4e765d9f6081c59cccf744",
+      "scripts/world/puas/city_climate.gd": "bb8c0a5013bb31c0a5ec8fea95160fe1a28bfa789b4f909031e011aa89b47caf",
+      "scripts/world/puas/city_conditions.gd": "00d68d57356bf92bd5e99568612a741b37fc7ca5b49e1ac6a84cc75acbed9a08",
+      "scripts/world/puas/city_cycle.gd": "6cb9370c479fbff15f6d19d93cc57571667e5ede1b224057c54bea25d20439c7",
+      "scripts/world/puas/city_finish.gd": "964d5538a1c1226924c9d18746bc7bfccb83089bb2f0baff6a8a22f314341685",
+      "scripts/world/puas/city_finish_test.gd": "4db3a1ad357926e6b8d0aa79c35047dc0d1b9a81eb654a5bcb547deb29afb0ad",
+      "scripts/world/puas/city_furnish.gd": "4c5bf991435b8a6c82ffc21ba7b4e6c298f9f254a2e3a0c06e2885714af8759c",
+      "scripts/world/puas/city_ground.gd": "b3b70c4931cb6b4c9c0e2ec9489527cd0440c99db576f1ce6ec3cf92d9e72d3d",
+      "scripts/world/puas/city_lod.gd": "20cc504cb69930dfab0ece09117501a7938762fca198fd541697bb878592a527",
+      "scripts/world/puas/city_meter.gd": "12837af73435da7831ee3f4f193f887adf9acabb055f8258ca95ee0e2fc78d08",
+      "scripts/world/puas/city_mission.gd": "716442d237d26d2c2f3d46d390cb3832ff8dc3690b2943448d4118d1e2b61a42",
+      "scripts/world/puas/city_nav.gd": "02ebe530c920805faa8ba73ed99bb5eb251b48749c1d0cc93a24985888ab31b2",
+      "scripts/world/puas/city_profile.gd": "0b91047aed07cfd9789489a3dff7604ca93d1cc84d3cd455dd6d3962b3136faf",
+      "scripts/world/puas/city_rain.gd": "8c0eeafcd0a5a624c8b3d7075109f381933b98898192e1c632acac7004e9dce3",
+      "scripts/world/puas/city_reentry.gd": "5239ed5635ac195cc0f761ea3b7d6b84fd191d08d10298c4573a2684e814c131",
+      "scripts/world/puas/city_route.gd": "9958608d964ceaea668e07b654f3276ce59fecf0d8fbe82b8667ee9fe5e1b1b4",
+      "scripts/world/puas/city_runtime.gd": "f572984d3bf65f036401ab413a908cc38e5d23434586d54de2c134931261be37",
+      "scripts/world/puas/city_walk.gd": "6030e8db120ca3bf4a3c9d975c4dfaa30e32c4e08025b6672dedf1e41d4f92a8",
+      "scripts/world/puas/city_zone.gd": "708a0eb9cb90df6f47537c47b78d924256bd5b7865f657624cebae83d075515f",
+      "scripts/world/puas/corner_store_poses.gd": "0b482fd0812938c0e3c48fbc216106fd5760768aa60bee851cb51924e189a0bb",
+      "scripts/world/puas/counter_shop_poses.gd": "2bd6f6ec252f6a6de9629a559c31d00de26398030acffb67a6cb61df118b3eff",
+      "scripts/world/puas/counting_house_poses.gd": "6b3871cfda82259a08e4354f6811ac1af6ef5b44d95e3c37c0e587eeae930a9d",
+      "scripts/world/puas/detail.gd": "b536996f8c7de3034aa7241db235355d142b076e32e63abd8ee8ba763e764907",
+      "scripts/world/puas/field_plan.gd": "7e5880be4737b471831d8b72c7993382e5bdff4d5726aa36dabfd4792f3f4d36",
+      "scripts/world/puas/furnish.gd": "7deeef860a1278ffbc1c9bd29452415f03d91f08243a0eb32efc6e4db4b1d433",
+      "scripts/world/puas/guild_poses.gd": "5d9f7516f34557911d0e6d28fad7371f1303adc9a3589cad3c741e52847b0e86",
+      "scripts/world/puas/joint_plates.gd": "1458b63641f945ca73b3f90a2223afddd0a761594c8978dfa53b7baa8d0e631a",
+      "scripts/world/puas/loft_conversion_poses.gd": "dbc4e4165ff28d2eb0ff77788d5b9f827737d53fd5acdbf43d3e0d1f67ca66c1",
+      "scripts/world/puas/loft_variants_poses.gd": "64c85f8955c64ec093c3c6400d9952e9a3f8c7773dd5bc5fb2e22297884fcf33",
+      "scripts/world/puas/lunch_poses.gd": "18628ed20c51260e1b84ac10baa772bb00743b6bfa1c3995c7a57f48beedd243",
+      "scripts/world/puas/market_hall_poses.gd": "283720b7fb64a1568912e2169dbc1bd156452f4b721cf893e14537650e692b71",
+      "scripts/world/puas/neighborhood_hall_poses.gd": "2c966de355fe223dac2b780ffe2665ddea2c2d4408968c98834936f3852f253c",
+      "scripts/world/puas/plate_access.gd": "32b368c4c09205c1d659145a2b22bed1b06fd59c91b4e9429c2d7cec65a409d6",
+      "scripts/world/puas/plates.gd": "1e65c8fdb0addd85682ebd5c754877993284b9645ea0fe70ff3e7eb7f5affab6",
+      "scripts/world/puas/runtime.gd": "a38f1e9c41940a189cf86541eee8e33c9eeff767bd7ec251e9e14568e3f34432",
+      "scripts/world/puas/shop_flat_poses.gd": "2a050be7a41f873b439a8318725707ea60196b3630b02b37e44e36fbee87bfea",
+      "scripts/world/puas/sky.gd": "b1aa87f15d2bfa130a6c02ec535a2df2f7aa9fa2c2cdd36b83e942f5bf1750f3",
+      "scripts/world/puas/streets.gd": "4e4f41f8a7b37e9921bc8c4ba79da72bad5b14ba34a537f3ca16a718a5f6821d",
+      "scripts/world/puas/streets_bake.gd": "a5a137850961a3a865ed64161ce20cd0a0a3b7fabfd30173d6dc3c4014f5c77c",
+      "scripts/world/puas/streets_check.gd": "0cf0aa470bef65f1545169b4437e88944411174788df6daf4cf09f8e084f0512",
+      "scripts/world/puas/streets_fittings.gd": "d1d3ca8b177048016628083f08d7f13194fef6b6387c2a1a74b6c00443eff13a",
+      "scripts/world/puas/trade_poses.gd": "ece4f6c638e5fbb213020dfd23d925ddc6c0da57aa5cc31d1fccc4afc1314453",
+      "scripts/world/puas/walk.gd": "c1337d356926b11aaffec02ecf34c721a3ded4270215a335dbbb319c80734cd5",
+      "scripts/world/puas/walkup_poses.gd": "545814f6b03e8767fe6b6413e505e71223845d0a90b535a2b5ef3f1a746a983c",
+      "scripts/world/puas/wharf.gd": "2f1529d83c1c8d4a7793128b13e7a4c2b644ab69472701725fd4f192ec397bca",
+      "scripts/world/puas/workshop_poses.gd": "6e5d972f49a39dcb3e417f278ed7dacaab76274aa4fdf07e968431b573fdd1b5",
+      "scripts/world/puas/workshop_variants_poses.gd": "d0af3fd7995744ba583c54813820e7a42fa5fb832d6ead41b465079f7d553729",
+      "assets/puas/downtown/baked/contacts/main_foster.res": "4592d04bb01c2663ecc855840a2040c114fc7b34e262a4a04f90bdbe0a6fe2cb",
+      "assets/puas/downtown/baked/contacts/n10_byrd.res": "ddd1a1a02db02f9c0eb94c1d3591bcfc75336d2be8e9b5da731eb75efab95759",
+      "assets/puas/downtown/baked/supports/main_foster.scn": "fa9855ebca1ce95540933d9b7ef88fe2b15341c11f3198e3e9685533b0e4fed8",
+      "assets/puas/downtown/baked/supports/n10_byrd.scn": "b5c3143405a04eede92f7f709c5bc4cf3b7bc6d20217305ef0ddd7040cc045a6"
+    },
+    "suite": "6e0857cf36d2d3c8926aaed0653302ab8a8c71c0ddab0036d1f1fa06a1fc4de6",
+    "logs": {
+      "n10_byrd": "c7c08ad5d05fb4654dba090137af4ad6fbe1e1daf1a25cb0493a56871b33cfec",
+      "main_foster": "f1bea9f6c77035572130b0f8f61beae03bbb74fd6ff31e7af7315294b0d25f85"
+    }
+  },
+  "barriers": {
+    "coverage": {
+      "main_foster": {
+        "openings": 5,
+        "rays": 90,
+        "assembly": "f405d50d828e44ffe18ab38c431f7e990dbb72e54082bf89963d17ba6cbfb30f"
+      },
+      "n10_byrd": {
+        "openings": 144,
+        "rays": 2592,
+        "assembly": "bbcf47cbb437dedb089e79759526ff1797befad1b9e39ca04fd4204c670ed623"
+      }
+    },
+    "failed": {},
+    "nav": "07260721a171297cadbc406ac0bd2980389e839b6430d194ebd9a53233e9f628",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  }
+}

@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":3,"id":"grace_dane","nav_ms":225,"polygons":47537,"regions":99,"rooms":13,"spawn":"(486.1779, 14.57489, 186.8486)","storage":5}
+CITY door entry open=true route_m=1.91
+CITY stairs (-3.354523, -0.006706, -2.469452) to (-3.346893, 3.413088, -9.46286)
+PUAS storage grace_dane/ledger stacks=0 first and third person
+CITY door wash open=true route_m=1.9
+CITY door wash open=false route_m=0.86
+CITY door bedroom_entry open=true route_m=1.9
+PUAS storage grace_dane/linen stacks=0 first and third person
+CITY door bedroom_entry open=false route_m=0.87
+CITY stairs (-3.352417, 3.413095, -9.560745) to (-3.346863, -0.006874, -2.57135)
+PUAS storage grace_dane/pantry stacks=0 first and third person
+CITY door entry open=false route_m=1.04
+CITY program grace_dane rooms=["hall", "landing", "workroom", "bath", "bedroom", "parlor", "dining", "kitchen"] crossings=["entry", "landing_gate", "wash", "bedroom_entry", "vestibule", "supper", "galley"]
+CITY WALK PASS {"checks":156,"door_transitions":6,"id":"grace_dane","metres":89.71,"nav_polygons":47537,"nav_sync_ms":225,"source_units":{},"stacks":0,"storage_views":6}

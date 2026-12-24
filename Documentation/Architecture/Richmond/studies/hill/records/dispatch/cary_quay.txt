@@ -1,0 +1,16 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":3,"id":"cary_quay","nav_ms":246,"polygons":48722,"regions":99,"rooms":14,"spawn":"(165.666, 5.886334, 375.7826)","storage":8}
+CITY cable Quay Transfer / Entrance at (167.0597, 6.826288, 374.0394) gain=1.0
+CITY cary_quay pass=false locked=true open=false
+CITY credential credential/cary_quay_access from=main_spoke/dispatch target=cary_quay/entry source_door=false
+CITY cable Quay Transfer / Entrance at (167.0589, 6.825305, 374.041) gain=1.0
+CITY cary_quay pass=true locked=false open=false
+CITY door entry open=true route_m=1.9
+PUAS storage cary_quay/ledger stacks=0 first and third person
+PUAS storage cary_quay/cartons stacks=1 first and third person
+CITY door call open=true route_m=1.9
+CITY door call open=false route_m=18.15
+CITY door entry open=false route_m=0.89
+CITY program cary_quay rooms=["dispatch", "receiving", "returns", "quay"] crossings=["entry", "audit", "spares", "call", "out"]
+CITY WALK PASS {"checks":240,"door_transitions":4,"id":"cary_quay","metres":514.09,"nav_polygons":48722,"nav_sync_ms":246,"source_units":{"salvage_coil_spring":1},"stacks":1,"storage_views":4}

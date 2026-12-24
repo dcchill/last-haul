@@ -1,0 +1,17 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":4,"id":"n19_library","nav_ms":95,"polygons":48388,"regions":99,"rooms":14,"spawn":"(430.4196, 13.86522, 213.9292)","storage":9}
+CITY n19_library pass=false locked=true open=false
+CITY credential credential/n19_library_member from=main_1801/till target=n19_library/porch source_door=false
+CITY n19_library pass=true locked=false open=false
+CITY door porch open=true route_m=1.9
+PUAS storage n19_library/dispatch stacks=0 first and third person
+PUAS storage n19_library/coats stacks=0 first and third person
+CITY stairs (5.39061, -0.006005, -1.847595) to (5.384476, 4.194367, -9.915833)
+CITY stairs (5.391357, 4.194581, -10.01721) to (5.384521, -0.006956, -1.947205)
+CITY door registry open=true route_m=1.9
+PUAS storage n19_library/ledgers stacks=0 first and third person
+CITY door registry open=false route_m=0.85
+CITY door porch open=false route_m=0.64
+CITY program n19_library rooms=["foyer", "hall", "gallery", "committee", "reading", "assembly", "archive"] crossings=["porch", "to_hall", "gallery_entry", "library", "aisle", "registry"]
+CITY WALK PASS {"checks":191,"door_transitions":4,"id":"n19_library","metres":561.12,"nav_polygons":48388,"nav_sync_ms":95,"source_units":{},"stacks":0,"storage_views":6}

@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":6,"id":"franklin_way","nav_ms":218,"polygons":49690,"regions":99,"rooms":26,"spawn":"(93.37907, 10.09937, 8.016239)","storage":15}
+CITY franklin_way pass=false locked=true open=false
+CITY credential credential/franklin_way_access from=ambler_power/dispatch target=franklin_way/entry source_door=false
+CITY franklin_way pass=true locked=false open=false
+CITY door entry open=true route_m=1.9
+PUAS storage franklin_way/ledger stacks=1 first and third person
+PUAS storage franklin_way/cartons stacks=2 first and third person
+CITY door entry open=false route_m=3.28
+CITY program franklin_way rooms=["dispatch", "lift", "repack", "quay"] crossings=["entry", "to_lift", "to_repack", "to_quay"]
+CITY WALK PASS {"checks":597,"door_transitions":2,"id":"franklin_way","metres":1950.58,"nav_polygons":49690,"nav_sync_ms":218,"source_units":{"ind_gears":1,"ind_wire":1,"maint_lube_general":2},"stacks":3,"storage_views":4}

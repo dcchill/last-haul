@@ -1,0 +1,18 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":4,"id":"grace_engine","nav_ms":274,"polygons":49024,"regions":99,"rooms":17,"spawn":"(423.562, 12.06386, 135.4389)","storage":7}
+CITY grace_engine pass=false locked=true open=false
+CITY credential credential/grace_engine_access from=main_1801/till target=grace_engine/entry source_door=false
+CITY grace_engine pass=true locked=false open=false
+CITY door entry open=true route_m=1.93
+CITY door gear open=true route_m=1.9
+PUAS storage grace_engine/cartons stacks=1 first and third person
+CITY door gear open=false route_m=0.95
+CITY stairs (-3.106354, -0.014102, -7.027832) to (-3.109833, 5.224376, -17.52094)
+CITY door morning open=true route_m=1.9
+PUAS storage grace_engine/ledger stacks=0 first and third person
+CITY door morning open=false route_m=0.78
+CITY stairs (-3.119415, 5.224591, -17.61353) to (-3.109955, -0.014606, -7.12796)
+CITY door entry open=false route_m=0.97
+CITY program grace_engine rooms=["watch", "engine", "apparatus", "drying", "hall", "gallery", "bunks", "mess", "orders"] crossings=["entry", "call", "bay", "gear", "crew_stair", "sleep", "early", "morning"]
+CITY WALK PASS {"checks":217,"door_transitions":6,"id":"grace_engine","metres":662.85,"nav_polygons":49024,"nav_sync_ms":274,"source_units":{"salvage_titanium_bearing_assembly":1},"stacks":1,"storage_views":4}

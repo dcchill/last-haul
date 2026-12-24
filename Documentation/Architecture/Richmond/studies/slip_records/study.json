@@ -1,0 +1,197 @@
+{
+  "schema": "puas-family-study/1",
+  "review_only": true,
+  "production_credit": 0,
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "assembly": "db0703eff178620f4c6e5c972eded62a8dce12a2e69d29dc48d6aa8641bd3d2b",
+  "plan": "85b370729d67bb3a010bec2765467d6e71119b177ce1f5365389f4e0f2824910",
+  "origin": [
+    -331.647807,
+    18.893,
+    -13.259164
+  ],
+  "access": "partial",
+  "history": "Two adjusters moved to Cary after a burst main soaked the agency books. The last open case concerns missing tea chests. The surveyors upstairs retained their private stair.",
+  "seed": 121128,
+  "lot": {
+    "id": "slip_records",
+    "parcel": "way/225274633",
+    "files": {
+      "assets/puas/downtown/slip_records.json": "85b370729d67bb3a010bec2765467d6e71119b177ce1f5365389f4e0f2824910",
+      "assets/puas/downtown/slip_records.assembly.json": "6f8d77a121c42ad4e5fabe4d07e2d95c0074f3bef2445f22fd0a40c2e62dff98",
+      "assets/puas/downtown/slip_records.glb": "db0703eff178620f4c6e5c972eded62a8dce12a2e69d29dc48d6aa8641bd3d2b"
+    },
+    "faces": 115968,
+    "solids": 93,
+    "vehicle_solids": [],
+    "terrain_y_m": [
+      15.36771,
+      18.81208
+    ],
+    "floor_clearance_m": [
+      0.08092,
+      3.52529
+    ],
+    "nearest_street_m": 2.70772,
+    "escaped_footprint_m2": 0.0,
+    "uncovered_ground_m2": 0.0,
+    "closest_ground_xz": [
+      -334.3796,
+      -15.4304
+    ],
+    "support": [
+      {
+        "solid": 0,
+        "above_surface_m": [
+          0.08092,
+          3.52529
+        ],
+        "minimum_embedment_m": 0.31471
+      }
+    ],
+    "road_conflicts": {},
+    "elevated_review": [],
+    "neighbors": [],
+    "access": "partial",
+    "approaches": [
+      {
+        "portal": "shop",
+        "issues": [],
+        "apron_grade": 0.04571,
+        "toe_above_paving_m": [
+          -0.07002,
+          -0.02106
+        ],
+        "apron_solid": 92,
+        "way": "way/120374946",
+        "street": "East Cary Street",
+        "wall_to_street_m": 2.8136,
+        "missing_ground_m2": 0.0,
+        "max_rise_per_station_m": 0.00443
+      }
+    ],
+    "issues": []
+  },
+  "companions": [],
+  "walk": {
+    "checks": 107,
+    "door_transitions": 4,
+    "id": "slip_records",
+    "metres": 45.82,
+    "nav_polygons": 46359,
+    "nav_sync_ms": 89,
+    "source_units": {
+      "elec_drive": 1
+    },
+    "stacks": 1,
+    "storage_views": 4
+  },
+  "barriers": {
+    "coverage": {
+      "slip_records": {
+        "openings": 15,
+        "rays": 270,
+        "assembly": "6f8d77a121c42ad4e5fabe4d07e2d95c0074f3bef2445f22fd0a40c2e62dff98"
+      }
+    },
+    "failed": {},
+    "nav": "db594aa1786b590c8be4512ee7beb98c3469da4c09537c555d73a3dccab640cd",
+    "probe": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f"
+  },
+  "views": {
+    "id": "slip_records",
+    "title": "Basin Adjusters",
+    "site": "way/225274633",
+    "access": "partial",
+    "street": "East Cary Street",
+    "story": "Two adjusters moved to Cary after a burst main soaked the agency books. The last open case concerns missing tea chests. The surveyors upstairs retained their private stair.",
+    "family": "counting_house/1",
+    "ring": [
+      [
+        -328.915996,
+        -11.087903
+      ],
+      [
+        -334.379618,
+        -15.430425
+      ],
+      [
+        -351.753604,
+        6.428965
+      ],
+      [
+        -346.289982,
+        10.771488
+      ]
+    ],
+    "before": {},
+    "keys": [
+      "street",
+      "front",
+      "approach",
+      "threshold",
+      "reader",
+      "lobby",
+      "surveyors",
+      "files",
+      "bills",
+      "dock",
+      "east",
+      "ledger",
+      "mail",
+      "rear",
+      "roof",
+      "teller",
+      "west"
+    ],
+    "modes": {
+      "day": [
+        "approach",
+        "bills",
+        "dock",
+        "east",
+        "files",
+        "front",
+        "ledger",
+        "lobby",
+        "mail",
+        "reader",
+        "rear",
+        "roof",
+        "street",
+        "surveyors",
+        "teller",
+        "threshold",
+        "west"
+      ],
+      "night": [
+        "approach",
+        "files",
+        "front",
+        "lobby",
+        "reader",
+        "rear",
+        "street",
+        "surveyors",
+        "threshold"
+      ],
+      "fog": [
+        "approach",
+        "files",
+        "front",
+        "lobby",
+        "reader",
+        "rear",
+        "street",
+        "surveyors",
+        "threshold"
+      ]
+    },
+    "rooms": {
+      "lobby": "banking_hall",
+      "surveyors": "office",
+      "files": "records"
+    },
+    "floors": 3
+  }
+}

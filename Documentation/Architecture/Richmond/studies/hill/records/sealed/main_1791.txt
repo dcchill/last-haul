@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":5,"id":"main_1791","nav_ms":315,"polygons":47709,"regions":99,"rooms":9,"spawn":"(214.9673, 7.495402, 257.9305)","storage":3}
+CITY stairs (2.974487, -0.009841, -3.581329) to (2.960114, 3.838466, -11.26883)
+CITY door office open=true route_m=1.9
+PUAS storage main_1791/ledger stacks=0 first and third person
+CITY door office open=false route_m=0.77
+CITY stairs (2.985229, 3.83803, -11.36412) to (2.960175, -0.009615, -3.681274)
+PUAS storage main_1791/pantry stacks=1 first and third person
+PUAS storage main_1791/cartons stacks=1 first and third person
+CITY program main_1791 rooms=["tea", "lobby", "return", "club", "library", "count", "wash", "bake", "stores"] crossings=["shop", "walk", "turn", "reading", "office", "lavatory", "server", "reserve"]
+CITY WALK PASS {"checks":181,"door_transitions":2,"id":"main_1791","metres":108.1,"nav_polygons":47709,"nav_sync_ms":315,"source_units":{"drink_water":2,"food_ration":2},"stacks":2,"storage_views":6}

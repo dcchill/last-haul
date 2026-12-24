@@ -1,0 +1,20 @@
+# North 17th and 19th Street houses
+
+Both fictional houses are independent full-access studies. The [survey](../Survey.md) uses USGS ground and © OpenStreetMap contributors, ODbL. See [the photos](../photos.csv) for Shockoe Slip 04, Mason's Hall 57 and HABS Mason's Hall 02. The narrow masonry frontage, plinth stepping down with the street, shutter stiles, projecting sash stools and capped chimney take cues from those views. The interiors use original room plans. No photograph supplies player-facing pixels.
+
+Use the [General Store](../../Benchmark/), [regional comparison](../../../Environment/Photoreal/Woodlands/Pass/index.html), [Station 07 desk](../../../Woodlands/station07/after-desk.jpg) and [wear comparison](../../../Loot/wear/near-pair.jpg) as the approach, task and material checks. The [new plans](../../../../tools/architecture/puas/row_house_sites.py) preserve the measured road rays. The [builder](../../../../tools/architecture/puas/row_house_sites_build.py) sets turned iron pickets over sloped granite, a bracketed timber pediment over each entrance, a standing-seam roof with projecting eaves and a downpipe held on steel clips. Main stair, kitchen, bath and bedroom furniture keep individual solids.
+
+| Survey lot | Section and rooms | Player test |
+|---|---|---|
+| Keene House, North 17th, way/207711419 | 5.54 × 20.06 m. Left entrance at −1.751 m. The approach drops 944 mm in 3 m. The parlor opens to the dining room along the stair. The kitchen runs across the back. Upstairs the washroom and single bedroom divide the deep rear return. | 169 checks over 98.21 m |
+| Wells House, North 19th, way/207719000 | 12.40 × 12.28 m. Center entrance at +0.247 m. The approach drops 171 mm in 3 m. The stair separates the ground-floor study from the parlor. The kitchen has two approaches. The shallow upper floor places the bath beside the stair. | 151 checks over 102.81 m |
+
+## Gates and open scope
+
+The [source tests](../../../../tools/architecture/puas/test_row_house_sites.py) replayed six full and nine closed proposals from the original sixteen. The split extension at way/207711425 still needs a design. Only Keene and Wells received the paired private build. Their nine rooms each were designated for full access. The revised bake counted 331,832 fitted and exterior triangles over 62 ground tiles. The movement suite and 396 barrier rays passed. Rebuild with the two [briefs](briefs/) and [trial runner](../../../../tools/architecture/puas/site_trial.py). Neither study adds to the city count or budgets. Neighboring houses are absent.
+
+## Inspection and repeat
+
+I inspected the 90 original frames and 102 final frames at ordinary scale, with native close views of the [original Wells bath](before/n19_wells_bath.jpg) and [kitchen](before/n19_wells_kitchen.jpg) and their replacements. The original rear-facing WC left its handle detached. The basin sat forward of the wall. Shifted fittings now put the [rail plates on the wall](n19_wells/day/handle.jpg) and back the basin at both depths. The [new Wells kitchen](n19_wells/day/kitchen.jpg) omits the two obscured rear lights behind the overhead cabinets and icebox. Keene retains [two rear lights](n17_keene/day/kitchen.jpg) with its appliances on the long wall.
+
+The [spare bed](before/n17_keene_rear_room.jpg), [front room](before/n19_wells_bedroom.jpg) and [workroom](before/n19_wells_workroom.jpg) lacked evidence of use. A [dresser and rug](n17_keene/day/rear_room.jpg), chair and reading lamp, and a [case of textile work](n19_wells/day/workroom.jpg) give the occupants different tasks. A table added near the linen blocked [movement check 48](before/n19_wells_walk.txt). Removing it restored the full route. The [Keene record](n17_keene/study.json) and [Wells record](n19_wells/study.json) each cover 21 day views and 15 each in fog and at night. File hashes matched the inspections. Several large plaster walls and parts of the Wells washroom remain sparse. Compare the approaches again in a furnished street block before using either as a release reference.

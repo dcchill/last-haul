@@ -1,0 +1,684 @@
+{
+  "review_only": true,
+  "production_credit": 0,
+  "registered": false,
+  "original": {
+    "items": {
+      "n10_byrd": {
+        "family": "office_slab/1",
+        "parcel": "way/263127150",
+        "historical_images": {
+          "day": 21,
+          "night": 11,
+          "fog": 11
+        },
+        "archived_logs": [
+          "n10_byrd",
+          "main_foster"
+        ],
+        "brief_changes": [],
+        "source_then": {
+          "source": "main_foster",
+          "fixture": "till",
+          "pass": "Exchange pass"
+        },
+        "source_in_trial": {
+          "source": "main_foster",
+          "fixture": "till",
+          "pass": "Exchange pass"
+        }
+      },
+      "governor_recovery": {
+        "family": "hospital_annex/1",
+        "parcel": "way/113029209",
+        "historical_images": {
+          "day": 21,
+          "night": 12,
+          "fog": 12
+        },
+        "archived_logs": [
+          "governor_recovery",
+          "governor_east"
+        ],
+        "brief_changes": [],
+        "source_then": null,
+        "source_in_trial": null
+      },
+      "governor_east": {
+        "family": "hospital_annex/1",
+        "parcel": "way/113029212",
+        "historical_images": {
+          "day": 24,
+          "night": 13,
+          "fog": 13
+        },
+        "archived_logs": [
+          "governor_recovery",
+          "governor_east"
+        ],
+        "brief_changes": [],
+        "source_then": {
+          "source": "governor_recovery",
+          "fixture": "directory",
+          "pass": "Relief pass"
+        },
+        "source_in_trial": {
+          "source": "governor_recovery",
+          "fixture": "directory",
+          "pass": "Relief pass"
+        }
+      },
+      "s10_deck": {
+        "family": "parking_deck/1",
+        "parcel": "way/225274664",
+        "historical_images": {
+          "day": 16,
+          "night": 7,
+          "fog": 7
+        },
+        "archived_logs": [
+          "s10_deck",
+          "main_1791"
+        ],
+        "brief_changes": [],
+        "source_then": null,
+        "source_in_trial": null
+      },
+      "grace_engine": {
+        "family": "fire_house/1",
+        "parcel": "way/207718998",
+        "historical_images": {
+          "day": 25,
+          "night": 15,
+          "fog": 15
+        },
+        "archived_logs": [
+          "cary_quay",
+          "grace_engine",
+          "main_1801",
+          "main_1799"
+        ],
+        "brief_changes": [
+          "credential"
+        ],
+        "source_then": {
+          "source": "main_1801",
+          "fixture": "till",
+          "pass": "Watch key"
+        },
+        "source_in_trial": {
+          "source": "n18_marigold",
+          "fixture": "till",
+          "pass": "Watch key"
+        }
+      },
+      "cary_quay": {
+        "family": "freight_depot/1",
+        "parcel": "way/266954829",
+        "historical_images": {
+          "day": 23,
+          "night": 10,
+          "fog": 10
+        },
+        "archived_logs": [
+          "cary_quay",
+          "grace_engine",
+          "main_1801",
+          "main_1799"
+        ],
+        "brief_changes": [
+          "credential"
+        ],
+        "source_then": {
+          "source": "main_1801",
+          "fixture": "till",
+          "pass": "Dock pass"
+        },
+        "source_in_trial": {
+          "source": "main_spoke",
+          "fixture": "dispatch",
+          "pass": "Dock pass"
+        }
+      }
+    },
+    "files": {
+      "Documentation/Architecture/Richmond/studies/briefs/n10_byrd.json": "9b375e39f11cb4cb2c67fa3b25a2fce6aafe12238f42219b96f3d2f2f76594c9",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/study.json": "830430950593900e802c7e9c458c6fb3915636945f61e8c5d7b682369f6b342a",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/n10_byrd.txt": "c7c08ad5d05fb4654dba090137af4ad6fbe1e1daf1a25cb0493a56871b33cfec",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/main_foster.txt": "f1bea9f6c77035572130b0f8f61beae03bbb74fd6ff31e7af7315294b0d25f85",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/frames.json": "b6c745f69c1184481e3f34f6a562ded0ae0fa8caf9b1bdd8a6838372ac8ffd12",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/approach.jpg": "95bf62b32552e639e3f68a6afd2714a0991259c5dabcb28c402d09a03cecda08",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/board.jpg": "d7e49a9182e8e37b6d5908c72d9906513bc1effa4663e452159c435cbaed10df",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/button.jpg": "376197686c6e32ddd2674480a33b76a33ac870fde04b58f4db898997fd13b472",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/directory.jpg": "8375b8e927b62966d00745b78d69471446ae7e6dbb155e65a00ac2022bba79c5",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/east.jpg": "1c093b54cb7b1da836c08cf375e78ad1b030482ddd14c120b4c57d569dc682ca",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/front.jpg": "f284b2c795db47f85ef07fc016d9cd403685f1c4a8cfd685195c7c6ff7617674",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/hook.jpg": "d244e37828c314b4c1c29e7d3e4c6b72ea04f16d2db2c1e26ad9bd371a71abc5",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/keys.jpg": "6e77d6a9a106541a29ebda2c752a469bd756948afeb921889202a65503a7da05",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/ledger.jpg": "3c149c9c8faa88754d3d448f5efc954d687e777068fc4f2d07f0608ef8d3c2d9",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/lifts.jpg": "04b260f99f02c4a9cc2e76464f87f88e38d5e77756bc2136da3426063a97f7c3",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/lobby.jpg": "b27efc890f3f01be22141a49e6fbc0f79fa44bc5704ca64ba70fd1d2df53c218",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/plinth.jpg": "1d0c98dbf6e857d452451f962253a7efa5740761a5292a62728099c481a1a87c",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/reader.jpg": "9c6ca1d141b981c74b0897c5e4fb1c276d2ca6e0a4b513873ae0b6e1cdf1f18e",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/rear.jpg": "3dac7b70207b4c2cc2ee6c68aabe290387d508f9196e5ab25c3c33d8898b93dd",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/records.jpg": "bcb3e58d152f9060a4523ad56e723ec00df478ec0e12695ac25d206738836921",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/returns.jpg": "665034de0559ebf6e7c7f9edf1b6c34ca7cff709271e0196eef40b3733d61dac",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/roof.jpg": "9b2d385fc4dcf031373165f04f0e8bf64be4c303a155a5f37fe353b01963afcf",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/spares.jpg": "1f5bc67ec09dd832f1126759751b0d51509a3459ca34c0359ead89ffe871bbc3",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/street.jpg": "ef57db57e82863a31582d098568d5a68a20eebb68457d412818145928f5ad2eb",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/wash.jpg": "ee79407b379cbe2c4ae0dadd7dbdb8538b58736776c53c6c8da8a51c2f940b9b",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/day/west.jpg": "d0a74b273eee8caed8459a5d339e2695de9c9afbc46bd373f6bb483ed92cd3e7",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/frames.json": "ce34dac2afe1f4d6ab10da7da9778658988c350ee1055dece92ac90598ad7e01",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/approach.jpg": "fee97fde8f96a0d13a8746c4cbf7c0c6d809d8f85b0ade8629eb4f1001f908d2",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/board.jpg": "2c56e155107fbad65708071c9c63a26dc4deef749a08948cc2b95b93329ad84e",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/front.jpg": "8e5ea40bf645e5147ad0843db0a150e65c06200990d93d3a54ef35c5e0da89ce",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/keys.jpg": "55371b17c432d209c61d55a12926f187a4d7318782256b170dee09c97bcfe5ac",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/lifts.jpg": "4dd048bedf292962f85a56071e0edf84ea31a1f4de12d7adf04678dfcf369850",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/lobby.jpg": "161b4a6ba501517b1d4f67c84f06e2de97e8e68fee324f71f4d2515e502570d2",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/reader.jpg": "821f69711003ed660e79d63dab8ff331d47bcabb869d4f934be9e127c2b323bd",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/rear.jpg": "05e1026725da226515dcecb6b3cbdb51c0a644f23e2a03dc10f52758cc15036d",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/records.jpg": "d3dd0a78f2aee28d4dcabb158d0385b21d739d93186386a5d645cf9b4a900325",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/street.jpg": "c3edb0c814244d7f8aaaebd87398d1cf6c150f2fb304a91bdb93eab7ced56b04",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/night/wash.jpg": "cf7c9bc36ff47e4e4f2b6f0e182e368ea9c4b9efd4e4c26164719d17595c5a95",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/frames.json": "952a6f5ccb1e43737c280b064d58c3b15e575f4b64c8c83831c327707b115c98",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/approach.jpg": "1ca1cb788b2d3e79cec8f30422f3c1a0f80f386bfc17533787c49edeb1aa44fc",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/board.jpg": "efb06dc3a74f4b69bdc797ae5055243ecec73e9d4d0df1868d73eae23f6ff8cd",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/front.jpg": "9797cc0c4e3fa801a040e865558abfd8e876561013d6724bb21c2f805d310fc1",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/keys.jpg": "fc8a9bd508cfe757c66f49d6888e3bb270b40caaffc9473cd3f29fb14ecfe017",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/lifts.jpg": "11cd183d0a9dc6289083ddf867970cc27ce9125cf09f94901117dbf932b9b7e8",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/lobby.jpg": "a72ceaa6aced052f9818081335ce6ee4bb478cfc31bbefa1d708ffd251a6a8ac",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/reader.jpg": "577d1aec46d21f13e2697b3483da8af8670e46a6c0e13d27ae83d1a6c745bbbb",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/rear.jpg": "037da56689f6ca5b484f45367dadcd910a7d4b193125041effeda21770625dec",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/records.jpg": "663592d82bd7504fcadbcd61ae2951dada375b5541f84465fde46b539c690406",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/street.jpg": "da85f99d3b8c093c2c2982f7d6f6d6c6dfc2fee62672b19e9d0488cd3fd34d23",
+      "Documentation/Architecture/Richmond/studies/n10_byrd/fog/wash.jpg": "7df5b6c00eaba7c0af61931a5afa628f16daf1dad212769ce0eff1723899d562",
+      "Documentation/Architecture/Richmond/studies/briefs/governor_recovery.json": "34033820fd164a85388b604ed0119919e9d91e6d23701ef0e08e29e68184cf3a",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/study.json": "1fcacb862dd6f7339e9012ed51a6bdcc85dd65bce5c181d914d5b9dcaf10494b",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/governor_recovery.txt": "2f6f6a9db32dcdb37d1424b317576734fa3ace3e27e50cca317059dde0ad10a6",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/governor_east.txt": "22ee8d2f12dcb3059d21d258ba72c63c26c6c9b8f0787f942e1896244709c975",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/frames.json": "b29531f7f7b81ca70dced30a8be56222cf2458dd69db6c6629d1dd1264aec0e3",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/approach.jpg": "ff49cd1946454ae0aa391377b92925c3720f4c61fbfbfc3e9fb60b87a72d4ba5",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/care.jpg": "6f7e65e06defd8e58b33a35c05b86daaa7af5db313029b12c181e26de920c38f",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/casters.jpg": "42eacc79e4df2cd1fa5578de412380d20f81a7e431ccbf6dbb12c74e95d8d5ac",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/consult.jpg": "4630a31677812153801bb6af28a49604aeedc889cf801985572b83fc6d236eaf",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/east.jpg": "dfa687e0c6466842b5a6106e77c4c81233f308832579fe1af58fb92156bbda8c",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/exam.jpg": "c6526c31a2126c2449f8c3ef95c78e41a254495acd5940b77024089fc0007d4c",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/front.jpg": "86babf2bf94da165484ac4367dc2278f1360fd63300f8b55325596dee4648d53",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/gallery.jpg": "07ec12e904c216af595b703d9a1446577aff9df90ec4eb5b94e793c200ee77c8",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/lifts.jpg": "a7febb61078b61033c99b18bddeb247bb856081beb2f5c317810b75c2a98cc9f",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/linen.jpg": "ac634a7be2f9cdbce9467be63740c70398eb2634aef68f2e417c4af525d5c138",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/notice.jpg": "252fdad12b387742876599139e28583f62bbf526dfc470c5f5a53ade7fc1150c",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/pads_care.jpg": "5537c2247c21721979196daa03c77d6a2473af3aa59d1690af7d23a2d970875f",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/pads_exam.jpg": "fca03ba37c63307fd2b887f985470e95f33dc69c917774db74556946a2b940a9",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/rear.jpg": "a7e4e0fff6011ad38f0784bc69a1edcf4dac0475074ba5944741e3d2c7ed05de",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/register.jpg": "224d5ff91c52103baa89231c2cf58362db9353d9bcbf7bd44c229c4da91eac3c",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/roof.jpg": "abd0a7b89f99c22d6bb88501efde07539677438f02b1c93fdd54288857740a64",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/sink.jpg": "45ba1b3b4dabafce4f0c3c1268bfd0f2130a13eec7afc9289d4fa540a756a765",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/street.jpg": "b1749ac94f575bc4575462102a3338cce132e178d308715b4c6e91785290e099",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/threshold.jpg": "b80d4b7ca90b4f2d9c26eeed247139c53857a5857a3da550cc667c033d8a3bb6",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/waiting.jpg": "8b4dc76b93680b82bc5f33b658ffc63ca4eb741078c8f3a6b3295a08df19c56a",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/day/west.jpg": "cd35793186785d3f4e2da044e6c86ae32fdf1a70c18db1e10407ee2ab4310c96",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/frames.json": "60e3dc99cd12c64617e06c1e6ff2692f017f313bc42b2cb4fffff3c806dc258a",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/approach.jpg": "a879c1d141d2c36a6bcaf8d1e28c5801a5a43b051bafee83b5c5eb79b793f398",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/care.jpg": "f901c51b336c0e126095f8bb82ce3773d8f35982d280816676db315cf27aad06",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/consult.jpg": "f4c28dcac5ddf807870e8f73b4c39ab34a495cb2cfc0da4a68b6f6bf717113bc",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/exam.jpg": "0a695e4242ca5c596f434e08e3252e4f6a8669e1c6259434d569bafecd8fd7ae",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/front.jpg": "3a4701be135607108d75659a3303ad9829219b753d32174a3cc5035b7d3a0175",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/gallery.jpg": "0c96d0352ff8b1781266776e67df468c89f4e6bf4a6abcc5e1d0bf4292303652",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/lifts.jpg": "04c2724f84452bdd8b2291dfeaa1ee0add6b0245700943a99223cdd38d35101a",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/linen.jpg": "c8ac44d00e5e94a9429d3c9153d5635d34d750352b2573ec4d52feaed9e6798d",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/rear.jpg": "9d7edf9d0f6b0702e28ed0c56d422774180dd6a618f380136b8d562a8c545d2a",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/street.jpg": "bac193eb1d36a36cb3492dbecc2b9ecc68c4166d3262a7651d90620bc7de35a6",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/threshold.jpg": "238ac2a8c4a09b168d74c6177582bf32047577bab7bb26767a87698136430391",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/night/waiting.jpg": "82c5abad867b250fd57e65cf576ecbdbbf597f01be6b1639d19104bbd6ce7014",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/frames.json": "9acda162c39776a31993009318c495762210f4a7cd0e70d4ae4032d40e99a297",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/approach.jpg": "44da38f4aa66a07731728d20736fee13b388529fb74ad8e86cefbedaf4e913e4",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/care.jpg": "8d23176c8881d5eb3505bfa197be7f1687eafb101a2d6e20a0de5713a3757d57",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/consult.jpg": "1b90d9b4856249a7bf7cde350831f18814bb60baa20214257a4bf2eb54dc6009",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/exam.jpg": "ab1b47d4df757478202af05116c293ebf2702d40f51ee92ba02da6ec7201647c",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/front.jpg": "770fe487d8260d64bbb5f5dfd07c2de91de6c733b090d284cb402832d3a89f27",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/gallery.jpg": "23fe49cd977046804e736409632f68b93067155668263fbabe2e53aa2386c06c",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/lifts.jpg": "b8e1e009406f73bd4169c359e0b8af7882e1f27b2174425306c501fa6db492a0",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/linen.jpg": "efb0c32d9c0a3760b9031677730befe131bf42f1585501e92d7af0be5e6b14fb",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/rear.jpg": "c39912ccbaffe7b1f6dd3a5449b991e3bef393380307c1f38779995a24980e07",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/street.jpg": "513ba8702793c27ce7565413a8649c5b5307e465268a15557f8e4308097b53f3",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/threshold.jpg": "76708cb51d1a69165b01657d9e474e8d1c29f82d087cb88c270672f5ff1c8c34",
+      "Documentation/Architecture/Richmond/studies/governor_recovery/fog/waiting.jpg": "e772564a331316ed49e84f155ecc3eae7816b0bf7d3427b779dc9f54d6c07d25",
+      "Documentation/Architecture/Richmond/studies/briefs/governor_east.json": "17292d253551c4eb7537c09da9c04c3e5df14941b04e3744fa28635886a43901",
+      "Documentation/Architecture/Richmond/studies/governor_east/study.json": "42ff9dcd94803785249a3fa045a9c2d3aad6688c873152e4e53ce1a41c25ace3",
+      "Documentation/Architecture/Richmond/studies/governor_east/governor_recovery.txt": "2f6f6a9db32dcdb37d1424b317576734fa3ace3e27e50cca317059dde0ad10a6",
+      "Documentation/Architecture/Richmond/studies/governor_east/governor_east.txt": "22ee8d2f12dcb3059d21d258ba72c63c26c6c9b8f0787f942e1896244709c975",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/frames.json": "e88e03ec0128e2004eec85f414b12ea91aca7565638fdee855c15b438038ef75",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/approach.jpg": "937df8373ed35233683ba4c0c4d13081d80635f4ddf87ce887de46e5672c006b",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/care.jpg": "0da02f331952c83a43fd6d68caae9dc213bb01f0f45dcdb71ae358fcda2c4c7b",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/casters.jpg": "2af86adc2f56e7fa6b8cbc48f2517428a9453378aaec005bf6bad5056f5f83f2",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/consult.jpg": "6613dc058e4d25b3d608c77c8b8a242e271baecae2f8354984ac0d59f83965f4",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/curtain.jpg": "2f28dc2915629f28dcbf723926e7fb60e6be64c6f728fc705959e7d017c46971",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/east.jpg": "db5cf831372bb907bd5e69adb7dae030e7746a94967b1c70dfcfdb8a7e1ce2bc",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/exam.jpg": "b8286776c1ca713430015f4b998c7ee26199c2d3734ccd8e1966ba2b2a19914d",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/family.jpg": "4a21308138d8ca2068e175abd7f7fb2b08c9956fa7c5f809b4a1ba059e65cf56",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/front.jpg": "581a9101ca5525dc0ac9823e884d7bc8fab183fcfa2f28a4cbc1a08d13755ffe",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/gallery.jpg": "d563445c0d32da2ff56766fa9e7221bb5411623db7d455fe54aea709139bea53",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/lifts.jpg": "495bbd0f74015487a8388d9450a0f1722dc1465861de41efb429effebf8003fb",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/linen.jpg": "cc4e50da83b02681db76dfb85b468804b21894c556689493a91a20f434aa43ee",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/pads_care.jpg": "1191ce3667b3d63bcce07bc9e157912bacb113104bbd347c1bf1a51aa510408c",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/pads_exam.jpg": "fd809729a2a92d097ace148d13c17a83398086d44413ea8bb445214fb9e25d82",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/reader.jpg": "af6c953f4b6e23d86241a68f504ac78f935f2dc1ad5d5eb3814bdd83c71b2f9c",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/rear.jpg": "77e5abc8f4722c5a9a460ab113cd75ec7f10154e43c8c3340ed37004b81b648a",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/register.jpg": "22303c2f9d88c799c2865a78a1bab8eecc12dc38e85eda6cd2704757ef7780d4",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/roof.jpg": "e8e43f527a9748b8b3b78b2f6143d1a57b04c0cad4e7ba3a9069755a4f988651",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/sink.jpg": "a1f5690c2405abd0a81c16117d9f02a12f323b02ef4ab192a18243fd3627ff9f",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/street.jpg": "ca6690a6c7c8f77a9b2181ef81fff2efa784063dbe7f942f0e2410ec6b8f71a8",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/threshold.jpg": "2be80e6ecd0f360792119d92e5c134ea0f3f88de704dd482f32476dd05611565",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/transfer.jpg": "af80d5ecdafa37ec258e84ffaac21f46aee33e64d79e3e4e61e5286577185aec",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/waiting.jpg": "56af6b4870f6660f386bbffb0cbf7bba8ada4effdf80b1c5f6dce74e9cde7b58",
+      "Documentation/Architecture/Richmond/studies/governor_east/day/west.jpg": "51ac56dd2e30ae12447a782917d019d3a1026ca2c11bf8cd65ce6a0dc4f5416b",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/frames.json": "4ae4a4e628bcadcc5204313302fcb14b61a67d86d3937082ae499f9b06df9cc5",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/approach.jpg": "7affd10fabb4b3237084207a2d9a3d5c4b348c344382a03fd959b04b59dc137f",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/care.jpg": "305278954d2f0e2608b715dd2bbe6f17933285d2746b21d56b55541e107bd121",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/consult.jpg": "6deebe6672d600a3bd0cacba6496c8e03341b02d67a96037294de6fbad53a9d5",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/exam.jpg": "a7b59f81431c4d5bb019b102fe5b1904950a6f00bcc5174c5277ff35eb781c8a",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/front.jpg": "b5ddc0737fff41e8ea5c9077907c6303f03866a9408ac157f009771bc858703e",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/gallery.jpg": "49e1c4d5aa692777834ce8342e270c1702bb9b3b55a1de00b99bc564d1a31f1d",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/lifts.jpg": "674b63126c40bdd1e7a707f4ec9224a1dcf8f81da7f9055adbc3fb56ec293fe8",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/linen.jpg": "51696bfecfb498c3e3266bbbaa3172b6c2768da48bd19ea761b1d44059bffb14",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/reader.jpg": "44509f548d4b38b06dbd219a209ecdaa59ac55f90296a26900e3935f79b14003",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/rear.jpg": "dae15f794b0855952663bfde736823c3022ae375cd9aaee2456e6dbd61cf7d79",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/street.jpg": "bae90e022e749b1fdb27aaed973ba6b4f2781099e39da5056055dab149f04757",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/threshold.jpg": "8e5728104863970e0c538228230a6fcf7f942fb98fa347f2c5860af121c6fcae",
+      "Documentation/Architecture/Richmond/studies/governor_east/night/waiting.jpg": "35b9e86f0f4562080c87f1d510529ff4b3c72a0a7e2fd30ff324a8e5a5430dd6",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/frames.json": "100376f725d7cc7dfea7731af47ca71ecec7607ee96b95ef4868dff5bba729da",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/approach.jpg": "f401bb41df879ff5a731dc107fe8fff3f11db779eb748400cf06ef7727819a92",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/care.jpg": "4778bef5e5817de711d9b865f3ddfc4c74a28830de1967d087da954eb967c187",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/consult.jpg": "d26562488887228d1e527911973d1b5aaf5119314ee2f32f40c7aa3a5b25bb86",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/exam.jpg": "21bb54e063463ea97a4448a4e6b7bc826020b8f447db1caa816838feb9b43576",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/front.jpg": "e0a933c5df21ad524daaf13cb1b69220111835b609f36b16b120dc06029792b2",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/gallery.jpg": "6bfde248fb0a86796eba02037a78b60c04c43c76f20d1ebcaa3afb075ca76f94",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/lifts.jpg": "960d20fec493c259cdfd0a257ce6c8ab1b4aeeb81abdb0d7e66b41ae9e5b0989",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/linen.jpg": "2b0eb629dea4ef93af075607109f72ac1621bc31882e30fe9c4e10f9909819b4",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/reader.jpg": "effb6daa715d6b774b024aa5c42a4ef91ff124370c224eb0a758088a8a624a96",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/rear.jpg": "4ee408c8a5e99092456bbb9eb771ad5921c10b64fa970d9f9550e24877c793d9",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/street.jpg": "f34537ed7bed0f224f1a0407542099c9e0b36e885ea55ffc5c55f0a470b79956",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/threshold.jpg": "9c5337a1a1bc30b155aecafd773f05e92cfe230bc5805be1888f9662afaaab3b",
+      "Documentation/Architecture/Richmond/studies/governor_east/fog/waiting.jpg": "b10af1017e760d4c3689fc6642ff144f68138523d6f9b9b1c1152b7b5601ea62",
+      "Documentation/Architecture/Richmond/studies/briefs/s10_deck.json": "1ba15a3ce3dfb62b7ddc337579ab6f7627de6d6bbf2a12cbb289025aa7e93bb5",
+      "Documentation/Architecture/Richmond/studies/s10_deck/study.json": "1b0cd9a255f35de85c2bcb92a61d6c9b5d6b7a511cbb3d9f48c68be328e58af6",
+      "Documentation/Architecture/Richmond/studies/s10_deck/s10_deck.txt": "0b6452d1f43333732b9676ae21e4a1c4c449eb8bfd2e51fe07aa2e0a24c7d414",
+      "Documentation/Architecture/Richmond/studies/s10_deck/main_1791.txt": "4438e8dd8a4d7c4a935bfbc811c898826512d336e495205058569602617f3438",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/frames.json": "c99f14b3a64320e0abffd1406be52f8daebc294256d33ea5935f572acbbd6ea2",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/approach.jpg": "9a95c0fb8e50c0173444ef200714644183a79ddf11f1a876b8290186347133d0",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/drain.jpg": "f7a34e541596c933bede88ce0e27e443d914f514001da694f4117a42c0c2252b",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/east.jpg": "751420a378042dedea0ca2f17986fa58e6f47686074710b78ebfa035099a6f2f",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/front.jpg": "1a36cf2df2ccfaa40ec9b8542bb03875056b1447245dd9ddea8e410e0deba96b",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/guard.jpg": "52069e99f2da13664b63ea38e82f86d622c8726cc6428525b01ef71895136891",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/lock.jpg": "24d99b034d04cd55ab45d1b481dd4048abf58795bdbf591cbbb352d0536f2882",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/reader.jpg": "6e9a16b4ab9d16cd375d049160e5f1b695dc4f7042b9c1aa1b850cdae9396f63",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/rear.jpg": "55cc6a82084894c18a1df6690186bc55d1b2ea40907e3f1cf5ca6cf75646665e",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/roof.jpg": "0c99a2d7f0f0d61510b7b4e81e498247de419ddaf69f35d19c02d9c8ea9c9f44",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/screen.jpg": "e6b4a79a9dab09d6a7b0746f9de6db0aa1abd2036845a7c601ce4c9744eacdd4",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/shutter.jpg": "22750693c77e30cbd0e88218b61bdaa4ccbb93f727dc9b320736c61b4c29d979",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/street.jpg": "2baf913fbe63a5ac971cef6cab3445d934be720987e4159a552e36ee12babc47",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/threshold.jpg": "a19a8a8e7265043fbdad7966543fda879464f065d9fcd6ceece6b8eb2718c2ad",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/tower.jpg": "394ccc99b7eab9d9355677834092c42f676fb9a1834e759ee85fd8d61171bded",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/turn.jpg": "edc46cff108bd38f5657352b29072da4955585c9495161490cbc00b827dad260",
+      "Documentation/Architecture/Richmond/studies/s10_deck/day/west.jpg": "098847d2b536b6c5d7cf9e9665b7566c82fe5c48fd308b434a3d6207ec610a56",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/frames.json": "99aafd6c38cf490e22c1ace40002a2db062f6118ff9968e974bb08a6fac8ea27",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/approach.jpg": "8d6dc06fce52d8a9cde3172aff7320cdbd0101ab31576ed33a13e424810dc2b5",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/front.jpg": "b967de0b1a7b38c99122fba02a99e0684d74709f8d7cc047c0db2c84a9f2d52f",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/lock.jpg": "19f90134a92fd387f55e8dce5319969d4151f7c8f9f3b5f3a8692ec1fb5c2517",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/reader.jpg": "a0928d6902574af0c08edf169eb3db59ceb0fe83f5b54a408c01643fba2f7e5b",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/rear.jpg": "f9e8d1137d9b095c9d4ab5bee8ff4417adc16f8a51e8da1cb0dee16cad7a8219",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/street.jpg": "5ab83f73245f2eeb250e1c8a83109b30bdd01a4a7e9da49e048a9b397fd46648",
+      "Documentation/Architecture/Richmond/studies/s10_deck/night/threshold.jpg": "040a65cb19ed0836781009bd74bfd632b6dd3fa0254920c0ad7e599e2f6a1972",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/frames.json": "a6b790aeee290fc6d2ecb5e2efd4b84e4d399eeaa56deb7aa95539fa97ebfe94",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/approach.jpg": "cf745a992d598d7c20486b57c3d5cacab386697fe53c0eda6f91c1b72a45ca94",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/front.jpg": "e56575c4ad0475c79b2d1dd5cdd18d5a430d8e0a45daec8f4c8b2f3069c1d64a",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/lock.jpg": "871eb990d43d5b5b7807db82c9789e1c500f0ccef80953a0dbdb0af57aa051e9",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/reader.jpg": "39baa13f353cd36f16756621aebd54ca42eca1d5c4a1715bb3475b6b3fb4d46d",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/rear.jpg": "b8f7d175d2743d8745c4e109b8866c185b6c0e4bba7981c1edc9324419eb2bcc",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/street.jpg": "602d2941e373029bba4568c4b88fc5c564c94ada0d79fa49aaed904e597d2402",
+      "Documentation/Architecture/Richmond/studies/s10_deck/fog/threshold.jpg": "f32ccd93dc19fd206ce4574419b3bf2f9a8a564e63138d36bad0688a720ebcb7",
+      "Documentation/Architecture/Richmond/studies/briefs/grace_engine.json": "7a31e32ee8361550678af951fc6e92e290a8c89131220cb9b04c023a18e56cc1",
+      "Documentation/Architecture/Richmond/studies/grace_engine/study.json": "4725e58f9e36e85c7a0bb8441b251fd02e04b0913c4fb0a621b42f402752593d",
+      "Documentation/Architecture/Richmond/studies/grace_engine/cary_quay.txt": "8da59c527c0734f3267269f5e369a3391251dda8327f379023101e0104046ee6",
+      "Documentation/Architecture/Richmond/studies/grace_engine/grace_engine.txt": "78f220acaf2bb2bb37e373418f3df7aa4429852ffc3b199f95e769ded30c38ea",
+      "Documentation/Architecture/Richmond/studies/grace_engine/main_1801.txt": "571e15bec15c79f58ed77a00776fcd2a91273867258a0b3d4017ace49e0a2162",
+      "Documentation/Architecture/Richmond/studies/grace_engine/main_1799.txt": "cce35725522f53e36237b79f5b821d03c510a564a2f60486eed05bf11cf74b69",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/frames.json": "0677d86d00ebee8038c05b340acd79663a66d5b0501f7dd87759f81b3ed95ddc",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/apparatus.jpg": "4e73519476a78ae09218f8b72c39c64a5b40327e56ea64f95e40e4e2035fec15",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/approach.jpg": "65803ab248b3db1f0f2d3df55ef144910c8b1c701834a4557440be6e409d3af2",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/arch.jpg": "361adbd29a0211591a9fd348ff07f3e2e05d2a661dc732e9fd4e1282743268a8",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/bunks.jpg": "f2fdcf893f73b19034064e99c2300ad00948b614d6ede85e0b91b87b581369ee",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/drying.jpg": "efb60989b9f00e38da982a323f3d7ddfedf2f23b6b9c09ee614b495e4dc068eb",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/east.jpg": "c0cdd4798e313f948896bf0bfa42f3da22ed067666d44028d00692082d4a7b9b",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/engine.jpg": "25d5ed52f15ffe6d95b3c63cc6e63fd118cd6a1de9fc87fdd0840f6894992529",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/front.jpg": "5487676abdf9f27afcb2266c8a103f8e6cdd93445279c5456625392f4c39346d",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/gallery.jpg": "5b11767d53e7294a0e4951673868d20fb50fb4adbbb79f5704cb0bb730e4a457",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/hall.jpg": "b6c76bdce5ab06e54d44514d852fb050112b8a3e057f1a57850dc525554f4083",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/hood.jpg": "b4ad2672f1951c1916edc66d59d814f86d5adb3023cca6076020f1383bed275a",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/hose.jpg": "b6b242b6a83ace4e91b78e572cc1eacaf2e945f6a1f6047130eb74f7521bd2b8",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/log.jpg": "ec3e05fa896b89aa2e9cdd38505fcdd13ab08307c167da2255baabbbbfb5a9f9",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/mess.jpg": "af5d0ddcc9be2c608cbbb7080c5e4d6d685b80a4e83693d4cd424efb715035de",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/nozzle.jpg": "8df2d5cafd85d83b21d3176355fecbfa8cb5f94e6c3ed6b564643c8f4b4e7a50",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/orders.jpg": "823f1be74438c29e5d664c3548d46068d7dbcb52a8c5a550568b1e53b29b8d9b",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/packs.jpg": "41585c44f4cfd50e44eaa91f17b78c0cd5473716a8421b8b7c5a36dd77ad2c1a",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/pull.jpg": "8b0748d04edb756bfb1692a068e8121b30533a8112c27e435975a02578312b8c",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/reader.jpg": "ff84e7bc9b40a4941a6c5c121a78ba2083b36eb4f548df251af06ab2989221b2",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/rear.jpg": "fb35fc32d8f609f5fbfe24b7970a0b9332158fe396a58f01e3f1bd919e4cf974",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/roof.jpg": "d6dbd9d2af3b54b7d72aea08705f08b79e145d3cb6ef68d561b21537d952c65b",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/street.jpg": "7da7df5c18bdceaee01d2ff35a35a43eb53a68be3a2518137a06506d3f313a13",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/terminal.jpg": "b83569e563efdac4908eac729cb8624072c390b75aeaa9070ad7e1d688df849c",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/watch.jpg": "f8afe901d96c4d5c70e01b5aae8a14dc800d5f26459307b703d7928ad1067b1f",
+      "Documentation/Architecture/Richmond/studies/grace_engine/day/west.jpg": "db13488b717a0101342001ff33f7d0d3021f2c50a94e52ed75d289e4ef5cd698",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/frames.json": "208a9106d371a3f1c28e0740df3c1fb9c5c9b582751bbd6e572c74d32f6a48e5",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/apparatus.jpg": "26e4ee7c14b57c10165351ec9d1f7f90d0446b3d922cb4fa4d957062fae64bb2",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/approach.jpg": "e683cb92e7073917819fee453136be34f7bf205ed1dc8aa62c6a6faa25b0d4b4",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/bunks.jpg": "2ba180b1d67d7fb24a436425795606b94742591d1f7699d9eaee1c777e05ab5b",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/drying.jpg": "e32bf1c53d521f199218af1586f3c5f07f170f8bfe3e06377878470fd585989d",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/engine.jpg": "7af3a98869d1eabb417be5d1003e11d8e8bd0a87c680afae732cc1cf0a08d10a",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/front.jpg": "37234d0a298387c38a0446aea166ba8fca0a5d166aed5a277198ea8b47d16cf3",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/gallery.jpg": "487e4264dfbf42f3e136c5d588b2fea40f557ac27a07a626e785f44f22ba18f6",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/hall.jpg": "e553bd09a18a2ee9ecc1ddb9ceefe6720f63aea59a5a479dd9da97e3839360c9",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/mess.jpg": "01e7f85cbc8813540a0db761e1e75e5dd2ebab9d81b1c1d88223a08d19d3119f",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/orders.jpg": "da4942391599a2bad8f7a40d89cb9860ff13fe77cfc2f3028a126f222a62105d",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/reader.jpg": "8d6a4144d7bba7f266130430826180b1bf7233b8e91f435fd248a8c4f2b02a03",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/rear.jpg": "26c839c2c3293ceed22b322e703469900c614b8e65cb68dd7a741387f4be8c3f",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/street.jpg": "260e9e1234a2cdcc7e1ac26775764e558ae923c515439b1d0645e7cdff33c75e",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/terminal.jpg": "37e416b796f058c28812ea4a95604d07c431b002c1e1c572bec3b265e9fa27cc",
+      "Documentation/Architecture/Richmond/studies/grace_engine/night/watch.jpg": "99d0c4d1625ecad45312f515ff41f61468a749a55a23cfcb0d9991d274bfb685",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/frames.json": "7264a38fbca01592e8c2a1b0bfa1bc7f7e1ae3edcada24805922de72f6440c92",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/apparatus.jpg": "a2013c1c0afc535981a8d731a8a587cbec3f25dde15b318860e6eb487a0c746c",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/approach.jpg": "60eec538879ad3e37c9c6a89e443aad0e5245159cffe6aad5c0a63ec75273880",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/bunks.jpg": "dea8e1838215bf0bd48a9cdabc1ec4696dea3e0ed411a69fbd7165c82e3213cb",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/drying.jpg": "ed15b664854d01da3e9b823e04d2a3e031673d6a37951796afca308894c44850",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/engine.jpg": "ec3f613da80e8a419fb075de102d6e94e47a931d04e902dab1fb72ba9b9da36d",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/front.jpg": "76a63e06cbf98846b2b3c440377e6350ca94b8e2dbf277f310c97c45379fd449",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/gallery.jpg": "ef12a8bc7815323c9bb51d2a49618cde62ddf1d2a43d23dc70a716bceb14c3e2",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/hall.jpg": "29f0f771f10a6bcde0dc6bc95cf1148e94e5ca32616539dab689330f64069679",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/mess.jpg": "78341dd90adbe90e475c86105832cff2aa1cb87badbff45baf265c871e8d4248",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/orders.jpg": "d964a94ea45cb95ff618d3734d8a562c16bb1d41d9aef2f7bf96c3f914683c2c",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/reader.jpg": "5056417337ceec1e3ac339f0d37d8c735cea4134762632bfb401e95ab2ec2936",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/rear.jpg": "1638150cda070f5136547b2c8ffbf9530759fe06cbaf02fcf377d2ada5d30d47",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/street.jpg": "645a63ca8ea68737a74e7033a3749f41366b86616e925d579a2744655418a9ea",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/terminal.jpg": "b9a5a0eec69b0bb1147d713de55adeb298277494a283f4dc52d8f92a0b1911b2",
+      "Documentation/Architecture/Richmond/studies/grace_engine/fog/watch.jpg": "1426fcc8f31afa810edcd1567172c49ecf59c25d0c458fec8be39f2d40a80770",
+      "Documentation/Architecture/Richmond/studies/briefs/cary_quay.json": "47a847f2efc7a0b64d141d1b6fe827b36f2ab7d76a0b8cf8206a24075a31ca44",
+      "Documentation/Architecture/Richmond/studies/cary_quay/study.json": "1c566bd0a24db8caf4b906ae023ba235f5213ce10260f0b486da31f04a604b64",
+      "Documentation/Architecture/Richmond/studies/cary_quay/cary_quay.txt": "8da59c527c0734f3267269f5e369a3391251dda8327f379023101e0104046ee6",
+      "Documentation/Architecture/Richmond/studies/cary_quay/grace_engine.txt": "78f220acaf2bb2bb37e373418f3df7aa4429852ffc3b199f95e769ded30c38ea",
+      "Documentation/Architecture/Richmond/studies/cary_quay/main_1801.txt": "571e15bec15c79f58ed77a00776fcd2a91273867258a0b3d4017ace49e0a2162",
+      "Documentation/Architecture/Richmond/studies/cary_quay/main_1799.txt": "cce35725522f53e36237b79f5b821d03c510a564a2f60486eed05bf11cf74b69",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/frames.json": "c6a089faf21a2932b477e78a3f69c14f0553f6359656c050cd391df751dd3db0",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/aisle.jpg": "922cbeab725a7aa5a191dc199fe335417aa4bde79186b75938f073c0cc934ea0",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/approach.jpg": "9a105cbb95fff6fcc3777429123587404c41294d23d820787ddba33d9ff01126",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/canopy.jpg": "9759c1bb8ed0b99dd6138fe2a92249ed3e75324b506180baffe1c459e0124881",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/cartons.jpg": "388755dbaceefd80f5f56ad493d68cd24916136891a42f4b99bc32fc512ff32e",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/dial.jpg": "07560f9c0b1b5d73efe924569c79aaf186a48712760b39e1eab968e8e0aa600d",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/dispatch.jpg": "4246505902753c20ef5990e8581a4e2e6d13818b4adb53b15eb4dc2ea0bde411",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/east.jpg": "67028d533c555f1bcf059b8e9e961c3a1aa2a1aea69f4d57a8a72744d30f7638",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/front.jpg": "fdbeccb88daa84e35fc927835dc447d451f5774392ba7fcf48892769dd6e676e",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/hoist.jpg": "9f2b7329d2ca5aa6dd3a9fbc80131debe68c380cbac900109e770c027bcc9f5f",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/loading.jpg": "73fb12e64c63be2033e8b0fdede54f5fdb1809676567fd30c00e055a8b1efa70",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/paperwork.jpg": "957b8ec4ba9f5146dd2fc7cc27fe6506d848e4cb3f346d8b4b2ff2a396ff9a23",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/port.jpg": "e0e9a1f9372e2512ffc52ec8d86f3714cc68aca12a9a1f92462639810a1b298f",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/quay.jpg": "f894560343cf2de6284d522452a76a2684cc8ed6ce6bb6846d72d73d3642e860",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/reader.jpg": "3cb788518b5ec0fab594870cc12c61a273b9269b28e7e334a5af903f5857270e",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/rear.jpg": "77487b0908d1814c53017a13a4ae8ff0ff1eb5039c4e4170b9c5c896c59eec90",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/receiving.jpg": "0c5fbd6407a43ff528727793120e52043ff573edd5d5a093228ae65b4882d75a",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/register.jpg": "74e3567f1f57406a519848972a5110a58e27cf73531e4b04f10a88bf04289eaf",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/returns.jpg": "f9f30d9314144540acfb4e781509c49f27982e2605b07b7f27e049a47c15182c",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/roller.jpg": "31ca3f79b1b6bf066a2a51cb74a69c1414d24d83564b09113c5d635f4fa4f2d0",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/roof.jpg": "bcea27856faa4200c8bf25ba9fbde8548b795f73054767e27c1a693abe9c517f",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/street.jpg": "9dfbdd3622ef9244a81e8d8dc27d2c7a33bee7db01827cf9a1e606fd0c94d0d8",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/west.jpg": "aa16363e7afc9999c0ad14c699f5a5fc56a2c2addca02e1d275d9eea9cb7c783",
+      "Documentation/Architecture/Richmond/studies/cary_quay/day/wraps.jpg": "a8ee57c4e9795487acdcf71b6d543918509eb9127fcfdd111c5e563ffec83017",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/frames.json": "413511a5fc05dfef190431eba059db95e66cbb7078446a84ec8b6c2a0ef29f2a",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/aisle.jpg": "7feeb700de4ef3b39bcb1678ef9319eebcea77d630d522abe8f223a439197730",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/approach.jpg": "c374254c6726155dea4b75291d578148804ef884c42923353b8bd92ee4654b7b",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/dispatch.jpg": "132c4770db5c617d35e04daabba4cad003e00ed14e1bb352b84e95be3f22e002",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/front.jpg": "b6f362bdbfa54b07282bbfc6ef80dc22330bb66183ad51f8ee0b1d86e0838d7f",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/quay.jpg": "2399e2262e6c70c2714f4382dd549ad3b25a9a387b6fc6e7992ed6bb07d9a814",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/reader.jpg": "a4eecd04b38476d904f5d855ee59378ddd00e6df84f801668c4cfd9e4d52b787",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/rear.jpg": "3a0b3f7a8ca07252390fb911a47e50ce89f5405e5bca96979bcd3c2b8d655bfc",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/receiving.jpg": "8f215a8be1293c4b4ec940d648588caa6a6ee426ab33688585038c57f7438663",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/returns.jpg": "0f02021de646c38eea62094c032f06f904aef74148d429c8b9f7dca7b6a4d734",
+      "Documentation/Architecture/Richmond/studies/cary_quay/night/street.jpg": "8966594dc3174b4088567450645cc6d683ec5876632227ffb949dcf719edc84e",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/frames.json": "1e0cf89ba20e26de47e3b40dbe26c3e68796c661804c6b3f8c0593cf178f3aa5",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/aisle.jpg": "bd8ff848fc908f241f79595cf2e16627dd26b695891b4b53e51f0aefe9e35cdf",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/approach.jpg": "b742696e6e7146156c6d6cf0e66168ad8a7e5793b8b3e48c8c6d3d237d7177ad",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/dispatch.jpg": "925251459bcfae10b2357d75ac690833c145802b16afa970c96d264b8e5ac2dc",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/front.jpg": "9cdcb4a09aa246de3135a68a97af4910750299a88df270327835863df1b573ba",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/quay.jpg": "0599e7cee114ab3086b0b3391f550ecbd5d2545877cc772876776bb90cce3c71",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/reader.jpg": "18985334295300000156e1b5c9a1e6e14ccf7a3f287cfe3402c5fbe1b9c058ed",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/rear.jpg": "459e0afeb4a084213e36ef0a611c9f42699b0dcdfa50e9b41efdd93582c8cd4a",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/receiving.jpg": "8a1977a4b5914fcf9d2a4806698b48fbda730433677892183a1926a0e2d417da",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/returns.jpg": "68a204a13dc8cee3922b736fad5482b6cb1674bfd4d15485770b208cee42eb6f",
+      "Documentation/Architecture/Richmond/studies/cary_quay/fog/street.jpg": "a3ba456870ff0f92a0bd404cb1318950a1c843573a797ccb512248c71f8c6026"
+    }
+  },
+  "private": {
+    "sealed": {
+      "properties": {
+        "cary_shippers": {
+          "route": "cary_shippers sealed insertion rejected",
+          "parcel": "way/225586238",
+          "role": "study",
+          "frame_sha256": "2a2959c5f7e2bad57ba6f5f71824685e6de747c4a7b116b0f53cc9b42f2df3ce"
+        },
+        "main_agency": {
+          "route": "main_agency sealed insertion rejected",
+          "parcel": "way/236488175",
+          "role": "study",
+          "frame_sha256": "8e7a0d8fe53fe21a7f2b9007fa6600fcdca432f05ca9e8425ac4748c72935ef8"
+        },
+        "main_annuity": {
+          "route": "main_annuity sealed insertion rejected",
+          "parcel": "way/224757096",
+          "role": "study",
+          "frame_sha256": "c126523f2450215414bcfd6c3c12812a14b9c2788b42feb512fc51bc6d01524a"
+        },
+        "cary_fireproof": {
+          "route": "cary_fireproof sealed insertion rejected",
+          "parcel": "way/236488177",
+          "role": "study",
+          "frame_sha256": "ed465d5d20e0956554f383c1bd38307baa17d5cdd2b76523634ae3598d1ec36a"
+        },
+        "main_1791": {
+          "route": "main_1791 181 checks 108.1 m",
+          "parcel": "way/207703627",
+          "role": "companion"
+        }
+      },
+      "all_barrier_rays": 11592
+    },
+    "uphill": {
+      "properties": {
+        "n17_cord": {
+          "route": "n17_cord 235 checks 154.51 m",
+          "parcel": "way/207711425",
+          "role": "study",
+          "frame_sha256": "5ddaccadf83f9ce055ca4ba2111ffdf02b0b317845226eee9b8b25fea9fb4ac0"
+        },
+        "n19_stewards": {
+          "route": "n19_stewards 303 checks 656.74 m",
+          "parcel": "way/371544509",
+          "role": "study",
+          "frame_sha256": "a280f1af97f0cf78ad8e1b4988c10379b6716fdc75efce681d9150e62ff57f40"
+        },
+        "n19_exchange": {
+          "route": "n19_exchange 372 checks 933.05 m",
+          "parcel": "way/371544507",
+          "role": "study",
+          "frame_sha256": "10ea72b0fcdeaaad49a7728c4555f52698ef9586367fe8af78d225c1b9a28140"
+        },
+        "n17_stamp": {
+          "route": "n17_stamp 142 checks 93.02 m",
+          "parcel": "way/207711433",
+          "role": "companion"
+        },
+        "n18_dry": {
+          "route": "n18_dry 142 checks 89.0 m",
+          "parcel": "way/266954807",
+          "role": "companion"
+        },
+        "n18_102": {
+          "route": "n18_102 223 checks 118.17 m",
+          "parcel": "way/207696496",
+          "role": "companion"
+        }
+      },
+      "all_barrier_rays": 1728
+    },
+    "freight": {
+      "properties": {
+        "virginia_scale": {
+          "route": "virginia_scale 172 checks 106.99 m",
+          "parcel": "way/225102326",
+          "role": "study",
+          "frame_sha256": "ba0aad2122bdfadd26cdf166f44e5e9494fd0f84a8917bc92d7ad416163d9a3f"
+        },
+        "franklin_way": {
+          "route": "franklin_way 597 checks 1950.58 m",
+          "parcel": "way/358975549",
+          "role": "study",
+          "frame_sha256": "193c720c4b7f75c679d3cd1ac4596f7d3b0a94fae5687cfa6729d882eb706ddc"
+        },
+        "cary_granary": {
+          "route": "cary_granary 199 checks 576.17 m",
+          "parcel": "way/236488187",
+          "role": "study",
+          "frame_sha256": "932ae6cc60e3cd2fcdab5b900b6305f2aa4d7e947302b2b4c68b75795cc5d09f"
+        },
+        "ambler_power": {
+          "route": "ambler_power 122 checks 98.11 m",
+          "parcel": "way/207715510",
+          "role": "companion"
+        },
+        "virginia_relay": {
+          "route": "virginia_relay 179 checks 131.8 m",
+          "parcel": "way/225274641",
+          "role": "companion"
+        },
+        "cary_bonded": {
+          "route": "cary_bonded 138 checks 95.48 m",
+          "parcel": "way/225102292",
+          "role": "companion"
+        }
+      },
+      "all_barrier_rays": 8262
+    },
+    "dispatch": {
+      "properties": {
+        "cary_quay": {
+          "route": "cary_quay 240 checks 514.09 m",
+          "parcel": "way/266954829",
+          "role": "study",
+          "frame_sha256": "787f9721ed78d1e61d23748ec41248c3afdb189b982a4db65a01f9eb8923240f"
+        },
+        "cary_tracer": {
+          "route": "cary_tracer 111 checks 55.31 m",
+          "parcel": "way/207771798",
+          "role": "companion"
+        },
+        "main_spoke": {
+          "route": "main_spoke 145 checks 106.34 m",
+          "parcel": "way/207696515",
+          "role": "companion"
+        }
+      },
+      "all_barrier_rays": 3672
+    },
+    "watch": {
+      "properties": {
+        "grace_engine": {
+          "route": "grace_engine 290 checks 442.5 m",
+          "parcel": "way/207718998",
+          "role": "study",
+          "frame_sha256": "1edaa651f061a030633c2c8222dfe646093aa83ac26fb872d269eee3de15bd4c"
+        },
+        "n18_marigold": {
+          "route": "n18_marigold 116 checks 43.9 m",
+          "parcel": "way/207693030",
+          "role": "companion"
+        },
+        "main_scrip": {
+          "route": "main_scrip 120 checks 115.91 m",
+          "parcel": "way/263127151",
+          "role": "companion"
+        },
+        "n10_byrd": {
+          "route": "n10_byrd 311 checks 641.13 m",
+          "parcel": "way/263127150",
+          "role": "study",
+          "frame_sha256": "963905499304127ef50f4318621af50910daa6dbe156b18bdcb75ed945355056"
+        },
+        "main_foster": {
+          "route": "main_foster 162 checks 122.97 m",
+          "parcel": "way/224759546",
+          "role": "companion"
+        }
+      },
+      "all_barrier_rays": 5148
+    }
+  },
+  "files": {
+    "briefs/cary_fireproof.json": "2d38d279c34f746794a797fd7224359456a7057ddd782e8b560e850b73b75fd8",
+    "briefs/cary_granary.json": "d6ff7904fa8802c553f96a74126bd196f020d3266a309df10990cdc4fe7d8778",
+    "briefs/cary_quay.json": "4ece3d98ef10307067aeaa179a8e7ae644ae3e257acc79faa523032602632091",
+    "briefs/cary_shippers.json": "380747c5b550ee7b82a1733e56f8bd12bc42b9e3283a2cd5655b7d0a6a57db77",
+    "briefs/franklin_way.json": "d9319f7cd143a0974eee0500a162c59167ec3dca540e41fc68bbc8417b8373c2",
+    "briefs/governor_east.json": "17292d253551c4eb7537c09da9c04c3e5df14941b04e3744fa28635886a43901",
+    "briefs/governor_recovery.json": "34033820fd164a85388b604ed0119919e9d91e6d23701ef0e08e29e68184cf3a",
+    "briefs/grace_engine.json": "317c48a73325f33536a005e9d79f7491834933331c6194ace54f48ca87b6de43",
+    "briefs/main_agency.json": "837dc8e27628a684096fed8c463e05d98da7cd4017574bc76b8772abd510b6af",
+    "briefs/main_annuity.json": "18d88d7e1faed6c96854f4a35bc2d795aa80ac41d8f139ece29d6716e9181302",
+    "briefs/n10_byrd.json": "9b375e39f11cb4cb2c67fa3b25a2fce6aafe12238f42219b96f3d2f2f76594c9",
+    "briefs/n17_cord.json": "852482645cd48f6bea81528cc8c3c7f72ab0b8f1f719ba6f74e3b2445aa4ca74",
+    "briefs/n19_exchange.json": "2f6797a0cf4d470c4dd67644812e630763d62b44dfbad9fbc5afcd35b5e7ca55",
+    "briefs/n19_stewards.json": "37d4fe9ca760b92564b9785da187e7d3f80fbf3734a92c1d93147c7c90be87b6",
+    "briefs/s10_deck.json": "1ba15a3ce3dfb62b7ddc337579ab6f7627de6d6bbf2a12cbb289025aa7e93bb5",
+    "briefs/virginia_scale.json": "9245dc8f58ad5d39365ea0ecfe7382ae2b7134df8ef5c15001be4f4d7de34cf8",
+    "dispatch/cary_quay.txt": "a6607a922e09edba0e066168e319059c24fcf0d795084f22f40251e25e58c811",
+    "dispatch/cary_tracer.txt": "b7effca0f4de08d4071631ccfabfc087586a5bf81cf704fe69f002937739ec1e",
+    "dispatch/main_spoke.txt": "7759760925adef101bcb45745024604fe0f2d5e0647e5daf3ef54773085103e6",
+    "dispatch/trial.json": "e23faecd96976da45797d82425868d0b9b30c87f2220c30fd873b3dbba652fb2",
+    "freight/ambler_power.txt": "3143c9547de18e45939d2cf058b1da70cfe149921f43edc5605245358f1c0117",
+    "freight/cary_bonded.txt": "bf798297ec865165e573266a2adc03c1e3505b474403fdcc0b6cfab874fbb93b",
+    "freight/cary_granary.txt": "22602c87cfcaa721d31cf48dcb4c7b706f9ae1a71071da0d0cf9897e9440cb06",
+    "freight/franklin_way.txt": "8e8ce414d58fad6b084a6ec105e302c559c56ac3f94b11f82fa7c5fa4a43fddf",
+    "freight/trial.json": "cea5ef40569ec798dc30e15464d72ee62a32670236c5a57bd5143d52d404ca45",
+    "freight/virginia_relay.txt": "d9cc8cc82041d18f073f964cbe1597280a5128ddbacea5923aa7bad4c36347bd",
+    "freight/virginia_scale.txt": "4b5a0999d990fcdde2bd1a3c346c50481a666977dec1611797dd7478cf6294ed",
+    "sealed/cary_fireproof.txt": "90839d19b27bf25cbaf338cfd5401d76db92332d3fb81fe476e491c20b58e159",
+    "sealed/cary_shippers.txt": "1892d7911c1e8e1b2639308825de858d5197758b3b22c89dcf397793e8c867ac",
+    "sealed/main_1791.txt": "49bcb99e6bc321a5d7b3884d11b0162728c96c77d61eee4a85dcdfbfaa07c485",
+    "sealed/main_agency.txt": "b25d2db6daa094eed38f74a460ef4da43f449ad856e7c08bc5dc62a4f32ab1df",
+    "sealed/main_annuity.txt": "5ab9b3872f96957a20acf67619c32cac111ab790718da08022e9406f095127f3",
+    "sealed/trial.json": "3f3610550271710e7a2891a17feb882714c55fb22ec032ad998eb13d64c51e50",
+    "uphill/n17_cord.txt": "fa54c19dd621e4dec3de0d0a3a6738bbbef19a4eee6300152790ea01f01c28d3",
+    "uphill/n17_stamp.txt": "e7540d7619778f330bc5f162f368b7935558a909aa5bc6ae95572d3f9696179d",
+    "uphill/n18_102.txt": "d46f2c0a3f4d40cea064e54e83f949da96fc3e98cc7167f0363dbd5b08074b90",
+    "uphill/n18_dry.txt": "63a9777fb50fab3f079b934f6dc987e0482d0e77106029de985f36a30466b187",
+    "uphill/n19_exchange.txt": "a2544d5d6484c4e7076662e879ccc4cda51072d2c7e0f25468542c7e9f23b4f1",
+    "uphill/n19_stewards.txt": "17922256b753e48aa6cad5eaddb94d5ea794e75021e9f7a8521d89ec2f6cd82a",
+    "uphill/trial.json": "303073a8c022b1167a59f6377d3ed1a2a752fe03b76930b54507b1f57d0dd6e8",
+    "watch/grace_engine.txt": "9202fcb739ed5284da46becd8b1e507b9a0fe0fb33141f4933bd5a5744e80940",
+    "watch/main_foster.txt": "5bbb0805fe929c1b6d588c3454f6f0260300537442a28292ffd3f4115f2db3cc",
+    "watch/main_scrip.txt": "6f209503c3c4707c1bc1ea5fc273112c438ede72eb7cf253af6885fb7aef1229",
+    "watch/n10_byrd.txt": "780305392d80767c396e2ee8e2cc321aac14e84fe921f2a66e976f86ee8c8310",
+    "watch/n18_marigold.txt": "1e4d55c26481e1a24e85674ca2ec4d0c7fa5de72d00d7f3af14725f17277066f",
+    "watch/trial.json": "72eb0eccbbd731e5c7415a184b8003487d4b76c33d93c7c3c69286633e96f546"
+  },
+  "needs_images": [
+    "cary_fireproof",
+    "cary_granary",
+    "cary_shippers",
+    "franklin_way",
+    "main_agency",
+    "main_annuity",
+    "n17_cord",
+    "n19_exchange",
+    "n19_stewards",
+    "virginia_scale"
+  ]
+}

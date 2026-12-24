@@ -1,0 +1,740 @@
+{
+  "schema": "puas-financial-sections/1",
+  "review_only": true,
+  "production_credit": 0,
+  "source": "USGS and © OpenStreetMap contributors. See ../Survey.md.",
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "sites": {
+    "way/113038418": {
+      "family": "civic_chambers",
+      "issues": [
+        "stair design",
+        "extended approach",
+        "split floor",
+        "undercroft review",
+        "secondary mass review"
+      ],
+      "width_m": 28.91738,
+      "ground_depth_m": 5.0,
+      "depth_m": 18.15656,
+      "minimum_rise_m": 2.05
+    },
+    "way/301428794": {
+      "family": "civic_chambers",
+      "issues": [
+        "undercroft review",
+        "secondary mass review"
+      ],
+      "width_m": 73.62963,
+      "ground_depth_m": 21.00382,
+      "depth_m": 21.00382,
+      "minimum_rise_m": 0.3
+    },
+    "way/236488177": {
+      "family": "office_slab",
+      "issues": [
+        "undercroft review",
+        "secondary mass review"
+      ],
+      "width_m": 23.62763,
+      "ground_depth_m": 60.0,
+      "depth_m": 60.0,
+      "minimum_rise_m": 0.3
+    },
+    "way/236488187": {
+      "family": "office_slab",
+      "issues": [
+        "extended approach",
+        "split floor",
+        "upper extension blocked",
+        "undercroft review"
+      ],
+      "width_m": 30.82516,
+      "ground_depth_m": 8.0,
+      "depth_m": 60.19647,
+      "minimum_rise_m": 5.14
+    },
+    "way/113029215": {
+      "family": "civic_chambers",
+      "issues": [
+        "extended approach",
+        "split floor",
+        "undercroft review"
+      ],
+      "width_m": 76.16387,
+      "ground_depth_m": 8.0,
+      "depth_m": 46.51742,
+      "minimum_rise_m": 3.505
+    },
+    "way/224757096": {
+      "family": "office_slab",
+      "issues": [
+        "undercroft review",
+        "secondary mass review"
+      ],
+      "width_m": 56.4711,
+      "ground_depth_m": 13.64676,
+      "depth_m": 13.64676,
+      "minimum_rise_m": 0.3
+    },
+    "way/236488175": {
+      "family": "office_slab",
+      "issues": [
+        "undercroft review",
+        "secondary mass review"
+      ],
+      "width_m": 35.08223,
+      "ground_depth_m": 17.60734,
+      "depth_m": 17.60734,
+      "minimum_rise_m": 0.3
+    },
+    "way/113038423": {
+      "family": "civic_chambers",
+      "issues": [
+        "undercroft review",
+        "secondary mass review"
+      ],
+      "width_m": 4.83463,
+      "ground_depth_m": 88.5,
+      "depth_m": 88.5,
+      "minimum_rise_m": 0.3
+    },
+    "way/113038416": {
+      "family": "civic_chambers",
+      "issues": [
+        "undercroft review"
+      ],
+      "width_m": 47.71267,
+      "ground_depth_m": 17.09636,
+      "depth_m": 17.09636,
+      "minimum_rise_m": 0.3
+    },
+    "way/263127150": {
+      "family": "office_slab",
+      "issues": [
+        "extended approach",
+        "undercroft review"
+      ],
+      "width_m": 48.9638,
+      "ground_depth_m": 45.70202,
+      "depth_m": 45.70202,
+      "minimum_rise_m": 0.3,
+      "section": {
+        "frame_sha256": "963905499304127ef50f4318621af50910daa6dbe156b18bdcb75ed945355056",
+        "width_m": 48.9638,
+        "depth_m": 45.70202,
+        "levels_and_roof_y_m": [
+          35.23,
+          40.07,
+          43.893,
+          47.716,
+          51.539,
+          55.362,
+          59.185,
+          63.008,
+          66.831
+        ],
+        "x_axis_m": [
+          -24.4819,
+          -18.361425,
+          -12.24095,
+          -6.120475,
+          0.0,
+          6.120475,
+          12.24095,
+          18.361425,
+          24.4819
+        ],
+        "inward_m": [
+          0.0,
+          6.52886,
+          13.05772,
+          19.58658,
+          26.11544,
+          32.6443,
+          39.17316,
+          45.70202
+        ],
+        "reserved_core_rect_m": [
+          -6.120475,
+          -26.11544,
+          6.120475,
+          -13.05772
+        ],
+        "entry": {
+          "road": "way/6034384",
+          "street": "North 10th Street",
+          "gap_m": 5.65345,
+          "kind": "slab",
+          "offset_m": 23.4619,
+          "length_m": 4.0,
+          "landing_m": 0.0,
+          "drop_m": 1.189,
+          "toe_m": [
+            -0.15161,
+            -0.02165
+          ],
+          "slope": 0.29725,
+          "floor_y_m": 35.23,
+          "level_depth_m": 45.70202,
+          "max_walk_step_m": 0.02944,
+          "span_m": 1.84,
+          "standard_slope": true,
+          "door_xz_m": [
+            23.4619,
+            -0.15
+          ],
+          "landing_xz_m": [
+            23.4619,
+            0.0
+          ],
+          "landing_xyz": [
+            -398.713034,
+            35.23,
+            -306.837349
+          ],
+          "ray_xyz": [
+            [
+              -398.713034,
+              35.23,
+              -306.837349
+            ],
+            [
+              -394.267382,
+              34.113504795493455,
+              -303.344833
+            ]
+          ]
+        },
+        "blind_walls": [
+          "rear"
+        ],
+        "downhill_bands": [
+          {
+            "rect": [
+              -24.4819,
+              -45.70202,
+              -18.361425,
+              0
+            ],
+            "terrain_y_m": [
+              30.291,
+              31.243
+            ],
+            "exposed_height_m": 4.939,
+            "buried_to_y_m": 29.971,
+            "service_y_m": 31.35,
+            "clear_m": 3.58
+          },
+          {
+            "rect": [
+              -18.361425,
+              -45.70202,
+              -12.24095,
+              0
+            ],
+            "terrain_y_m": [
+              30.699,
+              31.702
+            ],
+            "exposed_height_m": 4.531,
+            "buried_to_y_m": 30.379,
+            "service_y_m": 31.8,
+            "clear_m": 3.13
+          },
+          {
+            "rect": [
+              -12.24095,
+              -45.70202,
+              -6.120475,
+              0
+            ],
+            "terrain_y_m": [
+              31.194,
+              32.247
+            ],
+            "exposed_height_m": 4.036,
+            "buried_to_y_m": 30.874,
+            "service_y_m": 32.4,
+            "clear_m": 2.53
+          },
+          {
+            "rect": [
+              -6.120475,
+              -45.70202,
+              0.0,
+              0
+            ],
+            "terrain_y_m": [
+              31.621,
+              32.78
+            ],
+            "exposed_height_m": 3.609,
+            "buried_to_y_m": 31.301,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              0.0,
+              -45.70202,
+              6.120475,
+              0
+            ],
+            "terrain_y_m": [
+              32.158,
+              33.305
+            ],
+            "exposed_height_m": 3.072,
+            "buried_to_y_m": 31.838,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              6.120475,
+              -45.70202,
+              12.24095,
+              0
+            ],
+            "terrain_y_m": [
+              32.693,
+              33.839
+            ],
+            "exposed_height_m": 2.537,
+            "buried_to_y_m": 32.373,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              12.24095,
+              -45.70202,
+              18.361425,
+              0
+            ],
+            "terrain_y_m": [
+              33.225,
+              34.401
+            ],
+            "exposed_height_m": 2.005,
+            "buried_to_y_m": 32.905,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              18.361425,
+              -45.70202,
+              24.4819,
+              0
+            ],
+            "terrain_y_m": [
+              33.747,
+              35.15
+            ],
+            "exposed_height_m": 1.483,
+            "buried_to_y_m": 33.427,
+            "service_y_m": null,
+            "clear_m": null
+          }
+        ],
+        "possible_vent_bays": [
+          {
+            "wall": "front",
+            "bay": 0,
+            "hill_y_m": 30.7,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "front",
+            "bay": 1,
+            "hill_y_m": 31.196,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "front",
+            "bay": 2,
+            "hill_y_m": 31.623,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "front",
+            "bay": 3,
+            "hill_y_m": 32.161,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "front",
+            "bay": 4,
+            "hill_y_m": 32.696,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "front",
+            "bay": 5,
+            "hill_y_m": 33.228,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 0,
+            "hill_y_m": 30.365,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 1,
+            "hill_y_m": 30.473,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 2,
+            "hill_y_m": 30.541,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 3,
+            "hill_y_m": 30.643,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 4,
+            "hill_y_m": 30.754,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 5,
+            "hill_y_m": 30.805,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 6,
+            "hill_y_m": 30.826,
+            "sill_y_m": 33.55,
+            "height_m": 0.734
+          }
+        ]
+      }
+    },
+    "way/113038421": {
+      "family": "civic_chambers",
+      "issues": [
+        "undercroft review"
+      ],
+      "width_m": 23.60997,
+      "ground_depth_m": 49.70571,
+      "depth_m": 49.70571,
+      "minimum_rise_m": 0.3,
+      "section": {
+        "frame_sha256": "23a077fccdeb21417bfff2d42c6158a2bcb28add22c1aa16466b7c467cf91503",
+        "width_m": 23.60997,
+        "depth_m": 49.70571,
+        "levels_and_roof_y_m": [
+          34.861,
+          39.701,
+          43.768,
+          47.835,
+          51.902
+        ],
+        "x_axis_m": [
+          -11.804985,
+          -5.902493,
+          0.0,
+          5.902493,
+          11.804985
+        ],
+        "inward_m": [
+          0.0,
+          6.213214,
+          12.426428,
+          18.639641,
+          24.852855,
+          31.066069,
+          37.279283,
+          43.492496,
+          49.70571
+        ],
+        "reserved_core_rect_m": [
+          -5.902493,
+          -37.279283,
+          5.902493,
+          -24.852855
+        ],
+        "entry": {
+          "road": "way/572977231",
+          "street": "North Old 14th Street",
+          "gap_m": 2.00213,
+          "kind": "slab",
+          "offset_m": 5.67631,
+          "length_m": 1.5,
+          "landing_m": 0.0,
+          "drop_m": 0.189,
+          "toe_m": [
+            -0.02705,
+            -0.02127
+          ],
+          "slope": 0.126,
+          "floor_y_m": 34.861,
+          "level_depth_m": 49.70571,
+          "max_walk_step_m": 0.01255,
+          "span_m": 1.84,
+          "standard_slope": true,
+          "door_xz_m": [
+            5.67631,
+            -0.15
+          ],
+          "landing_xz_m": [
+            5.67631,
+            0.0
+          ],
+          "landing_xyz": [
+            40.437694,
+            34.861,
+            -282.377997
+          ],
+          "ray_xyz": [
+            [
+              40.437694,
+              34.861,
+              -282.377997
+            ],
+            [
+              38.848088,
+              34.610822369135875,
+              -283.595239
+            ]
+          ]
+        },
+        "blind_walls": [],
+        "downhill_bands": [
+          {
+            "rect": [
+              -11.804985,
+              -49.70571,
+              11.804985,
+              -43.492496
+            ],
+            "terrain_y_m": [
+              30.016,
+              30.365
+            ],
+            "exposed_height_m": 4.845,
+            "buried_to_y_m": 29.696,
+            "service_y_m": 30.45,
+            "clear_m": 4.111
+          },
+          {
+            "rect": [
+              -11.804985,
+              -43.492496,
+              11.804985,
+              -37.279283
+            ],
+            "terrain_y_m": [
+              30.113,
+              31.548
+            ],
+            "exposed_height_m": 4.748,
+            "buried_to_y_m": 29.793,
+            "service_y_m": 31.65,
+            "clear_m": 2.911
+          },
+          {
+            "rect": [
+              -11.804985,
+              -37.279283,
+              11.804985,
+              -31.066069
+            ],
+            "terrain_y_m": [
+              30.694,
+              33.377
+            ],
+            "exposed_height_m": 4.167,
+            "buried_to_y_m": 30.374,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              -11.804985,
+              -31.066069,
+              11.804985,
+              -24.852855
+            ],
+            "terrain_y_m": [
+              31.057,
+              33.746
+            ],
+            "exposed_height_m": 3.804,
+            "buried_to_y_m": 30.737,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              -11.804985,
+              -24.852855,
+              11.804985,
+              -18.639641
+            ],
+            "terrain_y_m": [
+              31.314,
+              34.1
+            ],
+            "exposed_height_m": 3.547,
+            "buried_to_y_m": 30.994,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              -11.804985,
+              -18.639641,
+              11.804985,
+              -12.426428
+            ],
+            "terrain_y_m": [
+              32.556,
+              34.466
+            ],
+            "exposed_height_m": 2.305,
+            "buried_to_y_m": 32.236,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              -11.804985,
+              -12.426428,
+              11.804985,
+              -6.213214
+            ],
+            "terrain_y_m": [
+              33.973,
+              34.699
+            ],
+            "exposed_height_m": 0.888,
+            "buried_to_y_m": 33.653,
+            "service_y_m": null,
+            "clear_m": null
+          },
+          {
+            "rect": [
+              -11.804985,
+              -6.213214,
+              11.804985,
+              -0.0
+            ],
+            "terrain_y_m": [
+              34.611,
+              34.781
+            ],
+            "exposed_height_m": 0.25,
+            "buried_to_y_m": 34.291,
+            "service_y_m": null,
+            "clear_m": null
+          }
+        ],
+        "possible_vent_bays": [
+          {
+            "wall": "east",
+            "bay": 6,
+            "hill_y_m": 31.233,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "east",
+            "bay": 7,
+            "hill_y_m": 30.115,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "rear",
+            "bay": 0,
+            "hill_y_m": 30.161,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "rear",
+            "bay": 1,
+            "hill_y_m": 30.178,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "rear",
+            "bay": 2,
+            "hill_y_m": 30.172,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "rear",
+            "bay": 3,
+            "hill_y_m": 30.118,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 3,
+            "hill_y_m": 32.558,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 4,
+            "hill_y_m": 31.32,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 5,
+            "hill_y_m": 31.063,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 6,
+            "hill_y_m": 30.702,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          },
+          {
+            "wall": "west",
+            "bay": 7,
+            "hill_y_m": 30.366,
+            "sill_y_m": 33.181,
+            "height_m": 0.734
+          }
+        ]
+      }
+    }
+  },
+  "sites_sha256": "3c20377f395613c725b18207b63be8ae31bb7b50e1f76f4a8216e53fe907c235"
+}

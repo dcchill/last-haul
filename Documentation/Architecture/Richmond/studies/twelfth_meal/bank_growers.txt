@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":2,"id":"bank_growers","nav_ms":112,"polygons":47060,"regions":99,"rooms":8,"spawn":"(-402.8398, 29.78562, -224.3319)","storage":6}
+PUAS storage bank_growers/cartons stacks=1 first and third person
+PUAS storage bank_growers/pantry stacks=2 first and third person
+PUAS storage bank_growers/ledger stacks=0 first and third person
+CITY program bank_growers rooms=["market", "cart", "wash", "dispatch"] crossings=["entry", "cart_in", "wash_in", "dispatch_in"]
+CITY WALK PASS {"checks":108,"door_transitions":0,"id":"bank_growers","metres":98.74,"nav_polygons":47060,"nav_sync_ms":112,"source_units":{"drink_electrolyte":1,"drink_water":3},"stacks":3,"storage_views":6}

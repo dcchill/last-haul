@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":3,"id":"main_spoke","nav_ms":245,"polygons":48722,"regions":99,"rooms":14,"spawn":"(198.1637, 7.449131, 268.7072)","storage":8}
+CITY stairs (3.489502, -0.015396, -7.711143) to (3.489685, 4.29595, -15.62624)
+CITY door contracts_gate open=true route_m=1.9
+CITY door contracts_gate open=false route_m=0.73
+CITY stairs (3.503937, 4.295364, -15.71662) to (3.489746, -0.015987, -7.710243)
+PUAS storage main_spoke/cabinet stacks=0 first and third person
+PUAS storage main_spoke/winding stacks=1 first and third person
+PUAS storage main_spoke/spares stacks=0 first and third person
+CITY program main_spoke rooms=["intake", "hall", "gallery", "testing", "contracts", "work", "parts"] crossings=["shop", "hall_door", "gallery_gate", "contracts_gate", "rewind", "trays"]
+CITY WALK PASS {"checks":145,"door_transitions":2,"id":"main_spoke","metres":106.34,"nav_polygons":48722,"nav_sync_ms":245,"source_units":{"mat_hardware":3},"stacks":1,"storage_views":6}

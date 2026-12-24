@@ -1,0 +1,23 @@
+# Boarding offices on Franklin and Main
+
+The two trials use the surveyed grade, real curb and street alignment, and two distinct sets of party walls. Both retain three private upper floors. Their public rooms are the arrival hall, clerk's office and bag or wash room. The [program](../../../../tools/architecture/puas/lodging_office.py) resolves circulation, glazing, bays, stand positions and shelf stock. The [builder](../../../../tools/architecture/puas/lodging_office_build.py) fits the exterior canopy, room keys, bracket signs and counter hardware to that program. Both properties remain outside the census pending placement and full review.
+
+## Comparisons
+
+The Richmond album's 04 and 05 informed the narrow sash spacing and fabric hoods. See 08 for the two sided street clock, 10 for pressed brick and high returns, and 46 for the stair enclosure. The clock hands mark the time the inn stopped trading. They do not follow game time. The [four store views](../../Benchmark/) and [Station 07 office](../../../Woodlands/station07/after-office.jpg) guided standing clearance, worn drawers, counter edges, the radio and the readable paperwork at arm's length. The gilded bell, numbered hooks and ticket stubs take the hand contact at the inn. Small marks on the metal are visible at the desk. In the wider arrival view, the hanging signs and door casings carry more of the work.
+
+| Check | Ferry House | Bridge House |
+|---|---|---|
+| Street and roof | [Left entrance](franklin_ferry/day/approach.jpg), [clock](franklin_ferry/day/clock.jpg), [lantern](franklin_ferry/day/roof.jpg) | [Right entrance](main_bridge/day/approach.jpg), [laundry sign](main_bridge/day/clock.jpg), [lantern](main_bridge/day/roof.jpg) |
+| Public circuit | [Arrival](franklin_ferry/day/arrival.jpg), [clerk](franklin_ferry/day/clerk.jpg), [cases](franklin_ferry/day/baggage.jpg) | [Arrival](main_bridge/day/arrival.jpg), [clerk](main_bridge/day/clerk.jpg), [linen bench](main_bridge/day/baggage.jpg) |
+| Handled details | [Desk](franklin_ferry/day/desk.jpg), [keys](franklin_ferry/day/keys.jpg), [radio](franklin_ferry/day/drawer.jpg), [bag checks](franklin_ferry/day/tags.jpg) | [Desk](main_bridge/day/desk.jpg), [keys](main_bridge/day/keys.jpg), [radio](main_bridge/day/drawer.jpg), [wash bills](main_bridge/day/tags.jpg) |
+| Darker conditions | [Street in fog](franklin_ferry/fog/street.jpg), [desk at night](franklin_ferry/night/desk.jpg) | [Street in fog](main_bridge/fog/street.jpg), [desk at night](main_bridge/night/desk.jpg) |
+| Player and camera evidence | [171 checks over 53.19 m](franklin_ferry/study.json) | [152 checks over 55.40 m](main_bridge/study.json) |
+
+## Repairs and result
+
+The first floor finish landed in the wrong contact group. The wearing course now belongs to the deck. A 47 m tenancy initially left too much depth for one kitchen. The corridor now serves six discrete service rooms. The rack has eight hooks per floor on the open flank and one per floor at Bridge, where the other three walls face neighbors and the suites have street frontage. Earlier fixed count racks and transom lettering buried in the wall failed inspection. The retest shows the corrected signs and the two different service installations. We retained the blind party walls and checked their roofs from outside the property.
+
+An intermittent insertion failure prompted a second test. The ground ray landed at 7.438 m, within 28 mm of the start. The capsule was clear and the route surface was 174 mm away. Fifteen fresh starts succeeded. Two induced unavailable frames delayed insertion until the third check. Sustained rejection stopped the launch at six. A separate connected run found an early valid navigation iteration missing distant street tiles. Each tile now needs a published region and a face near its baked location before the route cache takes the map.
+
+The final two-site build contained 482,295 exterior and fitted triangles. The tests crossed the same two front doors, checked both public offices, refused 2,106 rays through closed openings, and produced 17 day, ten night and ten fog views per property. I checked all 74 views and native crops of all public rooms. The raised entry is clear, the boxed clock and laundry bracket sit on their masonry, the counter, ladder and shelf keep a workable aisle, and the private door stays visibly closed. The night clock is shaded and the back room has sparse stock at Bridge. The upper rooms and the secure stair are architectural proxies. These studies support a district trial of the two named sections. Verify adjacencies and gameplay again in that deployment.

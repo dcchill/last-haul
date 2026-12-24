@@ -1,0 +1,52 @@
+# Richmond family trials
+
+[Trade floors, corner returns, lofts and lodging](Trades.md) · [Review decisions](../Qualification.md)
+
+These properties occupy surveyed sites outside both pilot groups. Every trial runs in a private Godot project with its own register, assemblies, navigation and disposable player profile. Unrelated vacant lots around the study are visible in the pictures. The [installed scene](../Downtown.md) excludes these trials. None earns a city slot.
+
+Use the [reference register](../photos.csv) with the original photo folder. The [benchmark](../../Benchmark/), [Checkpoint B](../../../Environment/Photoreal/Woodlands/Pass/index.html) and [Station 07 office](../../../Woodlands/station07/after-office.jpg) supply the playable finish and scale checks. No target photograph is embedded in a model. The buildings and leases are original designs.
+
+## Lodgings
+
+[The Linden](../downtown/main_1789/day/front.jpg) backs onto an iron gallery with a service laundry. Columbian Block 01 and 07, the shop clock in 08 and Mutual 46 also informed the two [new layouts](../../../../tools/architecture/puas/lodgings.py). Both have closed stairs, room depth behind windows and no searchable domestic stock.
+
+* [Cypress Hotel](rail_hotel/study.json) occupies way/207703635. A four-storey rail hotel uses a narrow projecting sign, separate loading steps, a deep entrance hood and single public entry. The [first entrance](before/hotel.jpg) needed a legible crew schedule. [The added board](before/crewboard.jpg) interfered with the call plate. The [builder](../../../../tools/architecture/puas/lodgings_build.py) now uses the free brick between the door and sash. [Approach](rail_hotel/day/street.jpg) · [threshold](rail_hotel/day/threshold.jpg) · [schedule](rail_hotel/day/schedule.jpg) · [buttons](rail_hotel/day/bell.jpg) · [parlor in fog](rail_hotel/fog/parlor.jpg) · [night](rail_hotel/night/front.jpg).
+* [Lee Court](n19_residence/study.json) occupies way/371544508. The [first terrace](before/terrace.jpg) read as a solid plinth. The [panel](before/fourbells.jpg) also offered an extra call. Two raised porticoes now span the grade, each serving three floors. Cellar grilles, a coursed base and paired rails break up the landing. The side toward the adjacent cross wing has an internal drain and a shorter cornice. [Elevation](n19_residence/day/front.jpg) · [bell plate](n19_residence/day/bell.jpg) · [landing](n19_residence/night/threshold.jpg) · [back](n19_residence/day/rear.jpg).
+* Each trial has 24 photographs. The closed-portal tests fired 3,168 and 648 physics rays respectively. Player insertion for those checks was at Fennel. Its 219 and 207 checks include that companion's walk. They give no evidence of traversing hotel rooms. Verify exposed stair edges in a connected installation.
+
+## Return shops
+
+[Counter shops on additional survey sites](Counters.md) · [Local fittings in kitchens and flats](../Fittings.md)
+
+[Deane](../downtown/main_1801/day/corner.jpg) turns on a radius. Compare the [other corner study](../corner/README.md) and [Packet Provisions](main_packet/study.json). The [long return](../../../../tools/architecture/puas/provisions.py) occupies way/225586222 at East Main and South 15th, with a delivery shutter on Lombardy Alley. The [front](main_packet/day/front.jpg) uses the upper rhythm and lime face from 01 and 05. The iron frame and [entry](main_packet/day/threshold.jpg) draw from 03 and Columbian Block 01–02. The 12.76 × 26.77 m building has a blind west wall, a striped canopy across the side windows and a projecting [two-level oriel](main_packet/day/oriel.jpg). The [earlier close view](before/packet_oriel.jpg) cut off the cap. The rail orders entrance sits 4.386 m right of centre. Its two-metre apron drops 616 mm to the walk. Test that steep approach again with adjoining curb traffic.
+
+A warehouse shift packed meals here. Compare the [original pantry](before/packet_pantry.jpg) and [office](before/packet_books.jpg) with the [coffee lead](main_packet/day/pantry.jpg) and [numbered tickets](main_packet/day/coupons.jpg). Different cans in the [window trays](main_packet/day/tins.jpg) sit behind the mullions. The [sales aisle](main_packet/day/sales.jpg) runs past the till to the meal line. A [hot bench](main_packet/day/kitchen.jpg) separates [carton dispatch](main_packet/day/dispatch.jpg) from [accounts](main_packet/day/books.jpg). The empty centre of dispatch allows a trolley to turn, and the spare chair in accounts faces the lockers. Inspect the [lit threshold](main_packet/night/threshold.jpg) and [street in fog](main_packet/fog/street.jpg). Neighboring sites are absent.
+
+The trial passed 864 real barrier rays and 116 player checks over 88.32 m with two door changes, three searches and six storage views. Reviewed 24 daytime, ten fog and ten night frames. The [tests](../../../../tools/architecture/puas/test_provisions.py) cover plan changes, site limits and interaction placement.
+
+## Offices
+[Inspect three offices generated from survey briefs](Offices.md), including a paired pass request, denial and return between two new addresses.
+
+
+Virginia Fire & Marine 01–03, American National Bank 38 and entrance 45 inform the fluted stone, masonry spring lines, metalwork and deep openings. The [office plans](../../../../tools/architecture/puas/accounts.py) share sealed upper suites with separate stairs. [Tidewater](../downtown/main_1813/day/front.jpg) has three arches and a pass-controlled central door. The [new section builder](../../../../tools/architecture/puas/accounts_build.py) tests two other arrangements.
+
+* [East Ward Savings](e20_trust/study.json) occupies way/207771786. The wide street wall has separate offices and wage windows, a secure rear pickup and a blind east return. The first version placed [two signs and gates](before/gates.jpg) on the same doorway. Filtering by the wall's direction had included the internal vault. Shutters now follow only openings on the actual street wall. [Entry](e20_trust/day/threshold.jpg) · [grille](e20_trust/day/grille.jpg) · [west](e20_trust/day/west.jpg) · [night](e20_trust/night/front.jpg) · [fog](e20_trust/fog/approach.jpg). The 53 exterior openings passed 954 physics rays. The player walk is at Fennel. The [close wage window](e20_trust/day/teller.jpg) shows the ring grille and books behind the bars. Retest the shutter shadows after adjacent infill.
+* [Basin Adjusters](slip_records/study.json) occupies way/225274633 on Cary. A 6.98 m street wall encloses a 27.92 m deep office with two party walls and an offset circulation aisle. The [rear](before/outlet.jpg) first discharged at storey height. [New drainage](slip_records/day/rear.jpg) continues down the basement wall. A landscape [behind lockers](before/blocked.jpg) moved [over the waiting bench](slip_records/day/lobby.jpg). The [new clearance test](../../../../tools/architecture/puas/sight_clearance.py) checks the space directly in front of mounted goods. Replaced the [repeated adjuster's board](before/copy.jpg) with a [cargo survey rack](slip_records/day/ledger.jpg). [Survey room](slip_records/day/surveyors.jpg) · [archive](slip_records/day/files.jpg) · [night](slip_records/night/lobby.jpg). The player walked 45.82 m through three rooms, with 107 checks, four door transitions and four storage inspections. All 270 physics rays hit. The closer [basement view](slip_records/day/dock.jpg) now shows both offsets, clamps, vents and the pipe ends at grade.
+* [Office tests](../../../../tools/architecture/puas/test_accounts.py) exercise the two exterior grids, blocked wall item, three office depths, access and structural difference. [Lodging tests](../../../../tools/architecture/puas/test_lodgings.py) exercise the paired stair enclosures and crew panel clearance.
+
+See the [apartment fittings](../Fittings.md), [East Veranda](east_veranda/study.json), [Grace Court](grace_court/study.json) and [market hall trials](../market/README.md) for the other isolated installations.
+
+## Floor contact
+
+The first [benches](../downtown/before/feet_chamber.jpg), [council chairs](../downtown/before/feet_council.jpg) and [press](../downtown/before/feet_workroom.jpg) had little contact shading in the original lighting. The [baker](../../../../scripts/world/puas/city_ground.gd) measures the installed low vertices of the fittings and the floor faces on each accessible storey. It combines them with the broad footprints of cabinets, walls, and doorway wear. The first version counted 129 m² of surface over a 118 m² flat at Rowan. It also overlapped surfaces at Orchard and Broadleaf. Compare the [bath before clipping](../downtown/before/bath_contacts.jpg) and [revised bath](../downtown/n18_102/day/bath.jpg). The baker now clips overlapping triangles against the highest finish on every floor. The three measured areas fell to 99.77, 314.63 and 141.86 m² respectively. The [Godot check](../../../../tools/architecture/puas/contact_test.gd) verified 11,585 bearing points across 22 sections in 14 buildings, headless and in Forward+. It checks bounds, UVs, texture data, missing resources and stale bakes. The layer has no physics and uses one additional mesh per enterable building. The [shader](../../../../scripts/world/puas/city_ground.gdshader) fades out at 26 m. The current 14 compressed surfaces take about 4 MiB on disk.
+
+Compare [benches](../downtown/n18_hall/day/chamber.jpg), [council](../downtown/n18_hall/day/council.jpg), [press](../downtown/n19_101/day/workroom.jpg) and [the market](../downtown/main_1801/day/floor.jpg). Use `city-plain-floors` on the same build to inspect the effect in isolation. A test at six furnished sites and one sealed neighbor preceded the full bake. Check floor overlap and areas of localized over-darkening when changing a wearing surface. Compare the original papers and the actual legs beneath the furniture. The mask is static and does not represent moving doors, dropped loot or NPCs.
+
+## Repeat one trial
+
+Use the GIS environment from [Downtown](../Downtown.md). Keep the absolute study directory printed by the first command. The second validates the actual recipe, site, navigation, barriers and poses, then updates the evidence folder. Re-running without `--render` checks the saved trial.
+
+```sh
+uv run --python 3.13 --with-requirements tools/geo/requirements.txt python -m tools.architecture.puas.city_study --key slip_records
+python -m tools.architecture.puas.study_record slip_records "$study_directory" --render
+```

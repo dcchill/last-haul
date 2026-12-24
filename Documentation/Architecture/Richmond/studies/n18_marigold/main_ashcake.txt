@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":3,"id":"main_ashcake","nav_ms":97,"polygons":46919,"regions":99,"rooms":10,"spawn":"(354.7005, 12.30759, 372.5922)","storage":5}
+CITY stairs (-2.152649, 0.00072, -2.73114) to (-2.147308, 3.768746, -10.42094)
+CITY door accounts open=true route_m=1.9
+PUAS storage main_ashcake/ledger stacks=0 first and third person
+CITY door accounts open=false route_m=0.67
+CITY stairs (-2.146729, 3.768746, -10.51923) to (-2.147217, 0.000327, -2.828201)
+PUAS storage main_ashcake/pantry stacks=2 first and third person
+PUAS storage main_ashcake/cartons stacks=1 first and third person
+CITY program main_ashcake rooms=["dining", "hall", "return", "banquet", "wash", "office", "kitchen"] crossings=["entry", "vestibule", "turn", "lavatory", "accounts", "swing"]
+CITY WALK PASS {"checks":151,"door_transitions":2,"id":"main_ashcake","metres":92.54,"nav_polygons":46919,"nav_sync_ms":97,"source_units":{"drink_electrolyte":1,"drink_water":1,"food_canned":2},"stacks":3,"storage_views":6}
