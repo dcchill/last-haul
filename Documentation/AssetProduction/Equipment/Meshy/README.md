@@ -6,7 +6,7 @@
 
 The source was the owner's Meshy_AI_Eidolon_M77_Parallax_LowPoly_20261208_generate.blend. The packed copy is Eidolon_M77_Parallax_Textured.blend beside the original in Downloads. Reopening the copy confirmed the source vertex positions, triangle order and polygon assignments. Blender reports 2,826 vertices and 2,990 faces. Both versions triangulate to 5,528 triangles.
 
-The new UV layout uses [albedo](../../../../assets/weapons/parallax/eidolon_albedo.png), [packed occlusion, roughness and metallic](../../../../assets/weapons/parallax/eidolon_orm.png) and [OpenGL normal](../../../../assets/weapons/parallax/eidolon_normal.png) maps at 2048 square. The pale instrument casing carries small Eidolon graphics, with graphite contact surfaces and restrained wear on raised edges. The game export groups existing disconnected islands under the project's visual nodes. The source Blender copy remains one mesh.
+The original Field 07 albedo, packed occlusion, roughness and metallic map and OpenGL normal map were 2048 square. To recover that set with its geometry, read `assets/weapons/parallax/` at revision `c6b74936`. The live paths now contain the [Whiteout replacement](../../../Parallax/README.md). The pale instrument casing carries small Eidolon graphics, with graphite contact surfaces and restrained wear on raised edges. The game export groups existing disconnected islands under the project's visual nodes. The source Blender copy remains one mesh.
 
 ## Godot 4.7.2
 

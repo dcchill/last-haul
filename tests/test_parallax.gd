@@ -94,11 +94,33 @@ func test_model_builds_with_its_integrated_scope() -> void:
 				"%s surface %d has UVs and tangents" % [mi.name, i])
 			t.check(mat != null and mat.albedo_texture != null and mat.normal_enabled and mat.normal_texture != null,
 				"%s surface %d has color and normal maps" % [mi.name, i])
-	t.eq(optic_tris, 1306, "original integrated optic")
-	t.eq(fixed_tris, 346, "one disconnected exterior island is now a fixed module")
-	t.eq(tris - optic_tris - fixed_tris, 3876, "receiver and animated meshes")
-	t.eq(tris, 5528, "supplied Parallax triangle count")
+	t.eq(optic_tris, 13236, "Whiteout thermal optic")
+	t.eq(fixed_tris, 2684, "fixed shroud")
+	t.eq(tris - optic_tris - fixed_tris, 37420, "receiver, furniture and animated meshes")
+	t.eq(tris, 53340, "complete Whiteout exterior")
 	m.free()
+
+func test_parallax_furniture_is_replaced_when_fitted() -> void:
+	var factory := WeaponModels.build_stack(_rifle())
+	var s := _rifle()
+	t.eq(_fit(s, "part_px_stock"), "", "composite stock fitted")
+	t.eq(_fit(s, "part_px_stabilizer"), "", "stabilizer fitted")
+	var upgraded := WeaponModels.build_stack(ItemStack.from_dict(s.to_dict()))
+	var source := (load("res://assets/weapons/parallax/receiver.glb") as PackedScene).instantiate()
+	for key in ["StockLower", "CheekPad", "ButtPad", "ElectronicsHousing", "Receiver"]:
+		var original := source.find_child(key, true, false) as MeshInstance3D
+		t.check(original != null, "source contains " + key)
+		if original == null:
+			continue
+		for model: Node3D in [factory, upgraded]:
+			var copies := 0
+			for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+				if mi.mesh == original.mesh:
+					copies += 1
+			t.eq(copies, 1 if model == factory or key == "Receiver" else 0, "factory copies of " + key)
+	source.free()
+	upgraded.free()
+	factory.free()
 
 func test_parallax_sensor_keeps_fixed_shell() -> void:
 	var s := _rifle()

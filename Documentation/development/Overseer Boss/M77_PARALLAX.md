@@ -1,8 +1,8 @@
 # Eidolon M-77 Parallax
 
-An experimental bullpup bolt-action rifle, built in the Eidolon labs and meant to be carried by the Overseer. It has an integrated thermal scope and an integrated suppressor. The Overseer is not in the game yet, so for now the rifle only comes from the dev console (`give rifle_parallax`). It is `boss_only` and `legendary`: no loot table, vendor or scav loadout includes it, and `tests/test_parallax.gd` checks that.
+The Overseer carries this experimental Eidolon rifle in Whiteout. It has an integrated thermal scope and fixed suppressor. The rifle is `boss_only` and `legendary`. Its item ID remains `rifle_parallax`.
 
-Reference sheets are in this folder (`overseer_sheet.png`). Model renders are in [tools/weapons/parallax/renders/](../../../tools/weapons/parallax/renders/).
+See the [Whiteout model and in-game comparisons](../../Parallax/README.md). The original concept sheet and [early renders](../../../tools/weapons/parallax/renders/) remain for reference.
 
 ## In play
 
@@ -102,9 +102,9 @@ The alternative was a full-screen post-process with a separate heat buffer. It w
 
 | What | Where |
 |---|---|
-| Model builder (Blender) | `tools/weapons/parallax/build_parallax.py`, renders in `renders/` |
-| Game models | `assets/weapons/parallax/` (`receiver`, `scope_thermal`) |
-| Items | `data/items.json`: `rifle_parallax`, `maint_optic_service`; `parallax` added to the bipod, laser and light `also` lists |
+| Model builder (Blender) | `tools/weapons/parallax/whiteout.py` and `coatings.py` |
+| Game models | `assets/weapons/parallax/` (`receiver`, `scope_thermal`, `suppressor`) |
+| Items | `data/items.json` for `rifle_parallax` and `maint_optic_service`, `data/attachments.json` for compatible parts |
 | Thermal config | `data/thermal.json`: `thermal_optic` block, reliability profile `bolt_precision` |
 | Optic rules (pure) | `scripts/thermal/thermal_optic.gd` |
 | Signatures | `scripts/thermal/thermal_signature.gd`, `assets/shaders/thermal/thermal_proxy.gdshader` |
@@ -114,7 +114,7 @@ The alternative was a full-screen post-process with a separate heat buffer. It w
 | Weapon behaviour | `scripts/player/player_weapons.gd` (inspection, casings, E-Frame, optic wear, suppression values) |
 | Icons | `assets/ui/items/rifle_parallax.png`, `maint_optic_service.png` |
 
-Model: 1,852 triangles (receiver 1,420, scope 432); 2,272 with bipod and light. The integrated suppressor and scope cannot be removed or doubled up: the optic and muzzle slots are not open. Bipod (under rail), and light or laser (side rail) fit.
+The complete factory model has 53,340 triangles. The integrated suppressor and scope cannot be removed or doubled up. The optional kit comprises a bipod, composite stock, stabilizer and enhanced thermal module.
 
 ## Tests
 

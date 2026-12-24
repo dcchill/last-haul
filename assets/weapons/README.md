@@ -1,6 +1,6 @@
 # Weapon models
 
-For new or revised digital props, follow the [weapon scale standard](../../Documentation/WeaponScale/README.md). Keep the shared art rigid in every presentation. Run the source guard and Godot matrix before promoting an import.
+For new or revised digital props, follow the [weapon scale reference](../../tools/weapons/scale/reference-v1.json). Keep the shared art rigid in every presentation. Run the source guard and Godot matrix before promoting an import.
 
 > This document describes existing assets and implementation choices. For new visual work use the [current art bible](../../Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md) and the approved Woodlands reference.
 
@@ -113,13 +113,13 @@ The plain rifle has the wood handguard and folding stock. The modern handguard (
 
 ## The M-77 Parallax (`parallax`)
 
-The Overseer's bullpup bolt-action rifle, built by [tools/weapons/parallax/build_parallax.py](../../tools/weapons/parallax/build_parallax.py), which reuses the AR-15 kit (and borrows its bipod, laser and light). Two parts: `receiver` (with the integrated suppressor) and `scope_thermal`. 1.00 m long, 1,852 triangles:
+The [Whiteout exterior](../../Documentation/Parallax/README.md) is the current model for the Overseer and `rifle_parallax`. The [Blender source](../../tools/weapons/parallax/whiteout.py) and [atlas builder](../../tools/weapons/parallax/coatings.py) use the original game pivots and marker metadata. Run Blender 5.3 with NumPy and Pillow from the project root, using an external staging folder.
 
-```
-blender -b --factory-startup -P tools/weapons/parallax/build_parallax.py -- --game assets/weapons/parallax
+```bash
+blender -b --factory-startup --python-exit-code 1 -P tools/weapons/parallax/whiteout.py -- /tmp/parallax-review
 ```
 
-The receiver JSON's `integrated` (`{"scope_thermal": "optic"}`) makes `WeaponModels.build_stack` fit the scope at the optic mount on every build, so no optic slot is open. The thermal optic, signatures and the rest are described in [Documentation/development/Overseer Boss/M77_PARALLAX.md](../../Documentation/development/Overseer%20Boss/M77_PARALLAX.md).
+Keep the packed Blender copy outside the project. Compare the staged assembly in Godot before copying the three GLBs, JSON files and three shared PNGs into `assets/weapons/parallax/`. Preserve their import settings. The receiver mounts the integrated thermal scope and the fixed shroud separately. The composite stock, stabilizer and enhanced sensor replace their corresponding factory pieces. See the [gameplay notes](../../Documentation/development/Overseer%20Boss/M77_PARALLAX.md).
 
 ## Attachments on single-piece guns
 
