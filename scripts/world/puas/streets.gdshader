@@ -33,17 +33,20 @@ void fragment() {
 	float steel = 0.;
 	if (grade == 0 || grade == 6) {
 		float blend = smoothstep(.09,.64, scale.r*.72 + scale.b*.36);
+		float dirt = 0.;
 		if (grade == 0) {
-			// Alternate crack directions and keep exposed coarse aggregate local.
-			vec2 patch = uv.yx*1.15 + vec2(.64,.13);
-			float mix_patch = smoothstep(.17,.59,texture(wear,p.xz*.083).g);
-			color = mix(color, texture(diffuse,patch).rgb*tone,mix_patch);
-			normal = mix(normal,texture(nor_gl,patch).yxz,mix_patch);
-			blend = .09+.23*blend+.24*smoothstep(.8,1.,UV.y);
-			float dirt = smoothstep(.77,.99,UV.y);
-			color *= 1.-dirt*(.13+.26*marks.b);
+			// Keep the 3 m cracked scan in worn patches and along the gutter.
+			dirt = smoothstep(.77,.99,UV.y);
+			float weathered = smoothstep(.23,.71,scale.g*.53 + marks.g*.47);
+			blend = .88-.63*weathered-.21*dirt;
+			uvb = plane / 2.;
 		}
-		color = mix(color,texture(other_diffuse,uvb).rgb*tone,blend);
+		vec3 fine = texture(other_diffuse,uvb).rgb;
+		if (grade == 0) {
+			// Match the mid-grey normalized scan to the darker road exposure.
+			fine = .105 + (fine-.215)*.28;
+		}
+		color = mix(color,fine*tone,blend) * (1.-dirt*(.13+.26*marks.b));
 		rough = mix(rough,texture(other_arm,uvb).rgb,blend);
 		normal = mix(normal,texture(other_nor_gl,uvb).rgb,blend);
 		if (grade == 0 && UV.x > .5) {

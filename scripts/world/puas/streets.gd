@@ -8,7 +8,7 @@ const COVE := "res://assets/terrain/cove/"
 const MARKET := COVE + "market/"
 const RECOVERY := COVE + "woodlot/recovery/"
 const FINISH := {
-	"asphalt": [MARKET + "asphalt_02", 0, 3.0, "eeede9"],
+	"asphalt": [MARKET + "asphalt_02", 0, 3.0, "d4d5d5"],
 	"sett": [MARKET + "cracked_concrete_02", 1, 1.42, "766f64"],
 	"granite": [MARKET + "cracked_concrete_02", 2, 1.52, "d9d5d0"],
 	"brick": [MARKET + "cracked_concrete_02", 3, 1.17, "dd997c"],
@@ -40,13 +40,16 @@ func finish(key: String) -> Material:
 	paint.set_shader_parameter("wear", preload("res://assets/materials/shared/wear_mask.jpg"))
 	var second := RECOVERY + ("sparse_grass" if key == "yard" else "worn_asphalt")
 	for part: String in ["diffuse", "nor_gl", "arm"]:
+		var channel: String = {"diffuse":"albedo","nor_gl":"normal","arm":"orm"}[part]
 		var path: String = spec[0] + "_" + part + ".jpg"
 		if key in ["steel","rail","girder","tie"]:
 			var source := "wood" if key == "tie" else "rust" if key == "rail" else "steel"
-			var channel: String = {"diffuse":"albedo","nor_gl":"normal","arm":"orm"}[part]
 			path = "res://assets/materials/%s/%s_%s.jpg" % [source,source,channel]
 		var texture: Texture2D = load(path)
-		var alternate: Texture2D = load(second + "_" + part + ".jpg")
+		var alternate_path := second + "_" + part + ".jpg"
+		if key == "asphalt":
+			alternate_path = "res://assets/materials/asphalt/asphalt_" + channel + ".jpg"
+		var alternate: Texture2D = load(alternate_path)
 		if not texture or not alternate:
 			return null
 		paint.set_shader_parameter(part, texture)

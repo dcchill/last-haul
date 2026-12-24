@@ -135,14 +135,15 @@ func _read() -> void:
 func _exit_tree() -> void:
 	if _samples.is_empty():
 		return
+	var eastern: bool = _raid.get("east_only")
 	var record := {"args":Array(_arguments),"first_frame_ms":_first*.001,
 		"vsync":DisplayServer.window_get_vsync_mode(),"fps_limit":Engine.max_fps,
 		"size":str(_resolution),"window":str(_client),"scale":get_viewport().scaling_3d_scale,
 		"platform":OS.get_name(),"cpu":OS.get_processor_name(),"engine":Engine.get_version_info().string,
 		"build_type":"debug" if OS.is_debug_build() else "release",
 		"renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),
-		"registry":FileAccess.get_sha256("res://data/puas/richmond/stage.json"),
-		"nav":FileAccess.get_sha256("res://assets/puas/downtown/baked/routes.res"),
+		"registry":FileAccess.get_sha256("res://data/puas/richmond/east.json" if eastern else "res://data/puas/richmond/stage.json"),
+		"nav":FileAccess.get_sha256("res://assets/puas/downtown/baked/east_routes.res" if eastern else "res://assets/puas/downtown/baked/routes.res"),
 		"heap_mib":_high_water/1048576.,"video_mib":_video/1048576.,
 		"infected_peak":_max_actors,"frames_with_infected":_actors,"timing":{}}
 	record["slow_intervals"] = _longest

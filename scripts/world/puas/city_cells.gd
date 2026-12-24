@@ -89,7 +89,7 @@ func _step(cell: Dictionary, deadline: int) -> bool:
 		shop._libraries = _banks
 		shop._coated = _weathered
 		shop._tubes = _strip
-		shop.begin(p)
+		shop.begin(p,cell.host)
 		for group: String in shop.GROUPS.get(shop.family, []):
 			if not cell.host.get_node_or_null(group) is MeshInstance3D:
 				return false

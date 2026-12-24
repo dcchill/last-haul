@@ -1,0 +1,574 @@
+{
+  "origin": [
+    204.480223,
+    7.868,
+    275.547428
+  ],
+  "yaw": 140.6005637,
+  "parcel_id": "way/207696503",
+  "survey_sha256": "ea1f20074bd892ac1b81447b6b59ff42d17fbe19ba3fc72c8dd943d1a69ea4e5",
+  "width": 4.74737,
+  "depth": 23.50488,
+  "radius": 0,
+  "schema": "puas/2",
+  "fixture": false,
+  "review_only": true,
+  "site": {
+    "id": "way/207696503",
+    "fixture": false,
+    "boundary_id": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+    "edge": 0,
+    "raw_edge_xz": [
+      [
+        206.662,
+        277.016
+      ],
+      [
+        202.67,
+        273.737
+      ]
+    ],
+    "frontage": {
+      "road": "way/47969575",
+      "street": "East Main Street",
+      "use": "primary",
+      "wall_xyz": [
+        204.666,
+        7.586,
+        275.376
+      ],
+      "curb_xyz": [
+        205.599,
+        7.521,
+        274.247
+      ],
+      "gap_m": 1.465,
+      "rise_m": 0.065
+    },
+    "reversed": false,
+    "shift_m": 0.035065,
+    "setback_m": 0.25,
+    "front_segments": [
+      0
+    ],
+    "footprint": [
+      [
+        206.314464,
+        277.05406
+      ],
+      [
+        202.645982,
+        274.040796
+      ],
+      [
+        187.726896,
+        292.203952
+      ],
+      [
+        191.395378,
+        295.217217
+      ]
+    ]
+  },
+  "id": "east_cary_cates",
+  "seed": 134038,
+  "title": "Cates Optical",
+  "access": "inaccessible",
+  "usage": "commercial",
+  "archetype": "counter_shop/1",
+  "history": "A lens fitter kept repaired frames in order of collection.",
+  "construction": "Cast shopfront with plate glass, pressed metal spandrels and brick bearing walls.",
+  "roof": "Stepped parapet over a seamed tin roof with two chimney stacks and rear drainage.",
+  "party": {
+    "east": "way/207696502",
+    "west": "way/207696504"
+  },
+  "counter": {
+    "trade": "optician",
+    "ink": "pine",
+    "stock": "LENSES",
+    "job": "BIFOCAL    PAIRS",
+    "grade": {
+      "terrain_m": [
+        7.56523,
+        7.78748
+      ],
+      "corners_y_m": [
+        7.7326,
+        7.56523,
+        7.64112,
+        7.78748
+      ],
+      "rise_per_m_x": -0.03304,
+      "rise_per_m_inward": 0.00278,
+      "floor_clearance_m": [
+        0.08052,
+        0.30277
+      ]
+    },
+    "returns": {
+      "rear": "no street",
+      "left": "blocked by way/207696504",
+      "right": "blocked by way/207696489"
+    },
+    "party": [
+      {
+        "owner": "way/207696502",
+        "owner_edge": 3,
+        "edge": 1,
+        "wall": "east",
+        "local_xz": [
+          [
+            2.547952,
+            0.25
+          ],
+          [
+            2.617787,
+            -23.654975
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.50488,
+            0
+          ],
+          "overlap_m": 23.50488,
+          "end_gaps_m": [
+            0.243664,
+            0.174997
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.50488,
+            0
+          ],
+          "overlap_m": 23.50488,
+          "end_gaps_m": [
+            0.243664,
+            0.174997
+          ]
+        }
+      },
+      {
+        "owner": "way/207696504",
+        "owner_edge": 1,
+        "edge": 3,
+        "wall": "west",
+        "local_xz": [
+          [
+            -2.548247,
+            -23.654975
+          ],
+          [
+            -2.618082,
+            0.25
+          ]
+        ],
+        "ground": {
+          "interval_m": [
+            -23.50488,
+            0
+          ],
+          "overlap_m": 23.50488,
+          "end_gaps_m": [
+            0.175,
+            0.243667
+          ]
+        },
+        "full_depth": {
+          "interval_m": [
+            -23.50488,
+            0
+          ],
+          "overlap_m": 23.50488,
+          "end_gaps_m": [
+            0.175,
+            0.243667
+          ]
+        }
+      }
+    ],
+    "type": "locked display",
+    "steps": {
+      "drop": 0.282,
+      "count": 2,
+      "landing": 0.405,
+      "run": 0.289,
+      "length": 0.694,
+      "width": 1.766
+    }
+  },
+  "rooms": [
+    {
+      "id": "sales",
+      "floor": "street",
+      "use": "showroom",
+      "rect": [
+        -2.0736850000000002,
+        -9.63003,
+        2.0736850000000002,
+        -0.3
+      ],
+      "reachable": false
+    },
+    {
+      "id": "storage",
+      "floor": "street",
+      "use": "stockroom",
+      "rect": [
+        -2.0736850000000002,
+        -23.20488,
+        2.0736850000000002,
+        -9.79003
+      ],
+      "reachable": false
+    },
+    {
+      "id": "reserve",
+      "floor": "loft",
+      "use": "former_office",
+      "rect": [
+        -2.0736850000000002,
+        -23.20488,
+        2.0736850000000002,
+        -0.3
+      ],
+      "reachable": false
+    }
+  ],
+  "volumes": [
+    {
+      "id": "street",
+      "rect": [
+        -2.373685,
+        -23.50488,
+        2.373685,
+        0
+      ],
+      "height": 4.2
+    },
+    {
+      "id": "loft",
+      "rect": [
+        -2.373685,
+        -23.50488,
+        2.373685,
+        0
+      ],
+      "height": 3.425
+    }
+  ],
+  "floors": [
+    {
+      "id": "street",
+      "y": 0,
+      "height": 4.2,
+      "clear": 3.9
+    },
+    {
+      "id": "loft",
+      "y": 4.2,
+      "height": 3.425,
+      "clear": 3.125
+    }
+  ],
+  "openings": [
+    {
+      "id": "store",
+      "floor": "street",
+      "run": "street_blind",
+      "wall": "front",
+      "a": "sales",
+      "b": "storage",
+      "at": [
+        0.124,
+        0,
+        -9.71003
+      ],
+      "u": 0.124,
+      "width": 1.102,
+      "height": 2.135,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "entry",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        -1.14869,
+        0,
+        -0.15
+      ],
+      "u": -1.14869,
+      "width": 1.43,
+      "height": 2.467,
+      "kind": "door",
+      "state": "sealed"
+    },
+    {
+      "id": "shopfront_0",
+      "floor": "street",
+      "run": "street_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "sales",
+      "at": [
+        0.8775,
+        0.608,
+        -0.15
+      ],
+      "u": 0.8775,
+      "width": 2.1383700000000005,
+      "height": 2.248,
+      "kind": "shopfront",
+      "state": "glazed"
+    },
+    {
+      "id": "reserve_front_arch_0",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "reserve",
+      "at": [
+        -1.03684,
+        5.076,
+        -0.15
+      ],
+      "u": -1.03684,
+      "width": 1.372,
+      "height": 1.982,
+      "kind": "window",
+      "state": "glazed"
+    },
+    {
+      "id": "reserve_front_arch_1",
+      "floor": "loft",
+      "run": "loft_front",
+      "wall": "front",
+      "a": "exterior",
+      "b": "reserve",
+      "at": [
+        1.03684,
+        5.076,
+        -0.15
+      ],
+      "u": 1.03684,
+      "width": 1.372,
+      "height": 1.982,
+      "kind": "window",
+      "state": "glazed"
+    }
+  ],
+  "walls": [
+    {
+      "id": "street_front",
+      "floor": "street",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 4.74737,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_rear",
+      "floor": "street",
+      "face": "rear",
+      "x": 0,
+      "z": -23.50488,
+      "span": 4.74737,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_east",
+      "floor": "street",
+      "face": "east",
+      "x": 2.373685,
+      "z": -11.75244,
+      "span": 22.90488,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_west",
+      "floor": "street",
+      "face": "west",
+      "x": -2.373685,
+      "z": -11.75244,
+      "span": 22.90488,
+      "thickness": 0.3
+    },
+    {
+      "id": "street_blind",
+      "floor": "street",
+      "face": "front",
+      "x": 0,
+      "z": -9.63003,
+      "span": 4.1473700000000004,
+      "thickness": 0.16
+    },
+    {
+      "id": "loft_front",
+      "floor": "loft",
+      "face": "front",
+      "x": 0.0,
+      "z": 0,
+      "span": 4.74737,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_rear",
+      "floor": "loft",
+      "face": "rear",
+      "x": 0,
+      "z": -23.50488,
+      "span": 4.74737,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_east",
+      "floor": "loft",
+      "face": "east",
+      "x": 2.373685,
+      "z": -11.75244,
+      "span": 22.90488,
+      "thickness": 0.3
+    },
+    {
+      "id": "loft_west",
+      "floor": "loft",
+      "face": "west",
+      "x": -2.373685,
+      "z": -11.75244,
+      "span": 22.90488,
+      "thickness": 0.3
+    }
+  ],
+  "fixtures": [],
+  "searches": [],
+  "objectives": [],
+  "overrides": {},
+  "condition": "",
+  "loot_table": "",
+  "aprons": [],
+  "stairs": [
+    {
+      "id": "back",
+      "state": "sealed",
+      "floors": [
+        "street",
+        "loft"
+      ],
+      "rect": [
+        -2.0736850000000002,
+        -23.20488,
+        -0.6136850000000003,
+        -9.79003
+      ]
+    }
+  ],
+  "lamps": [
+    [
+      -1.1486850000000002,
+      2.773,
+      0.431
+    ]
+  ],
+  "views": {
+    "street": [
+      3.213685,
+      1.32,
+      8.62,
+      0,
+      3.2101249999999997,
+      -0.22,
+      65
+    ],
+    "front": [
+      -0.14,
+      1.32,
+      8.412,
+      0,
+      3.79725,
+      -0.19,
+      59
+    ],
+    "approach": [
+      -0.73769,
+      1.514,
+      3.71,
+      -1.14869,
+      1.954,
+      -0.12,
+      72
+    ],
+    "rear": [
+      2.913685,
+      10.506,
+      -29.61888,
+      0.043,
+      4.98675,
+      -23.18788,
+      65
+    ],
+    "west": [
+      -5.604685,
+      9.742,
+      -17.8637088,
+      -2.333685,
+      4.65125,
+      -11.0472936,
+      72
+    ],
+    "east": [
+      5.016685,
+      9.506,
+      -4.4659272,
+      2.247685,
+      4.5445,
+      -11.2823424,
+      74
+    ],
+    "roof": [
+      2.90539044,
+      25.841282,
+      -3.7607808,
+      0.057,
+      7.625,
+      -11.75244,
+      78
+    ],
+    "display": [
+      1.1364999999999998,
+      1.493,
+      1.057,
+      0.8775,
+      1.039,
+      -0.661,
+      59
+    ],
+    "lock": [
+      -0.8386899999999999,
+      1.375,
+      0.883,
+      -1.14869,
+      1.056,
+      0.012,
+      56
+    ],
+    "stoop": [
+      0.67631,
+      1.078,
+      2.07,
+      -1.14869,
+      -0.053,
+      0.293,
+      69
+    ]
+  },
+  "survey_frame": "167bc39895f3f4bd61bddcbceb1710f3cf5762740f945b0569c5c5df362a19ae"
+}

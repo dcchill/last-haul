@@ -40,16 +40,16 @@ static func outline(xf: Transform3D, rect: Rect2) -> PackedVector2Array:
 	return points
 
 
-func survey() -> bool:
+func survey(area: Dictionary = {}) -> bool:
 	if Survey.data.fixture or Survey.data.polygon_xz.size() < 4 or Streets.data.boundary_id != Survey.data.id:
 		return false
-	for pair: Array in Survey.data.polygon_xz:
+	for pair: Array in area.get("polygon_xz",Survey.data.polygon_xz):
 		var p := Vector2(pair[0],pair[1])
 		bounds = Rect2(p, Vector2.ZERO) if ring.is_empty() else bounds.expand(p)
 		ring.append(p)
 	if ring[0] != ring[-1]:
 		return false
-	for road: Dictionary in Streets.data.context_roads:
+	for road: Dictionary in area.get("roads",Streets.data.context_roads):
 		for line: Array in road.xz:
 			var vertices := PackedVector2Array()
 			for p: Array in line:

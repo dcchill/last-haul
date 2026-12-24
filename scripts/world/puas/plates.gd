@@ -112,15 +112,19 @@ func _record(raid: Raid, cam: Camera3D, id: String, path: String, hour: float, m
 	DirAccess.make_dir_recursive_absolute(path)
 	var xf: Transform3D = raid.get("buildings")[id].host.global_transform
 	var stem := "res://assets/puas/downtown/"+id
+	var eastern: bool = raid.get("east_only")
+	var manifest := stem+".json"
+	if eastern and id.begins_with("east_"):
+		manifest = "res://assets/puas/downtown/east/"+id+".json"
 	var record := {"hour":hour,"seed":raid.conditions.seed,"weather":raid.conditions.weather,
 		"vsync":DisplayServer.window_get_vsync_mode(),"fps_limit":Engine.max_fps,
-		"registry":FileAccess.get_sha256("res://data/puas/richmond/stage.json"),
+		"registry":FileAccess.get_sha256("res://data/puas/richmond/east.json" if eastern else "res://data/puas/richmond/stage.json"),
 		"streets":FileAccess.get_sha256("res://assets/puas/streets.scn"),
-		"nav":FileAccess.get_sha256("res://assets/puas/downtown/baked/routes.res"),
+		"nav":FileAccess.get_sha256("res://assets/puas/downtown/baked/east_routes.res" if eastern else "res://assets/puas/downtown/baked/routes.res"),
 		"buildings":raid.get("buildings").size(),"npcs":0,"build_type":"debug" if OS.is_debug_build() else "release",
 		"platform":OS.get_name(),"cpu":OS.get_processor_name(),"engine":Engine.get_version_info().string,
 		"preset":"Low" if "low" in args else "High","parcel":id,"placement":str(xf),
-		"plan":FileAccess.get_sha256(stem+".json"),"geometry":FileAccess.get_sha256(stem+".glb"),
+		"plan":FileAccess.get_sha256(manifest),"geometry":FileAccess.get_sha256(stem+".glb"),
 		"renderer":RenderingServer.get_current_rendering_method(),"device":RenderingServer.get_video_adapter_name(),
 		"size":str(viewport.get_texture().get_size()),"scale":viewport.scaling_3d_scale,
 		"args":Array(args).slice(args.find("city-capture")+2),"launch_ms":Time.get_ticks_msec(),"views":{}}
@@ -130,6 +134,13 @@ func _record(raid: Raid, cam: Camera3D, id: String, path: String, hour: float, m
 	if poses.is_empty():
 		raid.get_tree().quit(1)
 		return
+	if eastern and "city-seams" in args:
+		poses = poses.duplicate()
+		var row: Dictionary = raid.get("buildings")[id]
+		for rear in [false,true]:
+			var supplemental := _seam(row.host,row.plan,rear)
+			if supplemental:
+				poses["yard_edge" if rear else "street_edge"] = supplemental
 	var staged: bool = raid.get("buildings")[id].plan.access == "conditional"
 	if staged and not await preload("plate_access.gd").release(raid,id):
 		push_error("Credential or entrance failed for " + id)
@@ -186,3 +197,25 @@ func _record(raid: Raid, cam: Camera3D, id: String, path: String, hour: float, m
 		print("Downtown ",id," ",key," ",stats.mean_ms," ms")
 	var report := FileAccess.open(path.path_join("frames.json"),FileAccess.WRITE)
 	report.store_string(JSON.stringify(record,"\t"))
+
+# Supplemental ground-level views where an older study camera now meets
+# another parcel. Keep the original views in the album, including failures.
+func _seam(host: Node3D, plan: Dictionary, rear: bool) -> Array:
+	var world := host.get_world_3d().direct_space_state
+	var sign_z := -1. if rear else 1.
+	var wall: float = -plan.depth if rear else 0.
+	var reach := minf(3.,plan.width*.34)
+	for distance in [4.3,2.9,1.85]:
+		for side in [-1,1]:
+			var pt := host.to_global(Vector3(reach*side,.85,wall+sign_z*distance))
+			var ground := world.intersect_ray(PhysicsRayQueryParameters3D.create(pt,pt-Vector3.UP*4.,1))
+			if not ground or ground.normal.y<.91:
+				continue
+			var eye: Vector3 = ground.position+Vector3.UP*1.63
+			var focus := Vector3(-side*reach*.45,.58,wall+sign_z*.34)
+			var ray := PhysicsRayQueryParameters3D.create(eye,host.to_global(focus),1)
+			ray.hit_from_inside = true
+			if world.intersect_ray(ray).is_empty():
+				var v := host.to_local(eye)
+				return [v.x,v.y,v.z,focus.x,focus.y,focus.z,67]
+	return []

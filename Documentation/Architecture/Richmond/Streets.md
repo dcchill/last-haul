@@ -171,3 +171,11 @@ Use `--write` only to regenerate the documentary snapshot after a reviewed chang
 ## Additional placement studies
 
 The [Millrace steel hall and two shorter plans](market/README.md) test three spans on a single East Main site. [Moss Tea & Grocery](corner/README.md) tests a clipped corner and a deep site with a separate service door on North 19th. The [North 19th Music Society](hall/README.md) tests a double-height assembly room and enclosed gallery across the fall toward East Franklin. [Bellamy House](row/README.md) tests a side-hall house and domestic alterations room on East Franklin. The [first-pilot shops](downtown/Shops.md) include the adjoining counter shops and both installed corner stores. All private prototypes use a fresh copy of the Godot project, the surveyed streets and a separate navigation bake. They have no production credit.
+
+## East Main asphalt
+
+The former [curb](streets/asphalt_before_kerb.jpg) and [lane](streets/asphalt_before_lane.jpg) views show a long fissure repeating across traffic. Compare the revised [curb](streets/asphalt_kerb.jpg), [lane](streets/asphalt_lane.jpg) and [East district drain](streets/asphalt_east_drain.jpg) with [Checkpoint B paving](../../Environment/Photoreal/Woodlands/Pass/after/road_03.jpg) and the [General Store approach](../Benchmark/01_approved_street_approach.webp).
+
+The [street finish](../../../scripts/world/puas/streets.gd) uses [ambientCG Asphalt025C](../../../assets/materials/CREDITS.md) at 2 m with [Poly Haven Asphalt 02](../../../assets/terrain/cove/CREDITS.md) at 3 m. Both are CC0. The first trial showed repeated pale spots. The [shader](../../../scripts/world/puas/streets.gdshader) reduces contrast in the normalized scan and brings the older fractured surface through in patches and at gutters. Color, OpenGL normals, occlusion and roughness share the wear mask. Paint stays on the surveyed geometry.
+
+Godot 4.7.2 Forward+ daylight ground inspection at 1280 × 720 and 67° used the [same cameras](../../../scripts/world/puas/streets_check.gd) in both passes. The lane held at 360 draws and the curb went from 405 to 406. All 676,724 downtown contact rays and 21,900 sampled East rays hit. The terrain and navigation files stayed unchanged. Full street traversal, adverse lighting and frame timing remain open.

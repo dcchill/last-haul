@@ -172,6 +172,8 @@ static func wear(host: Node3D, plan: Dictionary, raid: Raid, tier: int) -> bool:
 	var bundle := Detail.Bundle.read(path)
 	if not bundle or bundle.get_meta("puas_plan","") != signature(plan):
 		return false
+	if host.has_meta("vacancy"):
+		bundle = preload("city_history.gd").weather(bundle,host.get_meta("vacancy"),plan)
 	var receiver := Detail.Receiver.new()
 	receiver.name = "Wear_" + plan.id
 	raid.zone.add_child(receiver)

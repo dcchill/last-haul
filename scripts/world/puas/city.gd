@@ -168,18 +168,21 @@ func _market(host: Node3D) -> bool:
 	return true
 
 
-func _place(id: String, library: Node3D) -> bool:
-	var stem: String = PATH+id
+func _place(id: String, library: Node3D, eastern: bool) -> bool:
+	var model := PATH+id
+	var stem := PATH+"east/"+id if id.begins_with("east_") and ResourceLoader.exists(PATH+"east/"+id+".json") else model
 	var plan: Dictionary = load(stem+".json").data
 	var spec: Dictionary = load(stem+".assembly.json").data
 	if id != plan.id or id in buildings or plan.fixture or plan.site.fixture:
 		return false
-	if OS.has_feature("editor") and (FileAccess.get_sha256(stem+".glb") != spec.geometry_sha256 \
+	if OS.has_feature("editor") and (FileAccess.get_sha256(model+".glb") != spec.geometry_sha256 \
 			or FileAccess.get_sha256(stem+".json") != spec.manifest_sha256):
 		push_error("Stale city asset at " + id)
 		return false
 	var host := Node3D.new()
 	host.name = id
+	if eastern:
+		preload("city_history.gd").assign(host,plan)
 	host.position = Layout.point(plan.origin)
 	host.rotation.y = deg_to_rad(plan.yaw)
 	add_child(host)
@@ -187,7 +190,7 @@ func _place(id: String, library: Node3D) -> bool:
 	if _lod:
 		ok = _lod.offer(host,plan,spec,library)
 	else:
-		var geo: Node3D = load(stem+".glb").instantiate()
+		var geo: Node3D = load(model+".glb").instantiate()
 		ok = _skin(geo,host,spec,library)
 		geo.free()
 	if not ok:
@@ -238,7 +241,7 @@ func _place(id: String, library: Node3D) -> bool:
 			return false
 		if "city-plain-floors" not in OS.get_cmdline_user_args():
 			var contacts = preload("city_ground.gd")
-			if "city-bake" in OS.get_cmdline_user_args():
+			if "city-bake" in OS.get_cmdline_user_args() and "city-routes-only" not in OS.get_cmdline_user_args():
 				if not contacts.new().bake(host,plan):
 					return false
 			elif not contacts.install(host,plan):
@@ -247,7 +250,7 @@ func _place(id: String, library: Node3D) -> bool:
 	return true
 
 
-func install() -> bool:
+func install(properties: Array = REGISTER.data.properties, damaged := false) -> bool:
 	if get_child_count() or not is_inside_tree():
 		return false
 	var args := OS.get_cmdline_user_args()
@@ -264,14 +267,14 @@ func install() -> bool:
 		_cells = load("res://scripts/world/puas/city_cells.gd").new()
 		_cells.name = "ShopCells"
 		add_child(_cells)
-	var streets := Streets.new()
+	var streets := preload("east_streets.gd").new() if damaged else Streets.new()
 	streets.name = "Streets"
 	add_child(streets)
 	if not streets.install():
 		return false
 	var library := Palette.new()
-	for id: String in REGISTER.data.properties:
-		if not _place(id,library):
+	for id: String in properties:
+		if not _place(id,library,damaged):
 			push_error("Failed installation at " + id)
 			library.free()
 			return false

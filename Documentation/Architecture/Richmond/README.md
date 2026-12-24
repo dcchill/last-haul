@@ -1,8 +1,10 @@
 # Richmond downtown
 
+[Open the current playable area and relocation map](east/README.md) · 31 buildings retained and 18 refitted
+
 [Play the downtown review and inspect the East Main buildings](Downtown.md) · [Godot gallery](downtown/index.html) · [Review decisions](Qualification.md) · [Survey](Survey.md) · [Street boundary](boundary.svg) · [Design briefs](Programs.md)
 
-The [downtown review](Downtown.md) connects 51 structures on Main, Cary and Franklin and their side streets. Thirty-seven have interiors, including nine secured sites. The [assignment](Runtime.md) leads from Deane Market to Juniper Lunch and Franklin Coil. Use the [gallery](downtown/index.html) to find an installed building or compare the [district inspections and gameplay tests](downtown/reviews/51/README.md). Full-city integration and production acceptance remain open.
+The original [downtown review](Downtown.md) connects 51 structures on Main, Cary and Franklin and their side streets. Thirty-seven have interiors, including nine secured sites. The [assignment](Runtime.md) leads from Deane Market to Juniper Lunch and Franklin Coil. Use the [gallery](downtown/index.html) to find an installed building or compare the [district inspections and gameplay tests](downtown/reviews/51/README.md). Full-city integration and production acceptance remain open.
 
 ## Wick & Vale · South 19th Street
 

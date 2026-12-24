@@ -53,6 +53,7 @@ func restart(session: Raid, ticket: String) -> void:
 	var receipt := {"ticket":ticket,"prior":session.get_meta("result").duplicate(true),"path":path,
 		"carried":_carried(),"stations":get_tree().get_nodes_in_group("field_stations").size()}
 	var old_id := session.get_instance_id()
+	var eastern: bool = session.get("east_only")
 	session.queue_free()
 	await get_tree().process_frame
 	await get_tree().physics_frame
@@ -71,6 +72,7 @@ func restart(session: Raid, ticket: String) -> void:
 		_fail("Reused the old navigation map")
 		return
 	var next := RepeatRaid.new()
+	next.east_only = eastern
 	next.name = "Downtown"
 	next.snapshot = image
 	next.set_meta("receipt",receipt)

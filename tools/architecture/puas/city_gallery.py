@@ -67,6 +67,10 @@ def capture(work, keys, mode, label, joint="", contact=False):
     dest="res://"+str(work.relative_to(ROOT))
     engine, env=route_suite.engine(work/"profile"/label)
     args=["city-capture",dest,"puas-detail","city-stream","city-profile","album="+",".join(keys),mode]
+    register=json.loads(route_suite.STAGE.read_text())["properties"]
+    if "main_1801" not in register:
+        start=next(k for k in register if "spawn" in json.loads((OUT/(k+".json")).read_text()))
+        args.append("city-start="+start)
     if contact:
         args.append("city-contact")
     if joint:

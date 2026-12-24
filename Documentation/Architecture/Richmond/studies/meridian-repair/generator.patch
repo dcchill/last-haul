@@ -1,0 +1,68 @@
+--- a/tools/architecture/puas/site_frame.py
++++ b/tools/architecture/puas/site_frame.py
+@@ -235,6 +235,10 @@
+             issues.append("corner return unresolved")
+         p["issues"] = issues
+         p["proposal"] = _proposal(self._briefs[osm_id])
++        if split and p["proposal"]["family"] == "civic_chambers":
++            # A low point behind the lobby can be below all four front corners.
++            # The full plate was clipped above. Keep the lobby grade independent.
++            p["grade"]["plinth_min_y_m"] = complete["terrain_m"][0]
+         p["party_walls"] = _walls(p,self._sites)
+         return p
+ 
+--- a/tools/architecture/puas/retained_houses.py
++++ b/tools/architecture/puas/retained_houses.py
+@@ -29,6 +29,11 @@
+     family="row_house" if home else "neighborhood_hall"
+     width=frame["width"]
+     rise=round(upper["rise_m"],4)
++    section = ((5.46022,20.05799,3.478) if home else
++               (10.32446,21.75435,4.262) if relief else (9.13821,24.88444,4.112))
++    require((width,frame["total_depth_m"],rise)==section,
++            "split level must match surveyed width, depth and rise" if home else
++            "hall grade requires the surveyed width, depth and rise")
+     require(key in (HOUSE,RELIEF,LIBRARY) and frame["review_only"] and not frame["site"]["fixture"]
+             and frame["parcel_id"]==brief["parcel"] and prop["family"]==family
+             and prop["proposed_storeys"]==2 and prop["proposed_access"]=="conditional"
+@@ -37,8 +42,6 @@
+             and set(brief)-({"radio_door_m"} if key==LIBRARY else set())=={"id","title","parcel","seed","credential","fit",
+                                "paint" if home else "association"}
+             and frame["depth"]==frame["level_depth_m"]==(12 if home else 8)
+-            and (width,frame["total_depth_m"],rise)==
+-                ((5.46022,20.05799,3.478) if home else (10.32446,21.75435,4.262) if relief else (9.13821,24.88444,4.112))
+             and e["kind"]=="slab" and e["gap_m"]>e["length_m"]+.35
+             and (e["offset_m"]==brief.get("radio_door_m")==1.378 if key==LIBRARY else abs(e["offset_m"])<.26),
+             "recheck retained home, council floor or access")
+--- a/tools/architecture/puas/civic_chambers_sites_build.py
++++ b/tools/architecture/puas/civic_chambers_sites_build.py
+@@ -55,7 +55,8 @@
+         # Main and Bank both rise behind the lobby. Their upper return
+         # bears on a closed structure, with no passage into the hillside.
+         back=q["depth"]
+-        stock("umber_stone",(0,(3.9-below)/2,-(d+back)*.5),(w,3.9+below,back-d),collision="concrete")
++        rear=max(below,p["origin"][1]-q["grade"]["plinth_min_y_m"]+.391)
++        stock("umber_stone",(0,(3.9-rear)/2,-(d+back)*.5),(w,3.9+rear,back-d),collision="concrete")
+         for side in SIDES:
+             for k in range(ceil((back-d)/3.937)):
+                 pos=(k+.5)*(back-d)/ceil((back-d)/3.937)
+--- a/tools/architecture/puas/test_civic_chambers_sites.py
++++ b/tools/architecture/puas/test_civic_chambers_sites.py
+@@ -31,6 +31,17 @@
+             row=site_program.record(b,survey)
+             cls.docs[service]=row
+             cls.plans[service]=civic_chambers_sites.program(row["frame"],b)
++
++    def test_rear_bearing(self):
++        from .financial_sections import measured
++        for name in ("chamber","bonds"):
++            p=self.plans[name]
++            half=p["width"]/2
++            grade=p["civic"]["grade"]
++            low,_=measured(p,self.surface,[-half,-p["civic"]["depth"],half,-p["depth"]])
++            self.assertLessEqual(grade["plinth_min_y_m"],low+.0011)
++            if name=="chamber":
++                self.assertGreater(grade["terrain_m"][0]-low,2.)
+ 
+     def test_replay(self):
+         for key,doc in self.docs.items():

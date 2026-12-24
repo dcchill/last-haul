@@ -12,6 +12,26 @@ const BORDER := 1.2
 var cells := {}
 var solid_count := 0
 var terrain_count := 0
+var _routes := PATH
+var _area := {}
+
+
+func _init(area: Dictionary = {}) -> void:
+	_area = area
+	if not area.is_empty():
+		_routes = Binding.BAKED + "/east_routes.res"
+
+
+# Cover the excluded side of each segment with a convex obstruction.
+# Extend adjacent strips slightly to avoid narrow walkable seams.
+func _cordon(input: NavigationMeshSourceGeometryData3D) -> void:
+	var cut: Array = _area.cut
+	for i in range(1,cut.size()):
+		var a := Vector3(cut[i-1][0]+2.,0,cut[i-1][1]-.1)
+		var b := Vector3(cut[i][0]+2.,0,cut[i][1]+.1)
+		input.add_projected_obstruction(PackedVector3Array([
+			Vector3(-1200,0,a.z),a,b,Vector3(-1200,0,b.z)]),-20.,160.,true)
+
 
 
 ## Thresholds publish a new map iteration without rebuilding the tiles.
@@ -229,6 +249,19 @@ func scan(city: Node3D, buildings: Dictionary, compiling: bool) -> String:
 	var digest := HashingContext.new()
 	digest.start(HashingContext.HASH_SHA256)
 	digest.update(var_to_bytes([District.Survey.data.id,TILE,BORDER]))
+	if not _area.is_empty():
+		var scars: Array = city.get_node("Streets/DowntownSurvey/BlastSites").get_meta("sites")
+		digest.update(var_to_bytes([_area.cut,_area.polygon_xz,scars]))
+		# Keep the isolated bowl floors out of patrol and spawn sampling.
+		if compiling:
+			for scar: Vector3 in scars:
+				var center := Vector3(scar.x,-15.,scar.z)
+				var ring := PackedVector3Array()
+				var reach := 1.32*scar.y+1.2
+				for j in 32:
+					ring.append(center + Vector3.BACK.rotated(Vector3.UP,TAU*j/32.)*reach)
+				var ext := Vector3(reach,0,reach)
+				_index({"polygon":ring,"bottom":-15.,"height":120.},AABB(center-ext,ext*2.+Vector3.UP*120.))
 	var bases := {}
 	for id: String in buildings:
 		var lot: Dictionary = buildings[id]
@@ -353,6 +386,8 @@ func _tile(cell: Vector2i) -> NavigationMesh:
 			input.add_faces(source.faces, source.xf)
 		else:
 			input.add_projected_obstruction(source.polygon,source.bottom,source.height,true)
+	if not _area.is_empty():
+		_cordon(input)
 	var mesh := Raid._nav_template()
 	mesh.agent_radius = .4
 	mesh.agent_max_climb = .2
@@ -402,7 +437,7 @@ func bake(city: Node3D, buildings: Dictionary, ring: PackedVector2Array) -> bool
 	var network := Resource.new()
 	network.set_meta("puas_collision",key)
 	network.set_meta("tiles",tiles)
-	return faces > 0 and ResourceSaver.save(network,PATH,ResourceSaver.FLAG_COMPRESS) == OK
+	return faces > 0 and ResourceSaver.save(network,_routes,ResourceSaver.FLAG_COMPRESS) == OK
 
 
 ## An opening with no bypass is mandatory for any trip between its two
@@ -431,7 +466,7 @@ static func _has_bypass(plan: Dictionary, portal: Dictionary) -> bool:
 
 
 func install(raid: Raid, city: Node3D, buildings: Dictionary) -> bool:
-	var network := load(PATH)
+	var network := load(_routes)
 	var key := scan(city,buildings,false)
 	if key.is_empty() or not network or network.get_meta("puas_collision","") != key:
 		return false

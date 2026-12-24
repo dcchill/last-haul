@@ -1,6 +1,8 @@
 # Main, Cary and Franklin · playable downtown review
 
-The standalone [downtown scene](../../../scenes/puas/downtown.tscn) uses the cut from 9th to 21st between East Broad and the East Canal corridor. Follow [the boundary](Survey.md) to see the southern continuation and estimated widths. The owner’s USGS one-metre tile supplies the grades. Street and outline data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The scene uses the imported road graph and local metres. Business names, replacement structures, street addresses and occupations are fictional.
+The launcher now opens [Eastern Downtown](east/README.md), a 30.01 ha playable area with 49 buildings. The 51-building survey, gallery and rebuild instructions below cover the preserved original scene.
+
+The original [downtown scene](../../../scenes/puas/downtown.tscn) uses the cut from 9th to 21st between East Broad and the East Canal corridor. Follow [the boundary](Survey.md) to see the southern continuation and estimated widths. The owner’s USGS one-metre tile supplies the grades. Street and outline data © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), ODbL 1.0. The scene uses the imported road graph and local metres. Business names, replacement structures, street addresses and occupations are fictional.
 
 The [district inspection](downtown/reviews/51/README.md) covers 51 buildings across 12 families. There are 9 full, 19 partial, 9 conditional and 14 closed sites. The 37 enterable buildings have 214 reachable rooms and 100 searchable compartments. The [first pilot](downtown/reviews/20/README.md), [independent second pilot](downtown/reviews/40/README.md) and [district timing](downtown/performance/51/contact/README.md) preserve the earlier comparisons. [Open the interactive inspection sheet](downtown/index.html) to select a site, compare its early and revised construction or switch lighting without changing the camera. Production acceptance remains 0 of 200. See the [review register](../../../data/puas/richmond/stage.json). [Wick & Vale](README.md) is a separate detached study. The [allocation sheet](proposal.csv) reserves 200 briefs and no production IDs.
 
@@ -11,8 +13,8 @@ The [district inspection](downtown/reviews/51/README.md) covers 51 buildings acr
 From the imported project root, run [the district launcher](../../../tools/architecture/puas/play_downtown.sh) with `./tools/architecture/puas/play_downtown.sh`. It starts at Deane Market. The equivalent command and an alternate start at Juniper Lunch are below.
 
 ```sh
-flatpak run org.godotengine.Godot --path . res://scenes/puas/downtown.tscn -- puas-detail city-stream
-flatpak run org.godotengine.Godot --path . res://scenes/puas/downtown.tscn -- puas-detail city-start=main_1785
+flatpak run org.godotengine.Godot --path . res://scenes/puas/east.tscn -- puas-detail city-stream
+flatpak run org.godotengine.Godot --path . res://scenes/puas/east.tscn -- puas-detail city-start=main_1785
 ```
 
 The first command starts outside Deane Market. The second starts at Juniper Lunch for stair and room inspection. Both run a disposable practice raid. Open **F2 → Operations** at Deane. Inspect the field radio left of the entrance, then follow the storefronts toward Juniper Lunch. Use **Network** at Juniper’s register for the service pass. Return to Franklin Coil, release its reader and open the door. Copy both plans at dispatch. Keep both files and the pass. Signal at Deane’s radio and remain inside the circle for ten seconds. Watch for a stalker. See [walking instructions and evidence](Runtime.md) for the assignment, patrols and alternate doors. Use **Pause → Abandon raid** to leave early.
@@ -135,3 +137,7 @@ These fixed-camera runs preceded the paving seam repairs and the latest changes 
 | low · receiving | 4.59 | 11.04 | 13.46 | 14.53 | 2.59 | 1.80 | 3686 | 743 | 1135 |
 | low · roof | 3.34 | 4.53 | 5.32 | 7.62 | 1.89 | 1.55 | 4469 | 743 | 1135 |
 | low · survey | 3.42 | 8.27 | 10.76 | 12.50 | 1.77 | 1.13 | 1457 | 744 | 1135 |
+
+## Infill checkpoint
+
+[Foundation correction and local batch checks](studies/meridian-repair/README.md) cover the private Aldermen Hall retest and the remaining 149 designs. The district register remains unchanged.

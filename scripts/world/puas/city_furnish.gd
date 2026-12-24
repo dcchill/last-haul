@@ -9,7 +9,7 @@ static func build(host: Node3D, plan: Dictionary) -> bool:
 		return false
 	var shop := Installation.new()
 	shop._root.name = "Fittings"
-	shop.begin(plan)
+	shop.begin(plan,host)
 	for group: String in shop.GROUPS.get(shop.family, []):
 		if not host.get_node_or_null(group) is MeshInstance3D:
 			shop._root.free()
@@ -108,7 +108,11 @@ class Installation extends Components:
 	var _bays := 0
 	var _ends := 0
 
-	func begin(plan: Dictionary) -> void:
+	var history: RefCounted
+
+	func begin(plan: Dictionary, host: Node3D) -> void:
+		if host.has_meta("vacancy"):
+			history = preload("city_history.gd").new(plan,host.get_meta("vacancy"))
 		family = plan.archetype
 		survey_corner = family == "corner_store/1" and plan.has("survey_frame")
 
@@ -193,6 +197,8 @@ class Installation extends Components:
 		# All 18 contact columns address either island or wall stock, in that order.
 		if f.asset == "market/wall_bay" and (_bays == 0 or _bays + _ends >= 18):
 			return false
+		if history:
+			f = history.deplete(f)
 		if not _install(f):
 			return false
 		var xf := Transform3D(Basis(Vector3.UP, deg_to_rad(f.yaw)), _vec(f.at))
@@ -239,6 +245,8 @@ class Installation extends Components:
 		return true
 
 	func finish() -> bool:
+		if history and not history.scatter(self):
+			return false
 		if family != "corner_store/1":
 			if _bays or _ends:
 				return false

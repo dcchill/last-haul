@@ -114,6 +114,39 @@ def extend_coverage(rows):
     require(record.keys() <= set(rows[0]), "unrecognized coverage column")
     rows.append([record.get(col,"") for col in rows[0]])
     city_check.extend_coverage(rows)
+    road = dict(map="puas_downtown", instance="east_main_asphalt", title="East Main at North 18th",
+                archetype="road", status="review only", scope="Richmond asphalt material review",
+                source="scripts/world/puas/streets.gd", position=[243.605,8.79,294.582],
+                regional_work="Fine asphalt with cracked patches and gutter wear",
+                regional_evidence="Richmond/Streets.md#east-main-asphalt",
+                regional_review="Open. Full route and adverse lighting checks pending.")
+    rows.append([road.get(col,"") for col in rows[0]])
+    # Review placements in the smaller eastern scene have their own transforms.
+    district = json.loads((ROOT/"data/puas/richmond/east.json").read_text())
+    folder = ROOT/"assets/puas/downtown"
+    for key in district["properties"]:
+        path = folder/("east" if key.startswith("east_") else "")/(key+".json")
+        parcel = json.loads(path.read_text())
+        require(parcel["id"] == key, "Mismatched eastern placement "+key)
+        sockets = parcel["searches"]
+        east = dict(map="puas_east", instance=key, title=parcel["title"], archetype=parcel["archetype"],
+                    access=parcel["access"], after_search=len(sockets), after_loose=0,
+                    program=" | ".join(r["use"] for r in parcel["rooms"] if r["reachable"]),
+                    locks=int(bool(parcel["condition"])), supports=len(sockets), status="review only",
+                    scope="Eastern Downtown condition review. No production credit.",
+                    source="scenes/puas/east.tscn", position=[round(x,4) for x in parcel["origin"]],
+                    installed_storage=" | ".join(s["room"]+" / "+s["kind"] for s in sockets),
+                    regional_work=parcel["construction"], regional_evidence="Richmond/east/condition/README.md",
+                    regional_review="Open. See parcel and room condition register.")
+        rows.append([east.get(col,"") for col in rows[0]])
+    for site in json.loads((ROOT/"data/puas/richmond/blasts.json").read_text()):
+        ruin = dict(map="puas_east", instance="blast_"+site["id"], title=site["title"],
+                    archetype="blast_ruin", access="inaccessible", after_search=0, after_loose=0,
+                    locks=0, supports=0, status="review only", scope="Exterior obstruction, no parcel credit",
+                    source="scenes/puas/east.tscn", position=[site["x"],site["z"]],
+                    regional_work=site["detail"], regional_evidence="Richmond/east/blasts/README.md",
+                    regional_review="Open. Static ruins, no interiors or loot.")
+        rows.append([ruin.get(col,"") for col in rows[0]])
 
 
 if __name__ == "__main__":

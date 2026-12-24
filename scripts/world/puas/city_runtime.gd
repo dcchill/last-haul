@@ -7,6 +7,8 @@ const District := preload("city_zone.gd")
 const Binding := preload("city_bindings.gd")
 const Network := preload("city_nav.gd")
 const Weather := preload("city_climate.gd")
+@export var east_only := false
+var _area := {}
 var mission: Mission
 var buildings := {}
 var _args := OS.get_cmdline_user_args()
@@ -61,14 +63,21 @@ func _ready() -> void:
 	add_child(zone)
 	zone.build(rng,conditions)
 	zone.display_name = "Deane District"
-	if not district.survey():
+	if east_only:
+		_area = load("res://data/puas/richmond/east.json").data
+		if _area.boundary != District.Survey.data.id or _area.properties.is_empty():
+			_reject("Stale eastern survey")
+			return
+		zone.display_name = "Eastern Downtown"
+	if not district.survey(_area):
 		_reject("Missing surveyed boundary")
 		return
 	_edge.setup(zone, district.ring)
 	zone.play_limit = _edge
 	site = load("res://scripts/world/puas/city.gd").new()
 	zone.add_child(site)
-	if not site.call("install"):
+	var installed: bool = site.call("install",_area.properties,true) if east_only else site.call("install")
+	if not installed:
 		_reject("City assembly")
 		return
 	buildings = site.get("buildings")
@@ -111,6 +120,8 @@ func _ready() -> void:
 
 
 func _compile(district: District) -> bool:
+	if east_only and "city-routes-only" in _args:
+		return Network.new(_area).bake(site,buildings,district.ring)
 	if DirAccess.make_dir_recursive_absolute(Binding.BAKED) != OK:
 		return false
 	for row: Dictionary in buildings.values():
@@ -121,7 +132,7 @@ func _compile(district: District) -> bool:
 		if not Binding.bake(row.host,row.plan):
 			push_error("Failed to bake parcel " + row.plan.id)
 			return false
-	return Network.new().bake(site,buildings,district.ring)
+	return Network.new(_area).bake(site,buildings,district.ring)
 
 
 func _prepare_profile() -> bool:
@@ -243,7 +254,7 @@ func _sync() -> void:
 	var start := Time.get_ticks_msec()
 	var map := get_world_3d().navigation_map
 	var prior := NavigationServer3D.map_get_iteration_id(map)
-	if not Network.new().install(self,site,buildings):
+	if not Network.new(_area).install(self,site,buildings):
 		_reject("Stale street mesh or collider. Rebuild with -- city-bake")
 		return
 	for door: Door in _portals:
@@ -314,6 +325,8 @@ func _safe_insertion(map: RID) -> bool:
 
 
 func _insert() -> void:
+	if east_only:
+		preload("city_history.gd").frontages(buildings)
 	_spawn_player()
 	if "city-rain" in _args:
 		thermal.call("cover",self)

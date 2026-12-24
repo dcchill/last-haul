@@ -28,7 +28,7 @@ PHOTO = ROOT/"Documentation/Environment/Photoreal/Woodlands/Pass"
 AMBIENT = dict(metal_painted="Metal046B",steel="Metal032",stainless="Metal009",
                concrete="Concrete034",drywall="PaintedPlaster017",tile="Tiles107",
                plastic="Plastic010",rubber="Rubber004",fabric="Fabric030",rust="Rust009",
-               wood="Planks023A",soil="Ground079S")
+               wood="Planks023A",soil="Ground079S",asphalt="Asphalt025C")
 ORIGINAL = {"stainless_brushed","plastic_moulded","fabric_canvas"}
 # Lock the reviewed printed content, including the Richmond masthead and labels.
 # A changed transfer needs its source and font record checked with the image.
@@ -234,7 +234,7 @@ def _maps(shell,slots,door):
         shared.add(library["linen"][0])
     if "stucco" in shell:
         poly.update(library[k][0] for k in ("brick","wash"))
-    # Streets use the same asphalt, worn shoulders and grass as the Woodlands recovery.
+    # Richmond blends fine asphalt with the cracked Woodlands scan.
     street=(SCRIPTS/"streets.gd").read_text()
     street_sources=set(re.findall(r'MARKET \+ "([a-z0-9_]+)"',street))
     require(street_sources=={"asphalt_02","cracked_concrete_02","leaf_scattered_gravel"},
@@ -247,7 +247,8 @@ def _maps(shell,slots,door):
         _credit(credits,name)
         require('"'+name+'"' in street,"missing street mapping")
         triplet(COVE/"woodlot/recovery"/name)
-    shared.update(("wood","steel","rust"))
+    require("res://assets/materials/asphalt/asphalt_" in street,"missing fine asphalt binding")
+    shared.update(("wood","steel","rust","asphalt"))
     # The kit material library remaps plastic and stainless to authored sets.
     # Direct Cove material slots still use the scanned families of those names.
     pbr=_json(ROOT/"data/pbr_materials.json")

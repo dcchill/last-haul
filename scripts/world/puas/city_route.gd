@@ -264,6 +264,9 @@ func _pass(portal: Dictionary, approach: Vector3) -> void:
 	await test._capture("pass")
 	test.tablet.abort()
 	await test._ticks(24)
+	# Walk along the till before turning across the sales floor.
+	if source.plan.id == "franklin_orchard":
+		await _follow(source.host.to_global(Vector3(4.90,0,-1.2)),"end of checkout")
 	await _follow(entry,"public entrance")
 	if source_door:
 		await _follow(outside,"issuer threshold")

@@ -57,7 +57,7 @@ def prepare(keys, *, programs=None):
         (work/relative).parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT/relative, work/relative)
     for rel in ("icon.svg", "icon.svg.import", "scenes", "rendering", "shaders", "audio", "native",
-                "tools/maps", "tools/geo", "Documentation", "temp/puas/streets.bin",
+                "tools/maps", "tools/geo", "tools/kit", "tools/textures", "Documentation", "temp/puas/streets.bin",
                 "temp/puas/streets_fittings.json"):
         (work/rel).parent.mkdir(parents=True, exist_ok=True)
         (work/rel).symlink_to(ROOT/rel)
