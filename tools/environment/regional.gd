@@ -180,7 +180,7 @@ func _survey() -> void:
 		if args.has("select") and not args.has(key):
 			continue
 		await _place(key)
-		if region=="woodlands" and args.has("district-fronts"):
+		if region=="woodlands" and (args.has("district-fronts") or args.has("site-fronts")):
 			for step in 180:
 				if raid.zone.district.complete:
 					break
@@ -196,6 +196,9 @@ func _survey() -> void:
 			sample.textures = Performance.get_monitor(Performance.RENDER_TEXTURE_MEM_USED)
 			sample.objects = Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME)
 			sample.physics_ms = Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS)*1000.
+			sample.active_bodies = Performance.get_monitor(Performance.PHYSICS_3D_ACTIVE_OBJECTS)
+			sample.pairs = Performance.get_monitor(Performance.PHYSICS_3D_COLLISION_PAIRS)
+			sample.resources = Performance.get_monitor(Performance.OBJECT_RESOURCE_COUNT)
 			if raid.zone.district and raid.zone.district.complete:
 				sample.cells = raid.zone.district.city._cells.stats()
 		if region=="woodlands" and args.has("range") and key.ends_with("_evening"):

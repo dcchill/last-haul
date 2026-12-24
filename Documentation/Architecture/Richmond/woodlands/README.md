@@ -1,6 +1,8 @@
 # Woodlands · West End
 
-**[Current town layout, inventory and Godot review](town/README.md)** covers the 49 relocated properties and two recovered shops. The [placement ledger](manifest.csv) and [runtime census](runtime.json) track the current build.
+**[Current street and property review](sites/README.md)** builds on the [earlier town layout](town/README.md) with the same 51 properties. The [placement ledger](manifest.csv) and [runtime census](runtime.json) track the current build.
+
+The [West End masonry review](brick/README.md) records the additional brick PBR finishes, placement choices and matched Godot captures.
 
 ## Earlier migration study
 

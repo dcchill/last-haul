@@ -9,6 +9,7 @@ const History := preload("res://scripts/world/puas/city_history.gd")
 const Layout := preload("res://scripts/world/puas/runtime.gd")
 const Data := preload("res://data/puas/woodlands/district.json")
 const Network := preload("cove_routes.gd")
+const Brick := preload("cove_brick.gd")
 const OUT := "res://assets/puas/woodlands/"
 const PILOT := ["main_1783","main_1785","main_1787","main_1789","main_1791","main_1793","main_1795","main_1799","main_1801"]
 var index := District.new()
@@ -73,6 +74,10 @@ func build(zone: Zone, terrain: DemTerrain) -> bool:
 		_lane(row[1],row[0],null)
 	for line: Array in Data.data.links:
 		_lane(line,5.,terrain)
+	for tree: Array in grade.get_meta("trees"):
+		terrain.plant_tree(Vector2(tree[0],tree[1]),tree[2],tree[3],tree[4])
+	for bed: Array in grade.get_meta("herbs"):
+		terrain.add_regrowth(Vector2(bed[0],bed[1]),bed[2],bed[3],bed[4])
 	index.map_data = zone.map_data
 	index.thermal_rooms = zone.thermal_rooms
 	index.interior_rooms = zone.interior_rooms
@@ -129,9 +134,12 @@ func _streets() -> bool:
 		if body.is_in_group("city_surface"):
 			body.remove_from_group("city_surface")
 	streets.add_child(ruins)
-	var blocks := preload("cove_infill.gd").new()
+	var blocks: Node3D = load(OUT+"sites.scn").instantiate()
 	streets.add_child(blocks)
-	blocks.install(owner_zone.terrain,Data.data.grey)
+	if OS.has_feature("editor") and blocks.get_meta("layout")!=FileAccess.get_sha256(Data.resource_path):
+		push_error("Stale Woodlands sites")
+		return false
+	blocks.equip()
 	return true
 
 
@@ -233,6 +241,7 @@ func _retire() -> void:
 	var raid := owner_zone.get_parent() as Raid
 	if raid:
 		raid.routes.enabled = false
+		raid.routes.search_polygons = 0
 		for region: NavigationRegion3D in regions:
 			raid.nav_regions.erase(region)
 			region.free()
@@ -248,7 +257,7 @@ func _retire() -> void:
 
 
 func _add_lot(key: String) -> bool:
-	if not city._place(key,palette,true,Data.data.placements[key]):
+	if not city._place(key,palette,true,Data.data.placements[key],Brick.finish(key)):
 		return false
 	var row: Dictionary = city.buildings[key]
 	var host: Node3D = row.host

@@ -113,6 +113,13 @@ func _ready() -> void:
 	var sites := {}
 	if "district-report" in OS.get_cmdline_user_args():
 		sites = inspect_sites(map,world,buildings)
+	if "district-sites" in OS.get_cmdline_user_args():
+		check_grounds(world)
+	if "district-drive" in OS.get_cmdline_user_args():
+		await drive_streets(cam)
+		raid.free()
+		get_tree().quit(1 if failures else 0)
+		return
 	if "district-entries" in OS.get_cmdline_user_args():
 		await enter_sites(player,cam,buildings)
 		raid.free()
@@ -251,7 +258,7 @@ func inspect_sites(map: RID, world: PhysicsDirectSpaceState3D, buildings: Dictio
 	var streets := district.get_node("LocalStreets") as Node3D
 	var trial := streets.get_node("Infill")
 	check(streets.find_children("Pier_*","",true,false).is_empty() and streets.find_children("Span_*","",true,false).is_empty(),"highway exclusion")
-	check(trial.find_children("*","StaticBody3D",true,false).size()==district.Data.data.grey.size(),"trial count")
+	check(trial.find_children("*","StaticBody3D",false,false).size()==district.Data.data.grey.size(),"trial count")
 	for id: String in district.Data.data.grey:
 		check(trial.has_node(id) and not buildings.has(id),id+" greybox isolation")
 	var start := Vector3(-2143,222,288)
@@ -274,7 +281,7 @@ func inspect_sites(map: RID, world: PhysicsDirectSpaceState3D, buildings: Dictio
 			check(absf(delta)<=.17,id+" "+a.portal+" landing "+str(delta))
 		if plan.has("spawn"):
 			var spot := host.to_global(Binding.Layout.point(plan.spawn))
-			var path := NavigationServer3D.map_get_path(map,start,spot,true)
+			var path := raid.routes.path_on_mesh(map,start,spot)
 			var gap := path[-1].distance_to(spot) if path.size() else INF
 			item.street_gap = snappedf(gap,.001)
 			check(gap<=1.,id+" approach "+str(gap))
@@ -331,3 +338,110 @@ func enter_sites(player: Player, cam: Camera3D, buildings: Dictionary) -> void:
 		player.set_physics_process(false)
 		print("THRESHOLD ",id," ",result)
 	print("ENTRY failures ",failures)
+
+
+# Check physical clearance of every new path to a closed frontage and
+# private drive in the live packet. Do not assume a drawn line proves access.
+func check_grounds(world: PhysicsDirectSpaceState3D) -> void:
+	var terrain: DemTerrain = raid.zone.terrain
+	var query := PhysicsShapeQueryParameters3D.new()
+	var shape := BoxShape3D.new()
+	query.shape = shape
+	query.collision_mask = 1
+	var count := 0
+	var drive_count := 0
+	var peak := 0.
+	var worst := ""
+	var pins: Node3D = district.get_node("LocalStreets/Infill")
+	for key: String in district.Data.data.sites:
+		var site: Dictionary = district.Data.data.sites[key]
+		for use: String in ["entry","drive"]:
+			if not site.has(use) or (use=="entry" and site.access!="study"):
+				continue
+			var lane: Array = site[use]
+			var p := Vector2(lane[0][0],lane[0][1])
+			var q := Vector2(lane[1][0],lane[1][1])
+			var dir := p.direction_to(q)
+			var vehicle := use=="drive"
+			var porch: bool = not vehicle and site.use=="house"
+			if vehicle:
+				drive_count += 1
+			else:
+				count += 1
+			shape.size = Vector3(1.94 if vehicle else .62,1.46,.38)
+			var axes := Basis(Vector3.UP,atan2(dir.x,dir.y))
+			var prior := -INF
+			var distance := .57 if not vehicle else .3
+			while distance < p.distance_to(q):
+				var pos := p+dir*distance
+				var point := Vector3(pos.x,terrain.height_at(pos.x,pos.y),pos.y)
+				var ray := PhysicsRayQueryParameters3D.create(point+Vector3.UP*.91,point-Vector3.UP,1)
+				var hit := world.intersect_ray(ray)
+				if hit:
+					point.y = maxf(point.y,hit.position.y)
+				if porch and distance<1.56:
+					point.y = maxf(point.y,pins.get_node(key).position.y)
+				if is_finite(prior) and absf(prior-point.y)>peak:
+					peak = absf(prior-point.y)
+					worst = key+" "+use
+				if is_finite(prior) and absf(prior-point.y)>.26:
+					check(false,key+" "+use+" rise at "+str(point)+" from "+str(prior))
+					break
+				prior = point.y
+				query.transform = Transform3D(axes,point+Vector3.UP*1.03)
+				var contacts := world.intersect_shape(query,1)
+				if contacts.size():
+					check(false,key+" "+use+" blocked at "+str(point)+" by "+str(contacts[0].collider.get_path()))
+					break
+				distance += .22
+	check(count==district.Data.data.grey.size(),"all trial approaches")
+	print("GROUNDS ",count," sealed paths ",drive_count," drives. Greatest step ",peak," at ",worst," failures ",failures)
+
+
+func drive_streets(cam: Camera3D) -> void:
+	# The standard utility SUV, player steering inputs, normal suspension
+	# and collision. Keep this disposable probe out of the garage profile.
+	var terrain: DemTerrain = raid.zone.terrain
+	var path := Curve2D.new()
+	for point: Vector2 in [Vector2(-2140,151),Vector2(-2140,187),Vector2(-2141,191),
+			Vector2(-2145,195),Vector2(-2150,195),Vector2(-2325,196),Vector2(-2330,195),
+			Vector2(-2333,192),Vector2(-2334,187),Vector2(-2334,109),Vector2(-2335,103),
+			Vector2(-2339,100),Vector2(-2345,99),Vector2(-2470,99)]:
+		path.add_point(point)
+	var xz := path.sample_baked(0.)
+	var start := Vector3(xz.x,terrain.height_at(xz.x,xz.y)+.28,xz.y)
+	terrain._ensure_solid(start,1,100)
+	var truck := Vehicle.create("suv_utility")
+	truck.position = start
+	truck.rotation.y = PI
+	raid.add_child(truck)
+	truck.input = VehicleInput.new()
+	truck.drive.engine_running = true
+	cam.global_position = start+Vector3.UP*2.
+	for i in 100:
+		await get_tree().physics_frame
+	var top := 0.
+	var worst := 0.
+	var off := 0
+	var dist := 0.
+	for frame in 5600:
+		var p := truck.global_position
+		xz = Vector2(p.x,p.z)
+		dist = path.get_closest_offset(xz)
+		var offset := path.get_closest_point(xz).distance_to(xz)
+		worst = maxf(worst,offset)
+		if offset>4. or dist>path.get_baked_length()-3.:
+			break
+		var point := path.sample_baked(dist+5.)
+		var heading := truck.global_basis.inverse()*Vector3(point.x-p.x,0.,point.y-p.z)
+		truck.input.steer = clampf(atan2(heading.x,-heading.z)*2.5,-1.,1.)
+		var speed := 19. if dist<60 or absf(dist-232)<24 or absf(dist-326)<26 else 33.
+		truck.input.throttle = clampf((speed-truck.speed_kmh())*.15,-.6,.68)
+		cam.global_position = p+Vector3.UP*2.
+		cam.rotation.y = truck.rotation.y
+		off += int(truck.drive.grounded_count()==0)
+		top = maxf(top,truck.speed_kmh())
+		await get_tree().physics_frame
+	print("DRIVE metres ",dist," peak km/h ",top," deviation ",worst," ungrounded ",off," end ",truck.global_position)
+	check(dist>path.get_baked_length()-3. and worst<4. and off==0,"SUV through Road 34, Cary, East Main and Market")
+	truck.free()

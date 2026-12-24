@@ -1,0 +1,345 @@
+{
+  "builtnav": [
+    "CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks",
+    "CITY routes tiles=35 faces=20780 points=16428 surfaces=32 obstacles=5838",
+    "NAV 35 regions 175 points (-2334.024, 223.4611, 195.9761)",
+    "GROUNDS 157 sealed paths 94 drives. Greatest step 0.19717407226562 at house_336_180 entry failures 0",
+    "DRIVE metres 457.430969238281 peak km/h 33.0169441223145 deviation 1.3517849445343 ungrounded 0 end (-2467.042, 228.9677, 99.00275)"
+  ],
+  "optimcheck": [
+    "CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks",
+    "NAV 35 regions 175 points (-2334.024, 223.4611, 195.9761)",
+    "GROUNDS 157 sealed paths 94 drives. Greatest step 0.19717407226562 at house_336_180 entry failures 0",
+    "STREAM { \"total\": 37, \"resident\": 8, \"peak\": 11, \"installed\": 27, \"retired\": 19, \"revisits\": 14, \"urgent\": 19, \"work_us\": 601995, \"peak_frame_us\": 171505 } failures 0",
+    "RETURN 48 doors 35 regions 0 failures",
+    "RETURN 48 doors 35 regions 0 failures"
+  ],
+  "path": [
+    "CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks",
+    "NAV 35 regions 175 points (-2334.024, 223.4611, 195.9761)",
+    "TRAVERSE (-2135.0, 37.0) feet (-2134.995, 227.909, 36.84267) metres 123.208789765602 ticks 2176 airborne 0",
+    "TRAVERSE (-2137.0, 107.0) feet (-2136.996, 224.5818, 106.8609) metres 193.340052710613 ticks 3415 airborne 0",
+    "TRAVERSE (-2140.0, 195.0) feet (-2139.995, 222.5254, 194.8462) metres 281.402716746321 ticks 4972 airborne 0",
+    "TRAVERSE (-2143.0, 263.0) feet (-2142.993, 221.7938, 262.8506) metres 349.481290133437 ticks 6177 airborne 0",
+    "TRAVERSE (-2144.0, 325.0) feet (-2143.998, 221.4631, 324.8475) metres 411.489748725435 ticks 7275 airborne 0",
+    "TRAVERSE (-2147.0, 327.0) feet (-2146.875, 221.4531, 326.9119) metres 415.03703793115 ticks 7343 airborne 0",
+    "TRAVERSE (-2164.0, 327.0) feet (-2163.852, 221.6737, 326.9992) metres 432.018859499833 ticks 7648 airborne 0",
+    "TRAVERSE (-2177.0, 327.0) feet (-2176.846, 221.6419, 327.0) metres 445.018979621818 ticks 7881 airborne 0",
+    "TRAVERSE (-2193.0, 321.0) feet (-2192.86, 221.5498, 321.0523) metres 462.103056508815 ticks 8186 airborne 0",
+    "TRAVERSE (-2213.0, 306.0) feet (-2212.878, 221.3294, 306.0913) metres 487.09679018124 ticks 8631 airborne 0",
+    "TRAVERSE (-2223.0, 304.0) feet (-2222.85, 221.1966, 304.0307) metres 497.281494065886 ticks 8815 airborne 0",
+    "TRAVERSE (-2334.0, 304.0) feet (-2333.845, 221.1999, 304.0002) metres 608.293535807868 ticks 10781 airborne 0",
+    "TRAVERSE (-2334.0, 196.0) feet (-2333.999, 223.3227, 196.1509) metres 716.210290379589 ticks 12708 airborne 0",
+    "TRAVERSE (-2334.0, 115.0) feet (-2334.0, 225.9108, 115.1537) metres 797.253401186084 ticks 14158 airborne 0",
+    "TRAVERSE (-2334.0, 99.0) feet (-2334.0, 226.7556, 99.15835) metres 813.271648909664 ticks 14450 airborne 0",
+    "TRAVERSE (-2403.0, 99.0) feet (-2402.841, 225.9905, 99.00034) metres 882.170465990668 ticks 15677 airborne 0",
+    "TRAVERSE (-2488.0, 98.0) feet (-2487.844, 229.4315, 98.00296) metres 967.461186963832 ticks 17213 airborne 0",
+    "TRAVERSE (-2541.0, 94.0) feet (-2540.852, 229.4202, 94.01156) metres 1020.63101164973 ticks 18158 airborne 0",
+    "TRAVERSE (-2550.0, 130.0) feet (-2549.962, 229.3883, 129.8499) metres 1057.63000077731 ticks 18820 airborne 0",
+    "TRAVERSE (-2569.0, 166.0) feet (-2568.93, 227.4151, 165.8681) metres 1098.44817437395 ticks 19543 airborne 0",
+    "TRAVERSE (-2590.0, 154.0) feet (-2589.866, 227.5033, 154.0765) metres 1122.50008238456 ticks 19977 airborne 0",
+    "TRAVERSE (-2612.0, 150.0) feet (-2611.854, 226.6566, 150.0276) metres 1144.88737963862 ticks 20376 airborne 0",
+    "TRAVERSE (-2622.0, 150.0) feet (-2621.866, 226.8928, 150.0025) metres 1154.91871756478 ticks 20559 airborne 0"
+  ],
+  "entries": [
+    "CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks",
+    "NAV 35 regions 175 points (-2334.024, 223.4611, 195.9761)",
+    "THRESHOLD main_1801 [0.074, 0.077]",
+    "THRESHOLD main_1785 [0.071, 0.073]",
+    "THRESHOLD main_1787 [0.074, 0.088]",
+    "THRESHOLD main_1813 [0.07, 0.115]",
+    "THRESHOLD main_1783 [0.072, 0.201]",
+    "THRESHOLD main_1793 [0.075, 0.095]",
+    "THRESHOLD n18_102 [0.074, 0.204]",
+    "THRESHOLD n19_101 [0.079, 0.141]",
+    "THRESHOLD main_1791 [0.075, 0.076]",
+    "THRESHOLD n18_cafe [0.071, 0.084]",
+    "THRESHOLD main_1821 [0.074, 0.152]",
+    "THRESHOLD main_1795 [0.076, 0.084]",
+    "THRESHOLD main_1809 [0.076, 0.119]",
+    "THRESHOLD n18_hall [0.076, 0.075]",
+    "THRESHOLD franklin_arcade [0.074, 0.079]",
+    "THRESHOLD franklin_clark [0.074, 0.074]",
+    "THRESHOLD franklin_ferry [0.073, 0.082]",
+    "THRESHOLD franklin_grist [0.187, 0.073]",
+    "THRESHOLD franklin_ives [0.073, 0.075]",
+    "THRESHOLD franklin_orchard [0.187, 0.073]",
+    "THRESHOLD franklin_porter [0.074, 0.072]",
+    "THRESHOLD franklin_pot [0.069, 0.079]",
+    "THRESHOLD franklin_view [0.071, 0.075]",
+    "THRESHOLD east_cary_chandler [0.074, 0.07]",
+    "THRESHOLD east_cary_harbor [0.074, 0.077]",
+    "THRESHOLD east_cary_hicks [0.072, 0.079]",
+    "THRESHOLD east_cary_linden [0.074, 0.084]",
+    "THRESHOLD east_cary_overland [0.075, 0.076]",
+    "THRESHOLD east_main_davis [0.074, 0.073]",
+    "THRESHOLD east_main_freshet [0.072, 0.076]",
+    "THRESHOLD east_main_halyard [0.074, 0.079]",
+    "THRESHOLD east_s13_exchange [0.075, 0.078]",
+    "THRESHOLD east_s13_finch [0.074, 0.072]",
+    "THRESHOLD east_s13_garnet [0.074, 0.079]",
+    "THRESHOLD east_s13_pantry [0.076, 0.072]",
+    "THRESHOLD cary_bonded [0.077, 0.072]",
+    "THRESHOLD cary_moss [0.071, 0.084]",
+    "ENTRY failures 0"
+  ],
+  "conditions": [
+    "CITY WALK PASS {\"checks\":386,\"door_transitions\":4,\"id\":\"main_1801\",\"metres\":69.01,\"storage_views\":0,\"voices\":4}"
+  ],
+  "reentry": [
+    "CITY departure after deletion locked, after second copy available",
+    "CITY pursuit contact=11.69 m signal_ticks=467",
+    "CITY departure nearest=12.01 m result=done",
+    "CITY WALK PASS {\"checks\":700,\"door_transitions\":4,\"id\":\"main_1787\",\"metres\":261.26,\"nav_polygons\":20780,\"nav_sync_ms\":4074,\"source_units\":{\"maint_lube_general\":2,\"maint_warmer\":2},\"stacks\":2,\"storage_views\":6}",
+    "CITY reentry first teardown clean",
+    "CITY reentry profile loaded",
+    "CITY reentry second scene installed",
+    "CITY reentry ticket renewed, replay refused, gear retained, pass recovered, plans=2, gate locked, radio locked",
+    "CITY departure after deletion locked, after second copy available",
+    "CITY pursuit contact=12.0 m signal_ticks=492",
+    "ERROR: PUAS check 734 at (-2342.264, 225.9497, 120.0345) failed: stalker pursuit and departure",
+    "CITY departure nearest=12.0 m result=done"
+  ],
+  "recheck": [
+    "CITY departure after deletion locked, after second copy available",
+    "CITY pursuit contact=11.69 m signal_ticks=467",
+    "CITY departure nearest=12.01 m result=done",
+    "CITY WALK PASS {\"checks\":700,\"door_transitions\":4,\"id\":\"main_1787\",\"metres\":261.26,\"nav_polygons\":20780,\"nav_sync_ms\":4253,\"source_units\":{\"maint_lube_general\":2,\"maint_warmer\":2},\"stacks\":2,\"storage_views\":6}",
+    "CITY reentry first teardown clean",
+    "CITY reentry profile loaded",
+    "CITY reentry second scene installed",
+    "CITY reentry ticket renewed, replay refused, gear retained, pass recovered, plans=2, gate locked, radio locked",
+    "CITY departure after deletion locked, after second copy available",
+    "CITY pursuit contact=12.0 m signal_ticks=492",
+    "ERROR: PUAS check 734 at (-2342.264, 225.9497, 120.0345) failed: stalker pursuit and departure",
+    "CITY departure nearest=12.0 m result=done"
+  ],
+  "finishes": [
+    "FAIL [test_loot_finishes] cloth_redline_cap missing sewing map. Run the loot audit, studio and weather.py, then reimport.",
+    "FAIL [test_loot_finishes] cloth_redline_cap missing wear material",
+    "FAIL [test_loot_finishes] cloth_redline_wrap missing sewing map. Run the loot audit, studio and weather.py, then reimport.",
+    "FAIL [test_loot_finishes] cloth_redline_wrap missing wear material",
+    "FAIL [test_loot_finishes] cloth_redline_gloves missing sewing map. Run the loot audit, studio and weather.py, then reimport.",
+    "FAIL [test_loot_finishes] cloth_redline_gloves missing wear material",
+    "FAIL [test_loot_finishes] ammo_rook missing wear material",
+    "Material review  26331 checks, 7 failures"
+  ],
+  "compile": [
+    "compiled 825 scripts, 0 failures"
+  ],
+  "barriers": {
+    "coverage": {
+      "cary_bonded": {
+        "openings": 35,
+        "rays": 630
+      },
+      "cary_moss": {
+        "openings": 30,
+        "rays": 540
+      },
+      "east_cary_ash": {
+        "openings": 6,
+        "rays": 108
+      },
+      "east_cary_cates": {
+        "openings": 4,
+        "rays": 72
+      },
+      "east_cary_chandler": {
+        "openings": 40,
+        "rays": 720
+      },
+      "east_cary_elm": {
+        "openings": 15,
+        "rays": 270
+      },
+      "east_cary_harbor": {
+        "openings": 7,
+        "rays": 126
+      },
+      "east_cary_hicks": {
+        "openings": 23,
+        "rays": 414
+      },
+      "east_cary_linden": {
+        "openings": 8,
+        "rays": 144
+      },
+      "east_cary_overland": {
+        "openings": 14,
+        "rays": 252
+      },
+      "east_cary_wick": {
+        "openings": 11,
+        "rays": 198
+      },
+      "east_main_davis": {
+        "openings": 53,
+        "rays": 954
+      },
+      "east_main_freshet": {
+        "openings": 198,
+        "rays": 3564
+      },
+      "east_main_halyard": {
+        "openings": 15,
+        "rays": 270
+      },
+      "east_main_turn": {
+        "openings": 176,
+        "rays": 3168
+      },
+      "east_s13_exchange": {
+        "openings": 9,
+        "rays": 162
+      },
+      "east_s13_finch": {
+        "openings": 27,
+        "rays": 486
+      },
+      "east_s13_garnet": {
+        "openings": 36,
+        "rays": 648
+      },
+      "east_s13_harper": {
+        "openings": 4,
+        "rays": 72
+      },
+      "east_s13_pantry": {
+        "openings": 28,
+        "rays": 504
+      },
+      "franklin_arcade": {
+        "openings": 12,
+        "rays": 216
+      },
+      "franklin_clark": {
+        "openings": 5,
+        "rays": 90
+      },
+      "franklin_ferry": {
+        "openings": 97,
+        "rays": 1746
+      },
+      "franklin_glow": {
+        "openings": 13,
+        "rays": 234
+      },
+      "franklin_grist": {
+        "openings": 31,
+        "rays": 558
+      },
+      "franklin_ives": {
+        "openings": 7,
+        "rays": 126
+      },
+      "franklin_orchard": {
+        "openings": 20,
+        "rays": 360
+      },
+      "franklin_porter": {
+        "openings": 14,
+        "rays": 252
+      },
+      "franklin_pot": {
+        "openings": 7,
+        "rays": 126
+      },
+      "franklin_reid": {
+        "openings": 8,
+        "rays": 144
+      },
+      "franklin_view": {
+        "openings": 6,
+        "rays": 108
+      },
+      "main_1783": {
+        "openings": 10,
+        "rays": 180
+      },
+      "main_1785": {
+        "openings": 7,
+        "rays": 126
+      },
+      "main_1787": {
+        "openings": 12,
+        "rays": 216
+      },
+      "main_1789": {
+        "openings": 18,
+        "rays": 324
+      },
+      "main_1791": {
+        "openings": 10,
+        "rays": 180
+      },
+      "main_1793": {
+        "openings": 14,
+        "rays": 252
+      },
+      "main_1795": {
+        "openings": 14,
+        "rays": 252
+      },
+      "main_1799": {
+        "openings": 10,
+        "rays": 180
+      },
+      "main_1801": {
+        "openings": 43,
+        "rays": 774
+      },
+      "main_1809": {
+        "openings": 16,
+        "rays": 288
+      },
+      "main_1813": {
+        "openings": 18,
+        "rays": 324
+      },
+      "main_1821": {
+        "openings": 22,
+        "rays": 396
+      },
+      "main_1891": {
+        "openings": 34,
+        "rays": 612
+      },
+      "n18_102": {
+        "openings": 55,
+        "rays": 990
+      },
+      "n18_116": {
+        "openings": 24,
+        "rays": 432
+      },
+      "n18_arcade": {
+        "openings": 15,
+        "rays": 270
+      },
+      "n18_cafe": {
+        "openings": 14,
+        "rays": 252
+      },
+      "n18_hall": {
+        "openings": 16,
+        "rays": 288
+      },
+      "n18_studio": {
+        "openings": 8,
+        "rays": 144
+      },
+      "n19_101": {
+        "openings": 61,
+        "rays": 1098
+      }
+    },
+    "failed": {}
+  },
+  "verification": [
+    "Using 3351 missing Phase 2 files from 0cb14b49406924258f1ffa4bea42949f06176552. Live files take precedence.",
+    "coverage.csv 844",
+    "339 screenshots",
+    "Validated map coverage, room programs, placements, protected inventory, seed parity and capture index."
+  ]
+}

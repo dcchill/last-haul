@@ -67,13 +67,29 @@ def smooth(t):
     return (3 - 2 * t) * t * t
 
 
-def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
+def distances(geom, points):
+    # Use the nearest boundary segment instead of walking every parcel
+    # for each vertex. Points inside the polygon have zero area distance.
+    edges = []
+    for ring in sh.get_parts(geom.boundary if geom.geom_type.endswith("Polygon") else geom):
+        pts = sh.get_coordinates(ring)
+        edges.extend(sh.linestrings(np.stack((pts[:-1],pts[1:]),axis=1)))
+    tree = sh.STRtree(edges)
+    samples = sh.points(points)
+    d = sh.distance(tree.geometries[tree.nearest(samples)],samples)
+    if geom.geom_type.endswith("Polygon"):
+        sh.prepare(geom)
+        d[sh.intersects(geom,samples)] = 0
+    return d
+
+
+def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, blocks):
     # The carriageways join before offsetting the curb. Protect both
     # existing regional ribbons and keep their centreline and grades.
     streets = {k: p.buffer(w / 2, cap_style="flat") for k, (w, p) in paths.items() if k != "Historic approach"}
     road = sh.union_all(list(streets.values())).buffer(2.6).buffer(-2.6).simplify(0.035)
-    protected = sh.union_all([regional[i][1].buffer(regional[i][0] + 0.1) for i in (17, 34)])
-    shell = sh.union_all(list(plots.values()))
+    protected = sh.union_all([regional[i][1].buffer(regional[i][0] + 0.1) for i in (8, 17, 34)])
+    shell = sh.union_all([*plots.values(),*blocks.values()])
     pads = sh.union_all(list(lots.values()))
     foot = sh.union_all([p.buffer(2.2, join_style="mitre") for p in plots.values()])
     # Leave a flat landing beyond each ramp before the yard blends into
@@ -91,15 +107,22 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
     )
     walks = walks.intersection(pads.buffer(15)).union(pads.buffer(0.85, join_style="mitre"))
     walks = walks.union(box(-2419, 92, -2339, 105)).union(box(-2346, 50, -2339, 190))
+    surfaces = {k:sh.union_all(v) for k,v in sites["paving"].items()}
+    # The continuous front walk on Cary turns into Road 34. Hold it
+    # through side-street entrances even where there is no shop apron.
+    spine = streets["Cary"].buffer(2.36).intersection(box(-2408,180,-2140,211))
+    walks = sh.union_all([walks,spine,surfaces["concrete"]])
     # Gravel aprons for the two large eastern commercial yards. Their
     # driveways meet the service lane, clear of the historic delivery run.
     yards = sh.union_all([box(-2191, 115, -2149, 180), box(-2190, 202, -2150, 237)])
-    apron = sh.union_all([foot, walks, road.buffer(1.25), yards])
+    vehicle = sh.union_all(sites["cuts"])
+    apron = sh.union_all([foot, walks, road.buffer(1.25), yards, *surfaces.values()])
+    apron = apron.union(surfaces["concrete"].buffer(.46)).union(vehicle.buffer(.38))
     apron = apron.buffer(1.2).buffer(-1.2).difference(protected).simplify(0.045)
     apron = apron.difference(box(-2172, 248, -2115, 333))
-    curb = road.buffer(0.27).difference(road).intersection(walks)
+    curb = road.buffer(0.27).difference(road).intersection(walks).difference(vehicle)
     access = sh.union_all([LineString(line).buffer(2.65) for line in links.values()])
-    brick = box(-2415, 90, -2280, 200).union(box(-2409, 196, -2268, 253))
+    brick = box(-2415, 90, -2280, 200).union(box(-2409, 196, -2268, 253)).union(spine.buffer(1.1))
     cross = []
     paint = []
     for (x, z), direction in [
@@ -107,6 +130,8 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
         ((-2334, 196), "both"),
         ((-2334, 304), "east"),
         ((-2408, 196), "east"),
+        ((-2271, 196), "east"),
+        ((-2213, 196), "east"),
     ]:
         for j in range(-5, 6):
             if direction == "both":
@@ -118,12 +143,18 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
                 cross.append(
                     box(x + side * 8 - 1.28, z + j * 0.65 - 0.17, x + side * 8 + 1.28, z + j * 0.65 + 0.17)
                 )
-    cuts = access.union(sh.union_all(cross).buffer(1.7)).union(protected.buffer(2.5))
+    cuts = sh.union_all([access,vehicle,sh.union_all(cross).buffer(1.7),protected.buffer(2.5)])
+    # Local lanes and minor bends are unstriped. Paint follows the
+    # developed runs, stopping clear of junctions and open shoulders.
     for k in ("Market", "East Main", "Cary", "Hotel"):
         line = paths[k][1]
         other = sh.union_all([p for n, p in streets.items() if n != k]).buffer(6.5)
         for dist in np.arange(4, line.length - 4, 7.0):
             stripe = LineString([line.interpolate(dist), line.interpolate(dist + 2.6)])
+            if k=="East Main" and not -10 < stripe.centroid.y < 364:
+                continue
+            if k=="Cary" and stripe.centroid.x < -2490:
+                continue
             if stripe.disjoint(other):
                 paint.append(stripe.buffer(0.063, cap_style="flat"))
     yellow, white = sh.union_all(paint), sh.union_all(cross)
@@ -131,15 +162,16 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
     # short overlap under the masonry, including at oblique corner parcels.
     skin = apron.difference(shell.buffer(-0.18))
     layers = [
-        ("white", white.intersection(road)),
+        ("white", white.intersection(road).union(surfaces["paint"])),
         ("yellow", yellow.intersection(road)),
-        ("asphalt", road),
+        ("asphalt", road.union(surfaces["asphalt"].difference(walks))),
         ("granite", curb),
         ("brick", walks.intersection(brick)),
         ("concrete", walks),
-        ("yard", foot),
+        ("yard", foot.union(surfaces["yard"])),
         ("gravel", apron),
     ]
+    deck_area = skin
     shapes = []
     for name, area in layers:
         patch = skin.intersection(area)
@@ -147,7 +179,10 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
         shapes.append((name, patch))
     # Node all edges in the same operation to prevent cracks wherever a
     # crossing, material seam, tile edge or grading break meets another edge.
-    lines = [p.boundary for _, p in shapes if not p.is_empty]
+    # Clipping a yard against a walk can yield a GeometryCollection
+    # with polygons and isolated lines. Its boundary is undefined. Keep
+    # each polygon's own rings or whole approach cells can disappear.
+    lines = [p.boundary for _, patch in shapes for p in sh.get_parts(patch) if p.area > 0]
     lines.extend(apron.buffer(-margin).simplify(0.06).boundary for margin in (0.5, 1.22))
     lines.extend(LineString([(x, -130), (x, 444)]) for x in range(-2640, -2100, 3))
     lines.extend(LineString([(-2640, z), (-2100, z)]) for z in range(-130, 444, 3))
@@ -158,7 +193,7 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
     labels = []
     for name, p in shapes:
         sh.prepare(p)
-        chosen = sh.contains(p, centres)
+        chosen = sh.covers(p, centres)
         tris = sh.get_parts(sh.constrained_delaunay_triangles(parts[chosen]))
         if not len(tris):
             continue
@@ -167,19 +202,24 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
         triangles.append(xy[:, ::-1, :])
         labels.extend([name] * len(xy))
         parts, centres = parts[~chosen], centres[~chosen]
+    # A sample can land exactly on a seam. Catch missing interior cells
+    # in the finished surface, including those under a single approach.
     tris = np.concatenate(triangles)
+    # Check the triangulation itself, allowing for the 2 mm snap grid.
+    holes = deck_area.buffer(-.004).difference(sh.coverage_union_all(sh.polygons(tris)))
+    assert holes.area < .05, ("uncovered pavement", holes.area, holes.bounds)
     points, indices = np.unique(tris.reshape(-1, 2), axis=0, return_inverse=True)
     indices = indices.reshape(-1, 3)
     heights = controls(rows, plans, dem, world)
     grid = np.array([(x, z) for x in range(-2640, -2100, 4) for z in range(-132, 448, 4)])
-    near = sh.distance(apron, sh.points(grid))
-    keep = (near < 12) & (sh.distance(protected, sh.points(grid)) > 1.5)
+    near = distances(apron,grid)
+    keep = (near < 12) & (distances(protected,grid) > 1.5)
     keep &= ~sh.intersects_xy(box(-2174, 246, -2113, 336), grid[:, 0], grid[:, 1])
     keep &= grid[:, 1] < 433
     grid = grid[keep]
     original = terrain(dem, grid)
     level = heights(grid)
-    inside = sh.distance(apron.boundary, sh.points(grid))
+    inside = distances(apron.boundary,grid)
     depth = 0.16 + 0.13 * smooth(inside / 3)
     dst = np.round((original + (level - depth - original) * smooth((12 - near[keep]) / 9)) / 0.02) * 0.02
     # Rooms are level even when the hillside behind them rises. Reserve
@@ -193,17 +233,17 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional):
     subgrade = dem.copy()
     subgrade[(grid[:, 1] + 7000) // 4, (grid[:, 0] + 4500) // 4] = dst
     ground = terrain(subgrade, points)
-    border = sh.distance(apron.boundary, sh.points(points))
-    dr = sh.distance(road.boundary, sh.points(points))
-    outside = sh.distance(road, sh.points(points))
-    rise = 0.09 * smooth(outside / 0.24) * smooth(sh.distance(cuts, sh.points(points)) / 1.2)
-    rise *= smooth((2.3 - sh.distance(walks, sh.points(points))) / 2.3)
+    border = distances(apron.boundary,points)
+    dr = distances(road.boundary,points)
+    outside = distances(road,points)
+    rise = 0.09 * smooth(outside / 0.24) * smooth(distances(cuts,points) / 1.2)
+    rise *= smooth((2.3 - distances(walks,points)) / 2.3)
     # Controls are measured at the walking surface, above the gutter.
     rise -= 0.09
     h = heights(points) + rise
     # Feather out through the verge below grade. Transitions at existing
     # road edges finish flush with the DEM instead of a double surface.
-    rim = sh.distance(protected, sh.points(points))
+    rim = distances(protected,points)
     h = (
         ground
         + np.maximum(0.048, h - ground) * smooth(border / 1.18)

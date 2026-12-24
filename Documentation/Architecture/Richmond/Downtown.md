@@ -1,6 +1,6 @@
 # Main, Cary and Franklin · playable downtown review
 
-See the [Woodlands integration review](woodlands/town/README.md) for the transferred register, preserved center, exclusion boundary and measured results.
+See the [Woodlands integration review](woodlands/sites/README.md) for the transferred register, preserved center, exclusion boundary and measured results.
 
 The launcher now opens [Eastern Downtown](east/README.md), a 30.01 ha playable area with 49 buildings. The 51-building survey, gallery and rebuild instructions below cover the preserved original scene.
 

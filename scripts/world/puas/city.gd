@@ -51,7 +51,7 @@ func _surface(key: String, library: Node3D) -> Material:
 	return material
 
 
-func _skin(geo: Node3D, host: Node3D, spec: Dictionary, library: Node3D) -> bool:
+func _skin(geo: Node3D, host: Node3D, spec: Dictionary, library: Node3D, brick: Material = null) -> bool:
 	var shell := Node3D.new()
 	shell.name = "Shell"
 	host.add_child(shell)
@@ -67,7 +67,7 @@ func _skin(geo: Node3D, host: Node3D, spec: Dictionary, library: Node3D) -> bool
 		(shell if part.name == &"Shell" else host).add_child(child)
 		for i in child.mesh.get_surface_count():
 			var key := child.mesh.surface_get_material(i).resource_name
-			var mat := _surface(key,library)
+			var mat := brick if key == "brick" and brick else _surface(key,library)
 			if not mat:
 				return false
 			child.mesh.surface_set_material(i,mat)
@@ -168,7 +168,7 @@ func _market(host: Node3D) -> bool:
 	return true
 
 
-func _place(id: String, library: Node3D, eastern: bool, placement: Array = []) -> bool:
+func _place(id: String, library: Node3D, eastern: bool, placement: Array = [], brick: Material = null) -> bool:
 	var model := PATH+id
 	var stem := PATH+"east/"+id if id.begins_with("east_") and ResourceLoader.exists(PATH+"east/"+id+".json") else model
 	var plan: Dictionary = load(stem+".json").data
@@ -192,7 +192,7 @@ func _place(id: String, library: Node3D, eastern: bool, placement: Array = []) -
 		ok = _lod.offer(host,plan,spec,library)
 	else:
 		var geo: Node3D = load(model+".glb").instantiate()
-		ok = _skin(geo,host,spec,library)
+		ok = _skin(geo,host,spec,library,brick)
 		geo.free()
 	if not ok:
 		return false

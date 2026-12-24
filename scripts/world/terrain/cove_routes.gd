@@ -36,6 +36,10 @@ func scan(city: Node3D, buildings: Dictionary, compiling: bool) -> String:
 func attach(raid: Raid, district: Node3D) -> bool:
 	if not install(raid,district,district.city.buildings):
 		return false
+	# Once drives and yards join the deck, two long approaches exceed
+	# the default polygon search limit. Use the installed district size,
+	# including the return half of a route round a closed frontage.
+	raid.routes.search_polygons = 2*raid.nav_polygon_count()
 	for door: Door in district.city.find_children("*","Door",true,false):
 		var link := NavigationLink3D.new()
 		link.name = "Threshold"

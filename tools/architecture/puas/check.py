@@ -14,6 +14,53 @@ PEDS = ROOT / "addons/peds/examples/puas_wharf.res"
 DOCS = ROOT / "Documentation/Architecture/Richmond"
 
 
+def check_sites(layout, records):
+    """Validate the field register without requiring the offline geometry packages."""
+    sites, pins = layout["sites"], layout["grey"]
+    require(sites.keys() == pins.keys() | layout["placements"].keys(), "Incomplete Woodlands site register")
+    roads = [line for _, line in layout["roads"]] + [layout["regional"][0]]
+
+    def reaches_street(point, tolerance):
+        for line in roads:
+            for (x, z), (a, b) in zip(line, line[1:]):
+                dx, dz = a-x, b-z
+                t = ((point[0]-x)*dx + (point[1]-z)*dz) / (dx*dx + dz*dz)
+                t = min(1, max(0, t))
+                if math.dist(point, (x+t*dx, z+t*dz)) <= tolerance:
+                    return True
+        return False
+
+    for key, site in sites.items():
+        start, end = site["entry"]
+        angle = math.radians(site["face"])
+        u, v = math.sin(angle), math.cos(angle)
+        forward = (end[0]-start[0])*u + (end[1]-start[1])*v
+        require(forward > .55*math.dist(start, end), "Reversed Woodlands approach "+key)
+        # Road 34 is sampled on the regional ribbon. Its navigation trace
+        # is coarser than the metre survey used for local street centres.
+        tolerance = .55 if site["street"] == "Historic approach" else .002
+        if "drive" in site:
+            drive = site["drive"]
+            require(8 <= math.dist(*drive) <= 33 and reaches_street(drive[1], tolerance),
+                    "Disconnected Woodlands drive "+key)
+        if key in pins:
+            x, z, w, d, yaw, storeys, home, road = pins[key]
+            if (site["face"]-yaw) % 180:
+                w, d = d, w
+            require(site["access"] == "study" and site["use"] == ("house" if home else "block")
+                    and (site["width"],site["depth"],site["storeys"],site["street"]) == (w,d,storeys,road)
+                    and site["front"] == start and math.dist(start, (x+u*d/2,z+v*d/2)) < .002
+                    and reaches_street(end, tolerance), "Stale Woodlands study "+key)
+    for row in records:
+        key = row["id"]
+        site = sites[key]
+        x, y, z, yaw = layout["placements"][key]
+        require(site["front"] == [x,z] and site["floor_y"] == y and site["face"] == yaw
+                and site["access"] == row["access"] and site["use"] == row["use"]
+                and site["street"] == row["route"] and site["entry"] == json.loads(row["approach"]),
+                "Stale Woodlands frontage "+key)
+
+
 def evidence(receipt):
     """Structural checks only. The reviewer still needs to inspect the images."""
     poses = {}
@@ -127,10 +174,11 @@ def extend_coverage(rows):
     folder = ROOT/"assets/puas/downtown"
     placement = json.loads((ROOT/"data/puas/woodlands/district.json").read_text())
     built = ROOT/"assets/puas/woodlands"
-    for name in ("grade.res", "streets.scn", "routes.res"):
+    for name in ("grade.res", "streets.scn", "sites.scn", "routes.res"):
         require((built/name).is_file(), "Missing West End resource "+name)
     with (DOCS/"woodlands/manifest.csv").open() as source:
         records = list(csv.DictReader(source))
+    check_sites(placement, records)
     receipt = json.loads((DOCS/"woodlands/runtime.json").read_text())
     require(set(receipt["buildings"]) == set(placement["properties"])
             and set(receipt["charts"]) == {"res://"+p.relative_to(ROOT).as_posix()
@@ -154,17 +202,31 @@ def extend_coverage(rows):
                      title="Infill beside "+pin[7], archetype="residential mass" if pin[6] else "block mass",
                      source="scripts/world/terrain/cove_infill.gd", position=pin[:2],
                      access="inaccessible", after_search=0, after_loose=0, locks=0, supports=0,
-                     status="greybox", scope="Scale and route trial only. No production credit.",
-                     regional_evidence="Richmond/woodlands/town/README.md",
-                     regional_review="Open. Solid placeholder, no interior or gameplay allocation.")
+                     status="greybox", scope="Closed frontage and approach study. No production credit.",
+                     regional_evidence="Richmond/woodlands/sites/README.md",
+                     regional_review="Open. Sealed regional exterior, no interior or gameplay allocation.")
         rows.append([study.get(col,"") for col in rows[0]])
+
+    brick = json.loads((built/"brick/palette.json").read_text())
+    finishes = {"Red Brick 03", "Factory Brick", "Brick Wall 10"}
+    require(set(brick) <= set(placement["properties"]) and set(brick.values()) == finishes,
+            "Invalid West End brick palette")
+    for finish in finishes:
+        stem = built/"brick"/finish.lower().replace(" ", "_")
+        require(stem.with_suffix(".tres").is_file() and all(
+            (stem.parent/(stem.name+"_"+channel+".jpg")).is_file()
+            and (stem.parent/(stem.name+"_"+channel+".jpg.import")).is_file()
+            for channel in ("diffuse", "nor_gl", "arm")), "Incomplete brick PBR set "+finish)
 
     def deployed(row, position):
         spec = dict(row, map="woodlands", instance="WestEnd/"+row["instance"],
                     source="scripts/world/terrain/cove_district.gd", position=position, after_search=0,
                     scope="Woodlands exploration. Storage and Deane mission active only in disposable practice.",
-                    status="open", regional_evidence="Richmond/woodlands/town/README.md",
+                    status="open", regional_evidence="Richmond/woodlands/sites/README.md",
                     regional_review="Review individual approaches, rooms, terrain seams and streaming tails.")
+        if row["instance"] in brick:
+            spec["regional_work"] += ". West End masonry: "+brick[row["instance"]]
+            spec["regional_evidence"] = "Richmond/woodlands/brick/README.md"
         rows.append([spec.get(col,"") for col in rows[0]])
 
     for record in records:

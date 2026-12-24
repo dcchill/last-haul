@@ -92,6 +92,11 @@ func _ready() -> void:
 		var n: Vector3 = hit.normal
 		fittings.append([row[0],p.x,hit.position.y,p.z,row[3],-n.x/n.y,-n.z/n.y])
 	packet.set_meta("fittings",fittings)
+	terrain.grade_streets(cuts)
+	grade.set_meta("trees",local.grounds.trees)
+	grade.set_meta("herbs",local.grounds.herbs)
+	var sites := preload("cove_grounds.gd").new().compile(terrain,world,local.grounds)
+	assert(ResourceSaver.save(sites,OUT+"sites.scn",ResourceSaver.FLAG_COMPRESS)==OK)
 	remove_child(packet)
 	print("STREETS ",packet.get_child_count()," tiles ",cuts.size()," samples ",fittings.size()," fixtures")
 	assert(packet.get_child_count()>0)

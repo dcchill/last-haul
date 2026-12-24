@@ -16,7 +16,7 @@ from shapely.geometry import LineString, Point, Polygon, box
 
 ROOT = Path(__file__).resolve().parents[3]
 DOC = ROOT / "Documentation/Architecture/Richmond"
-REVIEW = DOC / "woodlands/town"
+REVIEW = DOC / "woodlands/sites"
 SRC = ROOT / "data/puas/richmond"
 OUT = ROOT / "data/puas/woodlands"
 MODELS = ROOT / "assets/puas/downtown"
@@ -46,8 +46,7 @@ STREETS = {
     'Court': (5.9,[(-2268,3),(-2268,100),(-2271,196),(-2274,304),(-2274,362),(-2279,403)]),
     'Orchard': (5.7,[(-2268,3),(-2223,-14),(-2215,-14),(-2210,-5),(-2206,9),(-2206,20),
                      (-2210,33),(-2223,58),(-2230,79),(-2234,100),(-2240,196)]),
-    'Hill': (5.8,[(-2335,-60),(-2298,-65),(-2284,-65),(-2271,-62),(-2239,-49),(-2228,-42),
-                  (-2222,-35),(-2215,-14)]),
+    'Hill': (5.4,[(-2335,-60),(-2298,-65),(-2284,-65),(-2271,-62),(-2239,-49)]),
     'North': (5.6,[(-2416,-3),(-2406,-9),(-2393,-13),(-2334,-13)]),
     'Exchange': (5.8,[(-2409,24),(-2334,24)]),
     'Porter': (5.2,[(-2334,3),(-2268,3)]),
@@ -64,7 +63,8 @@ STREETS = {
     'South lane': (5.1,[(-2488,251),(-2410,254),(-2334,254)]),
     'Grove': (5.4,[(-2560,173),(-2569,193),(-2572,207),(-2569,219),(-2562,230),(-2549,244),
                   (-2534,253),(-2527,261),(-2522,272),(-2518,292),(-2520,317),(-2513,334),
-                  (-2502,350),(-2490,364),(-2479,371),(-2458,378),(-2408,379),(-2336,384)]),
+                  (-2502,350),(-2490,364),(-2479,371),(-2458,378),(-2434,379)]),
+    'Bottom': (4.6,[(-2408,379),(-2378,380),(-2336,384)]),
     'Hollow': (4.8,[(-2520,317),(-2551,322),(-2575,333),(-2583,334)]),
     'Bank': (5.2,[(-2334,364),(-2274,362),(-2245,356),(-2231,355),(-2216,357),(-2171,369),
                   (-2163,368),(-2158,364)]),
@@ -75,6 +75,8 @@ STREETS = {
     'Yard': (4.7,[(-2193,196),(-2193,228),(-2192,239),(-2185,244),(-2170,244),(-2157,244),(-2142,244)]),
 }
 LINKS = {
+    'Hill track':[(-2239,-49),(-2229,-44),(-2220,-29),(-2215,-14)],
+    'Meadow track':[(-2434,379),(-2423,375),(-2410,375)],
     'Receiving':[(-2385,98.7),(-2385,145),(-2390,149),(-2406,149)],
     'Stock rooms':[(-2385,143),(-2369,143)],
     'Hotel yard':[(-2164,327),(-2176,327),(-2178,303),(-2176,278),(-2172,274),(-2167,274)],
@@ -92,8 +94,7 @@ LINKS = {
 SITES = {
     'Market': [
         ('n18_cafe',-2158,113,176),('n18_arcade',-2169,112,176),
-        ('n18_studio',-2180,111.3,176),('franklin_view',-2203,113,176),
-        ('franklin_orchard',-2217,112,176),
+        ('n18_studio',-2180,111.3,176),
         ('franklin_grist',-2313,88,0),('franklin_glow',-2302,88,0),
         ('franklin_clark',-2294,88,0),('franklin_porter',-2282,88,0),
     ],
@@ -109,6 +110,7 @@ SITES = {
     ],
     'Cary': [
         ('cary_bonded',-2165,207,180),('cary_moss',-2183,207,180),
+        ('franklin_view',-2205,206.8,180),('franklin_orchard',-2228,185,0),
         ('franklin_pot',-2253,184,0),('n18_hall',-2253,207,180),
         ('main_1891',-2372,205,180),('east_cary_overland',-2384,205,180),
         ('east_s13_exchange',-2393,205,180),('east_s13_garnet',-2320,208,180),
@@ -186,7 +188,7 @@ def survey():
                 use=plan["archetype"],
                 deployment="WestEnd/Blocks/" + key,
                 binding="runtime.json#" + key,
-                frontage=f"town/fronts-{len(rows) // 10 + 1}.jpg",
+                frontage=f"sites/fronts-{len(rows) // 10 + 1}.jpg",
                 review="open",
                 origin=plan["origin"],
                 yaw=plan["yaw"],
@@ -337,7 +339,7 @@ def lots(rows, plots):
     return bounds
 
 
-def overlay(rows, plots, walks, paths, grey):
+def overlay(rows, plots, walks, paths, grey, sites):
     from scipy.ndimage import gaussian_filter
 
     roads, rivers, stores = geography()
@@ -392,11 +394,21 @@ def overlay(rows, plots, walks, paths, grey):
     trace(rivers.intersection(frame), "#6f9fab", 6)
     for i, (w, path) in roads.items():
         trace(path.intersection(frame), "#8b826d", 2 * w, "Road " + str(i))
+    for name, points, width in sites["greens"]:
+        trace(LineString(points).buffer(width).intersection(frame), "#c5d9ba", .1, name, "#d1dfbf")
+    for key,p in sites["bounds"].items():
+        trace(p.simplify(.32),"#a5ae91",.31,key)
+    for kind, areas in sites["paving"].items():
+        if kind!="paint":
+            trace(union_all(areas).simplify(.13),"#998a72",.15,kind,"#c6bba9" if kind!="concrete" else "#ece2cd")
+    for x,z,_,size,_ in sites["trees"]:
+        trace(Point(x,z).buffer(2.32*size,quad_segs=2),"#639164",.22,"Canopy","#9bb580")
     for name, (w, line) in STREETS.items():
         trace(LineString(line), "#aa9a7f", w, name)
         trace(LineString(line), "#ede7db", 0.5)
     for name, line in LINKS.items():
         trace(LineString(line), "#bdac8d", 3.8, name)
+    trace(LineString([(-2334,99),(-2334,196),(-2140,195),(-2143,254)]),"#ffe0a1",2.35,"Shopping route")
     for name, p in stores.items():
         if p.intersects(frame):
             trace(p, "#82361e", 0.5, name, "#b9532f")
@@ -422,8 +434,16 @@ def overlay(rows, plots, walks, paths, grey):
         trace(walks[k], "#d66832", 1.15)
     for k, p in grey.items():
         trace(p, "#6a7475", 0.45, k, "#b9bdb6" if k.startswith("house") else "#959e9e")
+        s = sites["sites"][k]
+        trace(LineString(s["entry"]),"#c88144",.78,k)
+        if "drive" in s:
+            trace(LineString(s["drive"]),"#9a7b54",1,k)
+    for feed in sites["poles"]:
+        trace(LineString([r[:2] for r in feed]),"#5f4d37",.64,"Distribution")
+    for boundary in sites["fences"]:
+        trace(LineString(boundary),"#794e2c",.87)
     patch(-2668, -178, 646, 45)
-    text(-2659, -162, "WOODLANDS    /    Main Street and the valley roads", 10)
+    text(-2659, -162, "WOODLANDS    /    Main Street to East Main", 10)
     text(-2659, -146, "N ↑    50 m")
     text(-2561, -146, "96 m navigation grid    ·    2 m contours    ·    metres X / Z")
     trace(LineString([(-2616, -148), (-2566, -148)]), "#233b39", 2)
@@ -437,7 +457,7 @@ def overlay(rows, plots, walks, paths, grey):
             ("Frontage", "#ddd3bc"),
             ("Approach", "#d66832"),
             ("Ruin", "#bf9481"),
-            ("Infill", "#959e9e"),
+            ("Studies", "#959e9e"),
             ("Homes", "#b9bdb6"),
         ]
     ):
@@ -447,6 +467,13 @@ def overlay(rows, plots, walks, paths, grey):
         text(x + 9, z + 5, s, 6)
     for x, z, s in [
         (-2650, 31, "Mill"),
+        (-2391, 106, "East Main"),
+        (-2230, 198, "Cary"),
+        (-2212, 347, "Hotel"),
+        (-2659, -109, "Outside survey · Richmond interchange excluded"),
+        (-2659, -96, "Gold · shopping route      Brown · utilities / drives"),
+        (-2659, -83, "Green · yards, drainage and woodland"),
+        (-2450, 249, "Common"),
         (-2125, 55, "Warehouse"),
         (-2115, 292, "Historic Main St"),
         (-2115, 302, "−2143 / 290"),
@@ -468,16 +495,20 @@ if __name__ == "__main__":
     grey, blocks = fit(paths, lots(rows, plots), CORE, rivers, scars, LINKS, roads)
     print(len(grey), "greyboxes")
     REVIEW.mkdir(exist_ok=True)
-    overlay(rows, plots, walks, paths, blocks)
     import sys
+    from .cove_sites import survey_sites
+    sites = survey_sites(rows, plans, plots, walks, paths, grey, blocks, LINKS, roads, rivers)
+    overlay(rows, plots, walks, paths, blocks, sites)
 
     if "--plan" in sys.argv:
         sys.exit()
     from .cove_streets import deck
 
-    data = deck(rows, plans, plots, paths, lots(rows, plots), topo(), world, LINKS, roads)
+    data = deck(rows, plans, plots, paths, lots(rows, plots), topo(), world, LINKS, roads, sites, blocks)
+    data["grounds"] = {k: sites[k] for k in ("trees","herbs","poles","fences","equipment","bays")}
     record = {
         "grey": grey,
+        "sites": sites["sites"],
         "properties": list(plans),
         "placements": {r["id"]: [*r["destination"], r["turn"]] for r in rows},
         "roads": list(STREETS.values()),
