@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":51,"id":"cary_harbor","nav_ms":284,"polygons":61645,"regions":99,"rooms":214,"spawn":"(-315.3152, 18.41117, -20.4785)","storage":100}
+CITY sealed space probes=360 reference=false
+CITY stairs (2.434784, 0.000544, -6.744049) to (2.433365, 3.804085, -14.43839)
+CITY door accounts open=true route_m=1.9
+PUAS storage cary_harbor/ledger stacks=0 first and third person
+CITY door accounts open=false route_m=0.73
+CITY stairs (2.432831, 3.80407, -14.53197) to (2.433334, 0.000208, -6.840408)
+PUAS storage cary_harbor/pantry stacks=1 first and third person
+PUAS storage cary_harbor/cartons stacks=0 first and third person
+CITY program cary_harbor rooms=["dining", "hall", "return", "banquet", "parlor", "wash", "office", "archive", "kitchen", "stores"] crossings=["entry", "vestibule", "turn", "reading", "lavatory", "accounts", "archive_entry", "swing", "dry"]
+CITY WALK PASS {"checks":565,"door_transitions":2,"id":"cary_harbor","metres":141.63,"nav_polygons":61645,"nav_sync_ms":284,"source_units":{"food_canned":2},"stacks":1,"storage_views":6}

@@ -1,0 +1,19 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":40,"id":"n19_101","nav_ms":547,"polygons":58112,"regions":99,"rooms":163,"spawn":"(362.0474, 12.21589, 298.3012)","storage":76}
+CITY n19_101 pass=false locked=true open=false
+CITY credential credential/n19_101_lease from=main_1801/till target=n19_101/tenant source_door=false
+CITY n19_101 pass=true locked=false open=false
+CITY door tenant open=true route_m=1.9
+PUAS storage n19_101/depot stacks=1 first and third person
+CITY stairs (-10.0343, -0.018702, -2.499268) to (-10.02998, 4.358406, -12.02957)
+PUAS storage n19_101/drawers stacks=1 first and third person
+CITY door clerks open=true route_m=1.9
+CITY door clerks open=false route_m=22.99
+CITY stairs (-10.03455, 4.358873, -12.1272) to (-10.03, -0.01861, -2.596741)
+PUAS storage n19_101/tools stacks=0 first and third person
+CITY door cage_entry open=true route_m=1.9
+CITY door cage_entry open=false route_m=37.64
+CITY door tenant open=false route_m=0.77
+CITY program n19_101 rooms=["shipper", "hall", "landing", "draft", "office", "break", "workroom", "loading", "stores"] crossings=["tenant", "stair_entry", "up", "clerks", "tea", "ticket", "dispatch", "bundle", "cage_entry"]
+CITY WALK PASS {"checks":546,"door_transitions":6,"id":"n19_101","metres":484.68,"nav_polygons":58112,"nav_sync_ms":547,"source_units":{"elec_radio":1,"mat_scrap_metal":3},"stacks":2,"storage_views":6}

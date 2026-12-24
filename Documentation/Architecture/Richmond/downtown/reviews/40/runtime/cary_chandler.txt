@@ -1,0 +1,12 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":40,"id":"cary_chandler","nav_ms":383,"polygons":58112,"regions":99,"rooms":163,"spawn":"(-309.1671, 17.91794, -15.4966)","storage":76}
+CITY cary_chandler pass=false locked=true open=false
+CITY credential credential/cary_chandler_accounts from=cary_harbor/till target=cary_chandler/shop source_door=false
+CITY cary_chandler pass=true locked=false open=false
+CITY door shop open=true route_m=1.89
+PUAS storage cary_chandler/ledger stacks=0 first and third person
+PUAS storage cary_chandler/cartons stacks=1 first and third person
+CITY door shop open=false route_m=0.77
+CITY program cary_chandler rooms=["lobby", "clerks", "files"] crossings=["shop", "office", "filing"]
+CITY WALK PASS {"checks":446,"door_transitions":2,"id":"cary_chandler","metres":86.59,"nav_polygons":58112,"nav_sync_ms":383,"source_units":{"salvage_maintenance_logbook":1},"stacks":1,"storage_views":4}

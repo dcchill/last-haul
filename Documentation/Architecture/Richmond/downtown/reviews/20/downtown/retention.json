@@ -1,0 +1,60 @@
+{
+  "schema": "puas-retention/1",
+  "original": {
+    "n18_arcade": {
+      ".json": "d5a67ea2128532ff83139a905b563c7c8e244b0908a8959b8912c94e786c9925",
+      ".assembly.json": "3ac21ad6ec1abe419de2667087007771388a6bfe115d3d3221cd637e2da45231",
+      ".glb": "13e631ab2f0d7ec66eac8282765f805e6c79ce59639896e7d23f82513d79b05d"
+    },
+    "n18_studio": {
+      ".json": "40ee3c11cfa91785982418ef7a0fda98d8dded18441cba3eaf2ee3ab3ed6b56e",
+      ".assembly.json": "91fd31c9f522f03f7f6b86f6ccc8b6f24fd7a68e4dc8e870053f6b0aa853e8b1",
+      ".glb": "e9affa2e5029cb61d10740a84bfd5afeea73a90aee07d7c3b737b4b5b971b2de"
+    }
+  },
+  "adjusted": {
+    "n18_arcade": {
+      ".json": "bb9e8752424b67c33b2d017baaf84b38223f5144e33e90a6150f5bee962aa758",
+      ".assembly.json": "b7044686ee87325db3e6ece4cb666c3d1acd31bcd20c41a5023fd2a92992ef38",
+      ".glb": "ebbea6575f5bb2e414d086790b8ecf41c61c99c702270143fec8de06013e3226"
+    },
+    "n18_studio": {
+      ".json": "40ee3c11cfa91785982418ef7a0fda98d8dded18441cba3eaf2ee3ab3ed6b56e",
+      ".assembly.json": "91fd31c9f522f03f7f6b86f6ccc8b6f24fd7a68e4dc8e870053f6b0aa853e8b1",
+      ".glb": "e9affa2e5029cb61d10740a84bfd5afeea73a90aee07d7c3b737b4b5b971b2de"
+    }
+  },
+  "revised": {
+    "schema": "puas-site-edit/1",
+    "id": "n18_arcade",
+    "parcel": "way/207706410",
+    "family": "counter_shop/1",
+    "edits": {
+      "recess": {
+        "value": 1.58,
+        "reason": "Measure an additional 140 mm at the waiting rail."
+      },
+      "count": {
+        "value": 5,
+        "reason": "Keep a central patient entrance between two pairs of display bays on the short frontage."
+      }
+    }
+  },
+  "original_override": "36ed7d5e109231a7d839d66131410c8c872551e2b7fc4c801562a22c2e51f144",
+  "same_fields": [
+    "id",
+    "parcel_id",
+    "seed",
+    "archetype",
+    "access"
+  ],
+  "changed": [
+    "n18_arcade"
+  ],
+  "untouched": [
+    "n18_studio"
+  ],
+  "repeat": [],
+  "replay_files": 6,
+  "restored_files": 6
+}

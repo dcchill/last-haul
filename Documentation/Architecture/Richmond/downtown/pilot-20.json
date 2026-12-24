@@ -1,0 +1,234 @@
+{
+  "schema": "puas-pilot-evidence/1",
+  "production_credit": 0,
+  "registry": "c5ab815dfdd090b8385cebd1a888f05af82c09d6d85098ecba549923bca03f9b",
+  "survey": "124d5f025828d39cee7ad050e7ecbce4af6a2ba9d56798df3c2fecca566857d7",
+  "nav": "63ab7b5d253c0370163f4b6871d116249e87fee6529e3b9f398afa63e6001fae",
+  "terrain": "f72797137bfe8b7c8566e75fec67ff4077f081d51ae3cdbf71c7f568fdfd52f8",
+  "lots": 20,
+  "barrier_rays": 7578,
+  "evidence": {
+    "Documentation/Architecture/Richmond/downtown/sample.json": "590c461450bf9b2fc7b63c336c5119d40fa3d4b95b63c4c38d4ba356c873ee28",
+    "Documentation/Architecture/Richmond/downtown/barriers.json": "76eeb33e1df4bf95a15d26aea840c2ac4c32f931573705d12e93156f4f6a759c",
+    "Documentation/Architecture/Richmond/downtown/index.html": "d4d1f43f1f037d72b4095908b85316f4cb0afe8a5089cf4b848242f80a2426f4",
+    "Documentation/Architecture/Richmond/downtown/retention.json": "a4c36a9d5b7e8c43fa006e9c0722e4e29deec20024c573597a63fbb1c1794a7b",
+    "Documentation/Architecture/Richmond/runtime/profiling/coil_reentry.txt": "cfd1c22c65263c6698e32be3c0ab921611e1fcfb50e09d25dff9905f05f6701c",
+    "Documentation/Architecture/Richmond/runtime/weather/off.txt": "d4e50b3dfd70c22a21584d377f77c91b69c86a69f4a9410818ad9941749c8422",
+    "Documentation/Architecture/Richmond/runtime/weather/low.txt": "085da98692cf51d67a7783a89dd8d8becb177b1ea97c29b27199f9126166f388",
+    "Documentation/Architecture/Richmond/runtime/weather/detail.txt": "d8716f1305ae85096b0a3ebbe1ae08bba48f65ce92c3e123058ba36150a3ebaf",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/base.json": "374741238c34ff69c1b411d0a934d45682abd29ca491f4b1ba30b5fa74f4c188",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/combined.json": "7c296c8a4f28d1acc2f1a5e1b59cce99f32d305360609fa8c1ab6926a6657122",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/fog.json": "09980fdf67a96e50dfa6632c50ef7bc30b91e03296ca888c7d8ba0638ad0a928",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/low.json": "b410e7626730a0c7ab1ca2a4838acf5c031ca318c22804b3b46fcb03eb9dc0f3",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/mission.json": "a4b16933a6fef20876b1ad8000c83e6c49f7ef090968c90f84299e99307bd9bf",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/near.json": "deb65b1fa667afdb9fd700cbe9161ab7bc56377c986280d1310e8d6b262dea1a",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/near_night.json": "d5bb2dfcc98a6d84e3f91d2b3ed5982aa7b0d020f6c4ce80131af7ae0ba82f9b",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/near_walk.json": "5c0bcbf57dbc0efe8f8134355dc631d05b7e43415822aadd85c18c051c02d9e7",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/night.json": "9f14fd3e9385e90cd12b76e3dc073d06d000f764a7974de0dd9f4fdd8f9bf999",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/plain.json": "fccb70ee12c9cd633b4b8d0027b88ad8f37c87ffe16eb8cf894d8bec8fedae70",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/screen.json": "95f45f275c6830b7010b9b1d0770361745a12d410ba629d8a2adca2206844410",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/stairs.json": "165df55c80ed9c9418baaa8a96afc8fbd4a82295035b529ac890597d2f5030c5",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/stream.json": "1478d44a07d81767bc6031584d932dc78ef3659eb519ad734ad298929b9a8f31",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/street.json": "db342a8faf556e2ffff6a42f088c9bd947cc6f6a20b1cadd37601dfc01cc97a9",
+    "Documentation/Architecture/Richmond/downtown/performance/20/contact/walk.json": "6dd5f2c9a6254c9f79f7c007600e5963d652e792034d53da6466e5f9edcd80f1"
+  },
+  "routes": {
+    "main_1801": {
+      "sha256": "6132de5d4523a603e27583cfbdedda9184cc862925177daaae83b25f762fb170",
+      "walk": {
+        "checks": 381,
+        "metres": 219.18,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1799": {
+      "sha256": "cce35725522f53e36237b79f5b821d03c510a564a2f60486eed05bf11cf74b69",
+      "walk": null
+    },
+    "main_1785": {
+      "sha256": "63000c6921f0cbc54f8ee2f4846463f42d7110fecce295d0fcd9a99a379c022d",
+      "walk": {
+        "checks": 288,
+        "metres": 95.01,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1787": {
+      "sha256": "251d60019d099d81f940aa61c91b038097106c8681c528a83710a777511867be",
+      "walk": {
+        "checks": 365,
+        "metres": 168.01,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1789": {
+      "sha256": "69308d3255c559ca86f7568591b70897fe68ca46b3ca5af67f9692b2f2d546f9",
+      "walk": null
+    },
+    "main_1813": {
+      "sha256": "9a8c5184953b5504a8144fc819edee4990a4ecfb6d42e5015862bcb57e195717",
+      "walk": {
+        "checks": 252,
+        "metres": 207.46,
+        "storage_views": 4,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1783": {
+      "sha256": "6c695cc7ef367d29fb3d683e760c29c91d578c49e10ac8d1c077c67b314cb75c",
+      "walk": {
+        "checks": 261,
+        "metres": 88.82,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1793": {
+      "sha256": "fb5e7b89f6d07af5bd40dae213559dd3dd8e0eee3f1e012e57baed4ea78693d4",
+      "walk": {
+        "checks": 300,
+        "metres": 110.09,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "n18_102": {
+      "sha256": "2a59a56d9968c64016f17edb15b01ad94b7de6a6129869314fea01d7e85a8c23",
+      "walk": {
+        "checks": 343,
+        "metres": 118.17,
+        "storage_views": 4,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "n19_101": {
+      "sha256": "3116950ddb69e9c97f0c58e0ccd027f459a83364cbf38775fdd1fb2043c96c72",
+      "walk": {
+        "checks": 340,
+        "metres": 484.69,
+        "storage_views": 6,
+        "door_transitions": 6,
+        "nav_polygons": 52232
+      }
+    },
+    "n18_arcade": {
+      "sha256": "0dc4313000c93cc083c202a9592c32591612d84f32c15e9e796de6d4a6c7127f",
+      "walk": null
+    },
+    "n18_studio": {
+      "sha256": "e79a8f652154428d3051d71ef0d4f6dcd31cd1e8e850ef45eea095ec745a1271",
+      "walk": null
+    },
+    "main_1791": {
+      "sha256": "e21231a17d68019a95c4212fc0afc44a16194f642bb509950af60fbb2a4e2bd1",
+      "walk": {
+        "checks": 270,
+        "metres": 108.1,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 52232
+      }
+    },
+    "n18_cafe": {
+      "sha256": "fdf1f6ddd7e48af2d8d2313a92cd53abd6e2187a4e01714e8363624cc6269c47",
+      "walk": {
+        "checks": 210,
+        "metres": 45.98,
+        "storage_views": 4,
+        "door_transitions": 2,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1821": {
+      "sha256": "cda36368b35b94b8eab3e39064a62dd01fc1cb9fdb21461b2bf90e1cb27ca2c6",
+      "walk": {
+        "checks": 279,
+        "metres": 129.24,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1795": {
+      "sha256": "aa17b035fe80ab1ece1fde63a91f2918d02377e7e7526eacd398fee7dda55e2a",
+      "walk": {
+        "checks": 218,
+        "metres": 51.49,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 52232
+      }
+    },
+    "main_1809": {
+      "sha256": "8ddb13be84935c727d306b68485472ea26e151a37ca0efde66fabc3e3a6b41ef",
+      "walk": {
+        "checks": 248,
+        "metres": 63.08,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "n18_hall": {
+      "sha256": "a6ca3ab28784b7eefec9a6ed98ca5211bd1208a87849a05578e1fbba06d5bd48",
+      "walk": {
+        "checks": 346,
+        "metres": 293.83,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    },
+    "n18_116": {
+      "sha256": "bb4dde9525ce37dc327347096afed827fda78060b3cd7024068fc412f9a12243",
+      "walk": null
+    },
+    "main_1891": {
+      "sha256": "ce77d93fe9a379a0bcf53557e4e681f7ba791bba77a68b8a035ad08c63f39ccd",
+      "walk": null
+    },
+    "main_west": {
+      "sha256": "1178eabf781b02b33a11b1556cfed508b7e883e12cf86f23ef0c090a3fb59008",
+      "walk": {
+        "checks": 322,
+        "metres": 977.67,
+        "storage_views": 0,
+        "door_transitions": 0,
+        "nav_polygons": 52232
+      }
+    },
+    "main_east": {
+      "sha256": "19d8ca98bbaae2dfa4cb05091187e4d24ef7895a23d9dde83831a37e7bc2a43b",
+      "walk": {
+        "checks": 181,
+        "metres": 295.79,
+        "storage_views": 0,
+        "door_transitions": 0,
+        "nav_polygons": 52232
+      }
+    },
+    "coil_mission": {
+      "sha256": "a081e904a4020b08beff3cf301efef34e22f358aa00c4735328610f87d1baa60",
+      "walk": {
+        "checks": 414,
+        "metres": 261.27,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 52232
+      }
+    }
+  },
+  "walked_m": 3717.88,
+  "checks": 5018,
+  "refused": 6
+}

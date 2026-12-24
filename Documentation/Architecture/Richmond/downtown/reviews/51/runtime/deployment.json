@@ -1,0 +1,818 @@
+{
+  "inputs": {
+    "data/puas/richmond/stage.json": "328fc6eecc0e7f6f82649ac8e7df29b0edb1590ad1bedd03a1e9e74eaafb7bb8",
+    "data/puas/richmond/issuers.json": "9bea78b5916b054a822d151683d331c73935ddcd73398d0ac8e886f787862d22",
+    "assets/puas/downtown/baked/routes.res": "9288e6b143fe115605218b2f9e0c4480ffedd7b2782a92b3388578859543e5f8",
+    "assets/puas/streets.scn": "f72797137bfe8b7c8566e75fec67ff4077f081d51ae3cdbf71c7f568fdfd52f8",
+    "tools/architecture/puas/route_suite.py": "58988fc77ab4bff60f1c5c09a9a3e10d322ede297b3e746db2bd1cc063a03741",
+    "assets/puas/downtown/main_1801.json": "0bc3a84cece68371604e15046eb0f39d8701c09b70c93f9120f3b94fafbd0d71",
+    "assets/puas/downtown/main_1801.glb": "0057a4a3d0a18e91ee4500c45097a7b7153cb29996d12590ca2192b436b57c42",
+    "assets/puas/downtown/main_1801.assembly.json": "c7c31007d6651e2f99670ac01812ef95ec8eed3bfeb620e357837ccf52ab4df9",
+    "assets/puas/downtown/main_1799.json": "0c98af3d036c54ce8d0b408d8d29aed9f62cccab3b852b69d4e37567c01ee398",
+    "assets/puas/downtown/main_1799.glb": "254ba9dfd0d1ec6a0c89a15abff5bb5e33c60fa53e10c356f709074bdd9ec55f",
+    "assets/puas/downtown/main_1799.assembly.json": "fee0a8b184a8fd56fe39eadc518ffa288fbe290989324dfa83289a8dbcd29a38",
+    "assets/puas/downtown/main_1785.json": "cd1d37ec7b3e3ca073c5389fc7cdeca8683e3d224ef4f66b19d33c699462230a",
+    "assets/puas/downtown/main_1785.glb": "b1476eb556e59df39128ec0166f610e27da6ba2d45f1b535ce51b1d352e05f0f",
+    "assets/puas/downtown/main_1785.assembly.json": "9caae14ff58fabd7c4bb44bb85eb56b784bb9c5e08f4b5edca1c521a01a8eea4",
+    "assets/puas/downtown/main_1787.json": "a3a3875f915ce4f3f7fea131484f1ff54b67f0836874adb39221a2ceb6237fca",
+    "assets/puas/downtown/main_1787.glb": "51068b5e540ed8acf6b7ad0daccd46889b7e652ecc2bf533c1894b1ce37495eb",
+    "assets/puas/downtown/main_1787.assembly.json": "76717fa4df6cb4dc58d41756289ec723d3475fe482e47134fa979286936b07e2",
+    "assets/puas/downtown/main_1789.json": "df43bdc2a17b49ac1977f6218159f566c3941f25bd46e60d6abd1cd5a173808a",
+    "assets/puas/downtown/main_1789.glb": "75c3657b13bc07d485b66c409b073a599fb78a8690f54740a68eaffb9c5e0b6f",
+    "assets/puas/downtown/main_1789.assembly.json": "67d69b1b457782057887523bc09c0309aa127be7fbb81e516c66605acd5b633b",
+    "assets/puas/downtown/main_1813.json": "232eab77997d2ce0a379dea27cd492586d5136b2783e3ffea9fa75ca1ac8a8cb",
+    "assets/puas/downtown/main_1813.glb": "af91ddfc9dce474ac44f2d25b47e236dd52c6245cd0a3358638376fdd353a769",
+    "assets/puas/downtown/main_1813.assembly.json": "427aca1e7a16afceb9e89ae27b6c6b3f21c1ded6e4813e7ec2b071009c0b5fe6",
+    "assets/puas/downtown/main_1783.json": "b922cfa69af941195beb09fff43d55c10e8a7ce5a6057fb3a0d824480e051baa",
+    "assets/puas/downtown/main_1783.glb": "394bf9aac0b2b76c9371d8f7c0213d39b87451e8329e6b0b89b1dc67c63ea0c9",
+    "assets/puas/downtown/main_1783.assembly.json": "173cfdd5a03cda894cdc206363f76a95630362fe354534046a1815f306b17ce6",
+    "assets/puas/downtown/main_1793.json": "ceaa556b62a1145383465bc290a4ed128b569ebe4bed5ec6aa4374a43404a58b",
+    "assets/puas/downtown/main_1793.glb": "c66c7a34cd17cf9f52ebae4f01888a4fbfcbd66b29fbdb6778b3267734956385",
+    "assets/puas/downtown/main_1793.assembly.json": "c32a26f687697312d9d44ac7359803433111a6a96d13ac250859d21e3236a2cc",
+    "assets/puas/downtown/n18_102.json": "b0512fbe68ea3c8b92073fc497791293f31a42cf59662366e5119000f74ec7f1",
+    "assets/puas/downtown/n18_102.glb": "cbc7c3d37dae943ae8856b37ae4d4f33028597c8b94cf73c67e96b9f98089c20",
+    "assets/puas/downtown/n18_102.assembly.json": "417aeb75eadeda9f4723e596ab922640cb018f7c70515c1d51163fe86436e349",
+    "assets/puas/downtown/n19_101.json": "1106dab7e7fb4e06a46d97759fa5ee8ba821211749acaa1298cd3f88aa979d23",
+    "assets/puas/downtown/n19_101.glb": "9d06bd08800e6983ea65752371a314c2642ab14d91b9d9df2d59f8b54a11ad70",
+    "assets/puas/downtown/n19_101.assembly.json": "ac1a94c78159f15fc3b28564a19ebfb41becc99dfe429bc0e6654036fde9a7ad",
+    "assets/puas/downtown/n18_arcade.json": "d5a67ea2128532ff83139a905b563c7c8e244b0908a8959b8912c94e786c9925",
+    "assets/puas/downtown/n18_arcade.glb": "13e631ab2f0d7ec66eac8282765f805e6c79ce59639896e7d23f82513d79b05d",
+    "assets/puas/downtown/n18_arcade.assembly.json": "0c2694878142903ae979a5ffcde176aa76dd7f08d3081dc4c4d77502087586a9",
+    "assets/puas/downtown/n18_studio.json": "40ee3c11cfa91785982418ef7a0fda98d8dded18441cba3eaf2ee3ab3ed6b56e",
+    "assets/puas/downtown/n18_studio.glb": "e9affa2e5029cb61d10740a84bfd5afeea73a90aee07d7c3b737b4b5b971b2de",
+    "assets/puas/downtown/n18_studio.assembly.json": "50d132a5b7e136f0e06cd03faa021404722637235620acebe34d8f5769350c1a",
+    "assets/puas/downtown/main_1791.json": "d87289b5b648dbddf2d4502ddc7ccea28aaa41710e8def6c41a1d1ea96444db6",
+    "assets/puas/downtown/main_1791.glb": "3a7ffac9750905aa4fd2a949093003f9d1e32449633ceb76ee60032ae679a486",
+    "assets/puas/downtown/main_1791.assembly.json": "c6e4dcb5256a8ea200e59edb4fccb7e01365ed5d31cb0985785c71d800f18190",
+    "assets/puas/downtown/n18_cafe.json": "f612d17acd492a8a86e6e589954474096694f8c62a1052a7cd076ec714f45ee8",
+    "assets/puas/downtown/n18_cafe.glb": "ef491496548dd0013fe521082eeedafcfd8535ffe771eee06e938657ad7f96cc",
+    "assets/puas/downtown/n18_cafe.assembly.json": "314fa0ae9175916c143cfc22f29d4e123061fdc8ffcd84520d58447b5afd8725",
+    "assets/puas/downtown/main_1821.json": "eaa518835c146bb581bd5e8919645cfaefd002e823affc7bb4c0ea65b4d582d5",
+    "assets/puas/downtown/main_1821.glb": "b68794604107439e3a64751d3784fb9002a7b45982e0a3a8695701cddf72810a",
+    "assets/puas/downtown/main_1821.assembly.json": "43594401f676f1a70f836776a5bca2f75b579d778e763ef42cbb856b59f02df0",
+    "assets/puas/downtown/main_1795.json": "dd8d8e3b6b5b8991591943d9fc5d8f9aafc094f62190f422dc7ab2d88aa4d589",
+    "assets/puas/downtown/main_1795.glb": "a00b89cb3a3e2abd452b5660c3cc6263677c154cc1c1e6e01d92c6f6ef266957",
+    "assets/puas/downtown/main_1795.assembly.json": "c47f4a48d7b090827e4815843d23e9e11e3964e52bf32fe482f8f49ef1c31c4f",
+    "assets/puas/downtown/main_1809.json": "22896f07bb6d868c9e237fe6ba05fdcad2f9478579098c7104e8d734ce7f9b73",
+    "assets/puas/downtown/main_1809.glb": "7a336c638b0ef326c9113d1bfd4d4cef3a7a3dbc0bf49505e3acd58dc5f81612",
+    "assets/puas/downtown/main_1809.assembly.json": "718227bdf445a304a21c3ff97ec67f728de4cb2d0c11e469bfc086bfbc0a956c",
+    "assets/puas/downtown/n18_hall.json": "b8cc62c493df373eb68046da716b22207898ccc9262f2f685fd8ba5464ac5e97",
+    "assets/puas/downtown/n18_hall.glb": "c44a8f9e9fa34fd805deafd901b2a7a20c875a091aad555719c8d5b027a9cf5d",
+    "assets/puas/downtown/n18_hall.assembly.json": "26030cdfdfc6f69bc3072a7e5cb1f7c58619dee52282e7233634ce4ce4555077",
+    "assets/puas/downtown/n18_116.json": "e574f228b90951f8dad2f69fa2212d856db27b0dce4f507375428a589b4cb883",
+    "assets/puas/downtown/n18_116.glb": "c92d6cc3d1e25060cc5da189ddde7be7af236638211bb7e9b1eed93bdee14dcf",
+    "assets/puas/downtown/n18_116.assembly.json": "4291daa854d87f29a5884d87ed65904dcb76ec7a12c72702aaec6fe2130b0b65",
+    "assets/puas/downtown/main_1891.json": "6a2a9badd40cc551f9c102dc5852bffa421767031697dde933cd8bd4cd3240ff",
+    "assets/puas/downtown/main_1891.glb": "d26cbe14a6c5af10d9a45beea465cc456835c85260291fce209f94b7f1de4bb8",
+    "assets/puas/downtown/main_1891.assembly.json": "35350cbeb696d31f1ee2bf955ac1a1c02097b43c32e02f4a3c0c5b4569cbf258",
+    "assets/puas/downtown/cary_ash.json": "cfee61ab560411352dcb97202fe489b1a640ea43862337b60717d0dc5d516448",
+    "assets/puas/downtown/cary_ash.glb": "54539e274f344e36cd704a6ce524261538321bf840a18e4a5ef284fc05aac33e",
+    "assets/puas/downtown/cary_ash.assembly.json": "0e0ffe88e22fca3899a660da721a883b1d145c8688d1b066d24888450c344414",
+    "assets/puas/downtown/cary_bonded.json": "0314d230852a0be6330795da4444c46443370e8f9f517d242d0af61628ab3f4c",
+    "assets/puas/downtown/cary_bonded.glb": "c57a1be419feb31109f44635daeb6058ffa305b48cfc81a060c5178479fbf93e",
+    "assets/puas/downtown/cary_bonded.assembly.json": "fbf6fb8551d194471eed218e66850f0d5315673d19562fb59c458f81da6223cd",
+    "assets/puas/downtown/cary_cates.json": "3efb9639cbf631b2797276dc6a97e5c38b7b9f9663130bd9c7ce6bf60b5cd62a",
+    "assets/puas/downtown/cary_cates.glb": "70ed720e337767f649ca757c2377f8f36754c175395af7e0597b70c59cc6257e",
+    "assets/puas/downtown/cary_cates.assembly.json": "b95fe01adc430b98c91b3e8a828b8953053c205d178ff2ee80f6a9a807bf7853",
+    "assets/puas/downtown/cary_chandler.json": "0d71d7bd903d5af2667297ef7250d1c61238cb8615a61ca27e4b0dc729646b4b",
+    "assets/puas/downtown/cary_chandler.glb": "71e7be070c743ae92495636e1cdeff384c57f12deab0201f50058d4c9aac9cb8",
+    "assets/puas/downtown/cary_chandler.assembly.json": "d41f3abbe3ea27fb9752d087b4cdc76f1f10bb73333b2b68e950acf0d8f7c243",
+    "assets/puas/downtown/cary_elm.json": "8cc4ca2f14eb2979064efa16ebcde0747f2356131a4604739723a714d758d31a",
+    "assets/puas/downtown/cary_elm.glb": "a9d0a9daa44d1eaba6a4db43b6b02ffed17869fc688cd1631c1ad656e1b7fb81",
+    "assets/puas/downtown/cary_elm.assembly.json": "c8f7d578bd42d201764e87558f6c88418c9b096aaeabf2365a5e85617eb57a3f",
+    "assets/puas/downtown/cary_harbor.json": "064b1e3c9ad29188d8c16ea75850715c21413de367d7a3862715900547142f0e",
+    "assets/puas/downtown/cary_harbor.glb": "76dd036cad929653228666c6ff5602e5c240da302d538f49a6e8c8da6ba730b7",
+    "assets/puas/downtown/cary_harbor.assembly.json": "64e8e6c85ba9f0cdc21cb22e528ecbfe939a101a36585b6e6b9cbe986f5f7ba4",
+    "assets/puas/downtown/cary_hicks.json": "b12eb5e8a7a0f80f75aacdbdaed6cdde48ed311f3231ec246eeb135cd888200c",
+    "assets/puas/downtown/cary_hicks.glb": "f5e262cd8930587a1cb1b6c93379bab525d9a43d3949ffe0217fb68e0ac810f5",
+    "assets/puas/downtown/cary_hicks.assembly.json": "9ead788106332d90fb031db18b581125fff318caa41239b9cd9c62e5400addfb",
+    "assets/puas/downtown/cary_linden.json": "73a5b4188ee2eeeea59643c71b5131e5735239c11296c1784a85de37ea633456",
+    "assets/puas/downtown/cary_linden.glb": "ef798794a4f1789d36beec62472384ebfa2a848efd7ee08004bf14a7a725a189",
+    "assets/puas/downtown/cary_linden.assembly.json": "1808b5297d8cb01fe8f85e507fd91a9ad3200203d176ed3479a7ed79d1fb5e13",
+    "assets/puas/downtown/cary_moss.json": "fce2b4ef51e757f89f288dfd72c39dae0954c024b9c6f863c4bc761f4d4bb3a8",
+    "assets/puas/downtown/cary_moss.glb": "cd95f05e6068a47cb6a98635fd44fee1939843dafcc2eb3cd984729339de32ec",
+    "assets/puas/downtown/cary_moss.assembly.json": "adf3af605e3a723416d8313ad7be8ba4a18699fcdbc5af1ca19b0bb029f011ab",
+    "assets/puas/downtown/cary_overland.json": "38c94814f174b4325de7191c3738682716d98265beeb38176307c58dd322372f",
+    "assets/puas/downtown/cary_overland.glb": "2e3bf10c49cff0d83ff452aadd381f7a166bdf6a7a83a2d6d7e88b72f5560556",
+    "assets/puas/downtown/cary_overland.assembly.json": "eaf1a048bea47411d97a36e4ec4df47deef403723ee54b696d9e4fbe961f83f5",
+    "assets/puas/downtown/cary_wick.json": "f39c04e216d527b77bef3c889c9456a570e5afe5edcba10a8db603820e7fd73b",
+    "assets/puas/downtown/cary_wick.glb": "6bcc2cf58799eeecca188742937e28cd65e5d5417905ada1880a616f0ccb6e1d",
+    "assets/puas/downtown/cary_wick.assembly.json": "afebabea918f87a555ce3aab9d7830f3e8dc7a83b3814fa7d099adf8dd3412a4",
+    "assets/puas/downtown/main_davis.json": "f70f1aef57110b81c9f7ef99b5ea10dfe7278dfdcde0d2cf9aa62101064ba7a8",
+    "assets/puas/downtown/main_davis.glb": "4e56255744f96343297723eeb2f7a3a25b1e7a72d274d3fd809acf4cb0fa263a",
+    "assets/puas/downtown/main_davis.assembly.json": "71b07d9c6dac7caf038eb74bb8aa09fda83512fffd0271439c9a212b69d37adf",
+    "assets/puas/downtown/main_freshet.json": "d1c596398508475fd8d03219a6c14a25a4293b4a3a5a65ad31edc435b7170c46",
+    "assets/puas/downtown/main_freshet.glb": "b7ab7c6d07921f8fb329bef0afd03ed88ecd7c4d1ae48184c67478f7098f1144",
+    "assets/puas/downtown/main_freshet.assembly.json": "efa6f3e8e5e6deb08bfed953cdffbb46a89cce44355e6dd16b0fc0c9fb700a19",
+    "assets/puas/downtown/main_halyard.json": "859a16fad0b87fe5dd4b2d9c695d227341aca3e61fa66d151ccecf6d19afafc4",
+    "assets/puas/downtown/main_halyard.glb": "72cb3f87f055b629d40026e503d409bf384e82086c6c5fc87e2b08e608d6d9f0",
+    "assets/puas/downtown/main_halyard.assembly.json": "af62785a0195174639807bbc9ee1a31cc31f2ec5fbde60f9fbdcc5fd266c72af",
+    "assets/puas/downtown/main_turn.json": "2a39ed09c9b8a4a0faa371ab56a998a4ded6dcd623a04cb75f932a192d4cd857",
+    "assets/puas/downtown/main_turn.glb": "33be4766028365b7d87259718a82ed1bd157d269e3002f28ce213640ef568a2f",
+    "assets/puas/downtown/main_turn.assembly.json": "ad4bae11730e73381084f1160f76bc081eeb4040511883d1c3cef83a3d154eb2",
+    "assets/puas/downtown/s13_exchange.json": "61832dc8ed2043750a37e72a206df3e5b972987de850be0c2a0e31b5f3aaddaf",
+    "assets/puas/downtown/s13_exchange.glb": "c417c607a419e943b5d1a3f72c5c5cc6f66779a0479b22e1ef1b033c0321a6a8",
+    "assets/puas/downtown/s13_exchange.assembly.json": "b8d7cc57a3ca262744035b256453875d1284e0366adfc1d822ab809c0a5fa5b2",
+    "assets/puas/downtown/s13_finch.json": "0928c9c45cf18488fd1f34fbcf8917dda02269d7b8f76697656f0df6efe479ab",
+    "assets/puas/downtown/s13_finch.glb": "b2313f368d541ac5b56c693e6c385bd6e99f69739db80138e20e35de8f705078",
+    "assets/puas/downtown/s13_finch.assembly.json": "b86452a3f30b035940362b497182988800f15e5cd070c78c4ea28b39206e5c87",
+    "assets/puas/downtown/s13_garnet.json": "70127806dc5f91a4be9c15f7236f462654cfdd49b88b1344150c9f2f4219b548",
+    "assets/puas/downtown/s13_garnet.glb": "38d32b67ad829ae82532976980d447d915f27458b2d2aea38930cc97a7b1b5c5",
+    "assets/puas/downtown/s13_garnet.assembly.json": "844a23d2b27c8171a9db1635f52065dcf5fbc3e0cfe6d9865975a9d29bcdbbaa",
+    "assets/puas/downtown/s13_harper.json": "d93b1db4402f57c19e01d33976031c07ac33c402f8ec25d8ecf4682bd4bc686d",
+    "assets/puas/downtown/s13_harper.glb": "4f59a5e2cdb66bba45e831dc2f4edef905cb5ed5b0d6de2750d4c24b026dfcb2",
+    "assets/puas/downtown/s13_harper.assembly.json": "a173f7871ffe87cd00673a37797e18c71744cb45289a05dc4c4f3d5446333e88",
+    "assets/puas/downtown/s13_pantry.json": "10feacbc04d1dbe807e29a1330c537380f3a62eb6dd61cdf42ad4819cec0b8e3",
+    "assets/puas/downtown/s13_pantry.glb": "44088fd2d487240c5224bcd428841040abcd9ed40e37d13a9ffdc1d576f3bb5e",
+    "assets/puas/downtown/s13_pantry.assembly.json": "e5d62ee5139afb15376935e3994c95b5d5702a03a8c864eef76c191b47883e6c",
+    "assets/puas/downtown/franklin_arcade.json": "42fd91029800ac8dbfbd43f1a58a7def0293a4bdedf9fc359ef23ee46a20720d",
+    "assets/puas/downtown/franklin_arcade.glb": "ea316d8bf510f2cd1b40dcf290c841094c9c03ecc50a220f26809a2f70432009",
+    "assets/puas/downtown/franklin_arcade.assembly.json": "af45ffc5f955ecce755c6a4cf91184f97de5e94bbe48188821122a0b92adaad7",
+    "assets/puas/downtown/franklin_clark.json": "f3bedbaedb5f62fe6a68046d9575efbb3bc343a8fe635b4b899924fee2dd918f",
+    "assets/puas/downtown/franklin_clark.glb": "c8f1d41b3dbc23fac7f1b2e44c3302c3d5ebc7f694ef63c2c93e5fcec88dafa4",
+    "assets/puas/downtown/franklin_clark.assembly.json": "e030f0127d5ff917c98de2508d9b4d1932d541ca0a002939538c3f94f8c69d0e",
+    "assets/puas/downtown/franklin_ferry.json": "8460045530139b9d75960f4b2fdc881035777e71eae312db59589bde8ee77f28",
+    "assets/puas/downtown/franklin_ferry.glb": "008df4b933ee0789e4e14237a7574e9ff04f3cf5a298d3e6636a48565cdd200a",
+    "assets/puas/downtown/franklin_ferry.assembly.json": "690143e581d59b684faa86ca5f3cacc45fd6bcef374f94b031ad727b8e12a8dc",
+    "assets/puas/downtown/franklin_glow.json": "0f0685bd6177ec6711ed0b611f23ebfbe0c14a105fd05f78f229888916e0afe0",
+    "assets/puas/downtown/franklin_glow.glb": "b0de9bc4b98cdfa4b0e53037cd2bdb90bdbfd9045803351c840dc9815b166f99",
+    "assets/puas/downtown/franklin_glow.assembly.json": "ee1dd23c5e5d58ae0c5dd8c2d9e6b414e26991ae184df6b384bdb1a2bc2eb2c5",
+    "assets/puas/downtown/franklin_grist.json": "09bbc66ac922fb3e4c2a9e7e0d28c7d6bf3d6b760e9ad09468ca9de7bb885150",
+    "assets/puas/downtown/franklin_grist.glb": "ba3945c82adbb8537374d364d4a856b1f7198c23a86601937a6450fa87b0c0de",
+    "assets/puas/downtown/franklin_grist.assembly.json": "4e713de1b596cd8e9f352db1c68604096ebd0cc9e2775ade673374876c175c62",
+    "assets/puas/downtown/franklin_ives.json": "88a13200df9f619d6623ffb7c3d428819b09d95c61cadab6fb8bf33631ffb675",
+    "assets/puas/downtown/franklin_ives.glb": "ca963371379c5d17335e04d4a6759b965cc3523906cd46016a42a7d5baa0ae52",
+    "assets/puas/downtown/franklin_ives.assembly.json": "c1bf11725cbf9e5a9941e10c2043367efbb7cb1e47785513b4c87113132853d7",
+    "assets/puas/downtown/franklin_orchard.json": "8df97243c021dae8c86bb45e60fa4e62b2f9820e4a00b92085841e469dcef793",
+    "assets/puas/downtown/franklin_orchard.glb": "7bfb53439147509fe6187e4281f917e519c4525bf5e0bfa614e4f92e5e2c2f33",
+    "assets/puas/downtown/franklin_orchard.assembly.json": "198b9f3a10572eaba94a71629c9d866e4b683a650bf13e6200c0130d9ee1f002",
+    "assets/puas/downtown/franklin_porter.json": "3047b552fa257c888ac7915927ec255e2d3de60eff3add651cd9aaeea0178196",
+    "assets/puas/downtown/franklin_porter.glb": "d0e7cc1eb39b6d88df0bad3eee3f6a63763cca6bdcbd118c1c58af9852552722",
+    "assets/puas/downtown/franklin_porter.assembly.json": "be19a1bca11ea9fd8f2df46014fbaac2d36239b6064727ed072e50bd292d4676",
+    "assets/puas/downtown/franklin_pot.json": "e2ef550b8fb5f7058e2e1e43f1685c1197f235fc86044415e0e9af999454c177",
+    "assets/puas/downtown/franklin_pot.glb": "18bc659eea05be90c1dda34b47015e2f4c2d96872e8cb873eecc6023fd837178",
+    "assets/puas/downtown/franklin_pot.assembly.json": "64be9acc8479380c9d80326caa4fd83a3838c7e37fdacf6f8908a663498ce58a",
+    "assets/puas/downtown/franklin_reid.json": "9a9ab4bec0cd2bac5bf966211cf9c6a7da748de922203f8a8c2b85a2e9223a02",
+    "assets/puas/downtown/franklin_reid.glb": "8d27f87dc336042066dce45f51a77637042545b1cb079346f7c26cd8e817c46c",
+    "assets/puas/downtown/franklin_reid.assembly.json": "1430e322f96f7275c421081e5652046d4876af6ccf6fd5488a04fc46d7b5f0e4",
+    "assets/puas/downtown/franklin_view.json": "aa1091c2d2bec50c258849ab3fe8ed639acf4bf70b549bece9d76ed362670ee3",
+    "assets/puas/downtown/franklin_view.glb": "45ee346105dcee1e650542b3bb110e6885c50f1224ba143a25294ab5205498e8",
+    "assets/puas/downtown/franklin_view.assembly.json": "53a65bd3b299033179250556739da2edc6266a0524c2ee919354be0460afb83e",
+    "scripts/world/puas/accounts_poses.gd": "82e8706c39afdf167346b5eb1640315550e73c73590907f6f261ac3b322f1158",
+    "scripts/world/puas/apartments_poses.gd": "7cbb253012f831e5065d8a87abc67713ac9d6f04463ab7c2559980fc3b291f47",
+    "scripts/world/puas/bell_poses.gd": "dd5bcee5f5f4667877f8f94b1c045e4ffeeb5d2b22b56ad3dca1ccf79dc9c6e5",
+    "scripts/world/puas/boarding_house_poses.gd": "caa9db1f754d9f54a810d5136bf57ac68a3bd69775d3ea5b5214857f3ea90d58",
+    "scripts/world/puas/boarding_poses.gd": "ba4c3d786edb8b532a6f0e2ca7db058d495c3adec502dfeeb0b438477b34452c",
+    "scripts/world/puas/capture.gd": "a4adaf319b4152839d15d2fa3ad67b3cc81199a1c69fe08da46112be6e328f7a",
+    "scripts/world/puas/catering_poses.gd": "c6df9a2528e272534bf9d6b255979602ba3795f6dc55ab295880b6a6a167ecf3",
+    "scripts/world/puas/city.gd": "67e3111947bf7b89654ae2de9920fd9bd68c9b6065c04ae944fa3a8e239b2452",
+    "scripts/world/puas/city_access.gd": "d6d15d3b7c2102255281214c264036d0c8a7e6aa236b48ba11761c19d5f4214c",
+    "scripts/world/puas/city_actor.gd": "545d9a68e9b0d53787a83bc2798af8e4d96b3b79c19239bb60516705fd77df99",
+    "scripts/world/puas/city_barriers.gd": "bacea445e252b3d6c367765837d379ac4aa49590f14eb50dc411708bfcc31c5f",
+    "scripts/world/puas/city_bindings.gd": "c5ab87da970413c40df59e81881eb891f604b540b6b144aaacbd3c6e3d943ca8",
+    "scripts/world/puas/city_cells.gd": "6bcabf7116a76b07bbbf90cb7f6638a5ce8854dc3c4e765d9f6081c59cccf744",
+    "scripts/world/puas/city_climate.gd": "bb8c0a5013bb31c0a5ec8fea95160fe1a28bfa789b4f909031e011aa89b47caf",
+    "scripts/world/puas/city_conditions.gd": "00d68d57356bf92bd5e99568612a741b37fc7ca5b49e1ac6a84cc75acbed9a08",
+    "scripts/world/puas/city_cycle.gd": "6cb9370c479fbff15f6d19d93cc57571667e5ede1b224057c54bea25d20439c7",
+    "scripts/world/puas/city_finish.gd": "964d5538a1c1226924c9d18746bc7bfccb83089bb2f0baff6a8a22f314341685",
+    "scripts/world/puas/city_finish_test.gd": "4db3a1ad357926e6b8d0aa79c35047dc0d1b9a81eb654a5bcb547deb29afb0ad",
+    "scripts/world/puas/city_furnish.gd": "4c5bf991435b8a6c82ffc21ba7b4e6c298f9f254a2e3a0c06e2885714af8759c",
+    "scripts/world/puas/city_ground.gd": "b3b70c4931cb6b4c9c0e2ec9489527cd0440c99db576f1ce6ec3cf92d9e72d3d",
+    "scripts/world/puas/city_lod.gd": "20cc504cb69930dfab0ece09117501a7938762fca198fd541697bb878592a527",
+    "scripts/world/puas/city_meter.gd": "4e5c1e5ae5ffb59cfb893bd31518992b000fdd55629290dc352695ae4324b161",
+    "scripts/world/puas/city_mission.gd": "716442d237d26d2c2f3d46d390cb3832ff8dc3690b2943448d4118d1e2b61a42",
+    "scripts/world/puas/city_nav.gd": "4a8bcc1ec380dc4a18f1c6b1b0c80976e39e98f17c1d9f91ddab7bfc4571bb77",
+    "scripts/world/puas/city_profile.gd": "0b91047aed07cfd9789489a3dff7604ca93d1cc84d3cd455dd6d3962b3136faf",
+    "scripts/world/puas/city_rain.gd": "8c0eeafcd0a5a624c8b3d7075109f381933b98898192e1c632acac7004e9dce3",
+    "scripts/world/puas/city_reentry.gd": "5239ed5635ac195cc0f761ea3b7d6b84fd191d08d10298c4573a2684e814c131",
+    "scripts/world/puas/city_route.gd": "9958608d964ceaea668e07b654f3276ce59fecf0d8fbe82b8667ee9fe5e1b1b4",
+    "scripts/world/puas/city_runtime.gd": "3954794b9d6e00bbf7c598ef5ca3c5fabf8cc94cf5c8e3c91fe97ec339886c67",
+    "scripts/world/puas/city_walk.gd": "2ffd586f2f042bdeef4e341780776b9379d4ce9d2ed60bf07d94e992349a8537",
+    "scripts/world/puas/city_zone.gd": "708a0eb9cb90df6f47537c47b78d924256bd5b7865f657624cebae83d075515f",
+    "scripts/world/puas/corner_store_poses.gd": "0b482fd0812938c0e3c48fbc216106fd5760768aa60bee851cb51924e189a0bb",
+    "scripts/world/puas/counter_shop_poses.gd": "2bd6f6ec252f6a6de9629a559c31d00de26398030acffb67a6cb61df118b3eff",
+    "scripts/world/puas/counting_house_poses.gd": "6b3871cfda82259a08e4354f6811ac1af6ef5b44d95e3c37c0e587eeae930a9d",
+    "scripts/world/puas/detail.gd": "b536996f8c7de3034aa7241db235355d142b076e32e63abd8ee8ba763e764907",
+    "scripts/world/puas/field_plan.gd": "7e5880be4737b471831d8b72c7993382e5bdff4d5726aa36dabfd4792f3f4d36",
+    "scripts/world/puas/furnish.gd": "7deeef860a1278ffbc1c9bd29452415f03d91f08243a0eb32efc6e4db4b1d433",
+    "scripts/world/puas/guild_poses.gd": "5d9f7516f34557911d0e6d28fad7371f1303adc9a3589cad3c741e52847b0e86",
+    "scripts/world/puas/joint_plates.gd": "6e3f52c8071fec5e93d0c530151542a1aaa7179f3bf278e0938cb918248445ba",
+    "scripts/world/puas/loft_conversion_poses.gd": "dbc4e4165ff28d2eb0ff77788d5b9f827737d53fd5acdbf43d3e0d1f67ca66c1",
+    "scripts/world/puas/loft_variants_poses.gd": "64c85f8955c64ec093c3c6400d9952e9a3f8c7773dd5bc5fb2e22297884fcf33",
+    "scripts/world/puas/lunch_poses.gd": "18628ed20c51260e1b84ac10baa772bb00743b6bfa1c3995c7a57f48beedd243",
+    "scripts/world/puas/market_hall_poses.gd": "283720b7fb64a1568912e2169dbc1bd156452f4b721cf893e14537650e692b71",
+    "scripts/world/puas/neighborhood_hall_poses.gd": "2c966de355fe223dac2b780ffe2665ddea2c2d4408968c98834936f3852f253c",
+    "scripts/world/puas/plate_access.gd": "32b368c4c09205c1d659145a2b22bed1b06fd59c91b4e9429c2d7cec65a409d6",
+    "scripts/world/puas/plates.gd": "1e65c8fdb0addd85682ebd5c754877993284b9645ea0fe70ff3e7eb7f5affab6",
+    "scripts/world/puas/runtime.gd": "a38f1e9c41940a189cf86541eee8e33c9eeff767bd7ec251e9e14568e3f34432",
+    "scripts/world/puas/shop_flat_poses.gd": "2a050be7a41f873b439a8318725707ea60196b3630b02b37e44e36fbee87bfea",
+    "scripts/world/puas/sky.gd": "b1aa87f15d2bfa130a6c02ec535a2df2f7aa9fa2c2cdd36b83e942f5bf1750f3",
+    "scripts/world/puas/streets.gd": "4e4f41f8a7b37e9921bc8c4ba79da72bad5b14ba34a537f3ca16a718a5f6821d",
+    "scripts/world/puas/streets_bake.gd": "a5a137850961a3a865ed64161ce20cd0a0a3b7fabfd30173d6dc3c4014f5c77c",
+    "scripts/world/puas/streets_check.gd": "0cf0aa470bef65f1545169b4437e88944411174788df6daf4cf09f8e084f0512",
+    "scripts/world/puas/streets_fittings.gd": "d1d3ca8b177048016628083f08d7f13194fef6b6387c2a1a74b6c00443eff13a",
+    "scripts/world/puas/trade_poses.gd": "ece4f6c638e5fbb213020dfd23d925ddc6c0da57aa5cc31d1fccc4afc1314453",
+    "scripts/world/puas/walk.gd": "c1337d356926b11aaffec02ecf34c721a3ded4270215a335dbbb319c80734cd5",
+    "scripts/world/puas/walkup_poses.gd": "545814f6b03e8767fe6b6413e505e71223845d0a90b535a2b5ef3f1a746a983c",
+    "scripts/world/puas/wharf.gd": "2f1529d83c1c8d4a7793128b13e7a4c2b644ab69472701725fd4f192ec397bca",
+    "scripts/world/puas/workshop_poses.gd": "6e5d972f49a39dcb3e417f278ed7dacaab76274aa4fdf07e968431b573fdd1b5",
+    "scripts/world/puas/workshop_variants_poses.gd": "d0af3fd7995744ba583c54813820e7a42fa5fb832d6ead41b465079f7d553729",
+    "assets/puas/downtown/baked/contacts/cary_bonded.res": "567c048ce1f399def888b8a5db3e5ca19a5a9c43f042aad80e9e6615011977ca",
+    "assets/puas/downtown/baked/contacts/cary_chandler.res": "2e39fd00c7ac6c529c7f7ca4dcc41b084c0395e8ddc4b0b783e5f2faca6eb0df",
+    "assets/puas/downtown/baked/contacts/cary_harbor.res": "c5bb985a4249ea96bbcc60a99432a2c0d9491a299075f6abb7a52d8c652524a2",
+    "assets/puas/downtown/baked/contacts/cary_hicks.res": "e2fbe44cf68c10250814a21cb8cbd1f3cf37892424ba42428b8a09025db4362e",
+    "assets/puas/downtown/baked/contacts/cary_linden.res": "c9f3cb4370f28c206d92d4a094cab97c5c27b0a64fbc05d350275d601492bfe0",
+    "assets/puas/downtown/baked/contacts/cary_moss.res": "a30764094b834d2ba87a8f8542ab2240dfae27909a43df91267bcda65ba98a2a",
+    "assets/puas/downtown/baked/contacts/cary_overland.res": "d750550959f3a07e6df32982fc33a47619e8ec79f4ad12f44ba8aca02daff534",
+    "assets/puas/downtown/baked/contacts/franklin_arcade.res": "d12f619fd333f892b9d51875f5ad41a82c9da47647d406cb547ff785efe9b8ea",
+    "assets/puas/downtown/baked/contacts/franklin_clark.res": "bbd75c00f2f2f1d03dd2c26cf4c70f4643c4347bcc05a001d41549f5fa448013",
+    "assets/puas/downtown/baked/contacts/franklin_ferry.res": "90a5b89604404dcca3d0d0ec7c129df52fff84ef787dd9cc591557c736164c5a",
+    "assets/puas/downtown/baked/contacts/franklin_grist.res": "30adddb8fab1e930832261b4bf2243979c796fbe193dbb932de90f2803440c0b",
+    "assets/puas/downtown/baked/contacts/franklin_ives.res": "a03cc7aac23745e669c0b9ee7429954d78c5ad96a439b2e08eef6df75f350e89",
+    "assets/puas/downtown/baked/contacts/franklin_orchard.res": "8bac4be29cf1dc9d9126338b57c0b9cdd4d2c1a18a239a86cc66d1738f569082",
+    "assets/puas/downtown/baked/contacts/franklin_porter.res": "a8914e2bd77d1c73e90be4a4ee5e7c2566fc803faa314d55b65619f8e1e103fa",
+    "assets/puas/downtown/baked/contacts/franklin_pot.res": "8be167adeddf9f5f2dccbbcb5574c44219c3847baaba9416fcbcf8d3838efca2",
+    "assets/puas/downtown/baked/contacts/franklin_view.res": "c1e12c257b6037b80895596bef35e11b4967943ca20aa3297f88eee3fc9a2ff5",
+    "assets/puas/downtown/baked/contacts/main_1783.res": "4afea385a455aac5ce4ecc1be512fc23cf4d0e2f30ad1326a3ea12681546159e",
+    "assets/puas/downtown/baked/contacts/main_1785.res": "36bbcc3d5a867c2ca3d551bd7e9112d3fe3d59cd965e6e3a6484d5895c596d85",
+    "assets/puas/downtown/baked/contacts/main_1787.res": "cce61e5b8ac6a2c82cfca0a0f7306e7d539df0d5b3d675a513fe6de8880b3cc4",
+    "assets/puas/downtown/baked/contacts/main_1791.res": "845a2aea9d432889e0822fdb5a31803545fcda4f6c31a23999c41d5766060e2e",
+    "assets/puas/downtown/baked/contacts/main_1793.res": "09d02cbed324abf1279c80f4256b0fd206e61d8413ce95c74946ddb04720ce4b",
+    "assets/puas/downtown/baked/contacts/main_1795.res": "819730739197b7e3dffb7add021687291db114d611a02ee4a77c621c304a2657",
+    "assets/puas/downtown/baked/contacts/main_1801.res": "0beb8a865e8c9714f7b68813a4e73f290dedc9e363794fbcda1f0dcc88ceba5d",
+    "assets/puas/downtown/baked/contacts/main_1809.res": "8b1eea95c673fc32571c270fd70694c8349cc0e6238f71c9e7b510e53cea1ce0",
+    "assets/puas/downtown/baked/contacts/main_1813.res": "5c4966b4cc52623599d4002bdaa544a968f05fbbbdac314a79ee8b9e26a3cdd0",
+    "assets/puas/downtown/baked/contacts/main_1821.res": "beaee0c1fe4b0ffd9e2864781c5ea2505ba9897701cae819e600a609cf47717b",
+    "assets/puas/downtown/baked/contacts/main_davis.res": "31215a726a989e6be74b0a2a40c6dd47e3fde2a8748a9ba3a19b90f86c4fc919",
+    "assets/puas/downtown/baked/contacts/main_freshet.res": "db8c1d43adcb376da2656f2d6372477092f8fadf41182089e96fa85d9dbe26e6",
+    "assets/puas/downtown/baked/contacts/main_halyard.res": "f1d4afcd5517334fd68ae942cb1bf754c227a3b7aaac552fd144775fab197f79",
+    "assets/puas/downtown/baked/contacts/n18_102.res": "8b51266f664834a3159b355970a55e68d7400d6c78580373f0c95c0b247ce6fd",
+    "assets/puas/downtown/baked/contacts/n18_cafe.res": "d1d61daf03933823dc2028f3a364b9935214713e51ac8c28a32350e450143ad1",
+    "assets/puas/downtown/baked/contacts/n18_hall.res": "a81815b746424119ea4ceec91a040e097a17b4f49642455f3b4e85d36c5e27ac",
+    "assets/puas/downtown/baked/contacts/n19_101.res": "fd09bb0d0a71d8c248811f8966c1854cb6cb8a192650d227bdfea82309067c9c",
+    "assets/puas/downtown/baked/contacts/s13_exchange.res": "8ae89b92b3e88cac84f02f4e620d0b99c9bc725bf1123f822477833cc2fa2486",
+    "assets/puas/downtown/baked/contacts/s13_finch.res": "4232057e2a184759231d79ab79aedb89c2c65115b5a23f5960728d588d3a40c3",
+    "assets/puas/downtown/baked/contacts/s13_garnet.res": "00e266304eda3306255852a5a058230fcb3150d697265779cd9974b9f7a28ba1",
+    "assets/puas/downtown/baked/contacts/s13_pantry.res": "8c24c584bb6e2b67afbbeb55679c611327fda9b7b58def74d279ade97616840b",
+    "assets/puas/downtown/baked/supports/cary_bonded.scn": "945fcf438dd5b63fc2903ecefa64787a17c8d8547f9e7c2ad1a3050b801cf3e0",
+    "assets/puas/downtown/baked/supports/cary_chandler.scn": "b06dd8bf5720bf22b579c9939ef007ce2fd745313a2790305f87b0b111936b28",
+    "assets/puas/downtown/baked/supports/cary_harbor.scn": "130ee545c384c436ce1975eaae038e560809b7ddbbe2856d471fac6592c71773",
+    "assets/puas/downtown/baked/supports/cary_hicks.scn": "7575142c902c24b39a20dc5a2dbba37b00e5e116dc1e6a16232f0533b97f9385",
+    "assets/puas/downtown/baked/supports/cary_linden.scn": "8769752922005151296ba257b3622b2374fe4be7892f956d5e71c50eae8e69cd",
+    "assets/puas/downtown/baked/supports/cary_moss.scn": "4926a7be0fb4e6e9cbd88f5aca3e29067d1752570ea025e6b9c36a9dc208a5cb",
+    "assets/puas/downtown/baked/supports/cary_overland.scn": "4ca82f06bed2913b528c546f37f8c203472cdd4cb4a354104a6198396833e39c",
+    "assets/puas/downtown/baked/supports/franklin_arcade.scn": "710c3d8285db8cdb3b3d1a85e6ab033b91ffa1ed6eb58af81e8d46263f85b6bf",
+    "assets/puas/downtown/baked/supports/franklin_clark.scn": "a1b096d466459bdb6a92c125f5118a6515796295d0c2326090cfbee3014f9aec",
+    "assets/puas/downtown/baked/supports/franklin_ferry.scn": "86c13511410a7f55caf67cea8050fd775edc10b9041428ca1ba4fef4d5d75b91",
+    "assets/puas/downtown/baked/supports/franklin_grist.scn": "5b2e9d6daef53ed86788e5cd4dd1f4afaa87607eb059e337c6eeec1b196cefde",
+    "assets/puas/downtown/baked/supports/franklin_ives.scn": "04d6496739cbe7aa6ce64d73061fdc47ae01d0d7ca410526b515a8560a94a424",
+    "assets/puas/downtown/baked/supports/franklin_orchard.scn": "5a6f31808dba2c4133248fb4a00f0a8bb30bdfc14b187201be9c53899f77460e",
+    "assets/puas/downtown/baked/supports/franklin_porter.scn": "5bb360f752aaced03b80f80858d46c0235f9fca096c64ff1ec980d1b2e173d2f",
+    "assets/puas/downtown/baked/supports/franklin_pot.scn": "d20b40fb29c1d45a891c2464545ccc34ce8ee8e1a6e10d82c8328372a0ae1cdb",
+    "assets/puas/downtown/baked/supports/franklin_view.scn": "165b716ffc5f5ace09643eb50a1cf8a6c7bea0eee3cd61510ecf516738efcb66",
+    "assets/puas/downtown/baked/supports/main_1783.scn": "5cd56c9120dfb94a7184b9a4174dc9ddddb629b45cde1df67f296dd08a3331ce",
+    "assets/puas/downtown/baked/supports/main_1785.scn": "15a23b8be31095ce395b20de5ea206517076a3fe934810c9ec39c61032eee548",
+    "assets/puas/downtown/baked/supports/main_1787.scn": "44903f7402a31ee40262ae342dc826484180f6c2e74b2fd0d87faa064bd2a18d",
+    "assets/puas/downtown/baked/supports/main_1791.scn": "399a51918769eaa2c875c77e21ba93eafbd6860673539eb087cea91836b26fb7",
+    "assets/puas/downtown/baked/supports/main_1793.scn": "8440bd523e95f92c4894f5f6f4ab524b0b418aabbc0f4aba84612b6d11618467",
+    "assets/puas/downtown/baked/supports/main_1795.scn": "59ace6728d1d3828c698f1396be397995a688b523a79e405256faac26f5a3285",
+    "assets/puas/downtown/baked/supports/main_1801.scn": "6d08847730484da84393fe006be41580d0c58adfa5e1c4c684cb3a8f371ce415",
+    "assets/puas/downtown/baked/supports/main_1809.scn": "efeea183847fa7627bc58aac151b100ac14cd75bbbca0ef958f7a62d92fcf903",
+    "assets/puas/downtown/baked/supports/main_1813.scn": "348102aa609420f4752b833a6ee8344f9a52403fc40ea2007e9f3143287d8ea5",
+    "assets/puas/downtown/baked/supports/main_1821.scn": "920c8c0c8224d0b0410a0adcdb5b6c582666151f1c6f018f16642ad8bd49fc47",
+    "assets/puas/downtown/baked/supports/main_davis.scn": "372f5e70bb6085c25ab12562471b28372f6acd312b52327c4e26cec957bb6a92",
+    "assets/puas/downtown/baked/supports/main_freshet.scn": "da85cbde4a480b865231b8b06cb449ac64717e11ae7c825c462a2c7fe904fb3e",
+    "assets/puas/downtown/baked/supports/main_halyard.scn": "aef93dc8d04e776f16ff716dd645ad16907f72714d862b04f13e8df7e443c849",
+    "assets/puas/downtown/baked/supports/n18_102.scn": "40146646e2fe95644465f682ad167f55f5e9ec15bd33957e2b4df851ad7ca608",
+    "assets/puas/downtown/baked/supports/n18_cafe.scn": "6ac55c40561fca30bf4936a4e8e02945dc705380f24ea2b0946300e9063f2e0e",
+    "assets/puas/downtown/baked/supports/n18_hall.scn": "1fe3bfe8d5572e7f64ea2a09d4fd8b4c4b8130b57fbe4c4b13f6b0ea5c230d72",
+    "assets/puas/downtown/baked/supports/n19_101.scn": "039fbeb109970a1f78ca8fae8044a3a6a4799dac89ed527772282d50041511e4",
+    "assets/puas/downtown/baked/supports/s13_exchange.scn": "16b34735b5849a5175ea23c308dfc1eb460ff8f6fd1537c6e616f6c429892d92",
+    "assets/puas/downtown/baked/supports/s13_finch.scn": "7dea0e340266b91446c12a204e5637ded8fd67480bfb6c64b67c074beb66aa1f",
+    "assets/puas/downtown/baked/supports/s13_garnet.scn": "a71808f51a459f1cc457bdaf6c9c37298baa9f1b52267a80d8031e67cbc06cce",
+    "assets/puas/downtown/baked/supports/s13_pantry.scn": "0de2301e990f1359013586fa7d817677575524b31a50616e63785a01915cf893"
+  },
+  "routes": {
+    "main_1801": {
+      "sha256": "d9a44ffcf8a11f2f07c947524017477a7eb5afa3bd08f76bbfbaadb71054afce",
+      "walk": {
+        "checks": 672,
+        "metres": 219.18,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1799": {
+      "sha256": "cce35725522f53e36237b79f5b821d03c510a564a2f60486eed05bf11cf74b69",
+      "walk": null
+    },
+    "main_1785": {
+      "sha256": "8cfb1348f8021923106d151297e54fd7157d5b0e347110a3d8f4cd0848338d7f",
+      "walk": {
+        "checks": 579,
+        "metres": 95.01,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1787": {
+      "sha256": "429d9a6b5cd54db5c9f629cfe4f03ff7b215537bd1c903f9b2d120d8de9eb0cf",
+      "walk": {
+        "checks": 656,
+        "metres": 168.01,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1789": {
+      "sha256": "69308d3255c559ca86f7568591b70897fe68ca46b3ca5af67f9692b2f2d546f9",
+      "walk": null
+    },
+    "main_1813": {
+      "sha256": "3bf9b18482c4c4bbdd58c5a06007d4e97ce620ef33d7b8a61621e8e5317d2410",
+      "walk": {
+        "checks": 543,
+        "metres": 207.45,
+        "storage_views": 4,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1783": {
+      "sha256": "9ff11d92de8f0cd94765b3eb62a3a17ef87ad261e6312a130e02a2f190431ecb",
+      "walk": {
+        "checks": 552,
+        "metres": 88.82,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1793": {
+      "sha256": "5304edc81b8f4f761ef8031cf7fcf629efdb2849e306f230e4863b793237b93b",
+      "walk": {
+        "checks": 591,
+        "metres": 110.09,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "n18_102": {
+      "sha256": "3aa5486ee31ffc9b4b966f0adb988249c5ae90441552df1821028aa6d087be67",
+      "walk": {
+        "checks": 634,
+        "metres": 118.17,
+        "storage_views": 4,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "n19_101": {
+      "sha256": "a154a6f47e14a8c0d07654f29dc60e83aa911e215919e5d324c541e3745b650d",
+      "walk": {
+        "checks": 631,
+        "metres": 484.68,
+        "storage_views": 6,
+        "door_transitions": 6,
+        "nav_polygons": 61645
+      }
+    },
+    "n18_arcade": {
+      "sha256": "0dc4313000c93cc083c202a9592c32591612d84f32c15e9e796de6d4a6c7127f",
+      "walk": null
+    },
+    "n18_studio": {
+      "sha256": "e79a8f652154428d3051d71ef0d4f6dcd31cd1e8e850ef45eea095ec745a1271",
+      "walk": null
+    },
+    "main_1791": {
+      "sha256": "0a8a03c61cbc70a244770380ad93639691f6166b1acefa707dfc1e1d3d5568c6",
+      "walk": {
+        "checks": 561,
+        "metres": 108.1,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "n18_cafe": {
+      "sha256": "6fedddaa0a831ea14e3f95db27360f1e547dc93a11f51ff508e2ce29982168ff",
+      "walk": {
+        "checks": 501,
+        "metres": 45.98,
+        "storage_views": 4,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1821": {
+      "sha256": "a9d85c6e92c6b8cf8664a5bc8f042777a528f248555d08165fe5295298473a95",
+      "walk": {
+        "checks": 570,
+        "metres": 129.27,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1795": {
+      "sha256": "9a08f7d30843fe861d59823446b16c41923904e429e6244384b96ffa563a5c64",
+      "walk": {
+        "checks": 509,
+        "metres": 51.49,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "main_1809": {
+      "sha256": "9aa6d9cd12ace65e537386fc334aacf3870cf9a55e45476da88b984d844689d1",
+      "walk": {
+        "checks": 539,
+        "metres": 63.07,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "n18_hall": {
+      "sha256": "23fc70b45d9d3ca798123513dd6f32999b4023515ae40f01a99235ea849f60c2",
+      "walk": {
+        "checks": 637,
+        "metres": 295.14,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "n18_116": {
+      "sha256": "bb4dde9525ce37dc327347096afed827fda78060b3cd7024068fc412f9a12243",
+      "walk": null
+    },
+    "main_1891": {
+      "sha256": "ce77d93fe9a379a0bcf53557e4e681f7ba791bba77a68b8a035ad08c63f39ccd",
+      "walk": null
+    },
+    "cary_ash": {
+      "sha256": "4b09c50a46f66acc4680789d9aaffa7d24340f7bc02c11e128d080794a4d42de",
+      "walk": null
+    },
+    "cary_bonded": {
+      "sha256": "e5ceeb2a04c0bd55e3e31a687b7ab317b8a23b78df554628535c2f9d6151d293",
+      "walk": {
+        "checks": 509,
+        "metres": 95.6,
+        "storage_views": 6,
+        "door_transitions": 0,
+        "nav_polygons": 61645
+      }
+    },
+    "cary_cates": {
+      "sha256": "0bb6d6610704d3bf55e974f0d1d4f9c3bd9d1042c886fe43af605f9e56d114de",
+      "walk": null
+    },
+    "cary_chandler": {
+      "sha256": "84045f7f741f04cf25c059a4e8a28e80c8f399efe8925015097a82252ea2bdab",
+      "walk": {
+        "checks": 531,
+        "metres": 86.59,
+        "storage_views": 4,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "cary_elm": {
+      "sha256": "3be0fd56f4a0f0daa962460b66c6f7df1ae8c0badcfe1a734b01465aee99c318",
+      "walk": null
+    },
+    "cary_harbor": {
+      "sha256": "18c8f197c3353544c70afbcc0217381b3415d9ba52eff89dff6c42d16a443972",
+      "walk": {
+        "checks": 565,
+        "metres": 141.63,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "cary_hicks": {
+      "sha256": "8f6a83f675bc5b0d9e08030d3c8a6541be0ceccd66c7a2ef6f1e44f046e33e0a",
+      "walk": {
+        "checks": 550,
+        "metres": 110.8,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "cary_linden": {
+      "sha256": "6588d6d1b569b5d713673b1c6a38cf8d0554eaebd6ad6dba5d29c911bbfbef2e",
+      "walk": {
+        "checks": 554,
+        "metres": 112.42,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "cary_moss": {
+      "sha256": "69f3ae7ad3fc017a62562197fc43d6fbe1aa7789f077241e70d3d17670892c99",
+      "walk": {
+        "checks": 517,
+        "metres": 72.75,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "cary_overland": {
+      "sha256": "94535711ecf506848c242596d896ed2f4800d517824caa7e7c3a1f4ee5a81f25",
+      "walk": {
+        "checks": 499,
+        "metres": 53.56,
+        "storage_views": 6,
+        "door_transitions": 0,
+        "nav_polygons": 61645
+      }
+    },
+    "cary_wick": {
+      "sha256": "69d7bf693cb7f4a2658af7be7ad21bfa245676fb5f63e08e75a3fc0eef0c9d34",
+      "walk": null
+    },
+    "main_davis": {
+      "sha256": "39bfb89289b1307874d1e60c528a02dbf7dbc4ab048dfee0dc73c90d66e0bdc9",
+      "walk": {
+        "checks": 565,
+        "metres": 81.09,
+        "storage_views": 4,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "main_freshet": {
+      "sha256": "3b98aeedbc39bca6cf7f702a0e6263d6f0eb358d1f21465be39f59fb792e17cf",
+      "walk": {
+        "checks": 518,
+        "metres": 78.62,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "main_halyard": {
+      "sha256": "9a5fdcdf4c441e7bc52d8a37fd02cfbebda0edfe6713cf146878b89e72204527",
+      "walk": {
+        "checks": 528,
+        "metres": 161.82,
+        "storage_views": 4,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "main_turn": {
+      "sha256": "0dff49b1f467dcd492e0ee82c0ca60dc26deb8ebf06f42e9e1c0912138bdb739",
+      "walk": null
+    },
+    "s13_exchange": {
+      "sha256": "49f7469eef466c57a7078abff10cd6a7d76d2a6ed7e9219d1493a25895350f93",
+      "walk": {
+        "checks": 675,
+        "metres": 376.56,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "s13_finch": {
+      "sha256": "f271b32d37148e52bd181d87c4fdb61be67161302991c5c355fef442f7f08a27",
+      "walk": {
+        "checks": 553,
+        "metres": 76.12,
+        "storage_views": 4,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "s13_garnet": {
+      "sha256": "0e7fcb5026e1e3acf7ca7a447ffeeceaeea253c3a8f4485361357c549319dcc7",
+      "walk": {
+        "checks": 536,
+        "metres": 119.38,
+        "storage_views": 4,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "s13_harper": {
+      "sha256": "b6f4275428bd6768ebd36744318fb98ff4058c8bbcceb8fe0550af5b5c9dcf92",
+      "walk": null
+    },
+    "s13_pantry": {
+      "sha256": "afaaf3c6afe45c9b3ea445053ffee709d127692aab92d757219bdfa7cc41d1b2",
+      "walk": {
+        "checks": 506,
+        "metres": 78.58,
+        "storage_views": 6,
+        "door_transitions": 0,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_arcade": {
+      "sha256": "557cf81f543487ea825ecb948e55071fad6cb0bfe7be701e9464077061df76e5",
+      "walk": {
+        "checks": 590,
+        "metres": 167.51,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_clark": {
+      "sha256": "4a584631a0f7d37edc8115f5ccaf7180ac56939c8926141fa4d27b20fc614c38",
+      "walk": {
+        "checks": 544,
+        "metres": 127.21,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_ferry": {
+      "sha256": "eff3ed789111c5b7f7cfab4f0b8e7c7ea789bb2163d4494a744ca8a77524b0a7",
+      "walk": {
+        "checks": 529,
+        "metres": 53.25,
+        "storage_views": 4,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_glow": {
+      "sha256": "74041883c7ca41884b73d42c217ff25f96a35fc5633eede5e66990c02aeab88e",
+      "walk": null
+    },
+    "franklin_grist": {
+      "sha256": "638fbff69987d8f5a3cddc75418ed588460f2961fa7244f5ba76a80c82d7b4c9",
+      "walk": {
+        "checks": 513,
+        "metres": 79.07,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_ives": {
+      "sha256": "ead5df31753b5c95e932eea0b86d50694ea01f9cfdf77521fdef3356192bbe0f",
+      "walk": {
+        "checks": 581,
+        "metres": 107.58,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_orchard": {
+      "sha256": "af3fba4a18e4d9bb8bbc747dd97dbfc29b073e8567e7f99c4926577fbbf055c5",
+      "walk": {
+        "checks": 498,
+        "metres": 49.22,
+        "storage_views": 4,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_porter": {
+      "sha256": "bbc15b29728813bcec78a503e9643b68fd946914f90ba8fd598459f37eb22808",
+      "walk": {
+        "checks": 556,
+        "metres": 81.25,
+        "storage_views": 4,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_pot": {
+      "sha256": "2d34a376acca5710383d222d94cc9acd644d2d99bd96de4a795d56bf5356244b",
+      "walk": {
+        "checks": 551,
+        "metres": 109.42,
+        "storage_views": 6,
+        "door_transitions": 2,
+        "nav_polygons": 61645
+      }
+    },
+    "franklin_reid": {
+      "sha256": "56956dda12373d63fde53a0a921fe35f53209f1083e39b5e9012f7da7c86c30e",
+      "walk": null
+    },
+    "franklin_view": {
+      "sha256": "f86668acad1d3cbfc6a428a2e106c9fad43460780a0cbfba9ed6aa3beb1ceef0",
+      "walk": {
+        "checks": 489,
+        "metres": 39.62,
+        "storage_views": 6,
+        "door_transitions": 0,
+        "nav_polygons": 61645
+      }
+    },
+    "main_west": {
+      "sha256": "7fca15f682885d9646cc017af17261b813677f26896e18ba23cffd5431e32d2f",
+      "walk": {
+        "checks": 614,
+        "metres": 978.88,
+        "storage_views": 0,
+        "door_transitions": 0,
+        "nav_polygons": 61645
+      }
+    },
+    "main_east": {
+      "sha256": "ddaeef73046944857c69f9e1b054587f8855cd8582fa3b691c769fcb5429d8d4",
+      "walk": {
+        "checks": 473,
+        "metres": 297.19,
+        "storage_views": 0,
+        "door_transitions": 0,
+        "nav_polygons": 61645
+      }
+    },
+    "coil_mission": {
+      "sha256": "40897db6adcf6e72d88eeae2bbbc6831bd9f55a6acec29ff01424c88768d7f2a",
+      "walk": {
+        "checks": 706,
+        "metres": 261.27,
+        "storage_views": 6,
+        "door_transitions": 4,
+        "nav_polygons": 61645
+      }
+    }
+  },
+  "walked_m": 6181.45,
+  "checks": 22425,
+  "refused": 14,
+  "logs": {
+    "main_1801.txt": "d9a44ffcf8a11f2f07c947524017477a7eb5afa3bd08f76bbfbaadb71054afce",
+    "main_1799.txt": "cce35725522f53e36237b79f5b821d03c510a564a2f60486eed05bf11cf74b69",
+    "main_1785.txt": "8cfb1348f8021923106d151297e54fd7157d5b0e347110a3d8f4cd0848338d7f",
+    "main_1787.txt": "429d9a6b5cd54db5c9f629cfe4f03ff7b215537bd1c903f9b2d120d8de9eb0cf",
+    "main_1789.txt": "69308d3255c559ca86f7568591b70897fe68ca46b3ca5af67f9692b2f2d546f9",
+    "main_1813.txt": "3bf9b18482c4c4bbdd58c5a06007d4e97ce620ef33d7b8a61621e8e5317d2410",
+    "main_1783.txt": "9ff11d92de8f0cd94765b3eb62a3a17ef87ad261e6312a130e02a2f190431ecb",
+    "main_1793.txt": "5304edc81b8f4f761ef8031cf7fcf629efdb2849e306f230e4863b793237b93b",
+    "n18_102.txt": "3aa5486ee31ffc9b4b966f0adb988249c5ae90441552df1821028aa6d087be67",
+    "n19_101.txt": "a154a6f47e14a8c0d07654f29dc60e83aa911e215919e5d324c541e3745b650d",
+    "n18_arcade.txt": "0dc4313000c93cc083c202a9592c32591612d84f32c15e9e796de6d4a6c7127f",
+    "n18_studio.txt": "e79a8f652154428d3051d71ef0d4f6dcd31cd1e8e850ef45eea095ec745a1271",
+    "main_1791.txt": "0a8a03c61cbc70a244770380ad93639691f6166b1acefa707dfc1e1d3d5568c6",
+    "n18_cafe.txt": "6fedddaa0a831ea14e3f95db27360f1e547dc93a11f51ff508e2ce29982168ff",
+    "main_1821.txt": "a9d85c6e92c6b8cf8664a5bc8f042777a528f248555d08165fe5295298473a95",
+    "main_1795.txt": "9a08f7d30843fe861d59823446b16c41923904e429e6244384b96ffa563a5c64",
+    "main_1809.txt": "9aa6d9cd12ace65e537386fc334aacf3870cf9a55e45476da88b984d844689d1",
+    "n18_hall.txt": "23fc70b45d9d3ca798123513dd6f32999b4023515ae40f01a99235ea849f60c2",
+    "n18_116.txt": "bb4dde9525ce37dc327347096afed827fda78060b3cd7024068fc412f9a12243",
+    "main_1891.txt": "ce77d93fe9a379a0bcf53557e4e681f7ba791bba77a68b8a035ad08c63f39ccd",
+    "cary_ash.txt": "4b09c50a46f66acc4680789d9aaffa7d24340f7bc02c11e128d080794a4d42de",
+    "cary_bonded.txt": "e5ceeb2a04c0bd55e3e31a687b7ab317b8a23b78df554628535c2f9d6151d293",
+    "cary_cates.txt": "0bb6d6610704d3bf55e974f0d1d4f9c3bd9d1042c886fe43af605f9e56d114de",
+    "cary_chandler.txt": "84045f7f741f04cf25c059a4e8a28e80c8f399efe8925015097a82252ea2bdab",
+    "cary_elm.txt": "3be0fd56f4a0f0daa962460b66c6f7df1ae8c0badcfe1a734b01465aee99c318",
+    "cary_harbor.txt": "18c8f197c3353544c70afbcc0217381b3415d9ba52eff89dff6c42d16a443972",
+    "cary_hicks.txt": "8f6a83f675bc5b0d9e08030d3c8a6541be0ceccd66c7a2ef6f1e44f046e33e0a",
+    "cary_linden.txt": "6588d6d1b569b5d713673b1c6a38cf8d0554eaebd6ad6dba5d29c911bbfbef2e",
+    "cary_moss.txt": "69f3ae7ad3fc017a62562197fc43d6fbe1aa7789f077241e70d3d17670892c99",
+    "cary_overland.txt": "94535711ecf506848c242596d896ed2f4800d517824caa7e7c3a1f4ee5a81f25",
+    "cary_wick.txt": "69d7bf693cb7f4a2658af7be7ad21bfa245676fb5f63e08e75a3fc0eef0c9d34",
+    "main_davis.txt": "39bfb89289b1307874d1e60c528a02dbf7dbc4ab048dfee0dc73c90d66e0bdc9",
+    "main_freshet.txt": "3b98aeedbc39bca6cf7f702a0e6263d6f0eb358d1f21465be39f59fb792e17cf",
+    "main_halyard.txt": "9a5fdcdf4c441e7bc52d8a37fd02cfbebda0edfe6713cf146878b89e72204527",
+    "main_turn.txt": "0dff49b1f467dcd492e0ee82c0ca60dc26deb8ebf06f42e9e1c0912138bdb739",
+    "s13_exchange.txt": "49f7469eef466c57a7078abff10cd6a7d76d2a6ed7e9219d1493a25895350f93",
+    "s13_finch.txt": "f271b32d37148e52bd181d87c4fdb61be67161302991c5c355fef442f7f08a27",
+    "s13_garnet.txt": "0e7fcb5026e1e3acf7ca7a447ffeeceaeea253c3a8f4485361357c549319dcc7",
+    "s13_harper.txt": "b6f4275428bd6768ebd36744318fb98ff4058c8bbcceb8fe0550af5b5c9dcf92",
+    "s13_pantry.txt": "afaaf3c6afe45c9b3ea445053ffee709d127692aab92d757219bdfa7cc41d1b2",
+    "franklin_arcade.txt": "557cf81f543487ea825ecb948e55071fad6cb0bfe7be701e9464077061df76e5",
+    "franklin_clark.txt": "4a584631a0f7d37edc8115f5ccaf7180ac56939c8926141fa4d27b20fc614c38",
+    "franklin_ferry.txt": "eff3ed789111c5b7f7cfab4f0b8e7c7ea789bb2163d4494a744ca8a77524b0a7",
+    "franklin_glow.txt": "74041883c7ca41884b73d42c217ff25f96a35fc5633eede5e66990c02aeab88e",
+    "franklin_grist.txt": "638fbff69987d8f5a3cddc75418ed588460f2961fa7244f5ba76a80c82d7b4c9",
+    "franklin_ives.txt": "ead5df31753b5c95e932eea0b86d50694ea01f9cfdf77521fdef3356192bbe0f",
+    "franklin_orchard.txt": "af3fba4a18e4d9bb8bbc747dd97dbfc29b073e8567e7f99c4926577fbbf055c5",
+    "franklin_porter.txt": "bbc15b29728813bcec78a503e9643b68fd946914f90ba8fd598459f37eb22808",
+    "franklin_pot.txt": "2d34a376acca5710383d222d94cc9acd644d2d99bd96de4a795d56bf5356244b",
+    "franklin_reid.txt": "56956dda12373d63fde53a0a921fe35f53209f1083e39b5e9012f7da7c86c30e",
+    "franklin_view.txt": "f86668acad1d3cbfc6a428a2e106c9fad43460780a0cbfba9ed6aa3beb1ceef0",
+    "main_east.txt": "ddaeef73046944857c69f9e1b054587f8855cd8582fa3b691c769fcb5429d8d4",
+    "main_west.txt": "7fca15f682885d9646cc017af17261b813677f26896e18ba23cffd5431e32d2f",
+    "coil_mission.txt": "40897db6adcf6e72d88eeae2bbbc6831bd9f55a6acec29ff01424c88768d7f2a",
+    "profiling/deane_repeat.txt": "f635e9d541dd287cbecdce58b22ec0312f0bbdc93666dde9252e5e8e0127ba08",
+    "profiling/franklin_repeat.txt": "f8c8dcae787aa95806e48789c555b3ad127ca3eff8595fa61afb70a0d7887b74",
+    "profiling/coil_reentry.txt": "ea2d1b9f2cee0bc85bfbb3a0027eb5a0b05e602b0838d188ea092a693c61f94a",
+    "weather/off.txt": "27857c089809773d6b77c03cc37009db8deae6126ba220b763d16cd3859c91ef",
+    "weather/low.txt": "f3e684a7f64a6ce761e22e4117d5292dc27aa6b69523b66b3da80d93bc4506dd",
+    "weather/detail.txt": "d290bffd802d99d07a07d7d91f48a53a172dec224f5771c35e78a037ddd814ec"
+  }
+}

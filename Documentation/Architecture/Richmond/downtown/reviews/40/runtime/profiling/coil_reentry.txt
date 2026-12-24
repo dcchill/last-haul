@@ -1,0 +1,50 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":40,"id":"main_1801","nav_ms":399,"polygons":58112,"regions":99,"rooms":163,"spawn":"(238.6774, 8.457251, 276.2004)","storage":76}
+CITY headless encounter seed=1801
+CITY main_1787 pass=false locked=true open=false
+CITY assignment puas_downtown/coil_plans In progress Plans copied   0/2
+CITY main_1787 pass=true locked=false open=false
+CITY door shop open=true route_m=1.9
+CITY door shop open=false route_m=0.75
+CITY assignment puas_downtown/coil_plans Copied Plans copied   2/2
+CITY departure after deletion locked, after second copy available
+PUAS storage main_1787/cabinet stacks=0 first and third person
+CITY stairs (3.973694, -0.009707, -1.411026) to (4.024719, 4.16217, -10.26941)
+CITY stairs (3.973663, 4.16302, -10.31921) to (4.024719, -0.009354, -1.456833)
+PUAS storage main_1787/winding stacks=1 first and third person
+PUAS storage main_1787/spares stacks=1 first and third person
+CITY door shop open=true route_m=1.9
+CITY door shop open=false route_m=0.75
+CITY encounter at (240.2251, 8.682398, 274.9716) state=ambush: back turned signal=calling
+CITY pursuit contact=0.69 m signal_ticks=320
+CITY departure nearest=0.69 m result=done
+CITY assignment puas_downtown/coil_plans Recovered Plans copied   2/2
+CITY WALK PASS {"checks":622,"door_transitions":4,"id":"main_1787","metres":261.27,"nav_polygons":58112,"nav_sync_ms":399,"source_units":{"maint_lube_general":2,"maint_warmer":2},"stacks":2,"storage_views":6}
+CITY reentry first teardown clean
+CITY reentry profile loaded
+CITY reentry second scene installed
+CITY READY {"buildings":40,"id":"main_1801","nav_ms":273,"polygons":58112,"regions":99,"rooms":163,"spawn":"(238.6774, 8.457251, 276.2004)","storage":76}
+CITY headless encounter seed=1801
+CITY assignment puas_downtown/coil_plans Recovered Plans copied   2/2
+CITY reentry ticket renewed, replay refused, gear retained, pass recovered, plans=2, gate locked, radio locked
+CITY main_1787 pass=true locked=false open=false
+CITY door shop open=true route_m=1.9
+CITY door shop open=false route_m=0.75
+CITY assignment puas_downtown/coil_plans In progress Plans copied   1/2
+CITY departure after deletion locked, after second copy available
+CITY assignment puas_downtown/coil_plans Copied Plans copied   2/2
+PUAS storage main_1787/cabinet stacks=0 first and third person
+CITY stairs (3.978119, -0.009488, -1.410843) to (4.024719, 4.162464, -10.26898)
+CITY stairs (3.979706, 4.162499, -10.31932) to (4.02478, -0.009241, -1.456085)
+PUAS storage main_1787/winding stacks=1 first and third person
+PUAS storage main_1787/spares stacks=1 first and third person
+CITY door shop open=true route_m=1.9
+CITY door shop open=false route_m=0.75
+CITY encounter at (245.8328, 8.850926, 265.1478) state=acquired by proximity signal=calling
+CITY pursuit contact=10.72 m signal_ticks=600
+CITY departure nearest=10.72 m result=done
+CITY assignment puas_downtown/coil_plans Recovered Plans copied   2/2
+CITY reentry extractions=2 admissions=2 visits=1
+CITY WALK PASS {"checks":642,"door_transitions":4,"id":"main_1787","metres":225.7,"nav_polygons":58112,"nav_sync_ms":273,"source_units":{"maint_lube_general":2,"maint_warmer":2},"stacks":2,"storage_views":6}
+CITY reentry second teardown clean

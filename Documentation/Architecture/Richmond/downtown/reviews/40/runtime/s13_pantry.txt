@@ -1,0 +1,8 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":40,"id":"s13_pantry","nav_ms":325,"polygons":58112,"regions":99,"rooms":163,"spawn":"(-273.7329, 16.99692, -4.518927)","storage":76}
+PUAS storage s13_pantry/cartons stacks=1 first and third person
+PUAS storage s13_pantry/pantry stacks=1 first and third person
+PUAS storage s13_pantry/ledger stacks=0 first and third person
+CITY program s13_pantry rooms=["market", "cart", "wash", "dispatch"] crossings=["entry", "cart_in", "wash_in", "dispatch_in"]
+CITY WALK PASS {"checks":421,"door_transitions":0,"id":"s13_pantry","metres":78.58,"nav_polygons":58112,"nav_sync_ms":325,"source_units":{"drink_thermos":1,"food_canned":1},"stacks":2,"storage_views":6}

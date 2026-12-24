@@ -1,0 +1,1094 @@
+{
+  "schema": "puas-richmond-review/1",
+  "production_credit": 0,
+  "registry": "c5ab815dfdd090b8385cebd1a888f05af82c09d6d85098ecba549923bca03f9b",
+  "terrain": "f72797137bfe8b7c8566e75fec67ff4077f081d51ae3cdbf71c7f568fdfd52f8",
+  "nav": "63ab7b5d253c0370163f4b6871d116249e87fee6529e3b9f398afa63e6001fae",
+  "survey": "124d5f025828d39cee7ad050e7ecbce4af6a2ba9d56798df3c2fecca566857d7",
+  "groups": [
+    {
+      "window": "Main at 18th",
+      "installed": {
+        "full": 3,
+        "partial": 7,
+        "conditional": 4,
+        "inaccessible": 6
+      },
+      "walks": {
+        "East Main Street": [
+          "main_1783",
+          "main_1785",
+          "main_1787",
+          "main_1789",
+          "main_1791",
+          "main_1793",
+          "main_1795",
+          "main_1799",
+          "main_1801",
+          "main_1821",
+          "main_1809",
+          "main_1813",
+          "main_1891"
+        ],
+        "North 18th Street": [
+          "n18_arcade",
+          "n18_cafe",
+          "n18_116",
+          "n18_studio",
+          "n18_102",
+          "n18_hall"
+        ],
+        "North 19th Street": [
+          "n19_101"
+        ]
+      },
+      "structural_variants": {
+        "corner_store/1": 1,
+        "counter_shop/1": 4,
+        "lunch_room/1": 3,
+        "workshop/1": 3,
+        "boarding_house/1": 1,
+        "counting_house/1": 1,
+        "neighborhood_hall/1": 2,
+        "shop_flat/1": 3,
+        "walkup/1": 1,
+        "loft_conversion/1": 1
+      },
+      "findings": [],
+      "review": [
+        {
+          "id": "main_1801",
+          "parcel": "way/207706411",
+          "family": "corner_store/1",
+          "design": "Deane Market",
+          "access": "partial",
+          "condition": "",
+          "storeys": 3,
+          "proposed_storeys": 3,
+          "rooms": {
+            "default": [
+              "office",
+              "prep",
+              "receiving",
+              "sales"
+            ],
+            "unlocked": [
+              "office",
+              "prep",
+              "receiving",
+              "sales"
+            ]
+          },
+          "room_cameras": {
+            "floor": "market",
+            "office": "office",
+            "prep": "kitchen",
+            "receiving": "stockroom"
+          },
+          "search": [
+            "ledger",
+            "pantry",
+            "cartons"
+          ],
+          "model_sha256": "aaeb00833f3ba14a2f68100770ceabd50097db96afed778fccc1ff0dc0b34c7a",
+          "plan_sha256": "0bc3a84cece68371604e15046eb0f39d8701c09b70c93f9120f3b94fafbd0d71",
+          "signatures": {
+            "building": "5defdd675b656e24a36970ef",
+            "structure": "0793f86f121a59de21206b40",
+            "occupation": "9d1bb289cdd3860ea1a331c8"
+          },
+          "views": {
+            "day": 31,
+            "dusk": 19,
+            "night": 19,
+            "fog": 19
+          },
+          "frames": {
+            "day": "dbddc804a44f6b5bfa2c2dec56f21ce6b1b0494d8331565fd10442c5d2af4ec9",
+            "dusk": "67e52047c7e545fe490d76f6bbb072b5535c9a153792d1b9a87e5f36202ff75a",
+            "night": "28d59f8c00417ca71e95c9ff7336882ce74281bebf75203cbbf99413dc2ca172",
+            "fog": "239e693528657873ae50b13f554c26b393e6583734d79dab8d7b4f090974e617"
+          }
+        },
+        {
+          "id": "main_1799",
+          "parcel": "way/207703626",
+          "family": "counter_shop/1",
+          "design": "Bell Bindery",
+          "access": "inaccessible",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [],
+            "unlocked": []
+          },
+          "room_cameras": {},
+          "search": [],
+          "model_sha256": "254ba9dfd0d1ec6a0c89a15abff5bb5e33c60fa53e10c356f709074bdd9ec55f",
+          "plan_sha256": "0c98af3d036c54ce8d0b408d8d29aed9f62cccab3b852b69d4e37567c01ee398",
+          "signatures": {
+            "building": "7b0ed1c06a7595f7e78e5472",
+            "structure": "1e70a876bad90efb05f2c18d",
+            "occupation": "001d783abd913fbc24a7162f"
+          },
+          "views": {
+            "day": 18,
+            "dusk": 8,
+            "night": 8,
+            "fog": 8
+          },
+          "frames": {
+            "day": "37fe3a89a0e146d0cbaff382a37b4e2cb55f50d0925c6d3652649397c8a1c8ff",
+            "dusk": "248d38407c3882433a4ca0eda8046ae2437edd4f30a212c5c83f063c902c4594",
+            "night": "ff748adf55930556fcde46b747746399a2aadcf88b23c8aa39e405962ffd77f5",
+            "fog": "7aea51896900f18db86d6af34317e407976488e24de4c0dd5b8d2ed6cff1fd40"
+          }
+        },
+        {
+          "id": "main_1785",
+          "parcel": "way/207703630",
+          "family": "lunch_room/1",
+          "design": "Juniper Lunch",
+          "access": "full",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [
+              "banquet",
+              "dining",
+              "gallery",
+              "hall",
+              "kitchen",
+              "office",
+              "stock",
+              "wc"
+            ],
+            "unlocked": [
+              "banquet",
+              "dining",
+              "gallery",
+              "hall",
+              "kitchen",
+              "office",
+              "stock",
+              "wc"
+            ]
+          },
+          "room_cameras": {
+            "dining": "diner",
+            "hall": "stair_hall",
+            "kitchen": "kitchen",
+            "stock": "stockroom",
+            "gallery": "landing",
+            "banquet": "private_dining",
+            "office": "office",
+            "wc": "washroom"
+          },
+          "search": [
+            "pantry",
+            "cartons",
+            "ledger"
+          ],
+          "model_sha256": "30090d8e45ae2e338ff35a95f6d2c654377dfbe4a55b1c500a37936b83036074",
+          "plan_sha256": "cd1d37ec7b3e3ca073c5389fc7cdeca8683e3d224ef4f66b19d33c699462230a",
+          "signatures": {
+            "building": "797d98afcc257bbcb0bc4435",
+            "structure": "ebe36cf00dae15b173d3af7a",
+            "occupation": "c59efb62a0199d4bf394b7b6"
+          },
+          "views": {
+            "day": 25,
+            "dusk": 14,
+            "night": 14,
+            "fog": 14
+          },
+          "frames": {
+            "day": "bfd68a5254e7a177c1852906b707a97c1fc818c2507d247fd40e9b4cf2be9e0b",
+            "dusk": "61ad49a1b51e014a80ff1280a6200d0a9a09add3751bf4093b8d53ab1b4b268c",
+            "night": "0875db1cd52486e1d776d06880544d01ebcd20f56658999f0afec318e1cad01a",
+            "fog": "2420f0ba72a4f19bd41c44ecb2fb698bfbb24686f9ad726a688a88e58893ff33"
+          }
+        },
+        {
+          "id": "main_1787",
+          "parcel": "way/207703625",
+          "family": "workshop/1",
+          "design": "Franklin Coil",
+          "access": "conditional",
+          "condition": "main_1787_service",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [],
+            "unlocked": [
+              "contracts",
+              "gallery",
+              "hall",
+              "intake",
+              "parts",
+              "work"
+            ]
+          },
+          "room_cameras": {
+            "intake": "workshop",
+            "hall": "stair_hall",
+            "work": "repair",
+            "parts": "stockroom",
+            "gallery": "landing",
+            "contracts": "office"
+          },
+          "search": [
+            "cabinet",
+            "winding",
+            "spares"
+          ],
+          "model_sha256": "4ba5b7b8f650316847e3a4342fc642b530627557268af2ec7455918c1be6a999",
+          "plan_sha256": "a3a3875f915ce4f3f7fea131484f1ff54b67f0836874adb39221a2ceb6237fca",
+          "signatures": {
+            "building": "b58a4badf28e6c2e937f6743",
+            "structure": "ded3adb9caf616bf9c7b1fac",
+            "occupation": "a88422d6c5c641b4a94e9016"
+          },
+          "views": {
+            "day": 23,
+            "dusk": 14,
+            "night": 14,
+            "fog": 14
+          },
+          "frames": {
+            "day": "5f95397c1764142e7131c686f4eee890698d7ae18bd748c74d8f1b45ce7bcb1c",
+            "dusk": "1f42d472268092d825831975887aa1eda80c61efff50a0e69d0eff2b29ef3150",
+            "night": "2f2632ce39153bcfc413b1ec862250bcbe250a577a760d69872a93d689e3e603",
+            "fog": "44f57982e6ce4e87ec94d21ff3e005bcf69a16e239177c839ac3c39e4d866784"
+          }
+        },
+        {
+          "id": "main_1789",
+          "parcel": "way/207703632",
+          "family": "boarding_house/1",
+          "design": "The Linden",
+          "access": "inaccessible",
+          "condition": "",
+          "storeys": 3,
+          "proposed_storeys": 3,
+          "rooms": {
+            "default": [],
+            "unlocked": []
+          },
+          "room_cameras": {},
+          "search": [],
+          "model_sha256": "75c3657b13bc07d485b66c409b073a599fb78a8690f54740a68eaffb9c5e0b6f",
+          "plan_sha256": "df43bdc2a17b49ac1977f6218159f566c3941f25bd46e60d6abd1cd5a173808a",
+          "signatures": {
+            "building": "540b9508837742b36031975a",
+            "structure": "1cebcbfc44b3151de50cef23",
+            "occupation": "a89d5d6abbf9566f0bd7dc67"
+          },
+          "views": {
+            "day": 15,
+            "dusk": 8,
+            "night": 8,
+            "fog": 8
+          },
+          "frames": {
+            "day": "0d98fd6a2be4f559321582d36118b73f0f8b5ee20fbc91a0dbda1793c392aac9",
+            "dusk": "cf88dac89c5006ed812cbc02daf7fea00e0601e974b52e015d8dcb5cbb058ee1",
+            "night": "c2a191a77bac4fca19f2150d7aeb1c17312524be3eb6de2822d79aabcbbf0f22",
+            "fog": "75fc3a50c632f33ea4b41ce21c8b0ffc317f87f1eb02d9a22670be63a49eb841"
+          }
+        },
+        {
+          "id": "main_1813",
+          "parcel": "way/207696512",
+          "family": "counting_house/1",
+          "design": "Tidewater Mutual",
+          "access": "conditional",
+          "condition": "main_1813_claims",
+          "storeys": 3,
+          "proposed_storeys": 3,
+          "rooms": {
+            "default": [],
+            "unlocked": [
+              "archive",
+              "claims",
+              "lobby"
+            ]
+          },
+          "room_cameras": {
+            "lobby": "banking_hall",
+            "claims": "office",
+            "archive": "records"
+          },
+          "search": [
+            "ledger",
+            "cartons"
+          ],
+          "model_sha256": "7d370111ecce1d8aef2c5bbd934edd58aacbd6e14f7d7de44797a0fadd392ae7",
+          "plan_sha256": "232eab77997d2ce0a379dea27cd492586d5136b2783e3ffea9fa75ca1ac8a8cb",
+          "signatures": {
+            "building": "4488194b1089a9249e9d4ecc",
+            "structure": "647e60cf6b6affbefc6882b9",
+            "occupation": "eb17afa31951068dc032eb57"
+          },
+          "views": {
+            "day": 22,
+            "dusk": 11,
+            "night": 11,
+            "fog": 11
+          },
+          "frames": {
+            "day": "e8b299920b70286a3abe21536e3460ba281eb0bf1fa1ebae7a73cb2af5209674",
+            "dusk": "85c0f238e19a0ce0c84b0937daa49ef32fd435e6e7af00dcc7826ca0a6aa7dcf",
+            "night": "a6a279aa8bff7d5c90ae64b656a4c2c0456eecf253c3f40f29c5ebcf8172cfdf",
+            "fog": "94140e98b7d25e485144d0e33514631ea8ce4719bf203c6cdc6a02f32675b527"
+          }
+        },
+        {
+          "id": "main_1783",
+          "parcel": "way/207703642",
+          "family": "neighborhood_hall/1",
+          "design": "Ward Four Hall",
+          "access": "partial",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [
+              "archive",
+              "assembly",
+              "cloak",
+              "committee",
+              "foyer",
+              "gallery",
+              "hall",
+              "reading"
+            ],
+            "unlocked": [
+              "archive",
+              "assembly",
+              "cloak",
+              "committee",
+              "foyer",
+              "gallery",
+              "hall",
+              "reading"
+            ]
+          },
+          "room_cameras": {
+            "foyer": "reception",
+            "hall": "stair_hall",
+            "cloak": "coat_room",
+            "assembly": "meeting_room",
+            "gallery": "landing",
+            "committee": "committee_room",
+            "reading": "reading_room",
+            "archive": "records_office"
+          },
+          "search": [
+            "dispatch",
+            "coats",
+            "ledgers"
+          ],
+          "model_sha256": "22f2d6682711ab0593d4e6de4f82cb3ea982902e767ddffd649c38baf1548449",
+          "plan_sha256": "b922cfa69af941195beb09fff43d55c10e8a7ce5a6057fb3a0d824480e051baa",
+          "signatures": {
+            "building": "0f8a87fe68bdfb3f1dbf935b",
+            "structure": "3975b5f4a55ed28d41b12b05",
+            "occupation": "edcac53de4e6be89a02dafef"
+          },
+          "views": {
+            "day": 25,
+            "dusk": 14,
+            "night": 14,
+            "fog": 14
+          },
+          "frames": {
+            "day": "8d943695fe59c0064d1da1db476b710046dea7648a10a2a2d6a82770cc95f386",
+            "dusk": "cd6e2156322e38b297fd6fe2a0054b56d790e5583779b24a2b5307a5cf245d72",
+            "night": "bded1960f8db0aee2b032351554054a42cbde04f099aeab3f1cd8522d964df11",
+            "fog": "64b17483a1e40007165221fdb76bd9c9264289ef6e5200bee1614c6045670683"
+          }
+        },
+        {
+          "id": "main_1793",
+          "parcel": "way/207703631",
+          "family": "shop_flat/1",
+          "design": "Rowan Remedies",
+          "access": "partial",
+          "condition": "",
+          "storeys": 3,
+          "proposed_storeys": 3,
+          "rooms": {
+            "default": [
+              "bath",
+              "bedroom",
+              "dispense",
+              "hall",
+              "kitchen",
+              "landing",
+              "living",
+              "passage",
+              "reserve",
+              "sales"
+            ],
+            "unlocked": [
+              "bath",
+              "bedroom",
+              "dispense",
+              "hall",
+              "kitchen",
+              "landing",
+              "living",
+              "passage",
+              "reserve",
+              "sales"
+            ]
+          },
+          "room_cameras": {
+            "hall": "stair_hall",
+            "aisle": "retail",
+            "dispense": "pharmacy",
+            "stock": "stockroom",
+            "landing": "landing",
+            "living": "parlor",
+            "kitchen": "kitchen",
+            "passage": "passage",
+            "bath": "washroom",
+            "bedroom": "bedroom"
+          },
+          "search": [
+            "prescriptions",
+            "supplies",
+            "accounts"
+          ],
+          "model_sha256": "9793b6498281eea05f04d424e67e779f74214b07c92d05443b11a8cb2548cbde",
+          "plan_sha256": "ceaa556b62a1145383465bc290a4ed128b569ebe4bed5ec6aa4374a43404a58b",
+          "signatures": {
+            "building": "3d73163439030be6f4484441",
+            "structure": "45a8331d843920a9a6e56236",
+            "occupation": "7f0ab599702c3797b1ca1ccc"
+          },
+          "views": {
+            "day": 28,
+            "dusk": 15,
+            "night": 15,
+            "fog": 15
+          },
+          "frames": {
+            "day": "1a82cc724ebe700ac2e252a9650a5fe3917b63f06157ac84c8d059e40e993916",
+            "dusk": "f7100e38a562bac7a72f32bee2519e647016e8282f50bfad775152556324cb34",
+            "night": "915e8bad9f17f69661daa12d9d0ebc5dac4fc83b7d8a026ce0896eca9cb255b8",
+            "fog": "6ee6068dfbf0aee49a2d74f23787f17bab89ed026d1efe122475b77fa408b8e9"
+          }
+        },
+        {
+          "id": "n18_102",
+          "parcel": "way/207696496",
+          "family": "walkup/1",
+          "design": "Orchard Court",
+          "access": "partial",
+          "condition": "",
+          "storeys": 4,
+          "proposed_storeys": 4,
+          "rooms": {
+            "default": [
+              "bath",
+              "bedroom",
+              "kitchen",
+              "landing",
+              "living",
+              "office",
+              "repair",
+              "vestibule"
+            ],
+            "unlocked": [
+              "bath",
+              "bedroom",
+              "kitchen",
+              "landing",
+              "living",
+              "office",
+              "repair",
+              "vestibule"
+            ]
+          },
+          "room_cameras": {
+            "vestibule": "stair_hall",
+            "office": "management",
+            "repair": "maintenance",
+            "landing": "landing",
+            "living": "living_room",
+            "kitchen": "kitchen",
+            "bath": "bathroom",
+            "bedroom": "bedroom"
+          },
+          "search": [
+            "cartons",
+            "pantry"
+          ],
+          "model_sha256": "05205fac34e732edd413d70ad240eae9d9a1cf4044838cadf0da1373f0336fc2",
+          "plan_sha256": "b0512fbe68ea3c8b92073fc497791293f31a42cf59662366e5119000f74ec7f1",
+          "signatures": {
+            "building": "ccbcaa552f87108a23bcffb2",
+            "structure": "fe1cf3d2a160bd9fa60865df",
+            "occupation": "55e324556ce115b026dc6c29"
+          },
+          "views": {
+            "day": 27,
+            "dusk": 14,
+            "night": 14,
+            "fog": 14
+          },
+          "frames": {
+            "day": "c3217ec22ff27abaf63accf8fa622107b2c4a94f913a087c9cc994cd91c05728",
+            "dusk": "b660138047d89aa9f326c3dec4bf54018181e7be6b5d54414ed1e013b2634d5b",
+            "night": "f36f989e41a5dd55a96b48915a8a20b57a068a183649902fb601c3285f018fd3",
+            "fog": "ae6c68bb0b5485a1934858bb7a8f9a9b8661f00945c00f8f29412ded7746fa50"
+          }
+        },
+        {
+          "id": "n19_101",
+          "parcel": "way/207696517",
+          "family": "loft_conversion/1",
+          "design": "Riverbend Pattern Works",
+          "access": "conditional",
+          "condition": "n19_101_lease",
+          "storeys": 4,
+          "proposed_storeys": 4,
+          "rooms": {
+            "default": [],
+            "unlocked": [
+              "break",
+              "draft",
+              "hall",
+              "landing",
+              "loading",
+              "office",
+              "shipper",
+              "stores",
+              "workroom"
+            ]
+          },
+          "room_cameras": {
+            "hall": "stair_hall",
+            "shipper": "reception",
+            "workroom": "workshop",
+            "stores": "stockroom",
+            "loading": "warehouse",
+            "landing": "landing",
+            "draft": "studio",
+            "office": "office",
+            "break": "break_room"
+          },
+          "search": [
+            "depot",
+            "tools",
+            "drawers"
+          ],
+          "model_sha256": "15ec51b20b175d8652cf15aa20f8e31b2bbaf0605f48ccd7db809120685a11cc",
+          "plan_sha256": "1106dab7e7fb4e06a46d97759fa5ee8ba821211749acaa1298cd3f88aa979d23",
+          "signatures": {
+            "building": "347aa7f0e1f86266c852d16f",
+            "structure": "19fde3ee8bdc22ab18b6b629",
+            "occupation": "7bfc55fb3a33a9baef985c17"
+          },
+          "views": {
+            "day": 33,
+            "dusk": 14,
+            "night": 14,
+            "fog": 14
+          },
+          "frames": {
+            "day": "4013f6131862c32e4cc9822dbdd2f02354a2ff49c4f6a9fc644cca40b8e2118e",
+            "dusk": "b27f5060d494daf5113c6c0d1384b8f4a131eda7d033d376bf73377e07eebf9b",
+            "night": "271067cafc409459fa45b3eb7cd716b6364ef264ed80623a1d011527bf96ce72",
+            "fog": "3af13f85806ed3dce83a51031e1680a588e6f37f83a2c8f618ad139fd711cceb"
+          }
+        },
+        {
+          "id": "n18_arcade",
+          "parcel": "way/207706410",
+          "family": "counter_shop/1",
+          "design": "Harlan Optical",
+          "access": "inaccessible",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [],
+            "unlocked": []
+          },
+          "room_cameras": {},
+          "search": [],
+          "model_sha256": "13e631ab2f0d7ec66eac8282765f805e6c79ce59639896e7d23f82513d79b05d",
+          "plan_sha256": "d5a67ea2128532ff83139a905b563c7c8e244b0908a8959b8912c94e786c9925",
+          "signatures": {
+            "building": "d9b1daa2b94f87531714ece3",
+            "structure": "b175bd250365136220cd5e02",
+            "occupation": "5d5ee545bd5b89b08c6e8a14"
+          },
+          "views": {
+            "day": 15,
+            "dusk": 5,
+            "night": 5,
+            "fog": 5
+          },
+          "frames": {
+            "day": "f912b78915e8f45174fd6bcf0652701aec4d8162058a85356c917c81238324b5",
+            "dusk": "5b8d12e55104d91ae2cb5e63ea47c4574afb82fd9eb9bf7424ea914c7457483d",
+            "night": "f333f87d78a4d18ec2d746b519eb59183a57dfb5323cfd80d2738e9a8ccce3ea",
+            "fog": "9d30073bfa713ff0e1735855e9aa712f3da0db5c1a46d94d4abe339956223eec"
+          }
+        },
+        {
+          "id": "n18_studio",
+          "parcel": "way/207710034",
+          "family": "counter_shop/1",
+          "design": "Poe Studio",
+          "access": "inaccessible",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [],
+            "unlocked": []
+          },
+          "room_cameras": {},
+          "search": [],
+          "model_sha256": "e9affa2e5029cb61d10740a84bfd5afeea73a90aee07d7c3b737b4b5b971b2de",
+          "plan_sha256": "40ee3c11cfa91785982418ef7a0fda98d8dded18441cba3eaf2ee3ab3ed6b56e",
+          "signatures": {
+            "building": "62fc6279c443a0d58d785834",
+            "structure": "4461ffd37b16a7eff2e9542c",
+            "occupation": "c39361b32df652509bd0893c"
+          },
+          "views": {
+            "day": 14,
+            "dusk": 6,
+            "night": 6,
+            "fog": 6
+          },
+          "frames": {
+            "day": "b1c758c40d343d7fe4a9411820fabdbd44c6363a6bc08a9cc50690194ba52f58",
+            "dusk": "38d86ff7ae8c8e39674b331f3626f1d7f44602482812de30982ea031228ebcf7",
+            "night": "48a9f9bb79defde6dfb7febd174bcab733f3898d505592f3f5167bffc6f5f59a",
+            "fog": "383a77ac3791b7d79ab1309132966f7791096127cc390982d3baa8283bc05586"
+          }
+        },
+        {
+          "id": "main_1791",
+          "parcel": "way/207703627",
+          "family": "lunch_room/1",
+          "design": "Fennel Tea Rooms",
+          "access": "full",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [
+              "bake",
+              "club",
+              "count",
+              "library",
+              "lobby",
+              "return",
+              "stores",
+              "tea",
+              "wash"
+            ],
+            "unlocked": [
+              "bake",
+              "club",
+              "count",
+              "library",
+              "lobby",
+              "return",
+              "stores",
+              "tea",
+              "wash"
+            ]
+          },
+          "room_cameras": {
+            "tea": "diner",
+            "lobby": "stair_hall",
+            "bake": "kitchen",
+            "stores": "stockroom",
+            "return": "landing",
+            "club": "private_dining",
+            "library": "reading_room",
+            "count": "office",
+            "wash": "washroom"
+          },
+          "search": [
+            "pantry",
+            "cartons",
+            "ledger"
+          ],
+          "model_sha256": "71f47c45661f7a4844980cc3ec8f3fdcd480d8c3cac38ceb3ce48687e0b9913d",
+          "plan_sha256": "d87289b5b648dbddf2d4502ddc7ccea28aaa41710e8def6c41a1d1ea96444db6",
+          "signatures": {
+            "building": "b8940b9521f08ca59da81d1b",
+            "structure": "17bf2f4655c95938a3fd6fa0",
+            "occupation": "1e8f1f71db0df25604882b92"
+          },
+          "views": {
+            "day": 21,
+            "dusk": 13,
+            "night": 13,
+            "fog": 13
+          },
+          "frames": {
+            "day": "6270dc0a4853965e37d5c8cb93f9352a29d3fd3ecf8d733925118baef6545a04",
+            "dusk": "b7e723c554dcaa464d8e03319d6d8c21468f86c185313d1d44999da4d7a3f21b",
+            "night": "fc510fb36a4db8bbd03548265140482ecb4a92ca5036daa2e04e9160a7fc6cda",
+            "fog": "553194a7882f389c653355199c5c5596305049019fe641be55436969412810ba"
+          }
+        },
+        {
+          "id": "n18_cafe",
+          "parcel": "way/207710033",
+          "family": "lunch_room/1",
+          "design": "Broadleaf Coffee",
+          "access": "partial",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [
+              "bar",
+              "kitchen",
+              "wash"
+            ],
+            "unlocked": [
+              "bar",
+              "kitchen",
+              "wash"
+            ]
+          },
+          "room_cameras": {
+            "bar": "diner",
+            "kitchen": "kitchen",
+            "wash": "washroom"
+          },
+          "search": [
+            "pantry",
+            "cartons"
+          ],
+          "model_sha256": "026da6aa378d681d1f6149b573ed6262c9dc4aae339bb994dbf0cd70c36b6309",
+          "plan_sha256": "f612d17acd492a8a86e6e589954474096694f8c62a1052a7cd076ec714f45ee8",
+          "signatures": {
+            "building": "2e634d33fc20687a903f69b3",
+            "structure": "13f1d70751132a6c5fe6161f",
+            "occupation": "5f75336087f62bf59fb5acbe"
+          },
+          "views": {
+            "day": 17,
+            "dusk": 8,
+            "night": 8,
+            "fog": 8
+          },
+          "frames": {
+            "day": "a063191214f9bf372957a9cfb041bb3982f7fc489ded0bd25729da2129e96147",
+            "dusk": "d8c9fca645874f06ee07f749d207543e0c1ad1d30017e402de1fd74210f704bd",
+            "night": "c6fcc7fc15e689b19050a25cfaed6a540ce5aa66cdc4f678a5b0831df924c14b",
+            "fog": "356b4275db74c2543636d358eaf35b6b51a12306668831efac371f21b64efc9b"
+          }
+        },
+        {
+          "id": "main_1821",
+          "parcel": "way/207696505",
+          "family": "counter_shop/1",
+          "design": "Ashby Outfitters",
+          "access": "full",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [
+              "hall",
+              "landing",
+              "office",
+              "receiving",
+              "repair",
+              "sales",
+              "stock",
+              "wash"
+            ],
+            "unlocked": [
+              "hall",
+              "landing",
+              "office",
+              "receiving",
+              "repair",
+              "sales",
+              "stock",
+              "wash"
+            ]
+          },
+          "room_cameras": {
+            "hall": "stair_hall",
+            "sales": "retail",
+            "receiving": "stockroom",
+            "landing": "landing",
+            "repair": "workshop",
+            "office": "office",
+            "wash": "washroom",
+            "stock": "stockroom"
+          },
+          "search": [
+            "cartons",
+            "ledger",
+            "tools"
+          ],
+          "model_sha256": "01e13171c3e181c50722a0901c7c0d6f5b6eb9678b0e4d8a1407d5be35e1096c",
+          "plan_sha256": "eaa518835c146bb581bd5e8919645cfaefd002e823affc7bb4c0ea65b4d582d5",
+          "signatures": {
+            "building": "ef4495f1942306398b4ab001",
+            "structure": "08ccf046c98630928fe08939",
+            "occupation": "2714d219b5bf690109d7e96b"
+          },
+          "views": {
+            "day": 28,
+            "dusk": 13,
+            "night": 13,
+            "fog": 13
+          },
+          "frames": {
+            "day": "939105ff3ea0874b05c556bf1d2cb8438e2ecc25b72cb6929a90e1994c581238",
+            "dusk": "575e5f1d427c8a11ea9bb2eb89555afb4e5a81aa5bf3993aef359cd74e73b4e2",
+            "night": "d8b073e2d192b4bebf522b542a8eca5303df474d243c811eb7a1b228cf4f062a",
+            "fog": "4bf209682d36222d062045b9325a7aa944b1b6615b6aa66f69cac06edde2f41a"
+          }
+        },
+        {
+          "id": "main_1795",
+          "parcel": "way/207703629",
+          "family": "workshop/1",
+          "design": "Hale Watch Repair",
+          "access": "partial",
+          "condition": "",
+          "storeys": 3,
+          "proposed_storeys": 3,
+          "rooms": {
+            "default": [
+              "display",
+              "repair",
+              "timing"
+            ],
+            "unlocked": [
+              "display",
+              "repair",
+              "timing"
+            ]
+          },
+          "room_cameras": {
+            "display": "showroom",
+            "repair": "workshop",
+            "timing": "repair"
+          },
+          "search": [
+            "cases",
+            "balances",
+            "spares"
+          ],
+          "model_sha256": "b1603fee25e6dc4135e6142633101f53421912904be53b51ea9a08a87d0116a1",
+          "plan_sha256": "dd8d8e3b6b5b8991591943d9fc5d8f9aafc094f62190f422dc7ab2d88aa4d589",
+          "signatures": {
+            "building": "b1afc6f29a3a7754a1c52a94",
+            "structure": "a99d8e5469e6f5251e440cd4",
+            "occupation": "794d552f4edadfd9c48fe295"
+          },
+          "views": {
+            "day": 20,
+            "dusk": 10,
+            "night": 10,
+            "fog": 10
+          },
+          "frames": {
+            "day": "70bf62e1d9365cb5ec968f19379e918b5c849f835d07df0d4bf15ab1b4c94ad8",
+            "dusk": "627612d2beefa04d357ca73585cb8335a0576901b425171a716f8b0601668b49",
+            "night": "546c0b3d0aa0e1b9b9aa5fbeed228448e3c4a4f6dfd36b33fd6efe44f186ee92",
+            "fog": "34459c70ee1cc0f8d9f8ee0f398e8ac27db90734ec486a38d0eb7617a408115e"
+          }
+        },
+        {
+          "id": "main_1809",
+          "parcel": "way/207696506",
+          "family": "workshop/1",
+          "design": "Canal Cycle Works",
+          "access": "partial",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [
+              "counter",
+              "dispatch",
+              "fitting",
+              "machine"
+            ],
+            "unlocked": [
+              "counter",
+              "dispatch",
+              "fitting",
+              "machine"
+            ]
+          },
+          "room_cameras": {
+            "counter": "showroom",
+            "fitting": "workshop",
+            "machine": "repair",
+            "dispatch": "receiving"
+          },
+          "search": [
+            "axles",
+            "cabinet",
+            "spares"
+          ],
+          "model_sha256": "82acf1aed77ae3a52021624e802d9788898c869dc38cce3829b15527300954de",
+          "plan_sha256": "22896f07bb6d868c9e237fe6ba05fdcad2f9478579098c7104e8d734ce7f9b73",
+          "signatures": {
+            "building": "f572382d19164798fe17f73a",
+            "structure": "6b2c4e1c1c9c7ae15129a493",
+            "occupation": "944f20de4775e2966f0b56b5"
+          },
+          "views": {
+            "day": 21,
+            "dusk": 10,
+            "night": 10,
+            "fog": 10
+          },
+          "frames": {
+            "day": "930ddf6e09a942c7d9efae3659a4dc45b8e4e70565c536f323aeba0fd27655fb",
+            "dusk": "4970f22ff7b7c6a35725a4ed70004945d859b22bc47ad1dd11c57d27eee2996f",
+            "night": "c921c494bbdf4d990586898737944145935cf029a6afdf1439d2c85a99a2cf7d",
+            "fog": "5b7918f0a1a14955d4716e0d11809de74c960c91db32f67020c01daf0c369253"
+          }
+        },
+        {
+          "id": "n18_hall",
+          "parcel": "way/207696494",
+          "family": "neighborhood_hall/1",
+          "design": "Porters’ Exchange",
+          "access": "conditional",
+          "condition": "n18_hall_entry",
+          "storeys": 2,
+          "proposed_storeys": 2,
+          "rooms": {
+            "default": [],
+            "unlocked": [
+              "chamber",
+              "council",
+              "dispatch",
+              "shift",
+              "vestibule"
+            ]
+          },
+          "room_cameras": {
+            "vestibule": "reception",
+            "chamber": "meeting_room",
+            "shift": "coat_room",
+            "dispatch": "records_office",
+            "council": "committee_room"
+          },
+          "search": [
+            "dispatch",
+            "coats",
+            "ledgers"
+          ],
+          "model_sha256": "c44a8f9e9fa34fd805deafd901b2a7a20c875a091aad555719c8d5b027a9cf5d",
+          "plan_sha256": "b8cc62c493df373eb68046da716b22207898ccc9262f2f685fd8ba5464ac5e97",
+          "signatures": {
+            "building": "de8ae44c3a31ea4e7b0466c4",
+            "structure": "c6bf91e2e0c9256b45ed8fc8",
+            "occupation": "bc7b1f6faedc9bed6e1a49f6"
+          },
+          "views": {
+            "day": 21,
+            "dusk": 11,
+            "night": 11,
+            "fog": 11
+          },
+          "frames": {
+            "day": "79d2db3af4c3b36ef72fb51e31031fc330400de88b631d00f59e4d30694fff42",
+            "dusk": "7d98bfd6591ae2ab7339be03cf4ab8aa8faf8339ba1bdf5a090938f1e9379cdb",
+            "night": "762bc5d5695d10b91404eb9c4d26143aadff7af9c8ee27b883ba03b5a8fc1ee1",
+            "fog": "9caaf7939c4956e2854caaeb9f807afb368afc0f552855792ffd042711d7ac41"
+          }
+        },
+        {
+          "id": "n18_116",
+          "parcel": "way/207710041",
+          "family": "shop_flat/1",
+          "design": "Laurel Cleaners",
+          "access": "inaccessible",
+          "condition": "",
+          "storeys": 3,
+          "proposed_storeys": 3,
+          "rooms": {
+            "default": [],
+            "unlocked": []
+          },
+          "room_cameras": {},
+          "search": [],
+          "model_sha256": "c92d6cc3d1e25060cc5da189ddde7be7af236638211bb7e9b1eed93bdee14dcf",
+          "plan_sha256": "e574f228b90951f8dad2f69fa2212d856db27b0dce4f507375428a589b4cb883",
+          "signatures": {
+            "building": "cf0f342a23be3eda9512135d",
+            "structure": "d4d61ec7a94e1f4ab822f831",
+            "occupation": "8d3d57847f64a513e35aa98e"
+          },
+          "views": {
+            "day": 17,
+            "dusk": 6,
+            "night": 6,
+            "fog": 6
+          },
+          "frames": {
+            "day": "70ce915613e6e46dd1efe2a11aab4b92a8e5f1b1d65e742585ef521ff8ef61fa",
+            "dusk": "0ae3b590fbd098dc95027be9871f474a8080c061083e581d81810b59cebbf906",
+            "night": "51cb81fdd0c10ad72d6dfbb7b64fa38388686c6435c0eccf0fab14f01b468ed1",
+            "fog": "adb55153956fd517a27f3da6bbd87bfc831d4608d9c3960c5b36be6e9a99317b"
+          }
+        },
+        {
+          "id": "main_1891",
+          "parcel": "way/207696513",
+          "family": "shop_flat/1",
+          "design": "Fenwick Furnishings",
+          "access": "inaccessible",
+          "condition": "",
+          "storeys": 2,
+          "proposed_storeys": 3,
+          "rooms": {
+            "default": [],
+            "unlocked": []
+          },
+          "room_cameras": {},
+          "search": [],
+          "model_sha256": "d26cbe14a6c5af10d9a45beea465cc456835c85260291fce209f94b7f1de4bb8",
+          "plan_sha256": "6a2a9badd40cc551f9c102dc5852bffa421767031697dde933cd8bd4cd3240ff",
+          "signatures": {
+            "building": "ce6e2dae7962a1dd199c650e",
+            "structure": "3ffb040cd167de50589b8dfe",
+            "occupation": "21540fdb3cbb3fa458a4819e"
+          },
+          "views": {
+            "day": 17,
+            "dusk": 7,
+            "night": 7,
+            "fog": 7
+          },
+          "frames": {
+            "day": "f2472306d94161379e97845d316973098dcddd9a1d388333bd3f25d3aa0737e0",
+            "dusk": "fd6120c5858d069241465bb72ee0796ded6584055614c4d0e2f7f1f0f8203b17",
+            "night": "c26f32069a055e7cc7cc8314311ac6efc639f3ad7b8e77386fcbd948bd97906b",
+            "fog": "7a2b25aba1539b17fa161f3100be0554b4baaf96089284c8649178fe8b2ef0d6"
+          }
+        }
+      ]
+    }
+  ]
+}

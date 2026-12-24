@@ -1,0 +1,160 @@
+{
+  "test": "stairs",
+  "ready": {
+    "buildings": 40,
+    "id": "main_1785",
+    "nav_ms": 271,
+    "polygons": 58112,
+    "regions": 99,
+    "rooms": 163,
+    "spawn": "(194.8029, 6.837821, 241.9396)",
+    "storage": 76
+  },
+  "counts_at_insertion": {
+    "CollisionShape3D": 7323,
+    "MeshInstance3D": 932,
+    "MultiMeshInstance3D": 71,
+    "NavigationLink3D": 37,
+    "OccluderInstance3D": 0,
+    "OmniLight3D": 131,
+    "ready_ms": 9698
+  },
+  "stream": [
+    {
+      "installed": 7,
+      "peak": 7,
+      "peak_frame_us": 0,
+      "resident": 7,
+      "retired": 0,
+      "revisits": 0,
+      "total": 28,
+      "urgent": 0,
+      "work_us": 644053
+    },
+    {
+      "installed": 8,
+      "peak": 8,
+      "peak_frame_us": 2662,
+      "resident": 8,
+      "retired": 0,
+      "revisits": 0,
+      "total": 28,
+      "urgent": 0,
+      "work_us": 653635
+    },
+    {
+      "installed": 9,
+      "peak": 9,
+      "peak_frame_us": 2662,
+      "resident": 9,
+      "retired": 0,
+      "revisits": 0,
+      "total": 28,
+      "urgent": 0,
+      "work_us": 664483
+    },
+    {
+      "installed": 10,
+      "peak": 10,
+      "peak_frame_us": 2807,
+      "resident": 10,
+      "retired": 0,
+      "revisits": 0,
+      "total": 28,
+      "urgent": 0,
+      "work_us": 674510
+    }
+  ],
+  "shot": {
+    "args": [
+      "city-test",
+      "city-meter",
+      "city-profile",
+      "puas-detail",
+      "city-stream",
+      "city-start=main_1785"
+    ],
+    "build_type": "debug",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "device": "NVIDIA GeForce RTX 4090",
+    "engine": "4.7.2-stable (flathub)",
+    "first_frame_ms": 14291.189,
+    "fps_limit": 0,
+    "frames_with_infected": 0,
+    "heap_mib": 659.424475669861,
+    "infected_peak": 0,
+    "nav": "308b84d340d37f4f0a000eecc5371471701b24ea9ce09bfcbb7003485aa398f6",
+    "platform": "Linux",
+    "registry": "848f727d78b48684810124d21575cf2d176ad2d260de70ad426e908d1ad78374",
+    "renderer": "forward_plus",
+    "scale": 1.0,
+    "size": "(1920.0, 1080.0)",
+    "timing": {
+      "all": {
+        "calls": 10571.0584103945,
+        "elapsed_ms": 72309.5009999998,
+        "fps": 118.14491708358,
+        "frames": 8543,
+        "gpu_ms": 2.80866698034471,
+        "max_ms": 316.796,
+        "mean_ms": 8.46418131803814,
+        "objects": 10769.0854500761,
+        "over_16ms67": 287,
+        "over_33ms33": 11,
+        "p95_ms": 15.853,
+        "p99_ms": 21.594,
+        "physics_monitor_ms": 8.74202516680294,
+        "render_cpu_ms": 3.67282921679682
+      },
+      "main_1785": {
+        "calls": 12740.2434756821,
+        "elapsed_ms": 57621.1289999998,
+        "fps": 117.040400232353,
+        "frames": 6744,
+        "gpu_ms": 3.01089116370621,
+        "max_ms": 90.652,
+        "mean_ms": 8.54405827402132,
+        "objects": 12949.2787663108,
+        "over_16ms67": 273,
+        "over_33ms33": 9,
+        "p95_ms": 16.224,
+        "p99_ms": 22.819,
+        "physics_monitor_ms": 5.93665954922878,
+        "render_cpu_ms": 4.02912707527832
+      },
+      "pavement": {
+        "calls": 2439.3274041134,
+        "elapsed_ms": 14688.372,
+        "fps": 122.477834847865,
+        "frames": 1799,
+        "gpu_ms": 2.05057921347981,
+        "max_ms": 316.796,
+        "mean_ms": 8.16474263479711,
+        "objects": 2596.08727070595,
+        "over_16ms67": 14,
+        "over_33ms33": 2,
+        "p95_ms": 13.203,
+        "p99_ms": 16.333,
+        "physics_monitor_ms": 19.258637576432,
+        "render_cpu_ms": 2.33715786738088
+      }
+    },
+    "video_mib": 1530.67024230957,
+    "vsync": 0,
+    "window": "(1920, 1042)"
+  },
+  "walk": {
+    "checks": 494,
+    "door_transitions": 2,
+    "id": "main_1785",
+    "metres": 95.01,
+    "nav_polygons": 58112,
+    "nav_sync_ms": 271,
+    "source_units": {
+      "drink_water": 2,
+      "food_canned": 2
+    },
+    "stacks": 2,
+    "storage_views": 6
+  }
+}

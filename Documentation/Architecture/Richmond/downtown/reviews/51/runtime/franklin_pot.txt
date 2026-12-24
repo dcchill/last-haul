@@ -1,0 +1,13 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+CITY READY {"buildings":51,"id":"franklin_pot","nav_ms":278,"polygons":61645,"regions":99,"rooms":214,"spawn":"(298.4937, 7.886385, 186.6496)","storage":100}
+CITY sealed space probes=360 reference=false
+CITY stairs (4.082977, 0.000192, -2.26442) to (4.075287, 3.916423, -9.952881)
+CITY door accounts open=true route_m=1.9
+PUAS storage franklin_pot/ledger stacks=0 first and third person
+CITY door accounts open=false route_m=0.85
+CITY stairs (4.074677, 3.916454, -10.05203) to (4.075226, 0.000051, -2.360733)
+PUAS storage franklin_pot/pantry stacks=1 first and third person
+PUAS storage franklin_pot/cartons stacks=0 first and third person
+CITY program franklin_pot rooms=["dining", "hall", "return", "banquet", "wash", "office", "kitchen", "stores"] crossings=["entry", "vestibule", "turn", "lavatory", "accounts", "swing", "stock"]
+CITY WALK PASS {"checks":551,"door_transitions":2,"id":"franklin_pot","metres":109.42,"nav_polygons":61645,"nav_sync_ms":278,"source_units":{"food_canned":1},"stacks":1,"storage_views":6}

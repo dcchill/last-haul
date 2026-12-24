@@ -1,0 +1,169 @@
+{
+  "test": "mission",
+  "ready": {
+    "buildings": 20,
+    "id": "main_1801",
+    "nav_ms": 121,
+    "polygons": 52232,
+    "regions": 99,
+    "rooms": 88,
+    "spawn": "(238.6774, 8.457251, 276.2004)",
+    "storage": 39
+  },
+  "counts_at_insertion": {
+    "CollisionShape3D": 3533,
+    "MeshInstance3D": 533,
+    "MultiMeshInstance3D": 71,
+    "NavigationLink3D": 23,
+    "OccluderInstance3D": 0,
+    "OmniLight3D": 78,
+    "ready_ms": 4122
+  },
+  "stream": [
+    {
+      "installed": 13,
+      "peak": 13,
+      "peak_frame_us": 0,
+      "resident": 13,
+      "retired": 0,
+      "revisits": 0,
+      "total": 14,
+      "urgent": 0,
+      "work_us": 744314
+    },
+    {
+      "installed": 13,
+      "peak": 13,
+      "peak_frame_us": 217,
+      "resident": 12,
+      "retired": 1,
+      "revisits": 0,
+      "total": 14,
+      "urgent": 0,
+      "work_us": 746215
+    },
+    {
+      "installed": 14,
+      "peak": 13,
+      "peak_frame_us": 2595,
+      "resident": 13,
+      "retired": 1,
+      "revisits": 1,
+      "total": 14,
+      "urgent": 0,
+      "work_us": 759027
+    }
+  ],
+  "shot": {
+    "args": [
+      "city-test",
+      "city-meter",
+      "city-profile",
+      "puas-detail",
+      "city-stream",
+      "city-mission"
+    ],
+    "build_type": "debug",
+    "cpu": "Intel(R) Core(TM) i7-14700K",
+    "device": "NVIDIA GeForce RTX 4090",
+    "engine": "4.7.2-stable (flathub)",
+    "first_frame_ms": 8768.419,
+    "fps_limit": 0,
+    "frames_with_infected": 14638,
+    "heap_mib": 594.093829154968,
+    "infected_peak": 1,
+    "nav": "63ab7b5d253c0370163f4b6871d116249e87fee6529e3b9f398afa63e6001fae",
+    "platform": "Linux",
+    "registry": "c5ab815dfdd090b8385cebd1a888f05af82c09d6d85098ecba549923bca03f9b",
+    "renderer": "forward_plus",
+    "scale": 1.0,
+    "size": "(1920.0, 1080.0)",
+    "timing": {
+      "all": {
+        "calls": 16195.4557999727,
+        "elapsed_ms": 154002.167999999,
+        "fps": 95.0506099368685,
+        "frames": 14638,
+        "gpu_ms": 3.53660650514061,
+        "max_ms": 186.306,
+        "mean_ms": 10.5207110260964,
+        "objects": 16474.659448012,
+        "over_16ms67": 871,
+        "over_33ms33": 18,
+        "p95_ms": 17.385,
+        "p99_ms": 23.903,
+        "physics_monitor_ms": 4.75684273807924,
+        "render_cpu_ms": 5.01754836776589
+      },
+      "main_1785": {
+        "calls": 13643.7326732673,
+        "elapsed_ms": 10200.421,
+        "fps": 108.917073128648,
+        "frames": 1111,
+        "gpu_ms": 3.16741404707211,
+        "max_ms": 42.576,
+        "mean_ms": 9.18129702970298,
+        "objects": 13902.4716471647,
+        "over_16ms67": 56,
+        "over_33ms33": 2,
+        "p95_ms": 16.72,
+        "p99_ms": 20.691,
+        "physics_monitor_ms": 3.32464806480653,
+        "render_cpu_ms": 4.31375427743962
+      },
+      "main_1787": {
+        "calls": 15288.213949228,
+        "elapsed_ms": 78629.2529999998,
+        "fps": 97.1902912520359,
+        "frames": 7642,
+        "gpu_ms": 3.4195638587262,
+        "max_ms": 46.805,
+        "mean_ms": 10.2890935618948,
+        "objects": 15563.7562156504,
+        "over_16ms67": 491,
+        "over_33ms33": 9,
+        "p95_ms": 17.638,
+        "p99_ms": 24.191,
+        "physics_monitor_ms": 4.42175987961265,
+        "render_cpu_ms": 4.87363530372144
+      },
+      "pavement": {
+        "calls": 17855.2870008496,
+        "elapsed_ms": 65172.494,
+        "fps": 90.2988306692698,
+        "frames": 5885,
+        "gpu_ms": 3.75829091037647,
+        "max_ms": 186.306,
+        "mean_ms": 11.074340526763,
+        "objects": 18143.1085811385,
+        "over_16ms67": 324,
+        "over_33ms33": 7,
+        "p95_ms": 17.047,
+        "p99_ms": 24.137,
+        "physics_monitor_ms": 5.46234341546293,
+        "render_cpu_ms": 5.33729329041333
+      }
+    },
+    "video_mib": 1397.85420227051,
+    "vsync": 0,
+    "window": "(1920, 1042)"
+  },
+  "walk": {
+    "checks": 414,
+    "door_transitions": 4,
+    "id": "main_1787",
+    "metres": 261.27,
+    "nav_polygons": 52232,
+    "nav_sync_ms": 121,
+    "source_units": {
+      "maint_lube_general": 2,
+      "maint_warmer": 2
+    },
+    "stacks": 2,
+    "storage_views": 6
+  },
+  "pursuit": {
+    "metres": 5.52,
+    "ticks": 447
+  }
+}

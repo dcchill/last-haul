@@ -1,0 +1,29 @@
+# East Main halls, office and works
+
+Use the [interactive review](index.html) to compare each street, return, rear, roof, threshold and interior under the available day, night and fog settings. The [original photo register](../photos.csv) identifies the supplied street and HABS studies. Compare sightlines and construction at player height with the [General Store](../../Benchmark/), [Checkpoint B](../../../Environment/Photoreal/Woodlands/Pass/index.html), [Station 07 desk](../../../Woodlands/station07/after-desk.jpg) and [office](../../../Woodlands/station07/after-office.jpg). The [route records](../Runtime.md) cover player movement and interactions separately.
+
+## Ward Four Hall · way/207703642
+
+Mason’s Hall 01–02 and 57 inform the timber upper wall, shelter and high lantern. Compare the [early porch](before/porch.jpg) with the [entry](main_1783/day/entry.jpg), [lantern](main_1783/day/lantern.jpg) and [hatch](main_1783/day/hatch.jpg). Juniper and the curb tree interrupt the low [side view](main_1783/day/east.jpg). The [higher view](main_1783/day/east_roof.jpg) preserves that return. The chained service opening and blind masonry face the rear.
+
+The first entrance view hid the stair behind the moving leaf. The revised [foyer](main_1783/day/foyer.jpg) leads to the [hall](main_1783/day/hall.jpg), [coat hooks](main_1783/day/cloak.jpg) and [assembly](main_1783/day/assembly.jpg). The three scarves hang differently. The brass IV and the relief lists belong here. Compare the [early stair ends](before/stair_caps.jpg) with the [turned caps, sockets and opal sconces](main_1783/day/gallery.jpg). The [committee table](main_1783/day/committee.jpg) has separate papers at each place and a clear walking aisle. The [reading room](main_1783/day/reading.jpg) receives side light. Labeled drawers and gapped book runs distinguish [archive](main_1783/day/archive.jpg) from meeting space. The street through the upper glass needs neighboring buildings. Reviewed 25 daylight, 14 night and 14 fog views.
+
+## Porters’ Exchange · way/207696494
+
+The second installation uses twin pediments, paired upper roofs and a brick hiring floor. Compare its [street](n18_hall/day/street.jpg) and [entry](n18_hall/day/entry.jpg) with Ward Four. Deane issues the pass for this [reader](n18_hall/day/reader.jpg). The [vestibule](n18_hall/day/vestibule.jpg) serves working crews. The first fit carried over Ward Four’s [scarves](before/porters_shift.jpg), [lectern](before/porters_chamber.jpg), [papers](before/porters_table.jpg) and [book runs](before/porters_records.jpg).
+
+The [hall builder](../../../../tools/architecture/puas/neighborhood_hall_furnish_build.py) now makes numbered aprons in the [shift room](n18_hall/day/shift.jpg), a calling desk and hand bell facing the [chamber](n18_hall/day/chamber.jpg), [crew packets](n18_hall/day/table.jpg) and [weekly records](n18_hall/day/records.jpg). Check the [key rail](n18_hall/day/keys.jpg) and [punch clock](n18_hall/day/punch.jpg) at hand height. Moving the clerk’s chair to the end of the desk freed a 0.63 m pinch point between [dispatch](n18_hall/day/dispatch.jpg) and [council](n18_hall/day/council.jpg). The [return walk](../runtime/n18_hall.txt) covers both levels. Reviewed 21 daylight, 11 night and 11 fog views.
+
+## Tidewater Mutual · way/207696512
+
+Virginia Fire & Marine 01–03, American National Bank 38 and Mutual 45 inform the [arch and capital](main_1813/day/capital.jpg), paired [entry](main_1813/day/door.jpg) and deep [window](main_1813/day/window.jpg). The blind service wall contrasts with the arched front. Keep the [rear](main_1813/day/rear.jpg) and [delivery](main_1813/day/delivery.jpg) views together for inspection of the base.
+
+The [initial post](before/terminal.jpg) obscured the terminal. A door at the [old station](before/adjuster.jpg) fouled a search approach. The revised [desk](main_1813/day/desk.jpg) and [ledger](main_1813/day/ledger.jpg) leave the target visible. The [lobby](main_1813/day/lobby.jpg) now has a hinged river [freight board](main_1813/day/rates.jpg) in place of dining notices. Follow the [call sequence](main_1813/day/next.jpg) past [claims](main_1813/day/claims.jpg) into the [archive](main_1813/day/archive.jpg). The separate [office studies](../studies/README.md#offices) test other grid widths. Reviewed 22 daylight, 11 night and 11 fog views.
+
+## Riverbend Pattern Works · way/207696517
+
+Leaf Storage 03, Ellet-Todd-Lawrence 03, Columbian Block 07 and 35 inform the [freight elevation](n19_101/day/front.jpg), [clerestory](n19_101/day/shed.jpg), [roof](n19_101/day/roof.jpg) and [loading side](n19_101/day/dock.jpg). The rear hoist and roll supports were refitted. Four disused lease openings are sealed. Deane issues the lower lease pass.
+
+Start at the [hall](n19_101/day/hall.jpg) and [shipper](n19_101/day/shipper.jpg). In the [workroom](n19_101/day/workroom.jpg) the cloth runs through the [rollers](n19_101/day/press.jpg) toward the patterned end. Compare [before](before/feet_workroom.jpg) for contact beneath the frame. The [stores](n19_101/day/stores.jpg) and [loading room](n19_101/day/loading.jpg) flank the production route. Above the [landing](n19_101/day/landing.jpg) the [drafting benches](n19_101/day/draft.jpg) take light from the industrial sash and fluorescent strips between braced bents. The [pay office](n19_101/day/office.jpg) and [break room](n19_101/day/break.jpg) keep the old structure exposed. The break room retains a broad clear area from the lockers to the kitchen. Two unrecognized storage types were replaced before the [three-search walk](../runtime/n19_101.txt). Reviewed 33 daylight, 14 night and 14 fog views.
+
+These are four on-site reviews. The empty far side of Main and views beyond the service yards still limit evaluation of street enclosure, reflections and distant silhouettes. Keep the same exposed windows, rear approaches and ordinary street views in the connected neighborhood retest.

@@ -1,0 +1,10456 @@
+{
+  "schema": "puas-joint-views/2",
+  "inputs": {
+    "data/puas/richmond/stage.json": "328fc6eecc0e7f6f82649ac8e7df29b0edb1590ad1bedd03a1e9e74eaafb7bb8",
+    "assets/puas/downtown/baked/routes.res": "9288e6b143fe115605218b2f9e0c4480ffedd7b2782a92b3388578859543e5f8",
+    "assets/puas/streets.scn": "f72797137bfe8b7c8566e75fec67ff4077f081d51ae3cdbf71c7f568fdfd52f8",
+    "assets/puas/downtown/main_1801.json": "0bc3a84cece68371604e15046eb0f39d8701c09b70c93f9120f3b94fafbd0d71",
+    "assets/puas/downtown/main_1801.assembly.json": "c7c31007d6651e2f99670ac01812ef95ec8eed3bfeb620e357837ccf52ab4df9",
+    "assets/puas/downtown/main_1801.glb": "0057a4a3d0a18e91ee4500c45097a7b7153cb29996d12590ca2192b436b57c42",
+    "assets/puas/downtown/main_1799.json": "0c98af3d036c54ce8d0b408d8d29aed9f62cccab3b852b69d4e37567c01ee398",
+    "assets/puas/downtown/main_1799.assembly.json": "fee0a8b184a8fd56fe39eadc518ffa288fbe290989324dfa83289a8dbcd29a38",
+    "assets/puas/downtown/main_1799.glb": "254ba9dfd0d1ec6a0c89a15abff5bb5e33c60fa53e10c356f709074bdd9ec55f",
+    "assets/puas/downtown/main_1785.json": "cd1d37ec7b3e3ca073c5389fc7cdeca8683e3d224ef4f66b19d33c699462230a",
+    "assets/puas/downtown/main_1785.assembly.json": "9caae14ff58fabd7c4bb44bb85eb56b784bb9c5e08f4b5edca1c521a01a8eea4",
+    "assets/puas/downtown/main_1785.glb": "b1476eb556e59df39128ec0166f610e27da6ba2d45f1b535ce51b1d352e05f0f",
+    "assets/puas/downtown/main_1787.json": "a3a3875f915ce4f3f7fea131484f1ff54b67f0836874adb39221a2ceb6237fca",
+    "assets/puas/downtown/main_1787.assembly.json": "76717fa4df6cb4dc58d41756289ec723d3475fe482e47134fa979286936b07e2",
+    "assets/puas/downtown/main_1787.glb": "51068b5e540ed8acf6b7ad0daccd46889b7e652ecc2bf533c1894b1ce37495eb",
+    "assets/puas/downtown/main_1789.json": "df43bdc2a17b49ac1977f6218159f566c3941f25bd46e60d6abd1cd5a173808a",
+    "assets/puas/downtown/main_1789.assembly.json": "67d69b1b457782057887523bc09c0309aa127be7fbb81e516c66605acd5b633b",
+    "assets/puas/downtown/main_1789.glb": "75c3657b13bc07d485b66c409b073a599fb78a8690f54740a68eaffb9c5e0b6f",
+    "assets/puas/downtown/main_1813.json": "232eab77997d2ce0a379dea27cd492586d5136b2783e3ffea9fa75ca1ac8a8cb",
+    "assets/puas/downtown/main_1813.assembly.json": "427aca1e7a16afceb9e89ae27b6c6b3f21c1ded6e4813e7ec2b071009c0b5fe6",
+    "assets/puas/downtown/main_1813.glb": "af91ddfc9dce474ac44f2d25b47e236dd52c6245cd0a3358638376fdd353a769",
+    "assets/puas/downtown/main_1783.json": "b922cfa69af941195beb09fff43d55c10e8a7ce5a6057fb3a0d824480e051baa",
+    "assets/puas/downtown/main_1783.assembly.json": "173cfdd5a03cda894cdc206363f76a95630362fe354534046a1815f306b17ce6",
+    "assets/puas/downtown/main_1783.glb": "394bf9aac0b2b76c9371d8f7c0213d39b87451e8329e6b0b89b1dc67c63ea0c9",
+    "assets/puas/downtown/main_1793.json": "ceaa556b62a1145383465bc290a4ed128b569ebe4bed5ec6aa4374a43404a58b",
+    "assets/puas/downtown/main_1793.assembly.json": "c32a26f687697312d9d44ac7359803433111a6a96d13ac250859d21e3236a2cc",
+    "assets/puas/downtown/main_1793.glb": "c66c7a34cd17cf9f52ebae4f01888a4fbfcbd66b29fbdb6778b3267734956385",
+    "assets/puas/downtown/n18_102.json": "b0512fbe68ea3c8b92073fc497791293f31a42cf59662366e5119000f74ec7f1",
+    "assets/puas/downtown/n18_102.assembly.json": "417aeb75eadeda9f4723e596ab922640cb018f7c70515c1d51163fe86436e349",
+    "assets/puas/downtown/n18_102.glb": "cbc7c3d37dae943ae8856b37ae4d4f33028597c8b94cf73c67e96b9f98089c20",
+    "assets/puas/downtown/n19_101.json": "1106dab7e7fb4e06a46d97759fa5ee8ba821211749acaa1298cd3f88aa979d23",
+    "assets/puas/downtown/n19_101.assembly.json": "ac1a94c78159f15fc3b28564a19ebfb41becc99dfe429bc0e6654036fde9a7ad",
+    "assets/puas/downtown/n19_101.glb": "9d06bd08800e6983ea65752371a314c2642ab14d91b9d9df2d59f8b54a11ad70",
+    "assets/puas/downtown/n18_arcade.json": "d5a67ea2128532ff83139a905b563c7c8e244b0908a8959b8912c94e786c9925",
+    "assets/puas/downtown/n18_arcade.assembly.json": "0c2694878142903ae979a5ffcde176aa76dd7f08d3081dc4c4d77502087586a9",
+    "assets/puas/downtown/n18_arcade.glb": "13e631ab2f0d7ec66eac8282765f805e6c79ce59639896e7d23f82513d79b05d",
+    "assets/puas/downtown/n18_studio.json": "40ee3c11cfa91785982418ef7a0fda98d8dded18441cba3eaf2ee3ab3ed6b56e",
+    "assets/puas/downtown/n18_studio.assembly.json": "50d132a5b7e136f0e06cd03faa021404722637235620acebe34d8f5769350c1a",
+    "assets/puas/downtown/n18_studio.glb": "e9affa2e5029cb61d10740a84bfd5afeea73a90aee07d7c3b737b4b5b971b2de",
+    "assets/puas/downtown/main_1791.json": "d87289b5b648dbddf2d4502ddc7ccea28aaa41710e8def6c41a1d1ea96444db6",
+    "assets/puas/downtown/main_1791.assembly.json": "c6e4dcb5256a8ea200e59edb4fccb7e01365ed5d31cb0985785c71d800f18190",
+    "assets/puas/downtown/main_1791.glb": "3a7ffac9750905aa4fd2a949093003f9d1e32449633ceb76ee60032ae679a486",
+    "assets/puas/downtown/n18_cafe.json": "f612d17acd492a8a86e6e589954474096694f8c62a1052a7cd076ec714f45ee8",
+    "assets/puas/downtown/n18_cafe.assembly.json": "314fa0ae9175916c143cfc22f29d4e123061fdc8ffcd84520d58447b5afd8725",
+    "assets/puas/downtown/n18_cafe.glb": "ef491496548dd0013fe521082eeedafcfd8535ffe771eee06e938657ad7f96cc",
+    "assets/puas/downtown/main_1821.json": "eaa518835c146bb581bd5e8919645cfaefd002e823affc7bb4c0ea65b4d582d5",
+    "assets/puas/downtown/main_1821.assembly.json": "43594401f676f1a70f836776a5bca2f75b579d778e763ef42cbb856b59f02df0",
+    "assets/puas/downtown/main_1821.glb": "b68794604107439e3a64751d3784fb9002a7b45982e0a3a8695701cddf72810a",
+    "assets/puas/downtown/main_1795.json": "dd8d8e3b6b5b8991591943d9fc5d8f9aafc094f62190f422dc7ab2d88aa4d589",
+    "assets/puas/downtown/main_1795.assembly.json": "c47f4a48d7b090827e4815843d23e9e11e3964e52bf32fe482f8f49ef1c31c4f",
+    "assets/puas/downtown/main_1795.glb": "a00b89cb3a3e2abd452b5660c3cc6263677c154cc1c1e6e01d92c6f6ef266957",
+    "assets/puas/downtown/main_1809.json": "22896f07bb6d868c9e237fe6ba05fdcad2f9478579098c7104e8d734ce7f9b73",
+    "assets/puas/downtown/main_1809.assembly.json": "718227bdf445a304a21c3ff97ec67f728de4cb2d0c11e469bfc086bfbc0a956c",
+    "assets/puas/downtown/main_1809.glb": "7a336c638b0ef326c9113d1bfd4d4cef3a7a3dbc0bf49505e3acd58dc5f81612",
+    "assets/puas/downtown/n18_hall.json": "b8cc62c493df373eb68046da716b22207898ccc9262f2f685fd8ba5464ac5e97",
+    "assets/puas/downtown/n18_hall.assembly.json": "26030cdfdfc6f69bc3072a7e5cb1f7c58619dee52282e7233634ce4ce4555077",
+    "assets/puas/downtown/n18_hall.glb": "c44a8f9e9fa34fd805deafd901b2a7a20c875a091aad555719c8d5b027a9cf5d",
+    "assets/puas/downtown/n18_116.json": "e574f228b90951f8dad2f69fa2212d856db27b0dce4f507375428a589b4cb883",
+    "assets/puas/downtown/n18_116.assembly.json": "4291daa854d87f29a5884d87ed65904dcb76ec7a12c72702aaec6fe2130b0b65",
+    "assets/puas/downtown/n18_116.glb": "c92d6cc3d1e25060cc5da189ddde7be7af236638211bb7e9b1eed93bdee14dcf",
+    "assets/puas/downtown/main_1891.json": "6a2a9badd40cc551f9c102dc5852bffa421767031697dde933cd8bd4cd3240ff",
+    "assets/puas/downtown/main_1891.assembly.json": "35350cbeb696d31f1ee2bf955ac1a1c02097b43c32e02f4a3c0c5b4569cbf258",
+    "assets/puas/downtown/main_1891.glb": "d26cbe14a6c5af10d9a45beea465cc456835c85260291fce209f94b7f1de4bb8",
+    "assets/puas/downtown/cary_ash.json": "cfee61ab560411352dcb97202fe489b1a640ea43862337b60717d0dc5d516448",
+    "assets/puas/downtown/cary_ash.assembly.json": "0e0ffe88e22fca3899a660da721a883b1d145c8688d1b066d24888450c344414",
+    "assets/puas/downtown/cary_ash.glb": "54539e274f344e36cd704a6ce524261538321bf840a18e4a5ef284fc05aac33e",
+    "assets/puas/downtown/cary_bonded.json": "0314d230852a0be6330795da4444c46443370e8f9f517d242d0af61628ab3f4c",
+    "assets/puas/downtown/cary_bonded.assembly.json": "fbf6fb8551d194471eed218e66850f0d5315673d19562fb59c458f81da6223cd",
+    "assets/puas/downtown/cary_bonded.glb": "c57a1be419feb31109f44635daeb6058ffa305b48cfc81a060c5178479fbf93e",
+    "assets/puas/downtown/cary_cates.json": "3efb9639cbf631b2797276dc6a97e5c38b7b9f9663130bd9c7ce6bf60b5cd62a",
+    "assets/puas/downtown/cary_cates.assembly.json": "b95fe01adc430b98c91b3e8a828b8953053c205d178ff2ee80f6a9a807bf7853",
+    "assets/puas/downtown/cary_cates.glb": "70ed720e337767f649ca757c2377f8f36754c175395af7e0597b70c59cc6257e",
+    "assets/puas/downtown/cary_chandler.json": "0d71d7bd903d5af2667297ef7250d1c61238cb8615a61ca27e4b0dc729646b4b",
+    "assets/puas/downtown/cary_chandler.assembly.json": "d41f3abbe3ea27fb9752d087b4cdc76f1f10bb73333b2b68e950acf0d8f7c243",
+    "assets/puas/downtown/cary_chandler.glb": "71e7be070c743ae92495636e1cdeff384c57f12deab0201f50058d4c9aac9cb8",
+    "assets/puas/downtown/cary_elm.json": "8cc4ca2f14eb2979064efa16ebcde0747f2356131a4604739723a714d758d31a",
+    "assets/puas/downtown/cary_elm.assembly.json": "c8f7d578bd42d201764e87558f6c88418c9b096aaeabf2365a5e85617eb57a3f",
+    "assets/puas/downtown/cary_elm.glb": "a9d0a9daa44d1eaba6a4db43b6b02ffed17869fc688cd1631c1ad656e1b7fb81",
+    "assets/puas/downtown/cary_harbor.json": "064b1e3c9ad29188d8c16ea75850715c21413de367d7a3862715900547142f0e",
+    "assets/puas/downtown/cary_harbor.assembly.json": "64e8e6c85ba9f0cdc21cb22e528ecbfe939a101a36585b6e6b9cbe986f5f7ba4",
+    "assets/puas/downtown/cary_harbor.glb": "76dd036cad929653228666c6ff5602e5c240da302d538f49a6e8c8da6ba730b7",
+    "assets/puas/downtown/cary_hicks.json": "b12eb5e8a7a0f80f75aacdbdaed6cdde48ed311f3231ec246eeb135cd888200c",
+    "assets/puas/downtown/cary_hicks.assembly.json": "9ead788106332d90fb031db18b581125fff318caa41239b9cd9c62e5400addfb",
+    "assets/puas/downtown/cary_hicks.glb": "f5e262cd8930587a1cb1b6c93379bab525d9a43d3949ffe0217fb68e0ac810f5",
+    "assets/puas/downtown/cary_linden.json": "73a5b4188ee2eeeea59643c71b5131e5735239c11296c1784a85de37ea633456",
+    "assets/puas/downtown/cary_linden.assembly.json": "1808b5297d8cb01fe8f85e507fd91a9ad3200203d176ed3479a7ed79d1fb5e13",
+    "assets/puas/downtown/cary_linden.glb": "ef798794a4f1789d36beec62472384ebfa2a848efd7ee08004bf14a7a725a189",
+    "assets/puas/downtown/cary_moss.json": "fce2b4ef51e757f89f288dfd72c39dae0954c024b9c6f863c4bc761f4d4bb3a8",
+    "assets/puas/downtown/cary_moss.assembly.json": "adf3af605e3a723416d8313ad7be8ba4a18699fcdbc5af1ca19b0bb029f011ab",
+    "assets/puas/downtown/cary_moss.glb": "cd95f05e6068a47cb6a98635fd44fee1939843dafcc2eb3cd984729339de32ec",
+    "assets/puas/downtown/cary_overland.json": "38c94814f174b4325de7191c3738682716d98265beeb38176307c58dd322372f",
+    "assets/puas/downtown/cary_overland.assembly.json": "eaf1a048bea47411d97a36e4ec4df47deef403723ee54b696d9e4fbe961f83f5",
+    "assets/puas/downtown/cary_overland.glb": "2e3bf10c49cff0d83ff452aadd381f7a166bdf6a7a83a2d6d7e88b72f5560556",
+    "assets/puas/downtown/cary_wick.json": "f39c04e216d527b77bef3c889c9456a570e5afe5edcba10a8db603820e7fd73b",
+    "assets/puas/downtown/cary_wick.assembly.json": "afebabea918f87a555ce3aab9d7830f3e8dc7a83b3814fa7d099adf8dd3412a4",
+    "assets/puas/downtown/cary_wick.glb": "6bcc2cf58799eeecca188742937e28cd65e5d5417905ada1880a616f0ccb6e1d",
+    "assets/puas/downtown/main_davis.json": "f70f1aef57110b81c9f7ef99b5ea10dfe7278dfdcde0d2cf9aa62101064ba7a8",
+    "assets/puas/downtown/main_davis.assembly.json": "71b07d9c6dac7caf038eb74bb8aa09fda83512fffd0271439c9a212b69d37adf",
+    "assets/puas/downtown/main_davis.glb": "4e56255744f96343297723eeb2f7a3a25b1e7a72d274d3fd809acf4cb0fa263a",
+    "assets/puas/downtown/main_freshet.json": "d1c596398508475fd8d03219a6c14a25a4293b4a3a5a65ad31edc435b7170c46",
+    "assets/puas/downtown/main_freshet.assembly.json": "efa6f3e8e5e6deb08bfed953cdffbb46a89cce44355e6dd16b0fc0c9fb700a19",
+    "assets/puas/downtown/main_freshet.glb": "b7ab7c6d07921f8fb329bef0afd03ed88ecd7c4d1ae48184c67478f7098f1144",
+    "assets/puas/downtown/main_halyard.json": "859a16fad0b87fe5dd4b2d9c695d227341aca3e61fa66d151ccecf6d19afafc4",
+    "assets/puas/downtown/main_halyard.assembly.json": "af62785a0195174639807bbc9ee1a31cc31f2ec5fbde60f9fbdcc5fd266c72af",
+    "assets/puas/downtown/main_halyard.glb": "72cb3f87f055b629d40026e503d409bf384e82086c6c5fc87e2b08e608d6d9f0",
+    "assets/puas/downtown/main_turn.json": "2a39ed09c9b8a4a0faa371ab56a998a4ded6dcd623a04cb75f932a192d4cd857",
+    "assets/puas/downtown/main_turn.assembly.json": "ad4bae11730e73381084f1160f76bc081eeb4040511883d1c3cef83a3d154eb2",
+    "assets/puas/downtown/main_turn.glb": "33be4766028365b7d87259718a82ed1bd157d269e3002f28ce213640ef568a2f",
+    "assets/puas/downtown/s13_exchange.json": "61832dc8ed2043750a37e72a206df3e5b972987de850be0c2a0e31b5f3aaddaf",
+    "assets/puas/downtown/s13_exchange.assembly.json": "b8d7cc57a3ca262744035b256453875d1284e0366adfc1d822ab809c0a5fa5b2",
+    "assets/puas/downtown/s13_exchange.glb": "c417c607a419e943b5d1a3f72c5c5cc6f66779a0479b22e1ef1b033c0321a6a8",
+    "assets/puas/downtown/s13_finch.json": "0928c9c45cf18488fd1f34fbcf8917dda02269d7b8f76697656f0df6efe479ab",
+    "assets/puas/downtown/s13_finch.assembly.json": "b86452a3f30b035940362b497182988800f15e5cd070c78c4ea28b39206e5c87",
+    "assets/puas/downtown/s13_finch.glb": "b2313f368d541ac5b56c693e6c385bd6e99f69739db80138e20e35de8f705078",
+    "assets/puas/downtown/s13_garnet.json": "70127806dc5f91a4be9c15f7236f462654cfdd49b88b1344150c9f2f4219b548",
+    "assets/puas/downtown/s13_garnet.assembly.json": "844a23d2b27c8171a9db1635f52065dcf5fbc3e0cfe6d9865975a9d29bcdbbaa",
+    "assets/puas/downtown/s13_garnet.glb": "38d32b67ad829ae82532976980d447d915f27458b2d2aea38930cc97a7b1b5c5",
+    "assets/puas/downtown/s13_harper.json": "d93b1db4402f57c19e01d33976031c07ac33c402f8ec25d8ecf4682bd4bc686d",
+    "assets/puas/downtown/s13_harper.assembly.json": "a173f7871ffe87cd00673a37797e18c71744cb45289a05dc4c4f3d5446333e88",
+    "assets/puas/downtown/s13_harper.glb": "4f59a5e2cdb66bba45e831dc2f4edef905cb5ed5b0d6de2750d4c24b026dfcb2",
+    "assets/puas/downtown/s13_pantry.json": "10feacbc04d1dbe807e29a1330c537380f3a62eb6dd61cdf42ad4819cec0b8e3",
+    "assets/puas/downtown/s13_pantry.assembly.json": "e5d62ee5139afb15376935e3994c95b5d5702a03a8c864eef76c191b47883e6c",
+    "assets/puas/downtown/s13_pantry.glb": "44088fd2d487240c5224bcd428841040abcd9ed40e37d13a9ffdc1d576f3bb5e",
+    "assets/puas/downtown/franklin_arcade.json": "42fd91029800ac8dbfbd43f1a58a7def0293a4bdedf9fc359ef23ee46a20720d",
+    "assets/puas/downtown/franklin_arcade.assembly.json": "af45ffc5f955ecce755c6a4cf91184f97de5e94bbe48188821122a0b92adaad7",
+    "assets/puas/downtown/franklin_arcade.glb": "ea316d8bf510f2cd1b40dcf290c841094c9c03ecc50a220f26809a2f70432009",
+    "assets/puas/downtown/franklin_clark.json": "f3bedbaedb5f62fe6a68046d9575efbb3bc343a8fe635b4b899924fee2dd918f",
+    "assets/puas/downtown/franklin_clark.assembly.json": "e030f0127d5ff917c98de2508d9b4d1932d541ca0a002939538c3f94f8c69d0e",
+    "assets/puas/downtown/franklin_clark.glb": "c8f1d41b3dbc23fac7f1b2e44c3302c3d5ebc7f694ef63c2c93e5fcec88dafa4",
+    "assets/puas/downtown/franklin_ferry.json": "8460045530139b9d75960f4b2fdc881035777e71eae312db59589bde8ee77f28",
+    "assets/puas/downtown/franklin_ferry.assembly.json": "690143e581d59b684faa86ca5f3cacc45fd6bcef374f94b031ad727b8e12a8dc",
+    "assets/puas/downtown/franklin_ferry.glb": "008df4b933ee0789e4e14237a7574e9ff04f3cf5a298d3e6636a48565cdd200a",
+    "assets/puas/downtown/franklin_glow.json": "0f0685bd6177ec6711ed0b611f23ebfbe0c14a105fd05f78f229888916e0afe0",
+    "assets/puas/downtown/franklin_glow.assembly.json": "ee1dd23c5e5d58ae0c5dd8c2d9e6b414e26991ae184df6b384bdb1a2bc2eb2c5",
+    "assets/puas/downtown/franklin_glow.glb": "b0de9bc4b98cdfa4b0e53037cd2bdb90bdbfd9045803351c840dc9815b166f99",
+    "assets/puas/downtown/franklin_grist.json": "09bbc66ac922fb3e4c2a9e7e0d28c7d6bf3d6b760e9ad09468ca9de7bb885150",
+    "assets/puas/downtown/franklin_grist.assembly.json": "4e713de1b596cd8e9f352db1c68604096ebd0cc9e2775ade673374876c175c62",
+    "assets/puas/downtown/franklin_grist.glb": "ba3945c82adbb8537374d364d4a856b1f7198c23a86601937a6450fa87b0c0de",
+    "assets/puas/downtown/franklin_ives.json": "88a13200df9f619d6623ffb7c3d428819b09d95c61cadab6fb8bf33631ffb675",
+    "assets/puas/downtown/franklin_ives.assembly.json": "c1bf11725cbf9e5a9941e10c2043367efbb7cb1e47785513b4c87113132853d7",
+    "assets/puas/downtown/franklin_ives.glb": "ca963371379c5d17335e04d4a6759b965cc3523906cd46016a42a7d5baa0ae52",
+    "assets/puas/downtown/franklin_orchard.json": "8df97243c021dae8c86bb45e60fa4e62b2f9820e4a00b92085841e469dcef793",
+    "assets/puas/downtown/franklin_orchard.assembly.json": "198b9f3a10572eaba94a71629c9d866e4b683a650bf13e6200c0130d9ee1f002",
+    "assets/puas/downtown/franklin_orchard.glb": "7bfb53439147509fe6187e4281f917e519c4525bf5e0bfa614e4f92e5e2c2f33",
+    "assets/puas/downtown/franklin_porter.json": "3047b552fa257c888ac7915927ec255e2d3de60eff3add651cd9aaeea0178196",
+    "assets/puas/downtown/franklin_porter.assembly.json": "be19a1bca11ea9fd8f2df46014fbaac2d36239b6064727ed072e50bd292d4676",
+    "assets/puas/downtown/franklin_porter.glb": "d0e7cc1eb39b6d88df0bad3eee3f6a63763cca6bdcbd118c1c58af9852552722",
+    "assets/puas/downtown/franklin_pot.json": "e2ef550b8fb5f7058e2e1e43f1685c1197f235fc86044415e0e9af999454c177",
+    "assets/puas/downtown/franklin_pot.assembly.json": "64be9acc8479380c9d80326caa4fd83a3838c7e37fdacf6f8908a663498ce58a",
+    "assets/puas/downtown/franklin_pot.glb": "18bc659eea05be90c1dda34b47015e2f4c2d96872e8cb873eecc6023fd837178",
+    "assets/puas/downtown/franklin_reid.json": "9a9ab4bec0cd2bac5bf966211cf9c6a7da748de922203f8a8c2b85a2e9223a02",
+    "assets/puas/downtown/franklin_reid.assembly.json": "1430e322f96f7275c421081e5652046d4876af6ccf6fd5488a04fc46d7b5f0e4",
+    "assets/puas/downtown/franklin_reid.glb": "8d27f87dc336042066dce45f51a77637042545b1cb079346f7c26cd8e817c46c",
+    "assets/puas/downtown/franklin_view.json": "aa1091c2d2bec50c258849ab3fe8ed639acf4bf70b549bece9d76ed362670ee3",
+    "assets/puas/downtown/franklin_view.assembly.json": "53a65bd3b299033179250556739da2edc6266a0524c2ee919354be0460afb83e",
+    "assets/puas/downtown/franklin_view.glb": "45ee346105dcee1e650542b3bb110e6885c50f1224ba143a25294ab5205498e8"
+  },
+  "authored": {
+    "main_1801": {
+      "aisle": [
+        0.653,
+        1.633,
+        -4.417,
+        1.837,
+        1.04,
+        -5.453,
+        71
+      ],
+      "blade": [
+        -5.147,
+        1.108,
+        2.404,
+        -6.33,
+        2.712,
+        0.392,
+        62
+      ],
+      "block": [
+        -27.628,
+        24.342,
+        44.13,
+        -19,
+        2.31,
+        -16.323,
+        59
+      ],
+      "cartons": [
+        3.579,
+        1.624,
+        -12.391,
+        1.611,
+        1.245,
+        -11.971,
+        65
+      ],
+      "corner": [
+        17.06,
+        1.08,
+        9.88,
+        2.74,
+        4.688,
+        -3.29,
+        53
+      ],
+      "crossing": [
+        18.81,
+        1.047,
+        11.825,
+        42.17,
+        3.882,
+        2.517,
+        59
+      ],
+      "deli": [
+        -1.952,
+        1.628,
+        -2.617,
+        -4.395,
+        1.26,
+        -5.36,
+        68
+      ],
+      "delivery": [
+        10.442,
+        1.348,
+        -13.691,
+        7.014,
+        1.61,
+        -12.235,
+        68
+      ],
+      "desk": [
+        -4.803,
+        1.577,
+        -13.982,
+        -6.33,
+        1.04,
+        -13.221,
+        69
+      ],
+      "east": [
+        19.842,
+        1.045,
+        -8.188,
+        6.507,
+        5.182,
+        -7.495,
+        60
+      ],
+      "exit": [
+        2.969,
+        1.622,
+        -8.28,
+        1.54,
+        1.614,
+        -0.71,
+        70
+      ],
+      "floor": [
+        0.71,
+        1.637,
+        -1.264,
+        0.59,
+        1.4,
+        -6.822,
+        71
+      ],
+      "front": [
+        0.06,
+        0.71,
+        14.54,
+        0,
+        5.63,
+        0,
+        54
+      ],
+      "gate": [
+        10.175,
+        1.362,
+        -17.618,
+        6.58,
+        1.558,
+        -15.826,
+        64
+      ],
+      "hood": [
+        7.94,
+        1.14,
+        2.93,
+        2.61,
+        2.37,
+        -0.165,
+        66
+      ],
+      "main": [
+        -11.41,
+        0.73,
+        10.94,
+        0.66,
+        4.97,
+        -1.81,
+        62
+      ],
+      "north": [
+        17.43,
+        1.211,
+        -23.26,
+        13.258,
+        2.01,
+        -49.32,
+        59
+      ],
+      "office": [
+        -5.234,
+        1.622,
+        -10.648,
+        -5.543,
+        1.255,
+        -13.868,
+        72
+      ],
+      "pantry": [
+        -0.876,
+        1.548,
+        -12.047,
+        -2.782,
+        1.01,
+        -12.733,
+        65
+      ],
+      "prep": [
+        -1.064,
+        1.632,
+        -10.417,
+        -1.385,
+        1.34,
+        -14.028,
+        68
+      ],
+      "rear": [
+        2.424,
+        1.16,
+        -28.96,
+        0.134,
+        4.63,
+        -15.233,
+        63
+      ],
+      "receiving": [
+        3.279,
+        1.638,
+        -10.385,
+        4.417,
+        1.333,
+        -13.721,
+        69
+      ],
+      "roof": [
+        13.332,
+        22.661,
+        -25.49,
+        1.366,
+        9.253,
+        -8.161,
+        62
+      ],
+      "row_east": [
+        -66.417,
+        -0.722,
+        5.637,
+        -43.143,
+        0.918,
+        0.877,
+        58
+      ],
+      "row_west": [
+        -6.054,
+        0.637,
+        3.123,
+        -27.78,
+        1.73,
+        0.18,
+        60
+      ],
+      "south": [
+        15.617,
+        1.341,
+        -79.917,
+        24.431,
+        3.421,
+        -53.78,
+        63
+      ],
+      "specials": [
+        -5.29,
+        1.628,
+        -4.318,
+        -6.881,
+        1.813,
+        -4.77,
+        66
+      ],
+      "survey": [
+        67,
+        73,
+        96,
+        -65,
+        0,
+        -75,
+        67
+      ],
+      "threshold": [
+        0.524,
+        1.095,
+        2.935,
+        0.93,
+        1.657,
+        -1,
+        70
+      ],
+      "till": [
+        3.093,
+        1.632,
+        -3.417,
+        4.356,
+        1.168,
+        -5.129,
+        63
+      ],
+      "west": [
+        -15.65,
+        1.004,
+        7.74,
+        -6.226,
+        3.711,
+        -0.452,
+        61
+      ]
+    },
+    "main_1799": {
+      "approach": [
+        4.193,
+        0.879,
+        4.611,
+        -0.259,
+        2.031,
+        -0.263,
+        64
+      ],
+      "court": [
+        0.514,
+        0.722,
+        -43.288,
+        -0.271,
+        1.123,
+        -37.294,
+        61
+      ],
+      "display": [
+        -0.628,
+        0.968,
+        1.221,
+        -0.983,
+        1.356,
+        -0.371,
+        66
+      ],
+      "east": [
+        8.498,
+        1.354,
+        -28.929,
+        2.376,
+        1.912,
+        -24.731,
+        63
+      ],
+      "facade": [
+        0.013,
+        0.759,
+        5.7,
+        0,
+        3.273,
+        0,
+        72
+      ],
+      "front": [
+        -0.104,
+        0.675,
+        9.843,
+        0,
+        3.41,
+        0,
+        55
+      ],
+      "ledgers": [
+        -0.961,
+        0.996,
+        0.446,
+        -0.818,
+        1.155,
+        -0.542,
+        59
+      ],
+      "lock": [
+        1.351,
+        1.623,
+        0.028,
+        1.352,
+        1.285,
+        -0.62,
+        61
+      ],
+      "loft": [
+        -2.894,
+        1.088,
+        4.811,
+        -0.106,
+        6.342,
+        -0.189,
+        54
+      ],
+      "monitor": [
+        5.628,
+        7.346,
+        -24.275,
+        0,
+        4.768,
+        -18.764,
+        62
+      ],
+      "rear": [
+        0.155,
+        0.391,
+        -49.966,
+        0,
+        0.483,
+        -45.762,
+        53
+      ],
+      "roof": [
+        8.532,
+        20.925,
+        -34.662,
+        0.129,
+        3.951,
+        -21.22,
+        66
+      ],
+      "service": [
+        4.183,
+        1.026,
+        -21.099,
+        2.341,
+        1.238,
+        -21.443,
+        62
+      ],
+      "shopfront": [
+        -1.97,
+        0.839,
+        5.199,
+        0.065,
+        3.49,
+        -0.075,
+        77
+      ],
+      "street": [
+        -7.81,
+        0.63,
+        8.911,
+        1.936,
+        3.788,
+        -0.075,
+        56
+      ],
+      "threshold": [
+        1.378,
+        0.968,
+        2.071,
+        1.292,
+        1.317,
+        -0.695,
+        73
+      ],
+      "west": [
+        -8.015,
+        2.979,
+        -26.512,
+        -2.388,
+        3.126,
+        -16.042,
+        73
+      ],
+      "yard": [
+        1.318,
+        6.81,
+        -50.792,
+        -0.115,
+        1.763,
+        -39.362,
+        53
+      ]
+    },
+    "main_1785": {
+      "banquet": [
+        -2.719,
+        5.488,
+        -9.096,
+        0.788,
+        5.215,
+        -4.277,
+        71
+      ],
+      "basins": [
+        2.05,
+        5.43,
+        -12.52,
+        0.807,
+        4.978,
+        -12.552,
+        68
+      ],
+      "blade": [
+        -6.39,
+        1.017,
+        3.758,
+        -3.738,
+        4.196,
+        0.18,
+        61
+      ],
+      "booth": [
+        2.964,
+        1.562,
+        -3.275,
+        4.177,
+        0.929,
+        -3.28,
+        64
+      ],
+      "cloth": [
+        0.606,
+        5.49,
+        -3.809,
+        -1.114,
+        4.688,
+        -3.356,
+        67
+      ],
+      "dining": [
+        0.847,
+        1.629,
+        -1.319,
+        0.132,
+        1.367,
+        -5.409,
+        72
+      ],
+      "display": [
+        4.606,
+        1.31,
+        1.453,
+        2.09,
+        1.622,
+        -0.748,
+        71
+      ],
+      "east": [
+        12.903,
+        0.915,
+        7.314,
+        4.853,
+        3.436,
+        -0.238,
+        64
+      ],
+      "front": [
+        0.21,
+        0.88,
+        10.67,
+        0,
+        3.327,
+        0,
+        51
+      ],
+      "gallery": [
+        -4.121,
+        5.477,
+        -9.398,
+        -4.15,
+        3.697,
+        -5.19,
+        70
+      ],
+      "hall": [
+        -3.914,
+        1.634,
+        -0.743,
+        -4.06,
+        3.392,
+        -4.638,
+        71
+      ],
+      "kitchen": [
+        0.862,
+        1.641,
+        -9.016,
+        1.849,
+        1.366,
+        -12.448,
+        72
+      ],
+      "nosing": [
+        -3.936,
+        1.56,
+        -1.634,
+        -4.192,
+        0.788,
+        -3.33,
+        60
+      ],
+      "office": [
+        -1.377,
+        5.484,
+        -10.863,
+        -2.833,
+        5.016,
+        -12.95,
+        73
+      ],
+      "pass": [
+        1.175,
+        1.642,
+        -6.412,
+        3.309,
+        1.43,
+        -8.227,
+        63
+      ],
+      "rear": [
+        -1.638,
+        1.195,
+        -23.419,
+        -0.291,
+        3.44,
+        -13.12,
+        61
+      ],
+      "return": [
+        0.792,
+        1.64,
+        -7.602,
+        0.458,
+        1.587,
+        -2.116,
+        69
+      ],
+      "roof": [
+        10.309,
+        14.384,
+        -18.344,
+        0,
+        6.53,
+        -7.21,
+        62
+      ],
+      "stock": [
+        -2.133,
+        1.628,
+        -10.21,
+        -3.62,
+        1.338,
+        -12.653,
+        71
+      ],
+      "street": [
+        -11.01,
+        0.62,
+        11.08,
+        0.6,
+        3.566,
+        -1.936,
+        51
+      ],
+      "threshold": [
+        -0.038,
+        1.174,
+        2.434,
+        0.722,
+        1.733,
+        -0.651,
+        69
+      ],
+      "till": [
+        -2.431,
+        1.623,
+        -3.706,
+        -1.487,
+        1.34,
+        -3.38,
+        66
+      ],
+      "upper_front": [
+        0.723,
+        5.489,
+        -3.98,
+        2.704,
+        5.672,
+        -0.26,
+        66
+      ],
+      "wc": [
+        1.463,
+        5.482,
+        -10.711,
+        2.87,
+        5.094,
+        -12.875,
+        72
+      ],
+      "west": [
+        -13.28,
+        0.876,
+        6.946,
+        -4.661,
+        3.126,
+        -0.367,
+        64
+      ]
+    },
+    "main_1787": {
+      "approach": [
+        -9.341,
+        1.13,
+        5.933,
+        -1.36,
+        2.354,
+        -0.23,
+        64
+      ],
+      "armature": [
+        -2.084,
+        1.58,
+        -17.053,
+        -2.63,
+        1.197,
+        -18.784,
+        63
+      ],
+      "beam": [
+        1.511,
+        1.662,
+        -16.311,
+        -0.032,
+        3.31,
+        -18.435,
+        68
+      ],
+      "cabinet": [
+        1.317,
+        1.491,
+        -6.52,
+        2.661,
+        0.944,
+        -7.267,
+        65
+      ],
+      "contracts": [
+        2.312,
+        5.78,
+        -10.263,
+        -0.902,
+        5.28,
+        -4.942,
+        69
+      ],
+      "desk": [
+        -1.226,
+        5.693,
+        -4.983,
+        -2.227,
+        5.142,
+        -3.344,
+        68
+      ],
+      "dispatch": [
+        -0.75,
+        1.59,
+        -2.888,
+        -0.75,
+        1.23,
+        -4.275,
+        68
+      ],
+      "east": [
+        7.413,
+        1.423,
+        -35.972,
+        3.418,
+        2.119,
+        -28.063,
+        59
+      ],
+      "front": [
+        0.13,
+        1.051,
+        12.258,
+        0,
+        3.902,
+        0.146,
+        51
+      ],
+      "gallery": [
+        3.915,
+        5.804,
+        -10.749,
+        3.934,
+        4.435,
+        -7.139,
+        68
+      ],
+      "hall": [
+        4.017,
+        1.633,
+        -1.177,
+        3.967,
+        3.821,
+        -5.139,
+        67
+      ],
+      "intake": [
+        -3.304,
+        1.621,
+        -2.26,
+        0.135,
+        1.271,
+        -6.151,
+        71
+      ],
+      "parts": [
+        1.211,
+        1.649,
+        -22.308,
+        0.631,
+        1.46,
+        -26.463,
+        70
+      ],
+      "plant": [
+        -2.739,
+        1.601,
+        -6.387,
+        -0.224,
+        1.047,
+        -8.849,
+        64
+      ],
+      "reader": [
+        -2.752,
+        1.534,
+        1.127,
+        -2.152,
+        1.344,
+        0.066,
+        59
+      ],
+      "rear": [
+        -0.46,
+        1.201,
+        -36.337,
+        0,
+        2.426,
+        -29.066,
+        59
+      ],
+      "roll": [
+        2.736,
+        1.267,
+        2.952,
+        0.514,
+        1.717,
+        -0.116,
+        66
+      ],
+      "roof": [
+        11.285,
+        20.609,
+        -37.33,
+        -0.139,
+        4.566,
+        -16.705,
+        67
+      ],
+      "spares": [
+        2.754,
+        1.613,
+        -24.717,
+        4.224,
+        1.228,
+        -23.44,
+        68
+      ],
+      "street": [
+        11.034,
+        0.967,
+        11.746,
+        -0.08,
+        3.856,
+        -1.27,
+        53
+      ],
+      "threshold": [
+        -4.117,
+        1.325,
+        2.681,
+        -3.026,
+        1.556,
+        -0.553,
+        66
+      ],
+      "west": [
+        -9.312,
+        8.817,
+        -31.923,
+        -4.117,
+        2.923,
+        -22.906,
+        58
+      ],
+      "work": [
+        -3.363,
+        1.621,
+        -12.284,
+        0.132,
+        1.438,
+        -17.473,
+        72
+      ]
+    },
+    "main_1789": {
+      "approach": [
+        5.347,
+        1.235,
+        5.119,
+        0.019,
+        3.914,
+        0.388,
+        69
+      ],
+      "balcony": [
+        1.181,
+        1.319,
+        4.016,
+        0.707,
+        5.374,
+        0.611,
+        67
+      ],
+      "call": [
+        -1.764,
+        1.604,
+        0.724,
+        -1.527,
+        1.388,
+        0.053,
+        62
+      ],
+      "clock": [
+        -3.225,
+        1.447,
+        2.071,
+        -1.121,
+        2.894,
+        1.033,
+        55
+      ],
+      "court": [
+        -2.149,
+        1.059,
+        -34.164,
+        0.07,
+        3.367,
+        -24.177,
+        65
+      ],
+      "east": [
+        11.211,
+        1.284,
+        8.611,
+        3.436,
+        4.977,
+        -0.22,
+        61
+      ],
+      "front": [
+        0.478,
+        0.912,
+        10.277,
+        0,
+        4.683,
+        0,
+        56
+      ],
+      "laundry": [
+        2.682,
+        1.074,
+        -27.471,
+        0.634,
+        0.649,
+        -24.501,
+        65
+      ],
+      "parlor": [
+        0.223,
+        1.154,
+        1.221,
+        0.217,
+        1.379,
+        -0.318,
+        62
+      ],
+      "rear": [
+        -1.872,
+        0.631,
+        -49.432,
+        -0.873,
+        0.612,
+        -45.245,
+        56
+      ],
+      "roof": [
+        10.496,
+        22.531,
+        -23.641,
+        1.344,
+        10.466,
+        -11.627,
+        67
+      ],
+      "street": [
+        -9.23,
+        0.773,
+        10.17,
+        -0.966,
+        4.137,
+        -0.843,
+        58
+      ],
+      "threshold": [
+        -2.437,
+        1.074,
+        2.985,
+        -2.067,
+        1.713,
+        -0.097,
+        66
+      ],
+      "veranda": [
+        0.571,
+        5.912,
+        -26.779,
+        1.398,
+        5.33,
+        -23.916,
+        61
+      ],
+      "west": [
+        -9.678,
+        12.761,
+        -35.641,
+        -3.436,
+        4.213,
+        -15.82,
+        56
+      ]
+    },
+    "main_1813": {
+      "approach": [
+        6.045,
+        0.867,
+        4.36,
+        0.413,
+        2.927,
+        0.258,
+        68
+      ],
+      "archive": [
+        2.118,
+        1.651,
+        -10.136,
+        2.957,
+        1.219,
+        -14.631,
+        74
+      ],
+      "capital": [
+        -0.309,
+        1.601,
+        1.827,
+        -1.36,
+        2.79,
+        0.398,
+        57
+      ],
+      "claims": [
+        -2.929,
+        1.619,
+        -10.116,
+        -1.311,
+        1.42,
+        -14.54,
+        72
+      ],
+      "delivery": [
+        3.643,
+        1.431,
+        -24.997,
+        -0.423,
+        1.757,
+        -21.092,
+        61
+      ],
+      "desk": [
+        -0.285,
+        1.551,
+        -4.076,
+        0.297,
+        1.337,
+        -5.21,
+        63
+      ],
+      "door": [
+        -0.757,
+        1.573,
+        -12.936,
+        1.358,
+        1.394,
+        -11.689,
+        66
+      ],
+      "east": [
+        17.115,
+        1.39,
+        -11.058,
+        4.49,
+        4.791,
+        -10.782,
+        73
+      ],
+      "files": [
+        2.386,
+        1.548,
+        -11.24,
+        3.815,
+        1.084,
+        -11.561,
+        73
+      ],
+      "front": [
+        0.088,
+        0.728,
+        13.671,
+        0,
+        5.54,
+        0,
+        54
+      ],
+      "ledger": [
+        -2.181,
+        1.571,
+        -13.667,
+        -3.657,
+        1.071,
+        -13.234,
+        71
+      ],
+      "lobby": [
+        0.321,
+        1.659,
+        -1.983,
+        0.081,
+        1.45,
+        -5.949,
+        74
+      ],
+      "next": [
+        2.786,
+        1.616,
+        -3.845,
+        4.143,
+        1.849,
+        -4.173,
+        61
+      ],
+      "rates": [
+        -2.18,
+        1.659,
+        -4.118,
+        -4.125,
+        1.926,
+        -4.186,
+        58
+      ],
+      "reader": [
+        0.677,
+        1.311,
+        1.229,
+        0.938,
+        1.297,
+        0.102,
+        53
+      ],
+      "rear": [
+        1.491,
+        1.464,
+        -32.126,
+        0,
+        4.683,
+        -21.195,
+        68
+      ],
+      "return": [
+        1.794,
+        1.647,
+        -8.569,
+        -0.162,
+        1.937,
+        -1.87,
+        72
+      ],
+      "roof": [
+        13.889,
+        23.151,
+        -29.949,
+        -0.432,
+        9.539,
+        -11.067,
+        69
+      ],
+      "street": [
+        -12.01,
+        0.679,
+        12.19,
+        -0.3,
+        4.59,
+        -0.232,
+        55
+      ],
+      "threshold": [
+        -0.526,
+        1.153,
+        2.008,
+        0.27,
+        1.868,
+        -0.244,
+        71
+      ],
+      "west": [
+        -13.473,
+        13.479,
+        -19.028,
+        -4.47,
+        6.378,
+        -10.581,
+        68
+      ],
+      "window": [
+        -0.833,
+        1.66,
+        -3.87,
+        -0.713,
+        1.571,
+        -5.245,
+        66
+      ]
+    },
+    "main_1783": {
+      "approach": [
+        -6.946,
+        0.506,
+        6.249,
+        -0.073,
+        1.872,
+        0.577,
+        66
+      ],
+      "archive": [
+        3.003,
+        5.778,
+        -9.972,
+        5.62,
+        5.222,
+        -8.512,
+        72
+      ],
+      "assembly": [
+        -0.391,
+        1.644,
+        -4.258,
+        -0.626,
+        1.343,
+        -9.493,
+        76
+      ],
+      "cloak": [
+        3.718,
+        1.614,
+        -1.926,
+        5.871,
+        1.184,
+        -1.541,
+        67
+      ],
+      "committee": [
+        -3.482,
+        5.856,
+        -10.301,
+        -0.627,
+        5.437,
+        -5.538,
+        67
+      ],
+      "dispatch": [
+        -2.791,
+        1.604,
+        -1.715,
+        -2.992,
+        1.234,
+        -3.173,
+        64
+      ],
+      "east": [
+        11.863,
+        0.744,
+        7.818,
+        4.312,
+        3.275,
+        0.167,
+        61
+      ],
+      "east_roof": [
+        10.921,
+        13.817,
+        5.348,
+        4.142,
+        7.276,
+        -4.173,
+        63
+      ],
+      "entry": [
+        1.441,
+        1.631,
+        1.065,
+        -0.969,
+        1.387,
+        -0.852,
+        74
+      ],
+      "foyer": [
+        1.943,
+        1.632,
+        -2.192,
+        -2.864,
+        1.357,
+        -2.454,
+        73
+      ],
+      "front": [
+        0.076,
+        0.765,
+        17.366,
+        0,
+        4.42,
+        -0.906,
+        51
+      ],
+      "gallery": [
+        -5.451,
+        5.83,
+        -10.713,
+        -5.441,
+        4.476,
+        -7.064,
+        71
+      ],
+      "hall": [
+        -5.407,
+        1.622,
+        -1.032,
+        -5.395,
+        3.786,
+        -4.993,
+        69
+      ],
+      "hatch": [
+        1.121,
+        1.625,
+        -6.844,
+        2.957,
+        1.453,
+        -7.016,
+        64
+      ],
+      "lantern": [
+        4.371,
+        11.844,
+        -1.548,
+        0.021,
+        11.498,
+        -5.853,
+        58
+      ],
+      "ledgers": [
+        4.508,
+        5.647,
+        -9.287,
+        5.92,
+        5.26,
+        -9.597,
+        68
+      ],
+      "porch": [
+        0.085,
+        0.639,
+        4.872,
+        0.007,
+        1.389,
+        0.153,
+        66
+      ],
+      "reading": [
+        3.081,
+        5.796,
+        -3.367,
+        5.647,
+        5.212,
+        -2.552,
+        71
+      ],
+      "rear": [
+        -10.426,
+        0.36,
+        -23.067,
+        -0.206,
+        3.74,
+        -11.616,
+        63
+      ],
+      "roof": [
+        -13.042,
+        17.338,
+        7.581,
+        0.173,
+        8.133,
+        -5.41,
+        61
+      ],
+      "rostrum": [
+        0.616,
+        1.596,
+        -9.241,
+        -0.614,
+        1.212,
+        -10.232,
+        64
+      ],
+      "rows": [
+        -3.997,
+        1.603,
+        -9.991,
+        -0.434,
+        1.182,
+        -5.439,
+        74
+      ],
+      "street": [
+        -11.46,
+        0.601,
+        14.67,
+        -0.041,
+        3.84,
+        -1.833,
+        59
+      ],
+      "table": [
+        -2.802,
+        5.789,
+        -6.412,
+        -0.917,
+        4.966,
+        -5.475,
+        68
+      ],
+      "west": [
+        -17.812,
+        0.266,
+        -10.365,
+        -5.872,
+        3.482,
+        -5.744,
+        60
+      ]
+    },
+    "main_1793": {
+      "accounts": [
+        0.488,
+        5.314,
+        -18.864,
+        1.764,
+        4.588,
+        -19.23,
+        64
+      ],
+      "aisle": [
+        0.167,
+        1.619,
+        -1.253,
+        0.76,
+        1.337,
+        -5.366,
+        69
+      ],
+      "bath": [
+        -0.166,
+        5.315,
+        -15.454,
+        1.983,
+        4.976,
+        -15.815,
+        69
+      ],
+      "bedroom": [
+        -1.577,
+        5.364,
+        -17.887,
+        -0.337,
+        4.836,
+        -20.721,
+        69
+      ],
+      "delivery": [
+        1.063,
+        1.127,
+        -24.547,
+        0.416,
+        1.586,
+        -21.974,
+        69
+      ],
+      "dispense": [
+        0.381,
+        1.626,
+        -8.653,
+        -0.151,
+        1.292,
+        -11.512,
+        69
+      ],
+      "east": [
+        8.492,
+        13.026,
+        -29.763,
+        2.52,
+        5.378,
+        -19.139,
+        58
+      ],
+      "front": [
+        0.291,
+        1.094,
+        10.958,
+        0,
+        4.379,
+        0,
+        57
+      ],
+      "hall": [
+        -1.622,
+        1.623,
+        -0.938,
+        -1.629,
+        3.41,
+        -5.472,
+        71
+      ],
+      "iron": [
+        -0.678,
+        1.358,
+        2.005,
+        -0.551,
+        1.772,
+        0.072,
+        68
+      ],
+      "jars": [
+        1.543,
+        1.389,
+        1.012,
+        1.629,
+        0.903,
+        -0.335,
+        56
+      ],
+      "kitchen": [
+        -1.526,
+        5.369,
+        -10.512,
+        0.721,
+        5.003,
+        -12.291,
+        69
+      ],
+      "landing": [
+        -1.602,
+        5.351,
+        -9.309,
+        -1.781,
+        3.782,
+        -5.134,
+        70
+      ],
+      "living": [
+        0.424,
+        5.368,
+        -8.691,
+        0.979,
+        5.08,
+        -3.09,
+        67
+      ],
+      "passage": [
+        -1.63,
+        5.366,
+        -14.572,
+        -1.554,
+        5.206,
+        -17.591,
+        70
+      ],
+      "prescriptions": [
+        -1.115,
+        1.586,
+        -12.316,
+        -1.959,
+        1.096,
+        -12.339,
+        66
+      ],
+      "rear": [
+        0.716,
+        0.995,
+        -27.55,
+        0.02,
+        3.52,
+        -21.948,
+        73
+      ],
+      "return": [
+        1.417,
+        1.626,
+        -14.616,
+        -0.446,
+        1.406,
+        -11.746,
+        70
+      ],
+      "roof": [
+        -8.271,
+        14.613,
+        -25.198,
+        -0.668,
+        8.847,
+        -13.126,
+        63
+      ],
+      "shelf": [
+        0.447,
+        1.58,
+        -3.532,
+        1.889,
+        1.167,
+        -3.014,
+        63
+      ],
+      "sign": [
+        -6.135,
+        1.056,
+        2.781,
+        -2.379,
+        4.239,
+        0.757,
+        57
+      ],
+      "sofa": [
+        -0.176,
+        5.314,
+        -2.296,
+        1.634,
+        4.623,
+        -3.987,
+        68
+      ],
+      "stock": [
+        1.172,
+        1.616,
+        -16.543,
+        -0.923,
+        1.236,
+        -19.31,
+        68
+      ],
+      "street": [
+        -8.62,
+        0.824,
+        9.31,
+        -0.056,
+        3.413,
+        -0.287,
+        52
+      ],
+      "supplies": [
+        0.846,
+        1.555,
+        -17.548,
+        1.818,
+        0.953,
+        -17.636,
+        68
+      ],
+      "threshold": [
+        0.293,
+        1.365,
+        1.511,
+        0.389,
+        1.575,
+        -2.544,
+        68
+      ],
+      "till": [
+        -1.245,
+        1.612,
+        -10.564,
+        -0.331,
+        1.258,
+        -10.559,
+        65
+      ],
+      "west": [
+        -8.212,
+        0.917,
+        6.415,
+        -2.614,
+        4.226,
+        -0.384,
+        67
+      ]
+    },
+    "n18_102": {
+      "apartment": [
+        -0.518,
+        5.181,
+        -2.135,
+        2.128,
+        5.046,
+        -3.274,
+        71
+      ],
+      "approach": [
+        7.136,
+        -0.076,
+        8.368,
+        0.186,
+        2.717,
+        0.097,
+        64
+      ],
+      "armchair": [
+        6.445,
+        5.091,
+        -2.647,
+        8.798,
+        4.248,
+        -2.662,
+        69
+      ],
+      "bath": [
+        4.421,
+        5.137,
+        -11.67,
+        3.833,
+        4.708,
+        -14.394,
+        72
+      ],
+      "bedroom": [
+        7.192,
+        5.138,
+        -11.742,
+        8.096,
+        4.66,
+        -13.991,
+        74
+      ],
+      "boxes": [
+        -0.253,
+        1.644,
+        -3.777,
+        -1.782,
+        1.234,
+        -4.123,
+        57
+      ],
+      "east": [
+        23.087,
+        0.951,
+        -4.591,
+        10.297,
+        5.467,
+        -7.99,
+        76
+      ],
+      "flight": [
+        -1.048,
+        1.641,
+        -4.092,
+        -1.018,
+        3.323,
+        -8.49,
+        69
+      ],
+      "front": [
+        0.521,
+        0.054,
+        19.845,
+        0,
+        5.844,
+        0,
+        56
+      ],
+      "kitchen": [
+        7.342,
+        5.192,
+        -6.461,
+        7.448,
+        4.783,
+        -9.64,
+        82
+      ],
+      "landing": [
+        1.16,
+        5.15,
+        -4.591,
+        -0.391,
+        4.863,
+        -1.315,
+        72
+      ],
+      "living": [
+        3.12,
+        5.148,
+        -3.452,
+        8.348,
+        4.85,
+        -3.07,
+        71
+      ],
+      "meal": [
+        6.124,
+        5.093,
+        -9.939,
+        3.676,
+        4.455,
+        -7.568,
+        62
+      ],
+      "office": [
+        2.831,
+        1.612,
+        -2.602,
+        6.637,
+        1.324,
+        -3.741,
+        71
+      ],
+      "pantry": [
+        8.211,
+        5.169,
+        -8.327,
+        9.696,
+        4.39,
+        -9.084,
+        74
+      ],
+      "plant": [
+        -2.113,
+        1.314,
+        -20.776,
+        6.31,
+        1.489,
+        -16.064,
+        68
+      ],
+      "quilt": [
+        7.362,
+        5.036,
+        -14.495,
+        9.463,
+        4.02,
+        -13.728,
+        68
+      ],
+      "rear": [
+        1.809,
+        2.075,
+        -31.794,
+        0.241,
+        5.896,
+        -15.194,
+        72
+      ],
+      "repair": [
+        4.237,
+        1.663,
+        -7.248,
+        6.556,
+        1.354,
+        -9.49,
+        77
+      ],
+      "roof": [
+        17.421,
+        24.976,
+        -30.423,
+        0.439,
+        12.841,
+        -7.346,
+        67
+      ],
+      "shelf": [
+        4.423,
+        1.593,
+        -9.63,
+        2.768,
+        0.894,
+        -9.106,
+        61
+      ],
+      "street": [
+        -16.09,
+        0.038,
+        14.24,
+        -0.71,
+        5.32,
+        -1.066,
+        59
+      ],
+      "terminal": [
+        8.147,
+        1.627,
+        -3.849,
+        6.44,
+        1.213,
+        -3.826,
+        66
+      ],
+      "threshold": [
+        -0.512,
+        0.991,
+        3.462,
+        0.261,
+        1.828,
+        -0.915,
+        67
+      ],
+      "vestibule": [
+        0.647,
+        1.636,
+        -1.135,
+        -0.673,
+        1.51,
+        -5.931,
+        73
+      ],
+      "well": [
+        0.682,
+        3.372,
+        -10.044,
+        -0.944,
+        2.642,
+        -5.933,
+        77
+      ],
+      "west": [
+        -17.641,
+        0.633,
+        8.518,
+        -10.141,
+        5.638,
+        -0.218,
+        68
+      ]
+    },
+    "n19_101": {
+      "approach": [
+        -10.998,
+        0.979,
+        4.11,
+        -5.466,
+        2.214,
+        0.128,
+        72
+      ],
+      "break": [
+        2.083,
+        5.981,
+        -12.291,
+        7.515,
+        5.498,
+        -10.735,
+        73
+      ],
+      "depot": [
+        -3.789,
+        1.591,
+        -4.128,
+        -3.516,
+        1.21,
+        -5.911,
+        63
+      ],
+      "dock": [
+        -7.652,
+        0.58,
+        -35.597,
+        -6.721,
+        0.507,
+        -30.389,
+        71
+      ],
+      "draft": [
+        -8.349,
+        5.977,
+        -12.645,
+        -3.8,
+        5.627,
+        -5.415,
+        71
+      ],
+      "drawers": [
+        -6.136,
+        5.854,
+        -11.716,
+        -6.244,
+        5.178,
+        -13.587,
+        76
+      ],
+      "east": [
+        16.031,
+        1.134,
+        9.172,
+        8.43,
+        5.828,
+        -2.211,
+        67
+      ],
+      "freight": [
+        4.018,
+        1.613,
+        -26.749,
+        0.631,
+        1.567,
+        -28.085,
+        74
+      ],
+      "front": [
+        0.062,
+        1.121,
+        21.55,
+        0,
+        7.973,
+        -0.881,
+        53
+      ],
+      "hall": [
+        -10.019,
+        1.649,
+        -1.025,
+        -9.977,
+        4.389,
+        -6.174,
+        71
+      ],
+      "landing": [
+        -10.036,
+        6.014,
+        -13.827,
+        -10.049,
+        3.784,
+        -9.997,
+        69
+      ],
+      "lift": [
+        12.244,
+        19.837,
+        -30.943,
+        3.082,
+        10.619,
+        -15.142,
+        65
+      ],
+      "loading": [
+        -4.726,
+        1.689,
+        -15.175,
+        -0.126,
+        1.533,
+        -21.436,
+        72
+      ],
+      "office": [
+        1.846,
+        5.998,
+        -2.641,
+        6.131,
+        5.645,
+        -4.353,
+        69
+      ],
+      "pallet": [
+        -6.111,
+        1.637,
+        -23.938,
+        -8.784,
+        1.262,
+        -21.823,
+        68
+      ],
+      "press": [
+        5.32,
+        1.582,
+        -5.68,
+        2.989,
+        1.031,
+        -7.667,
+        66
+      ],
+      "proof": [
+        -5.122,
+        5.968,
+        -4.549,
+        -6.752,
+        5.37,
+        -3.812,
+        66
+      ],
+      "reader": [
+        -4.938,
+        1.471,
+        1.381,
+        -4.392,
+        1.365,
+        0.135,
+        51
+      ],
+      "rear": [
+        -4.952,
+        0.391,
+        -45.635,
+        1.176,
+        3.68,
+        -27.384,
+        64
+      ],
+      "returns": [
+        1.734,
+        1.139,
+        4.771,
+        6.231,
+        1.638,
+        0.123,
+        71
+      ],
+      "roof": [
+        -12.583,
+        22.138,
+        7.497,
+        0.672,
+        12.281,
+        -8.544,
+        63
+      ],
+      "shed": [
+        -13.224,
+        10.116,
+        -31.951,
+        1.473,
+        4.138,
+        -21.173,
+        61
+      ],
+      "shipper": [
+        -5.312,
+        1.604,
+        -1.418,
+        -3.847,
+        1.328,
+        -5.936,
+        71
+      ],
+      "shut": [
+        7.668,
+        6.006,
+        -11.479,
+        9.173,
+        5.726,
+        -14.125,
+        62
+      ],
+      "stillage": [
+        2.197,
+        0.45,
+        -42.089,
+        5.895,
+        -0.389,
+        -41.244,
+        66
+      ],
+      "stores": [
+        -6.641,
+        1.629,
+        -7.947,
+        -4.076,
+        1.219,
+        -12.55,
+        72
+      ],
+      "street": [
+        -18.33,
+        0.582,
+        14.645,
+        -1.33,
+        5.931,
+        -0.817,
+        66
+      ],
+      "tenant": [
+        -5.515,
+        1.076,
+        3.174,
+        -5.206,
+        1.451,
+        -0.12,
+        64
+      ],
+      "tint": [
+        6.426,
+        1.601,
+        -7.335,
+        8.448,
+        1.029,
+        -6.969,
+        63
+      ],
+      "tools": [
+        2.436,
+        1.597,
+        -11.717,
+        1.817,
+        0.907,
+        -13.877,
+        58
+      ],
+      "west": [
+        -15.845,
+        0.714,
+        -21.439,
+        -10.412,
+        4.707,
+        -8.231,
+        70
+      ],
+      "workroom": [
+        0.825,
+        1.631,
+        -2.418,
+        4.139,
+        1.403,
+        -7.351,
+        67
+      ],
+      "yard": [
+        -13.338,
+        0.583,
+        -34.581,
+        -2.184,
+        1.78,
+        -32.407,
+        68
+      ]
+    },
+    "n18_arcade": {
+      "approach": [
+        7.535,
+        1.021,
+        4.417,
+        3.12,
+        3.475,
+        -0.195,
+        58
+      ],
+      "arcade": [
+        -3.532,
+        1.427,
+        1.647,
+        -0.13,
+        1.75,
+        -1.19,
+        68
+      ],
+      "bracket": [
+        7.854,
+        1.166,
+        1.823,
+        4.223,
+        4.865,
+        0.495,
+        62
+      ],
+      "cases": [
+        -2.858,
+        1.651,
+        -0.214,
+        -2.68,
+        1.429,
+        -2.065,
+        61
+      ],
+      "east": [
+        9.818,
+        0.992,
+        -3.86,
+        4.157,
+        2.875,
+        -7.662,
+        73
+      ],
+      "front": [
+        0.07,
+        1.252,
+        9.763,
+        0,
+        3.398,
+        -0.21,
+        56
+      ],
+      "glasses": [
+        2.533,
+        1.474,
+        -0.875,
+        2.329,
+        1.134,
+        -2.134,
+        56
+      ],
+      "lock": [
+        -0.306,
+        1.503,
+        -0.187,
+        0.061,
+        1.009,
+        -1.535,
+        64
+      ],
+      "rear": [
+        6.461,
+        0.912,
+        -14.57,
+        -0.442,
+        3.013,
+        -13.202,
+        69
+      ],
+      "return": [
+        6.893,
+        0.895,
+        -6.089,
+        4.677,
+        1.533,
+        -6.424,
+        61
+      ],
+      "roof": [
+        8.951,
+        14.284,
+        -18.114,
+        0,
+        6.943,
+        -7.689,
+        65
+      ],
+      "service": [
+        6.982,
+        4.987,
+        -21.714,
+        0.216,
+        3.94,
+        -13.163,
+        65
+      ],
+      "street": [
+        -7.77,
+        1.285,
+        9.612,
+        -0.08,
+        3.34,
+        -0.04,
+        52
+      ],
+      "upper": [
+        -0.391,
+        1.373,
+        5.848,
+        -0.941,
+        5.921,
+        -0.14,
+        54
+      ],
+      "west": [
+        -11.696,
+        1.37,
+        -4.71,
+        -4.061,
+        3.462,
+        -7.797,
+        67
+      ]
+    },
+    "n18_studio": {
+      "camera": [
+        -3.439,
+        1.589,
+        0.431,
+        -3.103,
+        1.912,
+        -0.759,
+        53
+      ],
+      "collection": [
+        3.546,
+        1.31,
+        1.413,
+        3.706,
+        1.448,
+        -0.821,
+        56
+      ],
+      "display": [
+        -2.229,
+        1.296,
+        1.901,
+        -2.559,
+        1.763,
+        -0.819,
+        69
+      ],
+      "east": [
+        10.73,
+        1.283,
+        -1.329,
+        5.371,
+        3.497,
+        -5.315,
+        71
+      ],
+      "facade": [
+        -2.94,
+        1.253,
+        5.981,
+        -1.853,
+        3.633,
+        -0.114,
+        67
+      ],
+      "front": [
+        0.621,
+        1.237,
+        10.87,
+        0.19,
+        3.546,
+        -0.128,
+        52
+      ],
+      "lock": [
+        1.396,
+        1.422,
+        0.637,
+        1.178,
+        0.853,
+        0.027,
+        57
+      ],
+      "orders": [
+        3.412,
+        1.269,
+        0.402,
+        3.894,
+        1.316,
+        -0.551,
+        49
+      ],
+      "rear": [
+        -0.32,
+        1.44,
+        -19.714,
+        -0.621,
+        3.217,
+        -8.24,
+        59
+      ],
+      "roof": [
+        -7.599,
+        13.761,
+        -12.938,
+        -1.55,
+        7.718,
+        -4.119,
+        63
+      ],
+      "street": [
+        -8.705,
+        1.266,
+        9.855,
+        -0.304,
+        3.592,
+        -1.362,
+        55
+      ],
+      "threshold": [
+        1.31,
+        1.221,
+        1.785,
+        1.111,
+        1.447,
+        -0.192,
+        64
+      ],
+      "upper": [
+        3.68,
+        1.291,
+        5.391,
+        -1.748,
+        5.479,
+        -0.073,
+        62
+      ],
+      "west": [
+        -8.067,
+        1.314,
+        3.921,
+        -5.461,
+        3.219,
+        -0.626,
+        65
+      ]
+    },
+    "main_1791": {
+      "bake": [
+        -0.393,
+        1.61,
+        -11.28,
+        -1.48,
+        1.29,
+        -15.387,
+        73
+      ],
+      "club": [
+        1.36,
+        5.46,
+        -11.599,
+        -1.964,
+        5.01,
+        -8.325,
+        72
+      ],
+      "count": [
+        -1.481,
+        5.46,
+        -13.47,
+        -2.278,
+        5.086,
+        -16.31,
+        72
+      ],
+      "crest": [
+        -4.3,
+        1.09,
+        5.18,
+        -0.2,
+        6.69,
+        0.2,
+        44
+      ],
+      "east": [
+        8.81,
+        0.97,
+        6.383,
+        3.96,
+        3.51,
+        -0.22,
+        61
+      ],
+      "folios": [
+        -1.329,
+        5.46,
+        -3.632,
+        -2.022,
+        5.17,
+        -6.327,
+        65
+      ],
+      "front": [
+        0.32,
+        1.04,
+        10.88,
+        0,
+        3.93,
+        0,
+        51
+      ],
+      "library": [
+        0.568,
+        5.46,
+        -5.709,
+        -1.277,
+        5.02,
+        -2.33,
+        71
+      ],
+      "lobby": [
+        2.94,
+        1.61,
+        -1.22,
+        2.91,
+        3.29,
+        -6.23,
+        69
+      ],
+      "pass": [
+        -0.124,
+        1.61,
+        -8.169,
+        -2.48,
+        1.47,
+        -10.66,
+        69
+      ],
+      "rear": [
+        -1.6,
+        1.386,
+        -26.374,
+        0,
+        3.58,
+        -17,
+        60
+      ],
+      "return": [
+        2.921,
+        5.46,
+        -12.07,
+        2.91,
+        3.62,
+        -8.223,
+        71
+      ],
+      "roof": [
+        8.83,
+        19.83,
+        -16.771,
+        0,
+        6.51,
+        -8.5,
+        65
+      ],
+      "service": [
+        -3.031,
+        1.609,
+        -7.047,
+        -1.981,
+        1.132,
+        -5.448,
+        70
+      ],
+      "stores": [
+        1.679,
+        1.61,
+        -12.45,
+        2.473,
+        1.13,
+        -15.52,
+        75
+      ],
+      "street": [
+        -9,
+        0.97,
+        9,
+        0.1,
+        3.82,
+        -1,
+        55
+      ],
+      "tea": [
+        -0.47,
+        1.61,
+        -1.369,
+        -0.34,
+        1.351,
+        -6.64,
+        72
+      ],
+      "tea_list": [
+        -2.912,
+        1.584,
+        -4.493,
+        -3.735,
+        1.99,
+        -5.334,
+        66
+      ],
+      "threshold": [
+        -1.45,
+        1.407,
+        2.92,
+        -0.35,
+        1.71,
+        -1,
+        72
+      ],
+      "wash": [
+        0.709,
+        5.46,
+        -13.27,
+        1.959,
+        5.06,
+        -15.438,
+        73
+      ],
+      "west": [
+        -8.716,
+        1.11,
+        6.286,
+        -3.894,
+        3.83,
+        -0.31,
+        61
+      ]
+    },
+    "n18_cafe": {
+      "awning": [
+        -4.578,
+        1.169,
+        3.73,
+        -0.88,
+        2.691,
+        0.389,
+        56
+      ],
+      "bar": [
+        1.107,
+        1.61,
+        -1.158,
+        0.036,
+        1.419,
+        -5.37,
+        74
+      ],
+      "bar_top": [
+        -0.623,
+        1.604,
+        -6.293,
+        -1.959,
+        1.346,
+        -5.538,
+        61
+      ],
+      "east": [
+        10.813,
+        1.247,
+        7.126,
+        5.437,
+        3.75,
+        -0.272,
+        63
+      ],
+      "espresso": [
+        -2.886,
+        1.621,
+        -5.192,
+        -2.012,
+        1.347,
+        -5.82,
+        69
+      ],
+      "front": [
+        0.63,
+        1.27,
+        11.813,
+        0,
+        3.723,
+        0,
+        54
+      ],
+      "kitchen": [
+        -1.152,
+        1.61,
+        -9.52,
+        -3.31,
+        1.232,
+        -11.26,
+        77
+      ],
+      "lock": [
+        -3.16,
+        1.35,
+        1.229,
+        -4.361,
+        1.448,
+        -0.04,
+        66
+      ],
+      "rear": [
+        0,
+        0.77,
+        -23.331,
+        0,
+        3.661,
+        -12.5,
+        59
+      ],
+      "roasts": [
+        -2.659,
+        1.599,
+        -5.854,
+        -3.288,
+        1.987,
+        -4.857,
+        71
+      ],
+      "roof": [
+        11.519,
+        16.534,
+        -15.623,
+        0,
+        6.35,
+        -6.46,
+        67
+      ],
+      "sink": [
+        -2.264,
+        1.61,
+        -10.283,
+        -1.812,
+        1.452,
+        -12.526,
+        74
+      ],
+      "street": [
+        12.16,
+        1.457,
+        9.975,
+        0,
+        3.21,
+        -1.279,
+        55
+      ],
+      "table": [
+        3.71,
+        1.61,
+        -7.795,
+        2.08,
+        1.23,
+        -3.005,
+        73
+      ],
+      "threshold": [
+        3.485,
+        1.258,
+        3.128,
+        1.485,
+        1.81,
+        -0.38,
+        67
+      ],
+      "wash": [
+        2.128,
+        1.61,
+        -9.443,
+        3.448,
+        1.284,
+        -11.401,
+        73
+      ],
+      "west": [
+        -11.489,
+        1.118,
+        -8.128,
+        -5.21,
+        3.573,
+        -6.19,
+        82
+      ]
+    },
+    "main_1821": {
+      "canoe": [
+        3.487,
+        1.608,
+        -5.214,
+        -0.252,
+        2.197,
+        -2.808,
+        67
+      ],
+      "cards": [
+        -1.361,
+        5.383,
+        -5.223,
+        -2.599,
+        5.618,
+        -5.29,
+        49
+      ],
+      "cartons": [
+        -1.322,
+        1.544,
+        -10.597,
+        -1.603,
+        1.156,
+        -11.577,
+        69
+      ],
+      "cranks": [
+        3.206,
+        1.815,
+        -1.476,
+        3.187,
+        1.129,
+        -0.686,
+        43
+      ],
+      "delivery": [
+        -8.085,
+        0.978,
+        -11.543,
+        -4.604,
+        1.288,
+        -10.149,
+        67
+      ],
+      "east": [
+        10.385,
+        12.012,
+        -7.621,
+        4.396,
+        4.82,
+        -7.799,
+        68
+      ],
+      "fascia": [
+        -0.823,
+        1.051,
+        3.834,
+        0.307,
+        3.128,
+        0.02,
+        61
+      ],
+      "flies": [
+        2.845,
+        5.337,
+        -1.985,
+        3.652,
+        4.882,
+        -1.876,
+        55
+      ],
+      "front": [
+        0.71,
+        1.123,
+        10.414,
+        0.13,
+        3.267,
+        -0.163,
+        54
+      ],
+      "hall": [
+        -3.498,
+        1.618,
+        -0.804,
+        -3.583,
+        3.555,
+        -5.879,
+        69
+      ],
+      "landing": [
+        -3.523,
+        5.33,
+        -9.314,
+        -3.517,
+        3.743,
+        -5.008,
+        68
+      ],
+      "ledger": [
+        3.282,
+        5.321,
+        -10.295,
+        2.94,
+        4.602,
+        -11.743,
+        66
+      ],
+      "oars": [
+        -0.969,
+        1.605,
+        -2.832,
+        -2.414,
+        1.286,
+        -3.296,
+        66
+      ],
+      "office": [
+        1.348,
+        5.36,
+        -8.927,
+        2.662,
+        4.737,
+        -11.123,
+        68
+      ],
+      "paddle": [
+        -0.858,
+        5.313,
+        -2.227,
+        -2.067,
+        4.747,
+        -2.831,
+        71
+      ],
+      "rear": [
+        -0.398,
+        1.519,
+        -19.696,
+        -0.241,
+        3.77,
+        -12.55,
+        61
+      ],
+      "receiving": [
+        3.077,
+        1.623,
+        -9.37,
+        -1.323,
+        1.358,
+        -10.344,
+        68
+      ],
+      "reels": [
+        3.243,
+        1.667,
+        -1.932,
+        3.229,
+        1.036,
+        -0.743,
+        63
+      ],
+      "repair": [
+        -1.131,
+        5.362,
+        -9.063,
+        -1.277,
+        5.166,
+        -3.052,
+        66
+      ],
+      "roof": [
+        -8.338,
+        13.435,
+        -18.802,
+        -0.476,
+        6.879,
+        -5.818,
+        58
+      ],
+      "sales": [
+        -0.937,
+        1.579,
+        -0.872,
+        0.54,
+        1.628,
+        -4.828,
+        71
+      ],
+      "stock": [
+        1.343,
+        5.347,
+        -1.653,
+        3.328,
+        5.037,
+        -2.676,
+        72
+      ],
+      "street": [
+        -8.146,
+        1.039,
+        8.618,
+        -0.108,
+        3.567,
+        -0.303,
+        58
+      ],
+      "threshold": [
+        1.314,
+        1.293,
+        0.931,
+        0.27,
+        1.811,
+        -3.926,
+        68
+      ],
+      "till": [
+        -1.562,
+        1.612,
+        -6.423,
+        -1.256,
+        1.21,
+        -5.091,
+        65
+      ],
+      "tools": [
+        -1.043,
+        5.354,
+        -5.27,
+        -2.212,
+        4.63,
+        -5.505,
+        68
+      ],
+      "wash": [
+        1.347,
+        5.257,
+        -5.334,
+        2.934,
+        4.869,
+        -6.421,
+        71
+      ],
+      "west": [
+        -12.486,
+        1.098,
+        -0.49,
+        -4.432,
+        3.153,
+        -5.233,
+        65
+      ]
+    },
+    "main_1795": {
+      "approach": [
+        2.776,
+        1.177,
+        3.036,
+        -1.186,
+        1.834,
+        0.098,
+        66
+      ],
+      "balances": [
+        0.444,
+        1.571,
+        -11.29,
+        1.768,
+        1.036,
+        -10.714,
+        62
+      ],
+      "cases": [
+        0.699,
+        1.605,
+        -2.792,
+        2.003,
+        1.417,
+        -2.277,
+        71
+      ],
+      "casing": [
+        -5.637,
+        5.223,
+        1.611,
+        -2.416,
+        5.211,
+        1.24,
+        49
+      ],
+      "clock": [
+        -5.344,
+        1.103,
+        1.862,
+        -2.416,
+        5.132,
+        1.209,
+        49
+      ],
+      "display": [
+        -1.353,
+        1.646,
+        -1.459,
+        0.48,
+        1.343,
+        -4.693,
+        73
+      ],
+      "east": [
+        6.228,
+        1.307,
+        4.105,
+        2.029,
+        5.106,
+        -0.929,
+        68
+      ],
+      "front": [
+        -1.623,
+        1.367,
+        6.782,
+        0.062,
+        5.273,
+        -0.386,
+        78
+      ],
+      "glass": [
+        1.431,
+        1.322,
+        1.421,
+        0.667,
+        1.467,
+        -0.614,
+        63
+      ],
+      "private": [
+        -0.377,
+        1.626,
+        -13.056,
+        1.329,
+        1.341,
+        -15.007,
+        57
+      ],
+      "rear": [
+        -0.367,
+        1.57,
+        -34.952,
+        0,
+        4.568,
+        -21.607,
+        59
+      ],
+      "repair": [
+        -1.406,
+        1.636,
+        -7.695,
+        0.641,
+        1.271,
+        -11.581,
+        74
+      ],
+      "roof": [
+        -3.851,
+        17.408,
+        -27.331,
+        0.146,
+        10.873,
+        -11.623,
+        67
+      ],
+      "spares": [
+        0.648,
+        1.601,
+        -8.229,
+        1.793,
+        1.064,
+        -8.044,
+        67
+      ],
+      "street": [
+        -8.221,
+        1.108,
+        8.421,
+        -0.44,
+        4.817,
+        -0.32,
+        61
+      ],
+      "terminal": [
+        0.381,
+        1.603,
+        -3.414,
+        0.463,
+        1.309,
+        -4.623,
+        62
+      ],
+      "threshold": [
+        -1.556,
+        1.165,
+        2.205,
+        -1.236,
+        1.471,
+        -0.147,
+        71
+      ],
+      "timing": [
+        -0.687,
+        1.586,
+        -16.234,
+        -0.983,
+        1.204,
+        -20.363,
+        72
+      ],
+      "west": [
+        -6.622,
+        0.94,
+        3.682,
+        -1.717,
+        4.827,
+        -0.329,
+        72
+      ],
+      "work": [
+        1.012,
+        1.572,
+        -10.391,
+        1.805,
+        1.092,
+        -10.431,
+        48
+      ]
+    },
+    "main_1809": {
+      "approach": [
+        -1.077,
+        0.959,
+        3.29,
+        3.649,
+        2.102,
+        0.133,
+        68
+      ],
+      "axles": [
+        -2.536,
+        1.601,
+        -7.204,
+        -1.017,
+        1.146,
+        -8.646,
+        56
+      ],
+      "badge": [
+        1.463,
+        0.883,
+        7.236,
+        0.047,
+        8.596,
+        0.032,
+        33
+      ],
+      "cabinet": [
+        -3.365,
+        1.589,
+        -4.159,
+        -4.813,
+        0.94,
+        -4.504,
+        64
+      ],
+      "counter": [
+        3.634,
+        1.616,
+        -1.29,
+        1.659,
+        1.471,
+        -3.561,
+        71
+      ],
+      "dispatch": [
+        -4.385,
+        1.605,
+        -9.632,
+        -2.063,
+        1.521,
+        -10.728,
+        76
+      ],
+      "east": [
+        9.581,
+        0.768,
+        5.527,
+        3.561,
+        4.593,
+        -1.381,
+        63
+      ],
+      "fitting": [
+        -0.547,
+        1.638,
+        -1.705,
+        -2.594,
+        1.307,
+        -5.678,
+        69
+      ],
+      "front": [
+        0.088,
+        0.983,
+        11.244,
+        0.096,
+        4.493,
+        -0.772,
+        54
+      ],
+      "glass": [
+        -2.822,
+        1.131,
+        1.934,
+        -2.441,
+        1.568,
+        -0.311,
+        64
+      ],
+      "lane": [
+        -3.214,
+        1.442,
+        -15.793,
+        -3.292,
+        1.716,
+        -11.565,
+        68
+      ],
+      "machine": [
+        0.943,
+        1.631,
+        -5.694,
+        3.118,
+        1.261,
+        -7.947,
+        75
+      ],
+      "rear": [
+        -4.38,
+        1.593,
+        -24.774,
+        -0.729,
+        3.967,
+        -12.386,
+        63
+      ],
+      "roof": [
+        -6.16,
+        15.743,
+        -21.817,
+        1.096,
+        7.398,
+        -7.035,
+        64
+      ],
+      "spares": [
+        3.677,
+        1.621,
+        -6.187,
+        4.739,
+        0.936,
+        -6.097,
+        69
+      ],
+      "street": [
+        -9.73,
+        0.806,
+        9.697,
+        -1.237,
+        4.254,
+        -0.526,
+        63
+      ],
+      "terminal": [
+        1.63,
+        1.614,
+        -2.81,
+        1.638,
+        1.361,
+        -3.979,
+        58
+      ],
+      "threshold": [
+        3.509,
+        1.137,
+        2.316,
+        3.797,
+        1.419,
+        -0.095,
+        73
+      ],
+      "truing": [
+        -2.642,
+        1.599,
+        -3.089,
+        -1.236,
+        0.678,
+        -3.868,
+        63
+      ],
+      "west": [
+        -9.352,
+        0.916,
+        -8.644,
+        -5.18,
+        3.66,
+        -4.413,
+        73
+      ],
+      "yard": [
+        -3.826,
+        1.753,
+        -20.219,
+        0.457,
+        1.584,
+        -15.619,
+        61
+      ]
+    },
+    "n18_hall": {
+      "chamber": [
+        0,
+        1.622,
+        -5.24,
+        0,
+        1.42,
+        -9.673,
+        73
+      ],
+      "council": [
+        4.533,
+        1.631,
+        -3.31,
+        6.145,
+        1.212,
+        -8.364,
+        74
+      ],
+      "desk": [
+        1.117,
+        1.623,
+        -2.358,
+        2.509,
+        1.37,
+        -4.581,
+        71
+      ],
+      "dispatch": [
+        -5.171,
+        1.618,
+        -6.109,
+        -5.29,
+        1.289,
+        -10.937,
+        71
+      ],
+      "east": [
+        13.437,
+        0.992,
+        8.915,
+        8.317,
+        4.069,
+        -0.297,
+        61
+      ],
+      "entry": [
+        1.863,
+        1.21,
+        3.443,
+        -0.332,
+        2.171,
+        0.371,
+        71
+      ],
+      "front": [
+        0.671,
+        0.502,
+        15.315,
+        0,
+        4.491,
+        -0.023,
+        52
+      ],
+      "keys": [
+        1.803,
+        1.632,
+        -10.861,
+        2.285,
+        1.876,
+        -12.139,
+        56
+      ],
+      "lantern": [
+        -12.112,
+        11.816,
+        -4.227,
+        -6.559,
+        10.64,
+        -5.774,
+        56
+      ],
+      "punch": [
+        -5.367,
+        1.659,
+        -2.93,
+        -6.465,
+        1.611,
+        -3.13,
+        55
+      ],
+      "reader": [
+        0.397,
+        1.586,
+        1.224,
+        1.017,
+        1.258,
+        0.161,
+        58
+      ],
+      "rear": [
+        -1.478,
+        1.612,
+        -27.319,
+        0,
+        4.187,
+        -12.538,
+        55
+      ],
+      "records": [
+        -5.029,
+        1.631,
+        -10.596,
+        -5.273,
+        1.054,
+        -11.822,
+        73
+      ],
+      "roll": [
+        -0.446,
+        1.452,
+        -9.435,
+        0.041,
+        0.831,
+        -10.476,
+        68
+      ],
+      "roof": [
+        -14.913,
+        19.61,
+        6.357,
+        0,
+        7.118,
+        -6,
+        62
+      ],
+      "shift": [
+        -4.452,
+        1.631,
+        -1.046,
+        -5.277,
+        1.187,
+        -3.886,
+        73
+      ],
+      "street": [
+        -14.862,
+        0.538,
+        14.819,
+        -0.912,
+        3.667,
+        -1.916,
+        53
+      ],
+      "table": [
+        5.098,
+        1.623,
+        -6.586,
+        6.163,
+        0.89,
+        -7.355,
+        65
+      ],
+      "threshold": [
+        -0.922,
+        0.548,
+        4.503,
+        0.05,
+        1.781,
+        -0.314,
+        69
+      ],
+      "vestibule": [
+        -0.062,
+        1.62,
+        -1.642,
+        1.179,
+        1.422,
+        -4.271,
+        76
+      ],
+      "west": [
+        -20.327,
+        1.367,
+        -5.58,
+        -8.622,
+        3.681,
+        -5.914,
+        62
+      ]
+    },
+    "n18_116": {
+      "alterations": [
+        2.733,
+        1.233,
+        1.248,
+        3.14,
+        1.527,
+        -0.762,
+        63
+      ],
+      "balconies": [
+        -4.007,
+        0.519,
+        -25.568,
+        -1.107,
+        4.852,
+        -20.766,
+        66
+      ],
+      "brass": [
+        -1.984,
+        1.397,
+        0.361,
+        -1.63,
+        1.178,
+        -0.402,
+        57
+      ],
+      "delivery": [
+        2.813,
+        0.697,
+        -24.723,
+        1.323,
+        1.216,
+        -20.538,
+        65
+      ],
+      "drums": [
+        -1.237,
+        1.36,
+        1.282,
+        -1.061,
+        1.295,
+        -0.808,
+        58
+      ],
+      "east": [
+        8.312,
+        15.261,
+        -6.222,
+        4.346,
+        6.174,
+        -10.931,
+        68
+      ],
+      "front": [
+        0.076,
+        1.319,
+        11.716,
+        0.021,
+        4.241,
+        -0.109,
+        58
+      ],
+      "lock": [
+        1.033,
+        1.382,
+        0.827,
+        1.099,
+        0.949,
+        0.023,
+        57
+      ],
+      "private": [
+        -2.677,
+        1.382,
+        1.156,
+        -3.571,
+        1.388,
+        -0.142,
+        65
+      ],
+      "rear": [
+        0.841,
+        0.609,
+        -31.261,
+        0.084,
+        3.927,
+        -20.598,
+        61
+      ],
+      "roof": [
+        -8.842,
+        18.924,
+        -26.947,
+        -0.036,
+        9.969,
+        -11.519,
+        57
+      ],
+      "shop": [
+        -1.581,
+        1.238,
+        4.825,
+        -0.765,
+        2.015,
+        -0.216,
+        59
+      ],
+      "street": [
+        -8.912,
+        1.397,
+        9.119,
+        0.063,
+        4.251,
+        -0.406,
+        61
+      ],
+      "tailor": [
+        3.197,
+        1.442,
+        0.307,
+        3.122,
+        1.502,
+        -0.746,
+        62
+      ],
+      "threshold": [
+        1.409,
+        1.326,
+        1.466,
+        0.899,
+        1.37,
+        -0.036,
+        65
+      ],
+      "upper": [
+        -1.413,
+        1.351,
+        4.502,
+        -0.051,
+        6.571,
+        -0.113,
+        59
+      ],
+      "west": [
+        -8.977,
+        15.811,
+        -15.744,
+        -4.342,
+        6.119,
+        -10.168,
+        66
+      ]
+    },
+    "main_1891": {
+      "brass": [
+        -3.968,
+        0.776,
+        1.774,
+        -3.436,
+        1.493,
+        -0.714,
+        59
+      ],
+      "ceramics": [
+        1.771,
+        0.921,
+        1.553,
+        1.657,
+        1.576,
+        -0.607,
+        67
+      ],
+      "delivery": [
+        1.584,
+        1.389,
+        -27.903,
+        -0.311,
+        1.382,
+        -24.796,
+        61
+      ],
+      "east": [
+        16.886,
+        1.011,
+        0.481,
+        4.996,
+        3.772,
+        -10.377,
+        65
+      ],
+      "fascia": [
+        -1.127,
+        0.732,
+        5.435,
+        -0.573,
+        3.342,
+        -0.064,
+        62
+      ],
+      "front": [
+        0.213,
+        0.621,
+        13.546,
+        0.161,
+        3.938,
+        -0.081,
+        55
+      ],
+      "lantern": [
+        -6.561,
+        9.271,
+        -24.312,
+        -0.318,
+        5.463,
+        -17.944,
+        57
+      ],
+      "lock": [
+        -0.845,
+        1.462,
+        0.587,
+        -0.97,
+        1.033,
+        -0.014,
+        65
+      ],
+      "porch": [
+        6.237,
+        0.853,
+        2.881,
+        4.29,
+        1.746,
+        -0.238,
+        65
+      ],
+      "rear": [
+        -0.322,
+        1.447,
+        -34.961,
+        -0.069,
+        3.461,
+        -23.916,
+        56
+      ],
+      "returns": [
+        -8.791,
+        1.284,
+        -17.182,
+        -5.617,
+        1.821,
+        -13.478,
+        63
+      ],
+      "roof": [
+        8.73,
+        16.38,
+        -30.313,
+        0.125,
+        5.179,
+        -11.102,
+        63
+      ],
+      "shades": [
+        1.941,
+        1.157,
+        0.762,
+        1.592,
+        1.885,
+        -0.653,
+        52
+      ],
+      "street": [
+        -9.379,
+        0.456,
+        18.896,
+        0.117,
+        4.137,
+        -0.816,
+        46
+      ],
+      "threshold": [
+        -1.213,
+        1.163,
+        1.164,
+        -0.875,
+        1.509,
+        -0.047,
+        66
+      ],
+      "upper": [
+        3.045,
+        0.819,
+        7.743,
+        -1.641,
+        6.394,
+        -0.167,
+        56
+      ],
+      "west": [
+        -16.516,
+        1.079,
+        -18.587,
+        -4.791,
+        3.921,
+        -10.519,
+        69
+      ]
+    },
+    "cary_ash": {
+      "street": [
+        3.9388199999999998,
+        1.32,
+        8.62,
+        0,
+        3.2101249999999997,
+        -0.22,
+        65
+      ],
+      "front": [
+        -0.14,
+        1.32,
+        8.412,
+        0,
+        3.79725,
+        -0.19,
+        59
+      ],
+      "approach": [
+        0.253,
+        1.514,
+        3.71,
+        -0.158,
+        1.954,
+        -0.12,
+        72
+      ],
+      "rear": [
+        3.63882,
+        10.506,
+        -25.39229,
+        0.043,
+        4.98675,
+        -18.961289999999998,
+        65
+      ],
+      "west": [
+        -6.32982,
+        9.742,
+        -14.6515004,
+        -3.05882,
+        4.65125,
+        -9.060796299999998,
+        72
+      ],
+      "east": [
+        5.74182,
+        9.506,
+        -3.6628751,
+        2.97282,
+        4.5445,
+        -9.253579199999999,
+        74
+      ],
+      "roof": [
+        3.79295568,
+        22.56567475,
+        -3.0845263999999997,
+        0.057,
+        7.625,
+        -9.639145,
+        78
+      ],
+      "display": [
+        -1.63441,
+        1.493,
+        1.057,
+        -1.89341,
+        1.039,
+        -0.661,
+        59
+      ],
+      "lock": [
+        0.152,
+        1.375,
+        0.883,
+        -0.158,
+        1.056,
+        0.012,
+        56
+      ],
+      "stoop": [
+        1.667,
+        0.802,
+        2.783,
+        -0.158,
+        -0.053,
+        0.293,
+        69
+      ],
+      "camera": [
+        -1.04641,
+        1.558,
+        1.737,
+        -2.00541,
+        2.174,
+        -0.412,
+        32
+      ]
+    },
+    "cary_bonded": {
+      "front": [
+        1.27,
+        -0.28400000000000003,
+        14.773579999999999,
+        0,
+        4.052,
+        -0.43,
+        66
+      ],
+      "street": [
+        -16.963,
+        -0.28400000000000003,
+        9.8348,
+        -4.94137,
+        3.956,
+        -1.423,
+        71
+      ],
+      "approach": [
+        -7.791,
+        -0.28400000000000003,
+        5.5280000000000005,
+        -9.67,
+        1.723,
+        -0.41,
+        71
+      ],
+      "threshold": [
+        -9.67,
+        1.614,
+        0.726,
+        -9.259,
+        1.516,
+        -1.697,
+        70
+      ],
+      "west": [
+        -25.610500000000002,
+        1.636,
+        -15.6513,
+        -10.69,
+        4.724200000000001,
+        -9.175600000000001,
+        69
+      ],
+      "east": [
+        25.610500000000002,
+        1.255,
+        -3.3495000000000004,
+        10.69,
+        4.70028,
+        -11.063500000000001,
+        69
+      ],
+      "rear": [
+        -4.2,
+        0.731,
+        -35.11634,
+        -0.914,
+        5.63316,
+        -20.3,
+        69
+      ],
+      "roof": [
+        -13.29,
+        23.354,
+        11.618,
+        -0.467,
+        3.327,
+        -9.0741,
+        62
+      ],
+      "dock": [
+        -4.272,
+        0.821,
+        -24.712,
+        -6.8,
+        1.351,
+        -20.467000000000002,
+        64
+      ],
+      "market": [
+        0,
+        1.59,
+        -1.52,
+        0,
+        1.633,
+        -12.8,
+        72
+      ],
+      "return": [
+        0,
+        1.625,
+        -12.183,
+        -4.78,
+        2.378,
+        -2.48,
+        73
+      ],
+      "truss": [
+        -7.12,
+        1.62,
+        -1.73,
+        -0.75,
+        5.82,
+        -8.76,
+        78
+      ],
+      "cart": [
+        -6.8,
+        1.631,
+        -13.776,
+        -8.309999999999999,
+        1.206,
+        -17.96,
+        72
+      ],
+      "wash": [
+        -0.625,
+        1.578,
+        -15.448,
+        1.441,
+        1.106,
+        -14.887,
+        68
+      ],
+      "dispatch": [
+        4.613,
+        1.61,
+        -13.832,
+        3.306,
+        1.237,
+        -17.503,
+        71
+      ],
+      "register": [
+        5.021,
+        1.612,
+        -18.574,
+        3.628,
+        1.127,
+        -18.463,
+        68
+      ],
+      "cartons": [
+        -8.724,
+        1.634,
+        -18.830000000000002,
+        -9.972,
+        1.18,
+        -18.580000000000002,
+        71
+      ],
+      "pantry": [
+        -1.303,
+        1.617,
+        -17.458000000000002,
+        -2.87,
+        1.1,
+        -17.521,
+        68
+      ],
+      "ledger": [
+        6.098,
+        1.635,
+        -15.624,
+        7.244,
+        1.152,
+        -13.520000000000001,
+        69
+      ],
+      "flight": [
+        -9.67,
+        0.699,
+        2.95,
+        -9.67,
+        1.472,
+        -0.813,
+        69
+      ],
+      "packing": [
+        -6.8,
+        1.567,
+        -14.450000000000001,
+        -9.74,
+        1.049,
+        -15.200000000000001,
+        68
+      ],
+      "weights": [
+        4.87,
+        1.708,
+        -18.04,
+        2.26,
+        1.664,
+        -18.286,
+        52
+      ],
+      "stall_spice": [
+        -0.762,
+        1.51,
+        -4.531000000000001,
+        -2.48,
+        1.231,
+        -4.942,
+        66
+      ],
+      "stall_cider": [
+        0.762,
+        1.51,
+        -4.470000000000001,
+        2.48,
+        1.231,
+        -4.942,
+        66
+      ],
+      "stall_brooms": [
+        -0.762,
+        1.51,
+        -8.481,
+        -2.48,
+        1.231,
+        -8.892,
+        66
+      ],
+      "stall_seed": [
+        0.762,
+        1.51,
+        -8.42,
+        2.48,
+        1.231,
+        -8.892,
+        66
+      ]
+    },
+    "cary_cates": {
+      "street": [
+        4.072775,
+        -0.4179999999999997,
+        8.62,
+        0,
+        3.2101249999999997,
+        -0.22,
+        65
+      ],
+      "front": [
+        -0.14,
+        -0.4179999999999997,
+        8.412,
+        0,
+        3.79725,
+        -0.19,
+        59
+      ],
+      "approach": [
+        0.273,
+        -0.4179999999999997,
+        5.319,
+        -0.158,
+        0.81,
+        -0.12,
+        74
+      ],
+      "rear": [
+        3.772775,
+        10.506,
+        -30.73242,
+        0.043,
+        4.98675,
+        -24.30142,
+        65
+      ],
+      "west": [
+        -6.463775,
+        9.742,
+        -18.709999200000002,
+        -3.192775,
+        4.65125,
+        -11.5706574,
+        72
+      ],
+      "east": [
+        5.875775,
+        9.506,
+        -4.6774998000000005,
+        3.1067750000000003,
+        4.5445,
+        -11.8168416,
+        74
+      ],
+      "roof": [
+        3.9569166,
+        26.7042755,
+        -3.9389472000000003,
+        0.057,
+        7.625,
+        -12.30921,
+        78
+      ],
+      "display": [
+        -1.70139,
+        1.493,
+        1.057,
+        -1.96039,
+        1.039,
+        -0.661,
+        59
+      ],
+      "lock": [
+        0.152,
+        1.375,
+        0.883,
+        -0.158,
+        1.056,
+        0.012,
+        56
+      ],
+      "plinth": [
+        2.5207750000000004,
+        -0.7279999999999998,
+        1.763,
+        1.99785495,
+        -0.71,
+        0.05,
+        59
+      ],
+      "stoop": [
+        1.667,
+        -0.6779999999999997,
+        5.095,
+        -0.158,
+        -0.053,
+        0.293,
+        69
+      ]
+    },
+    "cary_chandler": {
+      "street": [
+        -14.121861650000001,
+        0.682,
+        9.1978436,
+        0,
+        4.65465,
+        -1.19,
+        68
+      ],
+      "front": [
+        0.45,
+        0.7420000000000001,
+        14.553550000000001,
+        0,
+        4.4994950000000005,
+        -0.2,
+        63
+      ],
+      "approach": [
+        -1.4450000000000003,
+        0.7420000000000001,
+        4.2490000000000006,
+        -4.035,
+        1.771,
+        0.016,
+        68
+      ],
+      "threshold": [
+        -4.035,
+        1.09846,
+        2.47,
+        -4.035,
+        1.737,
+        0.023,
+        72
+      ],
+      "rear": [
+        1.953,
+        2.0983,
+        -34.923550000000006,
+        0,
+        4.451755,
+        -20.37,
+        65
+      ],
+      "east": [
+        26.07684,
+        8.032255000000001,
+        -6.579510000000001,
+        5.055,
+        5.29914,
+        -10.185,
+        65
+      ],
+      "west": [
+        -26.07684,
+        8.235149999999999,
+        -13.505310000000001,
+        -5.055,
+        5.29914,
+        -10.185,
+        65
+      ],
+      "roof": [
+        5.837,
+        31.02169,
+        1.264,
+        0,
+        11.935,
+        -9.3702,
+        64
+      ],
+      "portal": [
+        -3.645,
+        2.016,
+        1.549,
+        -4.035,
+        2.796,
+        0.116,
+        71
+      ],
+      "lobby": [
+        -4.035,
+        1.613,
+        -1.523,
+        1.1316899999999999,
+        1.35,
+        -4.145347800000001,
+        72
+      ],
+      "counter": [
+        1.7526899999999999,
+        1.558,
+        -2.9263478000000003,
+        0.8566899999999998,
+        1.346,
+        -4.0093478000000005,
+        66
+      ],
+      "drawers": [
+        0.6546899999999999,
+        1.326,
+        -5.226347800000001,
+        1.50169,
+        0.726,
+        -4.435347800000001,
+        64
+      ],
+      "clerks": [
+        3.743,
+        1.58,
+        -9.2746,
+        -4.1739999999999995,
+        1.191,
+        -10.27573,
+        69
+      ],
+      "ledger": [
+        -2.4619999999999997,
+        1.423,
+        -11.106729999999999,
+        -4.163,
+        1.108,
+        -10.27573,
+        67
+      ],
+      "files": [
+        -3.383,
+        1.619,
+        -15.465619999999998,
+        4.067,
+        1.16,
+        -13.39086,
+        71
+      ],
+      "reader": [
+        -3.5460000000000003,
+        1.469,
+        0.951,
+        -3.1710000000000003,
+        1.336,
+        0.227,
+        51
+      ],
+      "sample": [
+        2.6479999999999997,
+        1.542,
+        -10.10173,
+        4.209,
+        1.203,
+        -10.39373,
+        62
+      ]
+    },
+    "cary_elm": {
+      "street": [
+        6.3796306000000005,
+        0.5914299999999999,
+        11.93,
+        0.13,
+        3.932,
+        -0.143,
+        59
+      ],
+      "front": [
+        -0.163,
+        1.562,
+        10.313,
+        0,
+        4.616,
+        -0.062,
+        57
+      ],
+      "threshold": [
+        -1.01390753,
+        1.341,
+        1.967,
+        -1.22490753,
+        1.426,
+        -0.272,
+        67
+      ],
+      "approach": [
+        -2.44090753,
+        0.5914299999999999,
+        3.863,
+        -1.22490753,
+        2.014,
+        -0.242,
+        64
+      ],
+      "rear": [
+        2.84220968,
+        1.847,
+        -34.939370000000004,
+        0,
+        4.564,
+        -24.72537,
+        62
+      ],
+      "east": [
+        18.50027717,
+        4.514,
+        -8.011019880000001,
+        0,
+        4.053,
+        -12.8571924,
+        61
+      ],
+      "west": [
+        -19.266763640000004,
+        3.843,
+        -18.27204843,
+        0,
+        4.342,
+        -12.8571924,
+        55
+      ],
+      "roof": [
+        3.2186964099999997,
+        19.23,
+        -32.34078396,
+        0,
+        9.752,
+        -13.92038331,
+        58
+      ],
+      "sign": [
+        0.39,
+        1.501,
+        4.782,
+        0,
+        3.373,
+        0.155,
+        49
+      ],
+      "crest": [
+        1.367,
+        6.151,
+        6.334,
+        0,
+        8.605,
+        0.092,
+        53
+      ],
+      "bay_inner0": [
+        -0.018299999999999997,
+        1.541,
+        1.296,
+        0.0787,
+        1.467,
+        -0.701,
+        56
+      ],
+      "lock": [
+        -1.1479075300000001,
+        1.255,
+        1.154,
+        -0.7789075300000001,
+        1.123,
+        -0.064,
+        36
+      ]
+    },
+    "cary_harbor": {
+      "street": [
+        -7.26208,
+        0.773,
+        9.82,
+        0,
+        2.844,
+        -0.316,
+        57
+      ],
+      "front": [
+        -0.164,
+        1.54,
+        8.648,
+        0,
+        3.752,
+        -0.12,
+        56
+      ],
+      "threshold": [
+        -2.31333,
+        1.398,
+        2.056,
+        -2.49533,
+        1.514,
+        -0.322,
+        69
+      ],
+      "approach": [
+        -2.99233,
+        0.773,
+        3.602,
+        -2.49533,
+        1.992,
+        -0.329,
+        68
+      ],
+      "rear": [
+        2.69274,
+        1.724,
+        -33.63682,
+        0,
+        3.551,
+        -25.05482,
+        59
+      ],
+      "roof": [
+        4.07778,
+        14.423,
+        -29.32482,
+        0,
+        6.328,
+        -12.87818,
+        61
+      ],
+      "east": [
+        19.37503,
+        3.05,
+        -10.49797,
+        0,
+        3.603,
+        -12.9784,
+        54
+      ],
+      "west": [
+        -19.70074,
+        3.784,
+        -17.26277,
+        0,
+        3.81,
+        -11.75071,
+        54
+      ],
+      "sign": [
+        -2.49533,
+        1.53,
+        4.28,
+        0.13,
+        3.418,
+        0.039,
+        41
+      ],
+      "crown": [
+        0.82,
+        6.013,
+        5.448,
+        -0.09,
+        6.974,
+        0.046,
+        54
+      ],
+      "dining": [
+        0.63467,
+        1.598,
+        -1.112,
+        -0.71533,
+        1.137,
+        -6.574,
+        66
+      ],
+      "aisle": [
+        0.90567,
+        1.567,
+        -13.024,
+        -1.26833,
+        1.466,
+        -4.79,
+        68
+      ],
+      "terminal": [
+        -2.71433,
+        1.575,
+        -4.432,
+        -1.78933,
+        1.376,
+        -4.61,
+        49
+      ],
+      "menu": [
+        -2.30333,
+        1.796,
+        -5.805,
+        -3.20133,
+        1.935,
+        -5.93,
+        84
+      ],
+      "counter": [
+        0.20567,
+        1.55,
+        -6.823,
+        -1.61333,
+        1.113,
+        -6.343,
+        45
+      ],
+      "cupboard": [
+        1.11233,
+        1.418,
+        -18.663,
+        1.11233,
+        0.75115,
+        -19.563,
+        66
+      ],
+      "stock": [
+        -1.51733,
+        1.418,
+        -23.12982,
+        -1.51733,
+        1.241,
+        -24.02982,
+        66
+      ],
+      "ledgers": [
+        2.1546,
+        5.234,
+        -20.464,
+        1.2546,
+        4.7,
+        -20.464,
+        66
+      ],
+      "hall": [
+        2.43333,
+        1.611,
+        -0.979,
+        2.43333,
+        3.386,
+        -10.804,
+        62
+      ],
+      "stores": [
+        0.0,
+        1.611,
+        -20.871,
+        -1.97333,
+        1.147,
+        -24.03182,
+        69
+      ],
+      "kitchen": [
+        0.47267,
+        1.611,
+        -14.431,
+        0.0,
+        1.147,
+        -19.03,
+        69
+      ],
+      "return": [
+        2.43333,
+        5.427,
+        -15.275,
+        1.35333,
+        5.022,
+        -14.427,
+        69
+      ],
+      "parlor": [
+        0.36033,
+        5.427,
+        -5.446,
+        -1.77533,
+        4.963,
+        -1.978,
+        69
+      ],
+      "banquet": [
+        0.97333,
+        5.427,
+        -14.79,
+        -1.07033,
+        4.963,
+        -8.896,
+        69
+      ],
+      "archive": [
+        0.0,
+        5.427,
+        -22.104,
+        -2.43133,
+        4.963,
+        -23.98782,
+        69
+      ],
+      "wash": [
+        -1.56587,
+        5.427,
+        -16.54,
+        -1.56587,
+        4.808,
+        -20.598,
+        69
+      ],
+      "office": [
+        2.48733,
+        5.427,
+        -16.531,
+        0.8056,
+        4.963,
+        -20.717,
+        69
+      ]
+    },
+    "cary_hicks": {
+      "street": [
+        4.04419,
+        1.004,
+        8.62,
+        0,
+        3.208441,
+        -0.22,
+        65
+      ],
+      "front": [
+        -0.14,
+        1.004,
+        8.412,
+        0,
+        3.795258,
+        -0.19,
+        59
+      ],
+      "approach": [
+        -1.77319,
+        1.198,
+        3.71,
+        -2.18419,
+        1.954,
+        -0.12,
+        72
+      ],
+      "rear": [
+        3.74419,
+        10.502,
+        -25.31378,
+        0.043,
+        4.984134,
+        -18.88278,
+        65
+      ],
+      "west": [
+        -6.43519,
+        9.738,
+        -14.5918328,
+        -3.16419,
+        4.64881,
+        -9.0238966,
+        72
+      ],
+      "east": [
+        5.847189999999999,
+        9.502,
+        -3.6479582,
+        3.07819,
+        4.542116,
+        -9.2158944,
+        74
+      ],
+      "roof": [
+        3.92192856,
+        22.500829500000002,
+        -3.0719648,
+        0.057,
+        7.621,
+        -9.59989,
+        78
+      ],
+      "display": [
+        -0.006749999999999978,
+        1.493,
+        1.057,
+        -0.26575,
+        1.039,
+        -0.661,
+        59
+      ],
+      "hall": [
+        2.00619,
+        1.622,
+        -0.944,
+        2.00619,
+        2.849,
+        -11.24919,
+        74
+      ],
+      "sales": [
+        -0.476,
+        1.622,
+        -1.048,
+        -2.37319,
+        1.149,
+        -5.970595,
+        74
+      ],
+      "counter": [
+        -1.05919,
+        1.469,
+        -6.1696,
+        -2.37319,
+        1.059,
+        -5.970595,
+        56
+      ],
+      "stock": [
+        -0.5418099999999998,
+        1.47,
+        -6.346595000000001,
+        0.9481900000000002,
+        1.321,
+        -5.970595,
+        69
+      ],
+      "packing": [
+        0.0,
+        1.622,
+        -12.49019,
+        1.0,
+        1.288,
+        -13.270900000000001,
+        77
+      ],
+      "receiving": [
+        -0.479,
+        1.622,
+        -15.399610000000001,
+        1.1581900000000003,
+        1.285,
+        -18.49178,
+        81
+      ],
+      "office": [
+        -0.721,
+        5.822,
+        -5.41174,
+        2.32519,
+        5.288,
+        -1.691,
+        72
+      ],
+      "landing": [
+        2.00619,
+        5.822,
+        -13.31619,
+        2.00619,
+        2.874,
+        -8.12119,
+        76
+      ],
+      "repair": [
+        -0.978,
+        5.822,
+        -6.91374,
+        -1.978,
+        5.488,
+        -12.56226,
+        77
+      ]
+    },
+    "cary_linden": {
+      "street": [
+        -7.15338,
+        0.97,
+        9.82,
+        0,
+        2.844,
+        -0.316,
+        57
+      ],
+      "front": [
+        -0.164,
+        1.54,
+        8.648,
+        0,
+        3.752,
+        -0.12,
+        56
+      ],
+      "threshold": [
+        -2.23785,
+        1.398,
+        2.056,
+        -2.41985,
+        1.514,
+        -0.322,
+        69
+      ],
+      "approach": [
+        -2.91685,
+        0.97,
+        3.602,
+        -2.41985,
+        1.992,
+        -0.329,
+        68
+      ],
+      "rear": [
+        2.63492,
+        1.724,
+        -27.79227,
+        0,
+        3.551,
+        -19.21027,
+        59
+      ],
+      "roof": [
+        3.99022,
+        14.423,
+        -23.48027,
+        0,
+        6.328,
+        -9.87408,
+        61
+      ],
+      "east": [
+        15.59995,
+        3.05,
+        -8.0491,
+        0,
+        3.603,
+        -9.95092,
+        54
+      ],
+      "west": [
+        -15.84968,
+        3.784,
+        -13.23588,
+        0,
+        3.81,
+        -9.00962,
+        54
+      ],
+      "sign": [
+        -2.41985,
+        1.53,
+        4.28,
+        0.13,
+        3.418,
+        0.039,
+        41
+      ],
+      "crown": [
+        0.82,
+        6.013,
+        5.448,
+        -0.09,
+        6.974,
+        0.046,
+        54
+      ],
+      "dining": [
+        0.71015,
+        1.598,
+        -1.112,
+        -0.63984,
+        1.137,
+        -6.574,
+        66
+      ],
+      "aisle": [
+        0.88184,
+        1.567,
+        -10.55043,
+        -1.19284,
+        1.466,
+        -4.79,
+        68
+      ],
+      "terminal": [
+        -2.63884,
+        1.575,
+        -4.432,
+        -1.71384,
+        1.376,
+        -4.61,
+        49
+      ],
+      "menu": [
+        -2.22784,
+        1.796,
+        -5.805,
+        -3.12584,
+        1.935,
+        -5.93,
+        84
+      ],
+      "counter": [
+        0.28115,
+        1.55,
+        -6.823,
+        -1.53784,
+        1.113,
+        -6.343,
+        45
+      ],
+      "cupboard": [
+        1.04185,
+        1.418,
+        -17.25827,
+        1.04185,
+        0.75115,
+        -18.15827,
+        66
+      ],
+      "stock": [
+        1.52485,
+        1.418,
+        -12.24243,
+        2.42484,
+        1.241,
+        -12.24243,
+        66
+      ],
+      "ledgers": [
+        2.41074,
+        5.106,
+        -16.99927,
+        2.41074,
+        4.572,
+        -17.89927,
+        66
+      ],
+      "hall": [
+        2.35785,
+        1.611,
+        -0.979,
+        2.35785,
+        3.386,
+        -8.33043,
+        62
+      ],
+      "kitchen": [
+        0.54815,
+        1.611,
+        -11.95743,
+        0.0,
+        1.147,
+        -17.62527,
+        69
+      ],
+      "return": [
+        2.35785,
+        5.299,
+        -12.80143,
+        1.27784,
+        4.894,
+        -11.95343,
+        69
+      ],
+      "parlor": [
+        0.28485,
+        5.299,
+        -5.446,
+        -1.69985,
+        4.835,
+        -1.978,
+        69
+      ],
+      "banquet": [
+        0.89785,
+        5.299,
+        -12.31643,
+        -0.99484,
+        4.835,
+        -8.896,
+        69
+      ],
+      "wash": [
+        -1.5291,
+        5.299,
+        -14.06643,
+        -1.5291,
+        4.68,
+        -18.06827,
+        69
+      ],
+      "office": [
+        2.41185,
+        5.299,
+        -14.05743,
+        1.69074,
+        4.835,
+        -18.18727,
+        69
+      ]
+    },
+    "cary_moss": {
+      "front": [
+        -0.537,
+        0.571,
+        12.251,
+        0,
+        4.781,
+        -0.353,
+        67
+      ],
+      "street": [
+        14.245574999999999,
+        0.571,
+        9.872,
+        2.131,
+        4.653,
+        -2.466,
+        73
+      ],
+      "approach": [
+        7.328575000000001,
+        0.571,
+        3.292,
+        -4.57357,
+        2.053,
+        -1.172,
+        69
+      ],
+      "threshold": [
+        -4.57357,
+        0.729,
+        2.389,
+        -4.18457,
+        1.516,
+        -1.574,
+        68
+      ],
+      "west": [
+        -22.11327597,
+        1.458,
+        -16.201577429999997,
+        -5.593575,
+        4.702,
+        -10.520799929999999,
+        72
+      ],
+      "east": [
+        22.11327597,
+        1.423,
+        -7.1805027599999995,
+        5.593575,
+        4.581,
+        -10.77075414,
+        72
+      ],
+      "rear": [
+        -0.761,
+        1.12,
+        -35.63011,
+        0,
+        4.533,
+        -22.72311,
+        68
+      ],
+      "roof": [
+        10.266575,
+        23.662,
+        9.054,
+        0.22,
+        10.241999999999999,
+        -9.748214189999999,
+        66
+      ],
+      "private": [
+        7.775575,
+        1.376,
+        -11.720109999999998,
+        5.593575,
+        1.273,
+        -13.100109999999997,
+        62
+      ],
+      "oriel": [
+        9.155575,
+        1.648,
+        -3.762,
+        5.593575,
+        6.504,
+        -0.492,
+        66
+      ],
+      "sales": [
+        -4.3565700000000005,
+        1.625,
+        -1.376,
+        0.342,
+        1.524,
+        -11.247109999999997,
+        78
+      ],
+      "checkout": [
+        -4.36958,
+        1.683,
+        -4.34655,
+        -3.26558,
+        1.178,
+        -4.34655,
+        71
+      ],
+      "staples": [
+        2.856,
+        1.507,
+        -2.76,
+        1.184,
+        1.067,
+        -3.632,
+        65
+      ],
+      "barrow": [
+        3.2805750000000002,
+        1.587,
+        -8.590109999999997,
+        4.9155750000000005,
+        1.041,
+        -9.577109999999998,
+        64
+      ],
+      "stock": [
+        0.273,
+        1.613,
+        -13.149109999999999,
+        -3.24,
+        1.096,
+        -13.564109999999998,
+        77
+      ],
+      "ledger": [
+        -1.042,
+        1.547,
+        -13.784109999999998,
+        -2.291,
+        0.943,
+        -12.145109999999997,
+        66
+      ],
+      "cartons": [
+        -3.2175750000000005,
+        1.512,
+        -13.603109999999997,
+        -4.935575,
+        1.124,
+        -12.884109999999998,
+        69
+      ],
+      "street_packing": [
+        -2.691,
+        1.617,
+        -18.434109999999997,
+        1.15,
+        1.128,
+        -21.39211,
+        74
+      ],
+      "pantry": [
+        2.7215750000000005,
+        1.56,
+        -21.371109999999998,
+        4.826575,
+        1.09,
+        -20.781109999999998,
+        67
+      ]
+    },
+    "cary_overland": {
+      "street": [
+        4.08857,
+        -0.4339999999999997,
+        9.2,
+        0.037,
+        3.366468,
+        -0.244,
+        67
+      ],
+      "approach": [
+        -1.8305699999999998,
+        -0.4339999999999997,
+        6.218,
+        -2.35357,
+        0.645,
+        -0.051,
+        71
+      ],
+      "front": [
+        -0.194,
+        -0.4339999999999997,
+        8.122,
+        0,
+        3.597048,
+        -0.14,
+        62
+      ],
+      "west": [
+        -7.94457,
+        9.376,
+        -19.9428237,
+        -3.1335699999999997,
+        4.273416,
+        -11.89183191,
+        71
+      ],
+      "east": [
+        8.08657,
+        9.65,
+        -2.41283546,
+        3.0325699999999998,
+        3.76614,
+        -10.119136469999999,
+        71
+      ],
+      "rear": [
+        2.99235659,
+        9.05,
+        -32.32077,
+        0.123,
+        3.02,
+        -24.00277,
+        65
+      ],
+      "roof": [
+        5.54277551,
+        26.76709675,
+        -2.24049007,
+        0.124,
+        5.686,
+        -12.310385,
+        71
+      ],
+      "shutter": [
+        1.197,
+        -0.2979999999999997,
+        1.743,
+        0.785,
+        1.321,
+        0.006,
+        58
+      ],
+      "landing": [
+        -2.35357,
+        1.573,
+        0.619,
+        -2.35357,
+        -0.994,
+        4.967,
+        77
+      ],
+      "intake": [
+        0.0,
+        1.617,
+        -1.271,
+        -2.4915700000000003,
+        1.14,
+        -3.749475,
+        73
+      ],
+      "work": [
+        -0.8195,
+        1.617,
+        -8.32995,
+        -2.3585700000000003,
+        1.14,
+        -11.55695,
+        73
+      ],
+      "parts": [
+        0.0,
+        1.617,
+        -18.47295,
+        2.6325700000000003,
+        1.14,
+        -19.25995,
+        73
+      ],
+      "rotor": [
+        -0.69757,
+        1.517,
+        -11.19795,
+        -2.3585700000000003,
+        1.178,
+        -11.55695,
+        56
+      ],
+      "dispatch": [
+        -0.83057,
+        1.517,
+        -3.39047,
+        -2.4915700000000003,
+        1.258,
+        -3.749475,
+        56
+      ],
+      "order": [
+        -1.23757,
+        1.321,
+        -10.53595,
+        -2.11257,
+        0.942,
+        -10.39795,
+        47
+      ]
+    },
+    "cary_wick": {
+      "street": [
+        7.410826999999999,
+        1.15875,
+        11.93,
+        0.13,
+        3.932,
+        -0.143,
+        59
+      ],
+      "front": [
+        -0.163,
+        1.562,
+        10.313,
+        0,
+        4.616,
+        -0.062,
+        57
+      ],
+      "threshold": [
+        -1.39811135,
+        1.341,
+        1.967,
+        -1.60911135,
+        1.426,
+        -0.272,
+        67
+      ],
+      "approach": [
+        -2.8251113500000002,
+        1.15875,
+        3.863,
+        -1.60911135,
+        2.014,
+        -0.242,
+        64
+      ],
+      "rear": [
+        3.7336956,
+        1.847,
+        -29.413800000000002,
+        0,
+        4.564,
+        -19.1998,
+        62
+      ],
+      "east": [
+        15.789996799999999,
+        4.514,
+        -6.2207352,
+        0,
+        4.053,
+        -9.983896,
+        61
+      ],
+      "west": [
+        -16.3851906,
+        3.843,
+        -14.1886522,
+        0,
+        4.342,
+        -9.983896,
+        55
+      ],
+      "roof": [
+        4.22827095,
+        19.23,
+        -25.1133384,
+        0,
+        9.752,
+        -10.809487399999998,
+        58
+      ],
+      "sign": [
+        0.39,
+        1.501,
+        4.782,
+        0,
+        3.484,
+        0.155,
+        49
+      ],
+      "crest": [
+        1.367,
+        6.151,
+        6.334,
+        0,
+        8.605,
+        0.092,
+        53
+      ],
+      "bay_inner0": [
+        0.20541,
+        1.541,
+        1.296,
+        0.30241,
+        1.467,
+        -0.701,
+        56
+      ],
+      "lock": [
+        -1.53211135,
+        1.255,
+        1.154,
+        -1.16311135,
+        1.123,
+        -0.064,
+        36
+      ]
+    },
+    "main_davis": {
+      "street": [
+        9.67601,
+        1.348,
+        11.624,
+        2.355015,
+        3.641,
+        -0.33,
+        61
+      ],
+      "front": [
+        0.153,
+        1.604,
+        15.18,
+        0,
+        6.382574999999999,
+        -0.044,
+        57
+      ],
+      "roof": [
+        10.73543289,
+        26.137,
+        -66.411,
+        0,
+        12.963999999999999,
+        -23.641000000000002,
+        60
+      ],
+      "rear": [
+        7.006874939999999,
+        1.341,
+        -52.446,
+        -0.931,
+        3.714,
+        -47.0,
+        84
+      ],
+      "east": [
+        11.569015,
+        19.307,
+        -21.197,
+        6.525015,
+        12.741,
+        -24.299,
+        62
+      ],
+      "west": [
+        -12.769015,
+        19.616999999999997,
+        -32.43,
+        -6.054015,
+        12.443999999999999,
+        -21.432000000000002,
+        63
+      ],
+      "threshold": [
+        6.16401,
+        1.49,
+        2.637,
+        6.01501,
+        1.343,
+        -0.351,
+        63
+      ],
+      "hood": [
+        6.53301,
+        1.667,
+        3.327,
+        6.01501,
+        2.773,
+        0.752,
+        51
+      ],
+      "bell": [
+        4.77501,
+        1.568,
+        1.111,
+        4.86101,
+        1.469,
+        0.107,
+        61
+      ],
+      "boxes": [
+        4.901015,
+        1.44,
+        -3.36,
+        6.542015,
+        1.343,
+        -3.419,
+        58
+      ],
+      "base": [
+        0.567,
+        -1.9207299999999996,
+        -48.709,
+        -0.143,
+        -1.9317299999999997,
+        -47.0,
+        49
+      ],
+      "lobby": [
+        5.278015,
+        1.567,
+        -1.141,
+        5.206015,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "office": [
+        3.4520149999999994,
+        1.567,
+        -1.141,
+        0.9470150000000004,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "repair": [
+        3.4520149999999994,
+        1.567,
+        -6.721,
+        0.9470150000000004,
+        1.164,
+        -9.411,
+        73
+      ],
+      "living": [
+        -5.942015,
+        1.567,
+        -1.141,
+        -2.028985,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "kitchen": [
+        -5.942015,
+        1.567,
+        -6.721,
+        -2.028985,
+        1.164,
+        -8.975,
+        73
+      ],
+      "bath": [
+        -2.9879849999999997,
+        1.567,
+        -11.674999999999999,
+        -2.028985,
+        1.164,
+        -13.2955,
+        73
+      ],
+      "passage": [
+        -5.942015,
+        1.567,
+        -11.674999999999999,
+        -5.469984999999999,
+        1.164,
+        -13.2955,
+        73
+      ],
+      "bedroom": [
+        -5.942015,
+        1.567,
+        -15.362,
+        -2.028985,
+        1.164,
+        -17.5915,
+        73
+      ],
+      "terminal": [
+        1.62302,
+        1.528,
+        -2.318,
+        1.42702,
+        1.231,
+        -3.634,
+        59
+      ],
+      "cartons": [
+        2.71501,
+        1.417,
+        -9.354,
+        3.61501,
+        0.97,
+        -9.354,
+        66
+      ],
+      "pantry": [
+        -2.15098,
+        1.417,
+        -8.792,
+        -1.25099,
+        0.48015,
+        -8.792,
+        66
+      ]
+    },
+    "main_freshet": {
+      "street": [
+        28.081025,
+        1.4160000000000001,
+        13.604398225,
+        7.978652275,
+        8.186945000000001,
+        -0.413,
+        72
+      ],
+      "front": [
+        0.772,
+        1.4160000000000001,
+        27.06726825,
+        0,
+        8.390095,
+        -0.44,
+        68
+      ],
+      "rear": [
+        0.662,
+        0.692,
+        -75.07060825,
+        0,
+        8.69482,
+        -48.00334,
+        71
+      ],
+      "east": [
+        52.58945318000001,
+        1.73,
+        -9.50466132,
+        17.691025,
+        7.9431650000000005,
+        -25.201753500000002,
+        74
+      ],
+      "west": [
+        -54.26957008000001,
+        1.545,
+        -31.73020774,
+        -17.691025,
+        7.882220000000001,
+        -22.753583159999998,
+        72
+      ],
+      "roof": [
+        28.981025,
+        42.865,
+        14.388,
+        0,
+        18.842000000000002,
+        -21.40948964,
+        65
+      ],
+      "approach": [
+        13.328029999999998,
+        1.4160000000000001,
+        3.31,
+        16.67103,
+        2.126,
+        0,
+        69
+      ],
+      "threshold": [
+        16.67103,
+        1.643,
+        2.114,
+        16.25903,
+        1.774,
+        -0.269,
+        72
+      ],
+      "bells": [
+        16.389029999999998,
+        1.556,
+        1.042,
+        15.774029999999998,
+        1.457,
+        0.011,
+        61
+      ],
+      "loading": [
+        -11.80827,
+        1.081,
+        4.946,
+        -15.32327,
+        1.648,
+        0.543,
+        68
+      ],
+      "head": [
+        -20.332025,
+        15.302000000000001,
+        6.514,
+        -15.32327,
+        20.014000000000003,
+        0.21,
+        68
+      ],
+      "showroom": [
+        16.17703,
+        1.648,
+        -1.663,
+        13.016024999999999,
+        1.293,
+        -6.146,
+        76
+      ],
+      "depot": [
+        12.235024999999998,
+        1.583,
+        -5.559,
+        11.893025,
+        1.248,
+        -7.083,
+        68
+      ],
+      "archive": [
+        15.448025,
+        1.661,
+        -8.921,
+        11.750024999999999,
+        1.196,
+        -14.358,
+        73
+      ],
+      "drawers": [
+        11.119024999999999,
+        1.331,
+        -12.725999999999999,
+        11.343024999999999,
+        0.847,
+        -14.503,
+        74
+      ],
+      "studio": [
+        7.255024999999999,
+        1.604,
+        -3.883,
+        3.5630249999999988,
+        1.236,
+        -9.035,
+        75
+      ],
+      "print": [
+        6.470024999999999,
+        1.653,
+        -10.994,
+        4.348024999999999,
+        1.201,
+        -10.339,
+        72
+      ],
+      "tools": [
+        1.078024999999999,
+        1.569,
+        -12.943,
+        2.884024999999999,
+        1.055,
+        -14.661999999999999,
+        69
+      ],
+      "table": [
+        3.562024999999999,
+        1.67,
+        -4.48,
+        3.856024999999999,
+        1.014,
+        -2.476,
+        66
+      ],
+      "return": [
+        6.716024999999998,
+        1.624,
+        -11.848,
+        3.877024999999999,
+        2.073,
+        -1.957,
+        76
+      ],
+      "private": [
+        -15.32327,
+        5.877,
+        1.608,
+        -15.092270000000001,
+        6.02,
+        -0.411,
+        60
+      ]
+    },
+    "main_halyard": {
+      "street": [
+        16.94443151622,
+        1.26,
+        9.677641024480002,
+        0,
+        4.56456,
+        -1.19,
+        68
+      ],
+      "front": [
+        0.45,
+        1.32,
+        15.312723140000001,
+        0,
+        4.412408,
+        -0.2,
+        63
+      ],
+      "approach": [
+        3.7946100000000005,
+        1.32,
+        4.2490000000000006,
+        6.38461,
+        1.771,
+        0.016,
+        68
+      ],
+      "threshold": [
+        6.38461,
+        1.4626,
+        2.47,
+        6.38461,
+        1.737,
+        0.023,
+        72
+      ],
+      "rear": [
+        1.953,
+        -0.4994499999999995,
+        -42.19475314,
+        0,
+        4.365592,
+        -26.88203,
+        65
+      ],
+      "east": [
+        35.14685996,
+        7.876792000000001,
+        -8.68289569,
+        7.404605,
+        5.196576,
+        -13.441015,
+        65
+      ],
+      "west": [
+        -35.14685996,
+        8.075759999999999,
+        -17.822785890000002,
+        -7.404605,
+        5.196576,
+        -13.441015,
+        65
+      ],
+      "roof": [
+        8.186605,
+        36.892462110000004,
+        1.264,
+        0,
+        11.704,
+        -12.365733800000001,
+        64
+      ],
+      "portal": [
+        5.994610000000001,
+        2.016,
+        1.549,
+        6.38461,
+        2.796,
+        0.116,
+        71
+      ],
+      "lobby": [
+        6.38461,
+        1.613,
+        -1.523,
+        -1.69089599,
+        1.35,
+        -4.568,
+        72
+      ],
+      "counter": [
+        -1.06989599,
+        1.558,
+        -3.3489999999999993,
+        -1.96589599,
+        1.346,
+        -4.4319999999999995,
+        66
+      ],
+      "drawers": [
+        -2.16789599,
+        1.326,
+        -5.648999999999999,
+        -1.32089599,
+        0.726,
+        -4.858,
+        64
+      ],
+      "clerks": [
+        0.12440000000000007,
+        1.58,
+        -11.838000000000001,
+        -6.523605,
+        1.191,
+        -16.274279999999997,
+        69
+      ],
+      "ledger": [
+        -4.811605,
+        1.423,
+        -17.105279999999997,
+        -6.512605000000001,
+        1.108,
+        -16.274279999999997,
+        67
+      ],
+      "files": [
+        2.6784,
+        1.619,
+        -20.844559999999998,
+        6.416605000000001,
+        1.16,
+        -11.734,
+        71
+      ],
+      "reader": [
+        5.8956100000000005,
+        1.469,
+        0.951,
+        5.5206100000000005,
+        1.336,
+        0.227,
+        51
+      ],
+      "drain": [
+        -5.302605,
+        -1.8307999999999998,
+        -29.33103,
+        -7.066605,
+        -0.426,
+        -26.99403,
+        65
+      ],
+      "interview": [
+        -1.087605,
+        1.622,
+        -16.555559999999996,
+        -3.537605,
+        1.107,
+        -18.652559999999998,
+        65
+      ]
+    },
+    "main_turn": {
+      "front": [
+        -0.65,
+        1.1030000000000002,
+        15.32024,
+        0,
+        6.9088389999999995,
+        0,
+        66
+      ],
+      "street": [
+        -12.411265,
+        1.1030000000000002,
+        5.81835272,
+        -0.392,
+        5.479932,
+        -0.65,
+        72
+      ],
+      "approach": [
+        2.611,
+        1.1030000000000002,
+        3.416,
+        0,
+        1.711,
+        0.11,
+        71
+      ],
+      "threshold": [
+        -0.686,
+        1.61,
+        1.247,
+        0.32,
+        1.406,
+        -0.11,
+        76
+      ],
+      "bell": [
+        0.727,
+        1.591,
+        0.691,
+        0.945,
+        1.406,
+        0.024,
+        58
+      ],
+      "weekly": [
+        -0.77916,
+        1.3140000000000003,
+        1.106,
+        -1.24816,
+        1.501,
+        0.164,
+        63
+      ],
+      "blade": [
+        2.7153699999999996,
+        1.1030000000000002,
+        4.563,
+        -3.85563,
+        5.85,
+        1.018,
+        58
+      ],
+      "canopy": [
+        -0.114,
+        1.1030000000000002,
+        3.323,
+        0.054,
+        3.011,
+        1.203,
+        70
+      ],
+      "rear": [
+        -2.262,
+        -1.88184,
+        -58.805176,
+        0.183,
+        5.274804359999999,
+        -42.66,
+        67
+      ],
+      "service": [
+        0.971,
+        -1.9258399999999998,
+        -45.506,
+        -1.121,
+        -1.45158624,
+        -42.66,
+        71
+      ],
+      "east": [
+        37.192524999999996,
+        1.644,
+        -5.46048,
+        6.861265,
+        5.8924,
+        -19.32498,
+        73
+      ],
+      "west": [
+        -35.870065000000004,
+        1.612,
+        -34.17066,
+        -6.861265,
+        5.6125110000000005,
+        -19.49562,
+        72
+      ],
+      "roof": [
+        -10.861265,
+        27.831,
+        7.66,
+        0.083,
+        14.272,
+        -17.19198,
+        63
+      ],
+      "drain": [
+        -5.357265,
+        -0.4985200000000001,
+        1.233,
+        -6.479265000000001,
+        -0.6485200000000001,
+        0.31,
+        59
+      ]
+    },
+    "s13_exchange": {
+      "street": [
+        -18.618164999999998,
+        1.3900000000000001,
+        14.253,
+        -3.64,
+        2.084,
+        -0.56,
+        72
+      ],
+      "approach": [
+        -13.86417,
+        1.524,
+        3.601,
+        -14.53717,
+        1.72,
+        -0.051,
+        69
+      ],
+      "front": [
+        -18.747165,
+        8.965,
+        24.284,
+        0,
+        2.882,
+        -1.13,
+        69
+      ],
+      "west": [
+        -20.128165,
+        9.695,
+        -11.261292300000001,
+        -15.317165,
+        4.450780000000001,
+        -6.71506689,
+        71
+      ],
+      "east": [
+        20.270165,
+        9.969000000000001,
+        -1.36247734,
+        15.216165,
+        3.9224500000000004,
+        -5.7140631299999995,
+        71
+      ],
+      "rear": [
+        13.799205355,
+        9.369000000000002,
+        -35.27837471,
+        0.123,
+        3.02,
+        -13.28483,
+        65
+      ],
+      "roof": [
+        25.560422095,
+        18.77969325,
+        -1.26515753,
+        0.124,
+        6.005000000000001,
+        -6.951415,
+        71
+      ],
+      "shutter": [
+        -10.398169999999999,
+        1.5260000000000002,
+        1.743,
+        -10.81017,
+        1.321,
+        0.006,
+        58
+      ],
+      "pier": [
+        -0.892,
+        1.619,
+        -2.2397074999999997,
+        -1.79,
+        3.4339999999999997,
+        -3.4147074999999996,
+        54
+      ],
+      "alley": [
+        19.610165,
+        -0.676,
+        -15.51483,
+        15.440164999999999,
+        0.877,
+        -9.18977063,
+        69
+      ],
+      "crossing": [
+        -13.210165,
+        1.583,
+        -1.682,
+        15.557165,
+        1.395,
+        -1.701,
+        72
+      ],
+      "reader": [
+        -13.334175,
+        1.095,
+        1.142,
+        -13.604175,
+        1.391,
+        0.127,
+        61
+      ],
+      "intake": [
+        -11.632164999999999,
+        1.617,
+        -1.271,
+        -14.675164999999998,
+        1.14,
+        -3.622,
+        73
+      ],
+      "shipping": [
+        -11.632164999999999,
+        1.617,
+        -8.075,
+        -14.760164999999999,
+        1.14,
+        -9.131,
+        73
+      ],
+      "work": [
+        -1.79,
+        1.617,
+        -1.271,
+        -7.132164999999999,
+        1.14,
+        -7.089,
+        73
+      ],
+      "parts": [
+        8.900664999999998,
+        1.617,
+        -1.271,
+        12.933164999999997,
+        1.14,
+        -4.649,
+        73
+      ],
+      "hall": [
+        14.395664999999997,
+        1.617,
+        -0.7849999999999999,
+        14.395664999999997,
+        3.236,
+        -12.18283,
+        76
+      ],
+      "contracts": [
+        8.935664999999998,
+        5.817,
+        -1.271,
+        12.765164999999998,
+        5.34,
+        -3.116,
+        73
+      ],
+      "testing": [
+        8.935664999999998,
+        5.817,
+        -7.063000000000001,
+        4.9691649999999985,
+        5.34,
+        -8.378,
+        73
+      ],
+      "gallery": [
+        14.395664999999997,
+        5.817,
+        -13.208829999999999,
+        14.395664999999997,
+        2.69,
+        -6.824999999999999,
+        76
+      ],
+      "rotor": [
+        -5.47116,
+        1.517,
+        -6.73,
+        -7.132164999999999,
+        1.178,
+        -7.089,
+        56
+      ],
+      "dispatch": [
+        -13.01416,
+        1.517,
+        -3.263,
+        -14.675164999999998,
+        1.258,
+        -3.622,
+        56
+      ],
+      "order": [
+        -6.01116,
+        1.321,
+        -6.068,
+        -6.88616,
+        0.942,
+        -5.93,
+        47
+      ]
+    },
+    "s13_finch": {
+      "street": [
+        -8.24418,
+        1.429,
+        11.624,
+        -1.888055,
+        3.641,
+        -0.33,
+        61
+      ],
+      "front": [
+        0.153,
+        1.604,
+        15.18,
+        0,
+        4.765675,
+        -0.044,
+        57
+      ],
+      "roof": [
+        10.02285193,
+        22.732999999999997,
+        -37.87929423,
+        0,
+        9.559999999999999,
+        -13.48427813,
+        60
+      ],
+      "rear": [
+        -0.757,
+        17.284,
+        -33.52471,
+        0.312,
+        9.61,
+        -26.09271,
+        62
+      ],
+      "east": [
+        11.102055,
+        15.902999999999999,
+        -12.09027721,
+        6.058055,
+        9.337,
+        -13.85958607,
+        62
+      ],
+      "west": [
+        -11.815055000000001,
+        1.466,
+        -2.603,
+        -6.568055,
+        3.512,
+        -11.84900782,
+        75
+      ],
+      "threshold": [
+        -4.43418,
+        1.49,
+        2.637,
+        -4.58318,
+        1.343,
+        -0.351,
+        63
+      ],
+      "hood": [
+        -5.101179999999999,
+        1.667,
+        3.327,
+        -4.58318,
+        2.773,
+        0.752,
+        51
+      ],
+      "bell": [
+        -3.3431799999999994,
+        1.568,
+        1.111,
+        -3.4291799999999997,
+        1.469,
+        0.107,
+        54
+      ],
+      "boxes": [
+        -4.434055,
+        1.44,
+        -3.36,
+        -6.075055,
+        1.343,
+        -3.419,
+        58
+      ],
+      "base": [
+        -8.326055,
+        0.105,
+        -20.48109044,
+        -6.568055,
+        -0.417,
+        -19.24793578,
+        52
+      ],
+      "lobby": [
+        -4.5061800000000005,
+        1.567,
+        -1.141,
+        -4.7390550000000005,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "office": [
+        -2.68018,
+        1.567,
+        -1.141,
+        -0.3889450000000001,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "repair": [
+        -2.68018,
+        1.567,
+        -6.721,
+        -0.3889450000000001,
+        1.164,
+        -9.411,
+        73
+      ],
+      "living": [
+        5.475055000000001,
+        1.567,
+        -1.141,
+        2.587055,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "kitchen": [
+        5.475055000000001,
+        1.567,
+        -6.721,
+        2.587055,
+        1.164,
+        -8.975,
+        73
+      ],
+      "bath": [
+        3.546055,
+        1.567,
+        -11.674999999999999,
+        2.587055,
+        1.164,
+        -13.2955,
+        73
+      ],
+      "passage": [
+        5.475055,
+        1.567,
+        -11.674999999999999,
+        6.028055,
+        1.164,
+        -13.2955,
+        73
+      ],
+      "bedroom": [
+        5.475055000000001,
+        1.567,
+        -15.362,
+        2.587055,
+        1.164,
+        -17.5915,
+        73
+      ],
+      "rent": [
+        2.9410550000000004,
+        1.634,
+        -2.817,
+        1.6170550000000001,
+        1.036,
+        -3.826,
+        51
+      ],
+      "terminal": [
+        0.03905,
+        1.528,
+        -2.318,
+        -0.15695,
+        1.231,
+        -3.634,
+        59
+      ],
+      "cartons": [
+        -1.94318,
+        1.417,
+        -10.266,
+        -2.84318,
+        0.97,
+        -10.266,
+        66
+      ],
+      "pantry": [
+        2.70906,
+        1.417,
+        -7.304,
+        1.80905,
+        0.48015,
+        -7.304,
+        66
+      ]
+    },
+    "s13_garnet": {
+      "street": [
+        21.0289781871,
+        -0.018000000000000016,
+        12.0104886264,
+        0,
+        5.975580000000001,
+        -1.19,
+        68
+      ],
+      "front": [
+        0.45,
+        0.04200000000000004,
+        19.0039377,
+        0,
+        5.776394000000001,
+        -0.2,
+        63
+      ],
+      "approach": [
+        5.57953,
+        0.04200000000000004,
+        6.2490000000000006,
+        8.16953,
+        1.771,
+        0.016,
+        68
+      ],
+      "threshold": [
+        8.16953,
+        0.6574599999999999,
+        2.47,
+        8.16953,
+        1.737,
+        0.023,
+        72
+      ],
+      "rear": [
+        1.953,
+        1.7459500000000001,
+        -34.0039377,
+        0,
+        5.7151060000000005,
+        -15.0,
+        65
+      ],
+      "east": [
+        28.097829000000004,
+        10.311706000000001,
+        -4.845,
+        9.189525,
+        6.802968000000001,
+        -7.5,
+        65
+      ],
+      "west": [
+        -28.097829000000004,
+        10.57218,
+        -9.945,
+        -9.189525,
+        6.802968000000001,
+        -7.5,
+        65
+      ],
+      "roof": [
+        9.971525,
+        32.54316985,
+        1.264,
+        0,
+        15.322000000000001,
+        -6.9,
+        64
+      ],
+      "portal": [
+        7.77953,
+        2.016,
+        1.549,
+        8.16953,
+        2.796,
+        0.116,
+        71
+      ],
+      "lobby": [
+        8.16953,
+        1.613,
+        -1.523,
+        -2.11570695,
+        1.35,
+        -3.3857999999999997,
+        72
+      ],
+      "counter": [
+        -1.4947069499999999,
+        1.558,
+        -2.1667999999999994,
+        -2.3907069499999998,
+        1.346,
+        -3.2497999999999996,
+        66
+      ],
+      "drawers": [
+        -2.5927069499999997,
+        1.326,
+        -4.466799999999999,
+        -1.7457069499999998,
+        0.726,
+        -3.6757999999999997,
+        64
+      ],
+      "clerks": [
+        0.7875000000000001,
+        1.58,
+        -7.794,
+        -8.308525,
+        1.191,
+        -9.344999999999999,
+        69
+      ],
+      "ledger": [
+        -6.596524999999999,
+        1.423,
+        -10.175999999999998,
+        -8.297524999999998,
+        1.108,
+        -9.344999999999999,
+        67
+      ],
+      "files": [
+        3.3415,
+        1.619,
+        -11.03,
+        8.201524999999998,
+        1.16,
+        -7.6899999999999995,
+        71
+      ],
+      "reader": [
+        7.68053,
+        1.469,
+        0.951,
+        7.30553,
+        1.336,
+        0.227,
+        51
+      ],
+      "drain": [
+        -7.087524999999999,
+        0.09190000000000009,
+        -17.448999999999998,
+        -8.851525,
+        -0.426,
+        -15.112,
+        65
+      ],
+      "deeds": [
+        -3.0445249999999984,
+        1.675,
+        -9.367,
+        -4.710524999999999,
+        1.084,
+        -11.317,
+        63
+      ],
+      "assay": [
+        -6.074524999999999,
+        1.58,
+        -10.152000000000001,
+        -5.722524999999998,
+        1.201,
+        -11.317,
+        58
+      ]
+    },
+    "s13_harper": {
+      "street": [
+        3.7384749999999998,
+        1.32,
+        8.62,
+        0,
+        3.2101249999999997,
+        -0.22,
+        65
+      ],
+      "front": [
+        -0.14,
+        1.32,
+        8.412,
+        0,
+        3.79725,
+        -0.19,
+        59
+      ],
+      "approach": [
+        0.253,
+        1.514,
+        3.71,
+        -0.158,
+        1.954,
+        -0.12,
+        72
+      ],
+      "rear": [
+        3.438475,
+        10.506,
+        -28.14701,
+        0.043,
+        4.98675,
+        -21.71601,
+        65
+      ],
+      "west": [
+        -6.129474999999999,
+        9.742,
+        -16.7450876,
+        -2.858475,
+        4.65125,
+        -10.3555147,
+        72
+      ],
+      "east": [
+        5.541475,
+        9.506,
+        -4.1862719,
+        2.772475,
+        4.5445,
+        -10.5758448,
+        74
+      ],
+      "roof": [
+        3.5477334,
+        24.700582750000002,
+        -3.5252816,
+        0.057,
+        7.625,
+        -11.016505,
+        78
+      ],
+      "display": [
+        -1.53424,
+        1.493,
+        1.057,
+        -1.79324,
+        1.039,
+        -0.661,
+        59
+      ],
+      "lock": [
+        0.152,
+        1.375,
+        0.883,
+        -0.158,
+        1.056,
+        0.012,
+        56
+      ],
+      "stoop": [
+        1.667,
+        1.1900000000000002,
+        1.916,
+        -0.158,
+        -0.053,
+        0.293,
+        69
+      ]
+    },
+    "s13_pantry": {
+      "front": [
+        1.27,
+        1.477,
+        12.67985,
+        0,
+        4.052,
+        -0.43,
+        66
+      ],
+      "street": [
+        -15.448,
+        1.477,
+        8.441,
+        -2.90441669,
+        3.956,
+        -1.423,
+        71
+      ],
+      "approach": [
+        -2.9277900000000003,
+        1.477,
+        3.533,
+        -5.68379,
+        1.913,
+        -0.116,
+        67
+      ],
+      "threshold": [
+        -5.68379,
+        1.584,
+        2.483,
+        -5.2727900000000005,
+        1.515,
+        -1.366,
+        71
+      ],
+      "west": [
+        -22.8313,
+        1.636,
+        -14.32518,
+        -9.175,
+        4.724200000000001,
+        -8.398159999999999,
+        69
+      ],
+      "east": [
+        22.8313,
+        1.255,
+        -3.0656999999999996,
+        9.175,
+        4.70028,
+        -10.1261,
+        69
+      ],
+      "rear": [
+        -4.2,
+        0.731,
+        -31.296549999999996,
+        -0.914,
+        5.63316,
+        -18.58,
+        69
+      ],
+      "roof": [
+        -11.775,
+        23.354,
+        11.618,
+        -0.467,
+        3.327,
+        -8.305259999999999,
+        62
+      ],
+      "dock": [
+        -3.5145000000000004,
+        0.821,
+        -22.991999999999997,
+        -6.0425,
+        1.351,
+        -18.747,
+        64
+      ],
+      "market": [
+        0,
+        1.59,
+        -1.52,
+        0,
+        1.633,
+        -11.08,
+        72
+      ],
+      "return": [
+        0,
+        1.625,
+        -10.463000000000001,
+        -4.78,
+        2.378,
+        -2.48,
+        73
+      ],
+      "truss": [
+        -7.12,
+        1.62,
+        -1.73,
+        -0.75,
+        5.82,
+        -8.76,
+        78
+      ],
+      "cart": [
+        -6.0425,
+        1.631,
+        -12.056000000000001,
+        -6.795000000000001,
+        1.206,
+        -16.24,
+        72
+      ],
+      "wash": [
+        0.096,
+        1.616,
+        -12.053,
+        1.523,
+        1.161,
+        -15.659999999999998,
+        73
+      ],
+      "dispatch": [
+        4.613,
+        1.61,
+        -12.112,
+        3.306,
+        1.237,
+        -15.782999999999998,
+        71
+      ],
+      "register": [
+        5.021,
+        1.612,
+        -16.854,
+        3.628,
+        1.127,
+        -16.743,
+        68
+      ],
+      "cartons": [
+        -7.2090000000000005,
+        1.634,
+        -17.11,
+        -8.457,
+        1.18,
+        -16.86,
+        71
+      ],
+      "pantry": [
+        -1.303,
+        1.617,
+        -15.737999999999998,
+        -2.87,
+        1.1,
+        -15.800999999999998,
+        68
+      ],
+      "ledger": [
+        4.840000000000001,
+        1.635,
+        -12.279,
+        6.276000000000001,
+        1.138,
+        -12.382,
+        69
+      ],
+      "weights": [
+        4.87,
+        1.708,
+        -16.32,
+        2.26,
+        1.664,
+        -16.566,
+        52
+      ],
+      "stall_canning": [
+        -4.054,
+        1.51,
+        -2.5460000000000003,
+        -3.857,
+        1.231,
+        -4.189,
+        66
+      ],
+      "stall_grain": [
+        3.66,
+        1.51,
+        -2.5460000000000003,
+        3.857,
+        1.231,
+        -4.189,
+        66
+      ]
+    },
+    "franklin_arcade": {
+      "street": [
+        10.409105,
+        1.504,
+        13.28304924,
+        0,
+        3.98,
+        -0.56,
+        69
+      ],
+      "front": [
+        -0.644,
+        1.504,
+        16.96579038,
+        0,
+        4.761,
+        -0.43,
+        63
+      ],
+      "east": [
+        12.810105,
+        10.394,
+        -2.5490220000000003,
+        7.869105,
+        3.243,
+        -8.8305405,
+        75
+      ],
+      "west": [
+        -12.043105,
+        10.756,
+        -11.45542625,
+        -7.869105,
+        3.573,
+        -6.38772775,
+        76
+      ],
+      "rear": [
+        2.47089897,
+        9.064,
+        -28.78630165,
+        0,
+        4.12,
+        -15.142750000000001,
+        63
+      ],
+      "roof": [
+        13.475105,
+        22.513913000000002,
+        -11.288526000000001,
+        0,
+        8.546,
+        -7.1918835,
+        75
+      ],
+      "approach": [
+        -6.21611,
+        1.55509,
+        2.996,
+        -6.84911,
+        1.936,
+        0.114,
+        76
+      ],
+      "foyer": [
+        0.6760000000000002,
+        1.624,
+        -1.046,
+        -0.7939999999999998,
+        1.335,
+        -4.601095,
+        77
+      ],
+      "assembly": [
+        1.0210000000000001,
+        1.714,
+        -5.575095,
+        0.6760000000000002,
+        1.351,
+        -14.32675,
+        76
+      ],
+      "lectern": [
+        0.8790000000000002,
+        1.501,
+        -12.47475,
+        0.6760000000000002,
+        1.017,
+        -13.857750000000001,
+        54
+      ],
+      "coats": [
+        3.173,
+        1.447,
+        -2.1121,
+        3.065,
+        1.17,
+        -4.245095,
+        69
+      ],
+      "registry": [
+        -1.947,
+        1.447,
+        -1.98109,
+        -2.0549999999999997,
+        1.17,
+        -4.114095,
+        69
+      ],
+      "archive": [
+        -5.02511,
+        1.447,
+        -6.77509,
+        -7.158105000000001,
+        1.17,
+        -6.667095,
+        69
+      ],
+      "hatch": [
+        -3.7361,
+        1.447,
+        -7.25309,
+        -4.314105,
+        1.577,
+        -7.39809,
+        85
+      ],
+      "reader": [
+        -6.2161149999999985,
+        1.351,
+        1.051,
+        -5.862114999999998,
+        1.472,
+        0.136,
+        62
+      ],
+      "hall": [
+        6.700605,
+        1.62,
+        -0.91,
+        6.700605,
+        3.351,
+        -8.206,
+        76
+      ],
+      "gallery": [
+        6.700605,
+        5.829000000000001,
+        -10.623999999999999,
+        6.700605,
+        2.123,
+        -2.315,
+        73
+      ],
+      "committee": [
+        2.045,
+        5.905,
+        -11.88175,
+        0.6760000000000002,
+        4.984,
+        -7.586375,
+        68
+      ],
+      "reading": [
+        -5.229105000000001,
+        5.747,
+        -2.691,
+        -6.434105000000001,
+        5.219,
+        -7.046,
+        73
+      ]
+    },
+    "franklin_clark": {
+      "street": [
+        4.331995,
+        1.046,
+        8.62,
+        0,
+        3.146975,
+        -0.22,
+        65
+      ],
+      "front": [
+        -0.14,
+        1.046,
+        8.412,
+        0,
+        3.72255,
+        -0.19,
+        59
+      ],
+      "approach": [
+        -2.06099,
+        1.24,
+        3.71,
+        -2.47199,
+        1.954,
+        -0.12,
+        72
+      ],
+      "rear": [
+        4.031995,
+        10.356,
+        -30.08767,
+        0.043,
+        4.88865,
+        -23.65667,
+        65
+      ],
+      "west": [
+        -6.722995,
+        9.591999999999999,
+        -18.2199892,
+        -3.451995,
+        4.559749999999999,
+        -11.2676249,
+        72
+      ],
+      "east": [
+        6.134995,
+        9.356,
+        -4.5549973,
+        3.3659950000000003,
+        4.4551,
+        -11.5073616,
+        74
+      ],
+      "roof": [
+        4.274201880000001,
+        26.05459425,
+        -3.8357872,
+        0.057,
+        7.475,
+        -11.986835,
+        78
+      ],
+      "display": [
+        -0.006749999999999978,
+        1.493,
+        1.057,
+        -0.26575,
+        1.039,
+        -0.661,
+        59
+      ],
+      "hall": [
+        2.2939950000000002,
+        1.622,
+        -0.944,
+        2.2939950000000002,
+        2.849,
+        -12.427620000000001,
+        74
+      ],
+      "sales": [
+        -0.476,
+        1.622,
+        -1.048,
+        -2.660995,
+        1.149,
+        -6.559810000000001,
+        74
+      ],
+      "counter": [
+        -1.347,
+        1.469,
+        -6.75881,
+        -2.660995,
+        1.059,
+        -6.559810000000001,
+        56
+      ],
+      "stock": [
+        -0.654,
+        1.48,
+        -6.55981,
+        0.6929950000000004,
+        1.226,
+        -6.559810000000001,
+        68
+      ],
+      "packing": [
+        0.0,
+        1.622,
+        -13.66862,
+        1.0,
+        1.288,
+        -15.21696,
+        77
+      ],
+      "receiving": [
+        -0.479,
+        1.622,
+        -18.1133,
+        1.4459950000000004,
+        1.285,
+        -23.265669999999997,
+        81
+      ],
+      "office": [
+        -0.721,
+        5.676,
+        -6.803000000000001,
+        2.6129950000000006,
+        5.142,
+        -1.691,
+        72
+      ],
+      "landing": [
+        2.2939950000000002,
+        5.676,
+        -14.494620000000001,
+        2.2939950000000002,
+        2.874,
+        -9.29962,
+        76
+      ],
+      "repair": [
+        -0.978,
+        5.676,
+        -8.305,
+        -1.978,
+        5.3420000000000005,
+        -15.644834999999999,
+        77
+      ],
+      "portrait": [
+        1.214,
+        5.663,
+        -5.638,
+        -1.021,
+        5.309,
+        -3.218,
+        71
+      ],
+      "enlarger": [
+        -0.961,
+        5.591,
+        -9.794,
+        0.766,
+        5.41,
+        -10.412,
+        63
+      ],
+      "wash": [
+        -1.337,
+        5.655,
+        -18.471,
+        0.614,
+        5.351,
+        -17.837,
+        68
+      ]
+    },
+    "franklin_ferry": {
+      "front": [
+        0.118,
+        0.8769999999999999,
+        17.500460000000004,
+        0,
+        6.183400000000001,
+        0,
+        64
+      ],
+      "street": [
+        -14.771989999999999,
+        0.8769999999999999,
+        11.14,
+        0.117,
+        5.34936,
+        -1.183,
+        72
+      ],
+      "approach": [
+        -3.30199,
+        0.8769999999999999,
+        4.171,
+        -4.91199,
+        1.914,
+        -0.154,
+        71
+      ],
+      "threshold": [
+        -4.91199,
+        1.62,
+        1.264,
+        -4.91199,
+        1.453,
+        -3.143,
+        69
+      ],
+      "clock": [
+        -0.19299,
+        0.8769999999999999,
+        2.991,
+        -3.7069900000000002,
+        4.208,
+        0.651,
+        39
+      ],
+      "east": [
+        36.82966968,
+        1.615,
+        -9.25052112,
+        5.93199,
+        4.8460600000000005,
+        -21.600201600000002,
+        73
+      ],
+      "west": [
+        -39.31838856,
+        1.635,
+        -35.640332640000004,
+        -5.93199,
+        5.1768,
+        -22.35151296,
+        69
+      ],
+      "rear": [
+        -1.261,
+        0.59745,
+        -63.68090000000001,
+        0,
+        5.5075400000000005,
+        -46.95696,
+        66
+      ],
+      "cellar": [
+        4.27999,
+        0.59745,
+        -48.720960000000005,
+        5.51899,
+        -0.326,
+        -46.98396,
+        72
+      ],
+      "roof": [
+        12.245989999999999,
+        44.47941136,
+        3.727,
+        0,
+        14.38,
+        -20.47323456,
+        72
+      ],
+      "arrival": [
+        -4.91199,
+        1.568,
+        -1.125,
+        0.5181431,
+        1.438,
+        -4.656,
+        72
+      ],
+      "desk": [
+        1.4391431,
+        1.531,
+        -3.417,
+        0.5181431,
+        1.119,
+        -4.419,
+        67
+      ],
+      "keys": [
+        1.8015,
+        1.623,
+        -5.798,
+        1.8015,
+        1.58,
+        -7.347,
+        61
+      ],
+      "clerk": [
+        -1.21399,
+        1.572,
+        -8.356,
+        -0.47099,
+        1.276,
+        -12.415,
+        68
+      ],
+      "drawer": [
+        -1.51499,
+        1.456,
+        -11.374,
+        -1.09999,
+        1.157,
+        -12.977,
+        66
+      ],
+      "baggage": [
+        4.06399,
+        1.575,
+        -8.358,
+        3.45999,
+        1.206,
+        -12.416,
+        68
+      ],
+      "tags": [
+        4.56799,
+        1.634,
+        -12.118,
+        4.39499,
+        1.404,
+        -13.392,
+        67
+      ]
+    },
+    "franklin_glow": {
+      "street": [
+        7.798351800000001,
+        1.20125,
+        11.93,
+        0.13,
+        3.932,
+        -0.143,
+        59
+      ],
+      "front": [
+        -0.163,
+        1.562,
+        10.313,
+        0,
+        4.616,
+        -0.062,
+        57
+      ],
+      "threshold": [
+        -1.54249559,
+        1.341,
+        1.967,
+        -1.75349559,
+        1.426,
+        -0.272,
+        67
+      ],
+      "approach": [
+        -2.96949559,
+        1.20125,
+        3.863,
+        -1.75349559,
+        2.014,
+        -0.242,
+        64
+      ],
+      "rear": [
+        4.06871704,
+        1.847,
+        -34.19333,
+        0,
+        4.564,
+        -23.97933,
+        62
+      ],
+      "east": [
+        19.16619553,
+        4.514,
+        -7.76930292,
+        0,
+        4.053,
+        -12.469251600000002,
+        61
+      ],
+      "west": [
+        -19.909554760000002,
+        3.843,
+        -17.72072487,
+        0,
+        4.342,
+        -12.469251600000002,
+        55
+      ],
+      "roof": [
+        4.60767023,
+        19.23,
+        -31.364963640000003,
+        0,
+        9.752,
+        -13.500362789999999,
+        58
+      ],
+      "sign": [
+        0.39,
+        1.501,
+        4.782,
+        0,
+        3.484,
+        0.155,
+        49
+      ],
+      "crest": [
+        1.367,
+        6.151,
+        6.334,
+        0,
+        8.605,
+        0.092,
+        53
+      ],
+      "bay_outer0": [
+        -3.08347,
+        1.541,
+        1.296,
+        -2.98647,
+        1.467,
+        -0.701,
+        56
+      ],
+      "bay_inner0": [
+        -0.38700999999999997,
+        1.541,
+        1.296,
+        -0.29001,
+        1.467,
+        -0.701,
+        56
+      ],
+      "bay_inner1": [
+        0.9659599999999999,
+        1.541,
+        1.296,
+        1.06296,
+        1.467,
+        -0.701,
+        56
+      ],
+      "lock": [
+        -1.67649559,
+        1.255,
+        1.154,
+        -1.30749559,
+        1.123,
+        -0.064,
+        36
+      ]
+    },
+    "franklin_grist": {
+      "front": [
+        -0.537,
+        1.3679999999999999,
+        12.251,
+        0,
+        4.781,
+        -0.353,
+        67
+      ],
+      "street": [
+        -14.62342,
+        1.3679999999999999,
+        9.872,
+        -2.131,
+        4.653,
+        -2.466,
+        73
+      ],
+      "approach": [
+        -7.7064200000000005,
+        1.3679999999999999,
+        3.292,
+        -4.95142,
+        2.053,
+        -1.172,
+        69
+      ],
+      "threshold": [
+        -4.95142,
+        1.5259999999999998,
+        2.389,
+        -4.5624199999999995,
+        1.516,
+        -1.574,
+        68
+      ],
+      "west": [
+        -23.400161769999997,
+        1.458,
+        -17.09311263,
+        -5.97142,
+        4.702,
+        -11.099735130000001,
+        72
+      ],
+      "east": [
+        23.400161769999997,
+        1.423,
+        -7.57562916,
+        5.97142,
+        4.581,
+        -11.36344374,
+        72
+      ],
+      "rear": [
+        -0.761,
+        1.12,
+        -36.88051,
+        0,
+        4.533,
+        -23.97351,
+        68
+      ],
+      "roof": [
+        -10.64442,
+        23.854,
+        9.054,
+        0.22,
+        10.434,
+        -10.28463579,
+        66
+      ],
+      "private": [
+        -8.15342,
+        1.376,
+        -12.297,
+        -5.97142,
+        1.273,
+        -13.677,
+        62
+      ],
+      "oriel": [
+        -9.53342,
+        1.648,
+        -3.762,
+        -5.97142,
+        6.504,
+        -0.492,
+        66
+      ],
+      "sales": [
+        -4.73442,
+        1.625,
+        -1.376,
+        -0.342,
+        1.524,
+        -11.824,
+        78
+      ],
+      "checkout": [
+        4.74742,
+        1.683,
+        -7.275,
+        3.64342,
+        1.178,
+        -7.275,
+        71
+      ],
+      "staples": [
+        -2.856,
+        1.507,
+        -2.76,
+        -1.184,
+        1.067,
+        -3.632,
+        65
+      ],
+      "barrow": [
+        -3.65842,
+        1.587,
+        -9.167,
+        -5.29342,
+        1.041,
+        -10.154,
+        64
+      ],
+      "stock": [
+        -0.273,
+        1.613,
+        -13.726,
+        3.24,
+        1.096,
+        -14.141,
+        77
+      ],
+      "ledger": [
+        1.042,
+        1.547,
+        -14.361,
+        2.291,
+        0.943,
+        -12.722,
+        66
+      ],
+      "cartons": [
+        3.5954200000000003,
+        1.512,
+        -14.18,
+        5.31342,
+        1.124,
+        -13.461,
+        69
+      ],
+      "street_packing": [
+        2.691,
+        1.617,
+        -19.011,
+        -1.15,
+        1.128,
+        -22.64251,
+        74
+      ],
+      "pantry": [
+        -3.0994200000000003,
+        1.56,
+        -22.62151,
+        -5.20442,
+        1.09,
+        -22.03151,
+        67
+      ],
+      "allotments": [
+        1.337,
+        1.543,
+        -20.971510000000002,
+        2.473,
+        1.383,
+        -22.96651,
+        63
+      ],
+      "weigh": [
+        -4.10942,
+        1.392,
+        -9.442,
+        -5.10042,
+        1.186,
+        -9.858,
+        52
+      ]
+    },
+    "franklin_ives": {
+      "street": [
+        6.86663,
+        1.098,
+        11.93,
+        0.13,
+        3.932,
+        -0.143,
+        59
+      ],
+      "front": [
+        -0.163,
+        1.562,
+        10.313,
+        0,
+        4.616,
+        -0.062,
+        57
+      ],
+      "threshold": [
+        -1.81305,
+        1.341,
+        1.967,
+        -2.02405,
+        1.426,
+        -0.272,
+        67
+      ],
+      "approach": [
+        -3.24005,
+        1.098,
+        3.863,
+        -2.02405,
+        2.014,
+        -0.242,
+        64
+      ],
+      "rear": [
+        3.26323,
+        1.847,
+        -32.30483,
+        0,
+        4.564,
+        -22.09083,
+        62
+      ],
+      "east": [
+        17.20428,
+        4.514,
+        -7.15743,
+        0,
+        4.053,
+        -11.48723,
+        61
+      ],
+      "west": [
+        -17.88909,
+        3.843,
+        -16.32512,
+        0,
+        4.342,
+        -11.48723,
+        55
+      ],
+      "roof": [
+        3.69548,
+        19.23,
+        -28.89481,
+        0,
+        9.752,
+        -12.43714,
+        58
+      ],
+      "sign": [
+        -2.02405,
+        1.584,
+        4.596,
+        0,
+        3.351,
+        0.109,
+        43
+      ],
+      "crest": [
+        1.367,
+        6.151,
+        6.334,
+        0,
+        8.605,
+        0.092,
+        53
+      ],
+      "bay_inner0": [
+        -0.3475,
+        1.437,
+        1.128,
+        -0.1245,
+        1.234,
+        -0.425,
+        51
+      ],
+      "sales": [
+        -0.75779,
+        1.574,
+        -1.083,
+        -1.40806,
+        1.18,
+        -5.567,
+        65
+      ],
+      "hall": [
+        1.99005,
+        1.57,
+        -0.954,
+        2.00106,
+        3.307,
+        -6.73,
+        62
+      ],
+      "landing": [
+        1.99706,
+        5.434,
+        -9.731,
+        0.99406,
+        5.068,
+        -8.784,
+        70
+      ],
+      "living": [
+        0.63706,
+        5.421,
+        -8.726,
+        -1.43006,
+        5.053,
+        -3.152,
+        62
+      ],
+      "terminal": [
+        -1.54805,
+        1.588,
+        -10.78691,
+        -0.60506,
+        1.392,
+        -10.95791,
+        51
+      ],
+      "counter": [
+        2.06806,
+        1.569,
+        -9.495,
+        -0.98706,
+        1.258,
+        -12.61092,
+        64
+      ],
+      "aisle": [
+        2.16305,
+        1.496,
+        -15.68383,
+        -1.65705,
+        1.274,
+        -12.27792,
+        66
+      ],
+      "prescriptions": [
+        -1.45705,
+        1.394,
+        -12.06592,
+        -2.17005,
+        1.246,
+        -12.06592,
+        67
+      ],
+      "supplies": [
+        -1.16706,
+        1.394,
+        -18.03083,
+        -2.06706,
+        1.104,
+        -18.03083,
+        67
+      ],
+      "ledger": [
+        0.83206,
+        5.231,
+        -19.933,
+        1.73206,
+        4.625,
+        -19.933,
+        67
+      ],
+      "reserve": [
+        1.58405,
+        1.601,
+        -17.22583,
+        -1.40105,
+        1.069,
+        -20.69583,
+        69
+      ],
+      "kitchen": [
+        1.94806,
+        5.438,
+        -10.975,
+        -1.82205,
+        4.906,
+        -12.688,
+        69
+      ],
+      "bath": [
+        0.31994,
+        5.438,
+        -15.47,
+        -1.07966,
+        4.906,
+        -17.091,
+        69
+      ],
+      "passage": [
+        1.901,
+        5.438,
+        -15.47,
+        1.508,
+        4.906,
+        -17.091,
+        69
+      ],
+      "bedroom": [
+        1.55306,
+        5.438,
+        -18.875,
+        -1.50405,
+        4.906,
+        -20.69583,
+        69
+      ]
+    },
+    "franklin_orchard": {
+      "front": [
+        -0.537,
+        0.997,
+        12.251,
+        0,
+        4.781,
+        -0.353,
+        67
+      ],
+      "street": [
+        -14.77797,
+        0.997,
+        9.872,
+        -2.131,
+        4.653,
+        -2.466,
+        73
+      ],
+      "approach": [
+        -7.86097,
+        0.997,
+        3.292,
+        -5.10597,
+        2.053,
+        -1.172,
+        69
+      ],
+      "threshold": [
+        -5.10597,
+        1.155,
+        2.389,
+        -4.71697,
+        1.516,
+        -1.574,
+        68
+      ],
+      "west": [
+        -18.40197,
+        1.458,
+        -8.42953519,
+        -6.12597,
+        4.702,
+        -5.47387769,
+        72
+      ],
+      "east": [
+        18.40197,
+        1.423,
+        -3.73595108,
+        6.12597,
+        4.581,
+        -5.60392662,
+        72
+      ],
+      "rear": [
+        -0.761,
+        1.12,
+        -24.72963,
+        0,
+        4.533,
+        -11.82263,
+        68
+      ],
+      "roof": [
+        -10.79897,
+        23.53,
+        9.054,
+        0.22,
+        10.11,
+        -5.07190827,
+        66
+      ],
+      "private": [
+        -8.30797,
+        1.376,
+        -7.933630000000001,
+        -6.12597,
+        1.273,
+        -9.31363,
+        62
+      ],
+      "oriel": [
+        -9.68797,
+        1.648,
+        -3.762,
+        -6.12597,
+        6.504,
+        -0.492,
+        66
+      ],
+      "sales": [
+        -4.8889700000000005,
+        1.625,
+        -1.376,
+        -0.342,
+        1.524,
+        -7.46063,
+        78
+      ],
+      "checkout": [
+        4.90197,
+        1.683,
+        -5.09332,
+        3.79797,
+        1.178,
+        -5.09332,
+        71
+      ],
+      "staples": [
+        -2.856,
+        1.507,
+        -2.76,
+        -1.184,
+        1.067,
+        -3.632,
+        65
+      ],
+      "barrow": [
+        -3.8129699999999995,
+        1.587,
+        -4.80363,
+        -5.44797,
+        1.041,
+        -5.79063,
+        64
+      ],
+      "stock": [
+        -0.273,
+        1.613,
+        -9.362630000000001,
+        3.24,
+        1.096,
+        -9.77763,
+        77
+      ],
+      "ledger": [
+        1.042,
+        1.547,
+        -9.997630000000001,
+        2.291,
+        0.943,
+        -8.35863,
+        66
+      ],
+      "cartons": [
+        3.74997,
+        1.512,
+        -9.81663,
+        5.467969999999999,
+        1.124,
+        -9.09763,
+        69
+      ]
+    },
+    "franklin_porter": {
+      "street": [
+        -9.29089,
+        1.074,
+        11.624,
+        -1.96989,
+        3.641,
+        -0.33,
+        61
+      ],
+      "front": [
+        0.153,
+        1.604,
+        15.18,
+        0,
+        4.797499999999999,
+        -0.044,
+        57
+      ],
+      "roof": [
+        10.14773214,
+        22.799999999999997,
+        -33.87451311,
+        0,
+        9.626999999999999,
+        -12.05865541,
+        60
+      ],
+      "rear": [
+        3.40474368,
+        3.715,
+        -37.48747,
+        0,
+        4.4136999999999995,
+        -23.97347,
+        56
+      ],
+      "east": [
+        24.222443509999998,
+        3.441,
+        -15.51083509,
+        0,
+        4.2218,
+        -12.37031052,
+        62
+      ],
+      "west": [
+        -25.756745589999998,
+        4.232,
+        -6.640651190000001,
+        0,
+        4.979299999999999,
+        -12.27441664,
+        64
+      ],
+      "threshold": [
+        -5.48089,
+        1.49,
+        2.637,
+        -5.62989,
+        1.343,
+        -0.351,
+        63
+      ],
+      "hood": [
+        -6.147889999999999,
+        1.667,
+        3.327,
+        -5.62989,
+        2.773,
+        0.752,
+        51
+      ],
+      "bell": [
+        -4.389889999999999,
+        1.568,
+        1.111,
+        -4.47589,
+        1.469,
+        0.107,
+        54
+      ],
+      "boxes": [
+        -4.69389,
+        1.494,
+        -3.166,
+        -6.18889,
+        1.309,
+        -3.419,
+        49
+      ],
+      "lobby": [
+        -4.89289,
+        1.567,
+        -1.141,
+        -4.82089,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "office": [
+        -3.06689,
+        1.567,
+        -1.141,
+        -0.56189,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "repair": [
+        -3.06689,
+        1.567,
+        -6.721,
+        -0.56189,
+        1.164,
+        -9.411,
+        73
+      ],
+      "living": [
+        5.55689,
+        1.567,
+        -1.141,
+        2.41411,
+        1.164,
+        -3.7079999999999997,
+        73
+      ],
+      "kitchen": [
+        5.55689,
+        1.567,
+        -6.721,
+        2.41411,
+        1.164,
+        -8.975,
+        73
+      ],
+      "bath": [
+        3.3731099999999996,
+        1.567,
+        -11.674999999999999,
+        2.41411,
+        1.164,
+        -13.2955,
+        73
+      ],
+      "passage": [
+        5.55689,
+        1.567,
+        -11.674999999999999,
+        5.85511,
+        1.164,
+        -13.2955,
+        73
+      ],
+      "bedroom": [
+        5.55689,
+        1.567,
+        -15.362,
+        2.41411,
+        1.164,
+        -17.5915,
+        73
+      ],
+      "ringer": [
+        2.70911,
+        1.591,
+        -3.356,
+        1.46511,
+        1.167,
+        -3.981,
+        47
+      ],
+      "terminal": [
+        -0.13389,
+        1.528,
+        -2.318,
+        -0.32989,
+        1.231,
+        -3.634,
+        59
+      ],
+      "cartons": [
+        -2.32989,
+        1.417,
+        -10.266,
+        -3.22989,
+        0.97,
+        -10.266,
+        66
+      ],
+      "pantry": [
+        2.53611,
+        1.417,
+        -7.304,
+        1.63611,
+        0.48015,
+        -7.304,
+        66
+      ]
+    },
+    "franklin_pot": {
+      "street": [
+        -9.6264,
+        0.557,
+        9.82,
+        0,
+        2.844,
+        -0.316,
+        57
+      ],
+      "front": [
+        -0.164,
+        1.54,
+        8.648,
+        0,
+        3.752,
+        -0.12,
+        56
+      ],
+      "threshold": [
+        -3.95522,
+        1.398,
+        2.056,
+        -4.13722,
+        1.514,
+        -0.322,
+        69
+      ],
+      "approach": [
+        -4.63422,
+        0.557,
+        3.602,
+        -4.13722,
+        1.992,
+        -0.329,
+        68
+      ],
+      "rear": [
+        3.95043,
+        1.724,
+        -24.35376,
+        0,
+        3.551,
+        -15.77176,
+        59
+      ],
+      "roof": [
+        5.98238,
+        14.423,
+        -20.04176,
+        0,
+        6.328,
+        -8.10668,
+        61
+      ],
+      "east": [
+        15.14074,
+        3.05,
+        -6.60837,
+        0,
+        3.603,
+        -8.16977,
+        54
+      ],
+      "west": [
+        -15.34578,
+        3.784,
+        -10.86674,
+        0,
+        3.81,
+        -7.39696,
+        54
+      ],
+      "sign": [
+        -4.13722,
+        1.53,
+        4.28,
+        0.13,
+        3.418,
+        0.039,
+        41
+      ],
+      "crown": [
+        0.82,
+        6.013,
+        5.448,
+        -0.09,
+        6.974,
+        0.046,
+        54
+      ],
+      "dining": [
+        -1.00722,
+        1.598,
+        -1.112,
+        -2.35722,
+        1.137,
+        -6.00902,
+        66
+      ],
+      "aisle": [
+        -0.73622,
+        1.567,
+        -8.544,
+        -2.91022,
+        1.466,
+        -4.22502,
+        68
+      ],
+      "terminal": [
+        -4.35622,
+        1.575,
+        -3.86702,
+        -3.43122,
+        1.376,
+        -4.04502,
+        49
+      ],
+      "menu": [
+        -3.94522,
+        1.796,
+        -5.24002,
+        -4.84322,
+        1.935,
+        -5.36502,
+        84
+      ],
+      "counter": [
+        -1.43622,
+        1.55,
+        -6.25802,
+        -3.25522,
+        1.113,
+        -5.77802,
+        45
+      ],
+      "booth": [
+        0.64722,
+        1.446,
+        -2.571,
+        2.42122,
+        1.03,
+        -3.313,
+        56
+      ],
+      "cupboard": [
+        -0.43683,
+        1.418,
+        -13.81976,
+        -0.43683,
+        0.75115,
+        -14.71976,
+        66
+      ],
+      "stock": [
+        3.23822,
+        1.418,
+        -13.78676,
+        4.13822,
+        1.241,
+        -13.78676,
+        66
+      ],
+      "ledgers": [
+        3.181,
+        5.346,
+        -13.56076,
+        3.181,
+        4.812,
+        -14.46076,
+        66
+      ],
+      "hall": [
+        4.07522,
+        1.611,
+        -0.979,
+        4.07522,
+        3.386,
+        -6.324,
+        62
+      ],
+      "stores": [
+        3.3392,
+        1.611,
+        -9.826,
+        4.45222,
+        1.147,
+        -14.74876,
+        69
+      ],
+      "kitchen": [
+        -1.16922,
+        1.611,
+        -9.951,
+        -1.59802,
+        1.147,
+        -14.18676,
+        69
+      ],
+      "return": [
+        4.07522,
+        5.539,
+        -10.795,
+        2.99522,
+        5.134,
+        -9.947,
+        69
+      ],
+      "banquet": [
+        2.61522,
+        5.539,
+        -10.31,
+        -2.71222,
+        5.075,
+        -3.25,
+        69
+      ],
+      "place_setting": [
+        -1.08622,
+        5.476,
+        -9.161,
+        -2.86822,
+        4.724,
+        -8.071,
+        58
+      ],
+      "tea_service": [
+        -2.84622,
+        5.512,
+        -3.311,
+        2.47722,
+        5.189,
+        -6.811,
+        68
+      ],
+      "wash": [
+        -2.47622,
+        5.539,
+        -12.06,
+        -2.47622,
+        4.92,
+        -14.62976,
+        69
+      ],
+      "office": [
+        4.12922,
+        5.539,
+        -12.051,
+        2.461,
+        5.075,
+        -14.74876,
+        69
+      ]
+    },
+    "franklin_reid": {
+      "street": [
+        4.3320050000000005,
+        1.3479999999999999,
+        8.925,
+        0,
+        3.417,
+        -0.247,
+        68
+      ],
+      "front": [
+        -0.13,
+        1.3479999999999999,
+        9.311,
+        0,
+        3.816,
+        -0.265,
+        63
+      ],
+      "approach": [
+        2.5850100000000005,
+        1.46,
+        4.261,
+        1.4670100000000001,
+        1.485,
+        -0.178,
+        69
+      ],
+      "porch": [
+        1.03801,
+        1.361,
+        1.537,
+        1.4670100000000001,
+        1.363,
+        0.096,
+        72
+      ],
+      "west": [
+        -6.179005,
+        9.377,
+        -20.2871316,
+        -2.361005,
+        3.88426,
+        -12.02503365,
+        76
+      ],
+      "east": [
+        6.076005,
+        8.414,
+        -5.91708005,
+        2.345005,
+        3.88426,
+        -15.56982815,
+        76
+      ],
+      "roof": [
+        6.645004999999999,
+        27.17500515,
+        -0.031,
+        0,
+        6.939,
+        -13.633825,
+        77
+      ],
+      "rear": [
+        1.108388215,
+        8.55,
+        -35.307649999999995,
+        0,
+        3.6833500000000003,
+        -26.81665,
+        65
+      ]
+    },
+    "franklin_view": {
+      "street": [
+        7.662055,
+        1.2530000000000001,
+        8.62,
+        0,
+        1.58717,
+        -0.22,
+        65
+      ],
+      "front": [
+        -0.14,
+        1.2530000000000001,
+        10.43774415,
+        0,
+        1.87746,
+        -0.19,
+        59
+      ],
+      "approach": [
+        -5.391050000000001,
+        1.447,
+        3.71,
+        -5.80205,
+        1.954,
+        -0.12,
+        72
+      ],
+      "rear": [
+        7.362055,
+        6.651,
+        -12.80461,
+        0.043,
+        2.46558,
+        -6.37361,
+        65
+      ],
+      "west": [
+        -10.053055,
+        5.8870000000000005,
+        -5.0848636,
+        -6.782055,
+        2.2997,
+        -3.1445867,
+        72
+      ],
+      "east": [
+        9.465055,
+        5.651,
+        -1.2712159,
+        6.696054999999999,
+        2.24692,
+        -3.2114928000000003,
+        74
+      ],
+      "roof": [
+        8.35019532,
+        8.95522275,
+        -1.0704976000000002,
+        0.057,
+        3.77,
+        -3.345305,
+        78
+      ],
+      "display": [
+        -3.7446800000000002,
+        1.493,
+        1.057,
+        -4.00368,
+        1.039,
+        -0.661,
+        59
+      ],
+      "sales": [
+        -3.1405677174999997,
+        1.622,
+        -1.048,
+        -5.991055,
+        1.149,
+        -3.345305,
+        74
+      ],
+      "counter": [
+        -4.67706,
+        1.469,
+        -3.54431,
+        -5.991055,
+        1.059,
+        -3.345305,
+        56
+      ],
+      "stock": [
+        -4.76206,
+        1.48,
+        -4.43061,
+        -4.762055,
+        1.226,
+        -5.777610000000001,
+        68
+      ],
+      "office": [
+        1.6517861950000001,
+        1.622,
+        -1.224,
+        1.051786195,
+        1.088,
+        -5.81561,
+        72
+      ],
+      "receiving": [
+        4.2153539125,
+        1.622,
+        -0.7989999999999999,
+        4.6943539125000004,
+        1.285,
+        -5.98261,
+        81
+      ],
+      "exam": [
+        1.847,
+        1.606,
+        -2.888,
+        0.005,
+        1.058,
+        -3.864,
+        65
+      ],
+      "waiting": [
+        -4.009,
+        1.587,
+        -2.347,
+        -1.802,
+        1.142,
+        -4.996,
+        71
+      ]
+    }
+  },
+  "changes": {
+    "main_1799": {
+      "west": [
+        -13.9136,
+        0.00498,
+        -25.1424,
+        -2.41,
+        3.354,
+        -24.444,
+        73.0
+      ],
+      "joint_west_seam": [
+        0.16,
+        25.97284,
+        -17.46,
+        -2.04,
+        8.04,
+        -17.46,
+        73.0
+      ]
+    },
+    "main_1793": {
+      "east": [
+        0.15,
+        25.56329,
+        -10.95,
+        2.35,
+        10.55,
+        -10.95,
+        58.0
+      ],
+      "joint_east_walk": [
+        3.65,
+        1.38744,
+        5.0,
+        2.0,
+        3.5,
+        0.0,
+        58.0
+      ]
+    },
+    "n18_102": {
+      "front": [
+        -1.09,
+        -0.15053,
+        14.19,
+        0.0,
+        5.844,
+        0.0,
+        56.0
+      ],
+      "west": [
+        -18.313,
+        0.00905,
+        2.411,
+        -10.141,
+        5.638,
+        -0.218,
+        68.0
+      ],
+      "approach": [
+        1.42,
+        -0.07751,
+        8.516,
+        0.186,
+        2.717,
+        0.097,
+        64.0
+      ]
+    },
+    "n18_studio": {
+      "east": [
+        8.68,
+        1.21717,
+        1.332,
+        5.7,
+        3.48429,
+        -4.44,
+        71.0
+      ],
+      "joint_east_seam": [
+        3.13,
+        14.343,
+        -4.44,
+        5.33,
+        8.343,
+        -4.44,
+        71.0
+      ]
+    },
+    "n18_116": {
+      "west": [
+        -14.19321,
+        0.75076,
+        -14.6304,
+        -4.58,
+        4.63798,
+        -14.224,
+        66.0
+      ],
+      "joint_west_seam": [
+        -2.01,
+        22.91622,
+        -10.16,
+        -4.21,
+        11.026,
+        -10.16,
+        66.0
+      ],
+      "rear": [
+        -5.928,
+        0.494,
+        -23.32,
+        0.0,
+        4.63798,
+        -20.34,
+        61.0
+      ],
+      "joint_rear_seam": [
+        0.0,
+        17.026,
+        -17.77,
+        0.0,
+        11.026,
+        -19.97,
+        61.0
+      ],
+      "balconies": [
+        0.893,
+        0.6074,
+        -23.32,
+        -1.107,
+        4.852,
+        -20.766,
+        66.0
+      ],
+      "delivery": [
+        3.323,
+        0.64824,
+        -23.32,
+        1.323,
+        1.216,
+        -20.538,
+        65.0
+      ]
+    },
+    "cary_ash": {
+      "west": [
+        -0.54882,
+        17.94803,
+        -9.63914,
+        -2.74882,
+        7.865,
+        -9.63914,
+        72.0
+      ],
+      "joint_west_walk": [
+        -4.04882,
+        1.22291,
+        5.0,
+        -2.39882,
+        2.97375,
+        0.0,
+        72.0
+      ]
+    },
+    "cary_bonded": {
+      "east": [
+        8.14,
+        22.79294,
+        -10.15,
+        10.34,
+        11.569,
+        -10.15,
+        69.0
+      ],
+      "joint_east_walk": [
+        11.64,
+        -1.29739,
+        5.0,
+        9.99,
+        3.5,
+        0.0,
+        69.0
+      ]
+    },
+    "cary_cates": {
+      "east": [
+        0.68277,
+        20.2795,
+        -12.30921,
+        2.88278,
+        7.865,
+        -12.30921,
+        74.0
+      ],
+      "joint_east_walk": [
+        4.18278,
+        -0.63284,
+        7.0,
+        2.53277,
+        2.97375,
+        0.0,
+        74.0
+      ],
+      "west": [
+        -5.23278,
+        0.55512,
+        -6.89316,
+        -3.25278,
+        3.27875,
+        -7.38553,
+        72.0
+      ],
+      "joint_west_seam": [
+        -0.68277,
+        20.74105,
+        -12.30921,
+        -2.88278,
+        7.865,
+        -12.30921,
+        72.0
+      ]
+    },
+    "cary_chandler": {
+      "east": [
+        2.505,
+        24.32531,
+        -10.185,
+        4.705,
+        12.175,
+        -10.185,
+        65.0
+      ],
+      "joint_east_walk": [
+        6.005,
+        0.27274,
+        7.0,
+        4.355,
+        3.5,
+        0.0,
+        65.0
+      ],
+      "west": [
+        -2.505,
+        24.32531,
+        -10.185,
+        -4.705,
+        12.175,
+        -10.185,
+        65.0
+      ],
+      "joint_west_walk": [
+        -6.005,
+        0.95342,
+        5.0,
+        -4.355,
+        3.5,
+        0.0,
+        65.0
+      ],
+      "rear": [
+        -6.5715,
+        1.88469,
+        -28.1934,
+        0.0,
+        5.13205,
+        -20.39,
+        65.0
+      ],
+      "joint_rear_seam": [
+        0.0,
+        18.20542,
+        -17.82,
+        0.0,
+        12.175,
+        -20.02,
+        65.0
+      ]
+    },
+    "cary_elm": {
+      "east": [
+        0.10131,
+        26.60863,
+        -12.36269,
+        2.30131,
+        10.658,
+        -12.36269,
+        61.0
+      ],
+      "joint_east_walk": [
+        3.60131,
+        0.16729,
+        5.0,
+        1.95131,
+        3.5,
+        0.0,
+        61.0
+      ],
+      "west": [
+        -0.10131,
+        28.70686,
+        -12.36269,
+        -2.30131,
+        10.658,
+        -12.36269,
+        55.0
+      ],
+      "joint_west_walk": [
+        -3.60131,
+        0.50932,
+        5.0,
+        -1.95131,
+        3.5,
+        0.0,
+        55.0
+      ]
+    },
+    "cary_harbor": {
+      "east": [
+        8.51533,
+        1.17741,
+        -28.81304,
+        3.53533,
+        3.15104,
+        -21.79769,
+        54.0
+      ],
+      "joint_east_seam": [
+        0.96533,
+        26.25368,
+        -12.52741,
+        3.16533,
+        7.568,
+        -12.52741,
+        54.0
+      ],
+      "west": [
+        -0.96533,
+        26.25368,
+        -12.52741,
+        -3.16533,
+        7.568,
+        -12.52741,
+        54.0
+      ],
+      "joint_west_walk": [
+        -4.46533,
+        0.87892,
+        5.0,
+        -2.81533,
+        2.85792,
+        0.0,
+        54.0
+      ]
+    },
+    "cary_hicks": {
+      "east": [
+        0.65419,
+        17.54301,
+        -9.59989,
+        2.85419,
+        7.861,
+        -9.59989,
+        74.0
+      ],
+      "joint_east_walk": [
+        4.15419,
+        0.7936,
+        5.0,
+        2.50419,
+        2.97219,
+        0.0,
+        74.0
+      ]
+    },
+    "cary_linden": {
+      "east": [
+        0.88984,
+        21.76687,
+        -9.60514,
+        3.08984,
+        7.44,
+        -9.60514,
+        54.0
+      ],
+      "joint_east_walk": [
+        4.38985,
+        0.62869,
+        5.0,
+        2.73984,
+        2.808,
+        0.0,
+        54.0
+      ],
+      "west": [
+        -0.88984,
+        21.76687,
+        -9.60514,
+        -3.08984,
+        7.44,
+        -9.60514,
+        54.0
+      ],
+      "joint_west_walk": [
+        -4.38985,
+        1.0851,
+        5.0,
+        -2.73984,
+        2.808,
+        0.0,
+        54.0
+      ]
+    },
+    "cary_moss": {
+      "east": [
+        15.3097,
+        0.32012,
+        -11.36155,
+        5.61357,
+        5.23353,
+        -11.36155,
+        72.0
+      ],
+      "joint_east_seam": [
+        3.04358,
+        24.29576,
+        -11.36155,
+        5.24358,
+        12.411,
+        -11.36155,
+        72.0
+      ],
+      "west": [
+        -3.04358,
+        24.29576,
+        -11.36155,
+        -5.24358,
+        12.411,
+        -11.36155,
+        72.0
+      ],
+      "joint_west_walk": [
+        -6.54358,
+        0.75087,
+        5.0,
+        -4.89358,
+        3.5,
+        0.0,
+        72.0
+      ],
+      "rear": [
+        0.0,
+        18.71354,
+        -20.17311,
+        0.0,
+        12.411,
+        -22.37311,
+        68.0
+      ],
+      "joint_rear_walk": [
+        10.59358,
+        0.98778,
+        -23.67311,
+        5.59358,
+        3.5,
+        -22.02311,
+        68.0
+      ]
+    },
+    "cary_overland": {
+      "east": [
+        0.82357,
+        21.04248,
+        -12.31039,
+        3.02357,
+        7.926,
+        -12.31039,
+        71.0
+      ],
+      "joint_east_walk": [
+        4.32357,
+        -0.75502,
+        5.0,
+        2.67357,
+        2.99754,
+        0.0,
+        71.0
+      ],
+      "west": [
+        -0.82357,
+        21.04248,
+        -12.31039,
+        -3.02357,
+        7.926,
+        -12.31039,
+        71.0
+      ],
+      "joint_west_walk": [
+        -4.32357,
+        -0.21195,
+        5.0,
+        -2.67357,
+        2.99754,
+        0.0,
+        71.0
+      ]
+    },
+    "cary_wick": {
+      "east": [
+        0.93292,
+        23.15502,
+        -9.5999,
+        3.13292,
+        10.769,
+        -9.5999,
+        61.0
+      ],
+      "joint_east_walk": [
+        4.43293,
+        0.71188,
+        5.0,
+        2.78292,
+        3.5,
+        0.0,
+        61.0
+      ],
+      "west": [
+        -0.93292,
+        24.78434,
+        -9.5999,
+        -3.13292,
+        10.769,
+        -9.5999,
+        55.0
+      ],
+      "joint_west_walk": [
+        -4.43293,
+        1.12089,
+        5.0,
+        -2.78292,
+        3.5,
+        0.0,
+        55.0
+      ]
+    },
+    "main_halyard": {
+      "east": [
+        4.8546,
+        27.97861,
+        -13.44102,
+        7.05461,
+        11.944,
+        -13.44102,
+        65.0
+      ],
+      "joint_east_walk": [
+        8.3546,
+        1.50538,
+        5.0,
+        6.7046,
+        3.5,
+        0.0,
+        65.0
+      ]
+    },
+    "main_turn": {
+      "east": [
+        4.31127,
+        36.87864,
+        -21.33,
+        6.51127,
+        14.971,
+        -21.33,
+        73.0
+      ],
+      "joint_east_walk": [
+        7.81127,
+        1.4432,
+        5.0,
+        6.16127,
+        3.5,
+        0.0,
+        73.0
+      ],
+      "west": [
+        -16.99728,
+        -2.59108,
+        -30.7152,
+        -6.88126,
+        6.33433,
+        -29.862,
+        72.0
+      ],
+      "joint_west_seam": [
+        -4.31127,
+        37.28325,
+        -21.33,
+        -6.51127,
+        14.971,
+        -21.33,
+        72.0
+      ]
+    },
+    "s13_exchange": {
+      "street": [
+        14.31259,
+        -0.00641,
+        11.10029,
+        0.0,
+        3.44215,
+        0.02,
+        72.0
+      ],
+      "front": [
+        0.0,
+        0.80105,
+        16.29779,
+        0.0,
+        3.44215,
+        0.02,
+        69.0
+      ],
+      "joint_front_seam": [
+        0.0,
+        25.44822,
+        -2.55,
+        0.0,
+        8.245,
+        -0.35,
+        69.0
+      ],
+      "rear": [
+        0.0,
+        -0.30547,
+        -24.17056,
+        0.0,
+        3.44215,
+        -13.92283,
+        65.0
+      ],
+      "joint_rear_seam": [
+        0.0,
+        26.80409,
+        -11.35283,
+        0.0,
+        8.245,
+        -13.55283,
+        65.0
+      ]
+    },
+    "s13_garnet": {
+      "front": [
+        4.04339,
+        -0.2984,
+        14.50187,
+        0.0,
+        6.58846,
+        0.02,
+        63.0
+      ],
+      "joint_front_seam": [
+        0.0,
+        26.95892,
+        -2.55,
+        0.0,
+        15.562,
+        -0.35,
+        63.0
+      ],
+      "west": [
+        -6.63952,
+        24.50921,
+        -7.5,
+        -8.83953,
+        15.562,
+        -7.5,
+        65.0
+      ],
+      "joint_west_walk": [
+        -10.13952,
+        -0.54318,
+        5.0,
+        -8.48953,
+        3.5,
+        0.0,
+        65.0
+      ]
+    },
+    "s13_harper": {
+      "west": [
+        -0.34847,
+        19.38882,
+        -11.01651,
+        -2.54847,
+        7.865,
+        -11.01651,
+        72.0
+      ],
+      "joint_west_walk": [
+        -3.84847,
+        1.79102,
+        5.0,
+        -2.19848,
+        2.97375,
+        0.0,
+        72.0
+      ]
+    },
+    "s13_pantry": {
+      "west": [
+        -6.625,
+        21.84195,
+        -9.29,
+        -8.825,
+        11.569,
+        -9.29,
+        69.0
+      ],
+      "joint_west_walk": [
+        -10.125,
+        1.70979,
+        5.0,
+        -8.475,
+        3.5,
+        0.0,
+        69.0
+      ],
+      "rear": [
+        -4.037,
+        -0.20695,
+        -21.58,
+        0.0,
+        4.87147,
+        -18.6,
+        69.0
+      ],
+      "joint_rear_seam": [
+        0.0,
+        21.71478,
+        -16.03,
+        0.0,
+        11.569,
+        -18.23,
+        69.0
+      ],
+      "dock": [
+        -4.0425,
+        -0.20688,
+        -21.58,
+        -6.0425,
+        1.351,
+        -18.747,
+        64.0
+      ]
+    },
+    "franklin_clark": {
+      "east": [
+        0.94199,
+        19.80437,
+        -11.98683,
+        3.142,
+        7.715,
+        -11.98683,
+        74.0
+      ],
+      "joint_east_walk": [
+        4.442,
+        0.87651,
+        5.0,
+        2.792,
+        2.91525,
+        0.0,
+        74.0
+      ],
+      "west": [
+        -0.94199,
+        20.25383,
+        -11.98683,
+        -3.142,
+        7.715,
+        -11.98683,
+        72.0
+      ],
+      "joint_west_walk": [
+        -4.442,
+        1.22461,
+        5.0,
+        -2.792,
+        2.91525,
+        0.0,
+        72.0
+      ]
+    },
+    "franklin_ferry": {
+      "east": [
+        21.42779,
+        0.30314,
+        -23.47848,
+        5.95199,
+        6.1834,
+        -23.47848,
+        73.0
+      ],
+      "joint_east_seam": [
+        3.38199,
+        38.7343,
+        -23.47848,
+        5.58199,
+        14.62,
+        -23.47848,
+        73.0
+      ],
+      "west": [
+        -10.93199,
+        1.28446,
+        -45.07868,
+        -5.95199,
+        6.1834,
+        -40.85256,
+        69.0
+      ],
+      "joint_west_seam": [
+        -3.38199,
+        40.58266,
+        -23.47848,
+        -5.58199,
+        14.62,
+        -23.47848,
+        69.0
+      ]
+    },
+    "franklin_glow": {
+      "east": [
+        1.24544,
+        26.23835,
+        -11.98967,
+        3.44544,
+        10.769,
+        -11.98967,
+        61.0
+      ],
+      "joint_east_walk": [
+        4.74545,
+        0.84264,
+        5.0,
+        3.09544,
+        3.5,
+        0.0,
+        61.0
+      ],
+      "west": [
+        -1.24544,
+        28.27327,
+        -11.98967,
+        -3.44544,
+        10.769,
+        -11.98967,
+        55.0
+      ],
+      "joint_west_walk": [
+        -4.74545,
+        1.18327,
+        5.0,
+        -3.09544,
+        3.5,
+        0.0,
+        55.0
+      ],
+      "rear": [
+        0.0,
+        16.769,
+        -21.42933,
+        0.0,
+        10.769,
+        -23.62933,
+        62.0
+      ],
+      "joint_rear_walk": [
+        4.93408,
+        0.83601,
+        5.0,
+        -1.51818,
+        4.52747,
+        0.02,
+        62.0
+      ]
+    },
+    "franklin_grist": {
+      "east": [
+        3.42142,
+        25.14175,
+        -11.98676,
+        5.62142,
+        12.603,
+        -11.98676,
+        72.0
+      ],
+      "joint_east_walk": [
+        6.92142,
+        1.06424,
+        5.0,
+        5.27142,
+        3.5,
+        0.0,
+        72.0
+      ],
+      "rear": [
+        0.0,
+        19.33128,
+        -21.42351,
+        0.0,
+        12.603,
+        -23.62351,
+        68.0
+      ],
+      "joint_rear_walk": [
+        -10.97142,
+        1.17217,
+        -24.92351,
+        -5.97142,
+        3.5,
+        -23.27351,
+        68.0
+      ]
+    },
+    "franklin_ives": {
+      "west": [
+        -0.49405,
+        26.79171,
+        -11.04542,
+        -2.69406,
+        10.666,
+        -11.04542,
+        55.0
+      ],
+      "joint_west_walk": [
+        -3.99406,
+        1.22214,
+        5.0,
+        -2.34405,
+        3.5,
+        0.0,
+        55.0
+      ]
+    },
+    "franklin_orchard": {
+      "east": [
+        3.57597,
+        18.46253,
+        -5.91132,
+        5.77597,
+        12.279,
+        -5.91132,
+        72.0
+      ],
+      "joint_east_walk": [
+        7.07597,
+        0.65405,
+        5.0,
+        5.42597,
+        3.5,
+        0.0,
+        72.0
+      ],
+      "rear": [
+        5.63589,
+        1.58977,
+        -14.82263,
+        0.0,
+        5.17677,
+        -11.84263,
+        68.0
+      ],
+      "joint_rear_seam": [
+        0.0,
+        19.18141,
+        -9.27263,
+        0.0,
+        12.279,
+        -11.47263,
+        68.0
+      ]
+    },
+    "franklin_porter": {
+      "east": [
+        11.64989,
+        0.64222,
+        -0.95894,
+        6.66989,
+        4.343,
+        -7.19204,
+        62.0
+      ],
+      "joint_east_seam": [
+        4.09989,
+        25.50145,
+        -11.98673,
+        6.29989,
+        10.34,
+        -11.98673,
+        62.0
+      ],
+      "west": [
+        -4.09989,
+        24.91892,
+        -11.98673,
+        -6.29989,
+        10.34,
+        -11.98673,
+        64.0
+      ],
+      "joint_west_walk": [
+        -7.59989,
+        1.24279,
+        5.0,
+        -5.94989,
+        3.5,
+        0.0,
+        64.0
+      ]
+    },
+    "franklin_pot": {
+      "east": [
+        2.60722,
+        19.44245,
+        -7.88588,
+        4.80722,
+        7.68,
+        -7.88588,
+        54.0
+      ],
+      "joint_east_walk": [
+        6.10722,
+        0.28594,
+        5.0,
+        4.45722,
+        2.9016,
+        0.0,
+        54.0
+      ],
+      "west": [
+        -7.15722,
+        1.53217,
+        -18.13752,
+        -5.17722,
+        3.1992,
+        -13.72143,
+        54.0
+      ],
+      "joint_west_seam": [
+        -2.60722,
+        19.44245,
+        -7.88588,
+        -4.80722,
+        7.68,
+        -7.88588,
+        54.0
+      ],
+      "roof": [
+        5.98238,
+        18.423,
+        -20.04176,
+        0.0,
+        6.328,
+        -8.10668,
+        61.0
+      ]
+    },
+    "franklin_reid": {
+      "east": [
+        4.50201,
+        1.2879,
+        -26.17694,
+        2.52201,
+        2.87971,
+        -23.72286,
+        76.0
+      ],
+      "joint_east_seam": [
+        -0.048,
+        20.19938,
+        -13.63382,
+        2.152,
+        6.937,
+        -13.63382,
+        76.0
+      ]
+    },
+    "franklin_view": {
+      "west": [
+        -4.27205,
+        10.01,
+        -3.34531,
+        -6.47206,
+        4.01,
+        -3.34531,
+        72.0
+      ],
+      "joint_west_walk": [
+        -7.77205,
+        1.44184,
+        5.0,
+        -6.12205,
+        1.4703,
+        0.0,
+        72.0
+      ]
+    }
+  }
+}

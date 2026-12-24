@@ -1,0 +1,1467 @@
+{
+  "schema": "puas-richmond-lot-audit/1",
+  "boundary": "71c3e202ba7d15bfbc810b99b41a5893ab39cb864ac9cf5144d3e84526036956",
+  "streets_sha256": "bf45ca04bba076964e65c6f197357e2745fb4dc5c4ffb85d66bb36b7f7fcdb23",
+  "tools": {
+    "tools/architecture/puas/lots.py": "8ea8c8dfbd902b1fff28a6da1ca1ae7a78c1aa8dea1f8d794720f8b24a760e7f",
+    "tools/architecture/puas/streets_audit.py": "1a779ab92731cb188ba949db0d806c3d8592572990ce5fa0c3cc643e371e8413"
+  },
+  "licensing": {
+    "openstreetmap": {
+      "license": "Open Database License (ODbL) 1.0",
+      "license_url": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "attribution": "© OpenStreetMap contributors",
+      "attribution_url": "https://www.openstreetmap.org/copyright"
+    },
+    "elevation": [
+      "USGS 3DEP data: public domain (US Government work); credit USGS"
+    ]
+  },
+  "placements": [
+    {
+      "id": "main_1783",
+      "parcel": "way/207703642",
+      "files": {
+        "assets/puas/downtown/main_1783.json": "b922cfa69af941195beb09fff43d55c10e8a7ce5a6057fb3a0d824480e051baa",
+        "assets/puas/downtown/main_1783.assembly.json": "1422a0806d1f7f0b52f3cecfc7d138527d9e7422eb52103961ae3bee6f032b70",
+        "assets/puas/downtown/main_1783.glb": "22f2d6682711ab0593d4e6de4f82cb3ea982902e767ddffd649c38baf1548449"
+      },
+      "faces": 250982,
+      "solids": 100,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.12413,
+        6.62697
+      ],
+      "floor_clearance_m": [
+        0.73803,
+        1.24087
+      ],
+      "nearest_street_m": 5.27284,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        192.6294,
+        234.6294
+      ],
+      "support": [
+        {
+          "solid": 77,
+          "above_surface_m": [
+            0.72703,
+            1.22987
+          ],
+          "minimum_embedment_m": 0.24413
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "porch",
+          "issues": [],
+          "apron_grade": 0.51942,
+          "toe_above_paving_m": [
+            -0.06624,
+            -0.01827
+          ],
+          "landing_m": 1.542,
+          "apron_solid": 84,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.35124,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.0514
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1785",
+      "parcel": "way/207703630",
+      "files": {
+        "assets/puas/downtown/main_1785.json": "cd1d37ec7b3e3ca073c5389fc7cdeca8683e3d224ef4f66b19d33c699462230a",
+        "assets/puas/downtown/main_1785.assembly.json": "ba2c601d402998c4590e02289d31126c7f45897282df25acdbcd3fa86a4d1e32",
+        "assets/puas/downtown/main_1785.glb": "30090d8e45ae2e338ff35a95f6d2c654377dfbe4a55b1c500a37936b83036074"
+      },
+      "faces": 148621,
+      "solids": 76,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.61031,
+        7.06657
+      ],
+      "floor_clearance_m": [
+        0.07343,
+        0.52969
+      ],
+      "nearest_street_m": 5.39778,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        200.192,
+        242.0
+      ],
+      "support": [
+        {
+          "solid": 60,
+          "above_surface_m": [
+            0.06343,
+            0.51969
+          ],
+          "minimum_embedment_m": 0.48031
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.21489,
+          "toe_above_paving_m": [
+            -0.09664,
+            -0.02176
+          ],
+          "apron_solid": 69,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.46179,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02131
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1787",
+      "parcel": "way/207703625",
+      "files": {
+        "assets/puas/downtown/main_1787.json": "a3a3875f915ce4f3f7fea131484f1ff54b67f0836874adb39221a2ceb6237fca",
+        "assets/puas/downtown/main_1787.assembly.json": "57c0fe1497130453f8c38b96d89e099efef1e6ed60806b1b3163d987fb6ed6e7",
+        "assets/puas/downtown/main_1787.glb": "4ba5b7b8f650316847e3a4342fc642b530627557268af2ec7455918c1be6a999"
+      },
+      "faces": 217562,
+      "solids": 80,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.81162,
+        7.19294
+      ],
+      "floor_clearance_m": [
+        0.06706,
+        0.44838
+      ],
+      "nearest_street_m": 5.51872,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        210.556,
+        245.8781
+      ],
+      "support": [
+        {
+          "solid": 66,
+          "above_surface_m": [
+            0.05706,
+            0.43838
+          ],
+          "minimum_embedment_m": 0.38162
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.23415,
+          "toe_above_paving_m": [
+            -0.07182,
+            -0.00865
+          ],
+          "apron_solid": 76,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.53968,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02313
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1789",
+      "parcel": "way/207703632",
+      "files": {
+        "assets/puas/downtown/main_1789.json": "df43bdc2a17b49ac1977f6218159f566c3941f25bd46e60d6abd1cd5a173808a",
+        "assets/puas/downtown/main_1789.assembly.json": "e51135302ea93b17ffe6b5ec0886a45d6bd2776505bf35aae1f387b85392c63e",
+        "assets/puas/downtown/main_1789.glb": "75c3657b13bc07d485b66c409b073a599fb78a8690f54740a68eaffb9c5e0b6f"
+      },
+      "faces": 155582,
+      "solids": 169,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        6.9433,
+        7.36375
+      ],
+      "floor_clearance_m": [
+        0.41625,
+        0.8367
+      ],
+      "nearest_street_m": 0.90513,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        214.057,
+        253.0947
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.41625,
+            0.8367
+          ],
+          "minimum_embedment_m": 0.3613
+        },
+        {
+          "solid": 93,
+          "above_surface_m": [
+            0.74374,
+            0.82887
+          ],
+          "minimum_embedment_m": 0.01613
+        },
+        {
+          "solid": 137,
+          "above_surface_m": [
+            0.11136,
+            0.3509
+          ],
+          "minimum_embedment_m": 0.2311
+        },
+        {
+          "solid": 138,
+          "above_surface_m": [
+            0.03068,
+            0.34572
+          ],
+          "minimum_embedment_m": 0.1967
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "main_1791",
+      "parcel": "way/207703627",
+      "files": {
+        "assets/puas/downtown/main_1791.json": "d87289b5b648dbddf2d4502ddc7ccea28aaa41710e8def6c41a1d1ea96444db6",
+        "assets/puas/downtown/main_1791.assembly.json": "8f0c0d288f6e7e393ec96d90e827d5a2f33738e619e6cba0cf56d8367e0ea79f",
+        "assets/puas/downtown/main_1791.glb": "71f47c45661f7a4844980cc3ec8f3fdcd480d8c3cac38ceb3ce48687e0b9913d"
+      },
+      "faces": 190705,
+      "solids": 88,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.09255,
+        7.60544
+      ],
+      "floor_clearance_m": [
+        0.11456,
+        0.62745
+      ],
+      "nearest_street_m": 5.76658,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        222.3448,
+        256.0
+      ],
+      "support": [
+        {
+          "solid": 75,
+          "above_surface_m": [
+            0.10456,
+            0.61745
+          ],
+          "minimum_embedment_m": 0.47255
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.18011,
+          "toe_above_paving_m": [
+            -0.07828,
+            -0.02549
+          ],
+          "apron_solid": 81,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.80359,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01799
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1793",
+      "parcel": "way/207703631",
+      "files": {
+        "assets/puas/downtown/main_1793.json": "ceaa556b62a1145383465bc290a4ed128b569ebe4bed5ec6aa4374a43404a58b",
+        "assets/puas/downtown/main_1793.assembly.json": "4ad8a0debc49dc55a872e407ae596e8c326ed94d7d6f669f1e02491329c1a109",
+        "assets/puas/downtown/main_1793.glb": "9793b6498281eea05f04d424e67e779f74214b07c92d05443b11a8cb2548cbde"
+      },
+      "faces": 179884,
+      "solids": 109,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.26047,
+        7.83238
+      ],
+      "floor_clearance_m": [
+        0.12762,
+        0.69953
+      ],
+      "nearest_street_m": 5.84464,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        229.6306,
+        256.0
+      ],
+      "support": [
+        {
+          "solid": 91,
+          "above_surface_m": [
+            0.11562,
+            0.68753
+          ],
+          "minimum_embedment_m": 0.22447
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.20106,
+          "toe_above_paving_m": [
+            -0.07192,
+            -0.02384
+          ],
+          "apron_solid": 107,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 5.8792,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02
+        },
+        {
+          "portal": "delivery",
+          "issues": [],
+          "apron_grade": 0.27306,
+          "toe_above_paving_m": [
+            -0.14889,
+            -0.03063
+          ],
+          "apron_solid": 108,
+          "way": "way/6041005",
+          "street": "Walnut Alley",
+          "wall_to_street_m": 24.73496,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02722
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1795",
+      "parcel": "way/207703629",
+      "files": {
+        "assets/puas/downtown/main_1795.json": "dd8d8e3b6b5b8991591943d9fc5d8f9aafc094f62190f422dc7ab2d88aa4d589",
+        "assets/puas/downtown/main_1795.assembly.json": "a9f4b9dbd395ec3e717f16298e528f5883b442ba7fce84d621699479a4f4f3bb",
+        "assets/puas/downtown/main_1795.glb": "b1603fee25e6dc4135e6142633101f53421912904be53b51ea9a08a87d0116a1"
+      },
+      "faces": 160998,
+      "solids": 99,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.57502,
+        8.14555
+      ],
+      "floor_clearance_m": [
+        0.09445,
+        0.66498
+      ],
+      "nearest_street_m": 6.04762,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        230.0,
+        265.0694
+      ],
+      "support": [
+        {
+          "solid": 88,
+          "above_surface_m": [
+            0.07745,
+            0.64798
+          ],
+          "minimum_embedment_m": 0.53002
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.26197,
+          "toe_above_paving_m": [
+            -0.09302,
+            -0.02366
+          ],
+          "apron_solid": 97,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 6.06071,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02599
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1799",
+      "parcel": "way/207703626",
+      "files": {
+        "assets/puas/downtown/main_1799.json": "0c98af3d036c54ce8d0b408d8d29aed9f62cccab3b852b69d4e37567c01ee398",
+        "assets/puas/downtown/main_1799.assembly.json": "4da9fac29be355b7c707441cb0d8319b5c97120c3a7eabb0a38651540332b195",
+        "assets/puas/downtown/main_1799.glb": "254ba9dfd0d1ec6a0c89a15abff5bb5e33c60fa53e10c356f709074bdd9ec55f"
+      },
+      "faces": 99634,
+      "solids": 123,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.97249,
+        8.76549
+      ],
+      "floor_clearance_m": [
+        0.07451,
+        0.86751
+      ],
+      "nearest_street_m": 0.99504,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        254.0,
+        242.0
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.07451,
+            0.86751
+          ],
+          "minimum_embedment_m": 0.76249
+        },
+        {
+          "solid": 95,
+          "above_surface_m": [
+            0.1743,
+            0.94752
+          ],
+          "minimum_embedment_m": 0.13948
+        },
+        {
+          "solid": 96,
+          "above_surface_m": [
+            0.06001,
+            0.27019
+          ],
+          "minimum_embedment_m": 0.26081
+        },
+        {
+          "solid": 97,
+          "above_surface_m": [
+            0.03354,
+            0.27019
+          ],
+          "minimum_embedment_m": 0.19322
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [
+        {
+          "osm_id": "way/207706411",
+          "party": true,
+          "revised": true,
+          "original_projection": {
+            "Grade": [
+              7.902,
+              17.114
+            ],
+            "solid/94": [
+              7.902,
+              17.114
+            ]
+          },
+          "unresolved_projection": {}
+        }
+      ],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "main_1801",
+      "parcel": "way/207706411",
+      "files": {
+        "assets/puas/downtown/main_1801.json": "0bc3a84cece68371604e15046eb0f39d8701c09b70c93f9120f3b94fafbd0d71",
+        "assets/puas/downtown/main_1801.assembly.json": "82d0c76bde0e20facb1d8eb275eef07f8c85c22f3fdbdb02d9e20ded77a4f4c2",
+        "assets/puas/downtown/main_1801.glb": "aaeb00833f3ba14a2f68100770ceabd50097db96afed778fccc1ff0dc0b34c7a"
+      },
+      "faces": 318496,
+      "solids": 270,
+      "vehicle_solids": [
+        30,
+        31,
+        32
+      ],
+      "terrain_y_m": [
+        8.19773,
+        8.79823
+      ],
+      "floor_clearance_m": [
+        0.06177,
+        0.66227
+      ],
+      "nearest_street_m": 5.98913,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        248.0,
+        272.0
+      ],
+      "support": [
+        {
+          "solid": 219,
+          "above_surface_m": [
+            0.07466,
+            0.65227
+          ],
+          "minimum_embedment_m": 0.29773
+        },
+        {
+          "solid": 220,
+          "above_surface_m": [
+            0.05177,
+            0.4132
+          ],
+          "minimum_embedment_m": 0.5368
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [
+        {
+          "osm_id": "way/207703626",
+          "party": true,
+          "revised": true,
+          "original_projection": {
+            "Roof": [
+              20.722,
+              20.91066
+            ]
+          },
+          "unresolved_projection": {}
+        }
+      ],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.19797,
+          "toe_above_paving_m": [
+            -0.0201,
+            0.00036
+          ],
+          "apron_solid": 268,
+          "way": "way/47969575",
+          "street": "East Main Street",
+          "wall_to_street_m": 6.08589,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01972
+        },
+        {
+          "portal": "delivery",
+          "issues": [],
+          "apron_grade": 0.14881,
+          "toe_above_paving_m": [
+            -0.03304,
+            -0.01774
+          ],
+          "apron_solid": 269,
+          "way": "way/6037408",
+          "street": "North 18th Street",
+          "wall_to_street_m": 6.34841,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01474
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1809",
+      "parcel": "way/207696506",
+      "files": {
+        "assets/puas/downtown/main_1809.json": "22896f07bb6d868c9e237fe6ba05fdcad2f9478579098c7104e8d734ce7f9b73",
+        "assets/puas/downtown/main_1809.assembly.json": "87ac4838a7d4761bc582c54bab01021118adaa2588521fc963c9942318274325",
+        "assets/puas/downtown/main_1809.glb": "82acf1aed77ae3a52021624e802d9788898c869dc38cce3829b15527300954de"
+      },
+      "faces": 106059,
+      "solids": 106,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        9.71878,
+        10.42851
+      ],
+      "floor_clearance_m": [
+        0.10649,
+        0.81622
+      ],
+      "nearest_street_m": 4.62645,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        290.2742,
+        301.2478
+      ],
+      "support": [
+        {
+          "solid": 87,
+          "above_surface_m": [
+            0.08949,
+            0.79922
+          ],
+          "minimum_embedment_m": 0.37878
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.31032,
+          "toe_above_paving_m": [
+            -0.06625,
+            -0.01587
+          ],
+          "apron_solid": 102,
+          "way": "way/1453510177",
+          "street": "East Main Street",
+          "wall_to_street_m": 4.64563,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.03062
+        },
+        {
+          "portal": "lane",
+          "issues": [],
+          "apron_grade": 0.15,
+          "toe_above_paving_m": [
+            -0.10865,
+            -0.05227
+          ],
+          "apron_solid": 103,
+          "way": "way/207696521",
+          "street": null,
+          "wall_to_street_m": 13.27942,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01497
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1813",
+      "parcel": "way/207696512",
+      "files": {
+        "assets/puas/downtown/main_1813.json": "232eab77997d2ce0a379dea27cd492586d5136b2783e3ffea9fa75ca1ac8a8cb",
+        "assets/puas/downtown/main_1813.assembly.json": "398799a32f508cb5dba5775abd64192edd7430dd850917150664f6d3db410cdf",
+        "assets/puas/downtown/main_1813.glb": "7d370111ecce1d8aef2c5bbd934edd58aacbd6e14f7d7de44797a0fadd392ae7"
+      },
+      "faces": 169899,
+      "solids": 118,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        10.00944,
+        10.89021
+      ],
+      "floor_clearance_m": [
+        0.04979,
+        0.93056
+      ],
+      "nearest_street_m": 3.59828,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        303.5665,
+        301.5665
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.04979,
+            0.93056
+          ],
+          "minimum_embedment_m": 0.31144
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.28318,
+          "toe_above_paving_m": [
+            -0.09098,
+            -0.02006
+          ],
+          "apron_solid": 115,
+          "way": "way/1453510177",
+          "street": "East Main Street",
+          "wall_to_street_m": 4.53136,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02785
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1821",
+      "parcel": "way/207696505",
+      "files": {
+        "assets/puas/downtown/main_1821.json": "eaa518835c146bb581bd5e8919645cfaefd002e823affc7bb4c0ea65b4d582d5",
+        "assets/puas/downtown/main_1821.assembly.json": "0ec59aff5d921e64494b85d6a4f0c48d22fa374e06282d6198142f7f9bdeac4c",
+        "assets/puas/downtown/main_1821.glb": "01e13171c3e181c50722a0901c7c0d6f5b6eb9678b0e4d8a1407d5be35e1096c"
+      },
+      "faces": 226306,
+      "solids": 129,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        9.04548,
+        9.5282
+      ],
+      "floor_clearance_m": [
+        0.0818,
+        0.56452
+      ],
+      "nearest_street_m": 4.81144,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        274.1535,
+        288.1535
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.0693,
+            0.55202
+          ],
+          "minimum_embedment_m": 0.39098
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "full",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.23182,
+          "toe_above_paving_m": [
+            -0.11049,
+            -0.02843
+          ],
+          "apron_solid": 119,
+          "way": "way/1453510177",
+          "street": "East Main Street",
+          "wall_to_street_m": 4.8475,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.0229
+        },
+        {
+          "portal": "delivery",
+          "issues": [],
+          "apron_grade": 0.24486,
+          "toe_above_paving_m": [
+            -0.03591,
+            -0.02732
+          ],
+          "apron_solid": 120,
+          "way": "way/6037408",
+          "street": "North 18th Street",
+          "wall_to_street_m": 7.30138,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02446
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "main_1891",
+      "parcel": "way/207696513",
+      "files": {
+        "assets/puas/downtown/main_1891.json": "6a2a9badd40cc551f9c102dc5852bffa421767031697dde933cd8bd4cd3240ff",
+        "assets/puas/downtown/main_1891.assembly.json": "637bb150367de5129de7e8746bf8e8239e9790e8c45c07a6137c86c1057b69d5",
+        "assets/puas/downtown/main_1891.glb": "d26cbe14a6c5af10d9a45beea465cc456835c85260291fce209f94b7f1de4bb8"
+      },
+      "faces": 165974,
+      "solids": 168,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        11.39787,
+        12.13079
+      ],
+      "floor_clearance_m": [
+        0.15921,
+        0.89213
+      ],
+      "nearest_street_m": 4.09736,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        342.0,
+        302.5886
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.15921,
+            0.89213
+          ],
+          "minimum_embedment_m": 0.41187
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "n18_102",
+      "parcel": "way/207696496",
+      "files": {
+        "assets/puas/downtown/n18_102.json": "b0512fbe68ea3c8b92073fc497791293f31a42cf59662366e5119000f74ec7f1",
+        "assets/puas/downtown/n18_102.assembly.json": "5f8a3d60bbedade9cf492794f5ccb79f24e050058bcf60e4fe9328c6d6c3e116",
+        "assets/puas/downtown/n18_102.glb": "05205fac34e732edd413d70ad240eae9d9a1cf4044838cadf0da1373f0336fc2"
+      },
+      "faces": 235071,
+      "solids": 313,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        9.08763,
+        10.4176
+      ],
+      "floor_clearance_m": [
+        0.0974,
+        1.42737
+      ],
+      "nearest_street_m": 0.40004,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        299.0061,
+        269.0061
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.0974,
+            1.42737
+          ],
+          "minimum_embedment_m": 0.45263
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.31484,
+          "toe_above_paving_m": [
+            -0.0359,
+            -0.01447
+          ],
+          "landing_m": 1.072,
+          "apron_solid": 304,
+          "way": "way/6037408",
+          "street": "North 18th Street",
+          "wall_to_street_m": 7.65822,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.03128
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "n18_116",
+      "parcel": "way/207710041",
+      "files": {
+        "assets/puas/downtown/n18_116.json": "e574f228b90951f8dad2f69fa2212d856db27b0dce4f507375428a589b4cb883",
+        "assets/puas/downtown/n18_116.assembly.json": "6ea5f41072d67872f02f63b8df68cc02e248bc0f9c59cca15514610fa7e68e19",
+        "assets/puas/downtown/n18_116.glb": "c92d6cc3d1e25060cc5da189ddde7be7af236638211bb7e9b1eed93bdee14dcf"
+      },
+      "faces": 173326,
+      "solids": 131,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.95334,
+        8.63865
+      ],
+      "floor_clearance_m": [
+        0.25135,
+        0.93666
+      ],
+      "nearest_street_m": 6.93321,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        290.0,
+        220.2662
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.25135,
+            0.93666
+          ],
+          "minimum_embedment_m": 0.36734
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "n18_arcade",
+      "parcel": "way/207706410",
+      "files": {
+        "assets/puas/downtown/n18_arcade.json": "d5a67ea2128532ff83139a905b563c7c8e244b0908a8959b8912c94e786c9925",
+        "assets/puas/downtown/n18_arcade.assembly.json": "3ac21ad6ec1abe419de2667087007771388a6bfe115d3d3221cd637e2da45231",
+        "assets/puas/downtown/n18_arcade.glb": "13e631ab2f0d7ec66eac8282765f805e6c79ce59639896e7d23f82513d79b05d"
+      },
+      "faces": 106408,
+      "solids": 77,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.76658,
+        8.58784
+      ],
+      "floor_clearance_m": [
+        0.23216,
+        1.05342
+      ],
+      "nearest_street_m": 0.71974,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        267.926,
+        248.8038
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.23216,
+            1.05342
+          ],
+          "minimum_embedment_m": 0.17258
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "n18_cafe",
+      "parcel": "way/207710033",
+      "files": {
+        "assets/puas/downtown/n18_cafe.json": "f612d17acd492a8a86e6e589954474096694f8c62a1052a7cd076ec714f45ee8",
+        "assets/puas/downtown/n18_cafe.assembly.json": "8088af2460276bec04e4085474d597347b4ed4473eab7988e5a4ce269078323b",
+        "assets/puas/downtown/n18_cafe.glb": "026da6aa378d681d1f6149b573ed6262c9dc4aae339bb994dbf0cd70c36b6309"
+      },
+      "faces": 141691,
+      "solids": 87,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        7.95814,
+        8.66816
+      ],
+      "floor_clearance_m": [
+        0.15184,
+        0.86186
+      ],
+      "nearest_street_m": 1.68116,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        281.3749,
+        232.0
+      ],
+      "support": [
+        {
+          "solid": 76,
+          "above_surface_m": [
+            0.14184,
+            0.85186
+          ],
+          "minimum_embedment_m": 0.23814
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "partial",
+      "approaches": [
+        {
+          "portal": "shop",
+          "issues": [],
+          "apron_grade": 0.16237,
+          "toe_above_paving_m": [
+            -0.06953,
+            -0.05458
+          ],
+          "apron_solid": 80,
+          "way": "way/6037408",
+          "street": "North 18th Street",
+          "wall_to_street_m": 6.80654,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.01623
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "n18_hall",
+      "parcel": "way/207696494",
+      "files": {
+        "assets/puas/downtown/n18_hall.json": "b8cc62c493df373eb68046da716b22207898ccc9262f2f685fd8ba5464ac5e97",
+        "assets/puas/downtown/n18_hall.assembly.json": "28a7985563d3194df9677f6e290ce981e6a763fda95b3dd7d6b51bee1cff3af6",
+        "assets/puas/downtown/n18_hall.glb": "c44a8f9e9fa34fd805deafd901b2a7a20c875a091aad555719c8d5b027a9cf5d"
+      },
+      "faces": 341746,
+      "solids": 111,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        8.9241,
+        9.73818
+      ],
+      "floor_clearance_m": [
+        0.13482,
+        0.9489
+      ],
+      "nearest_street_m": 7.71194,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        302.3008,
+        259.3185
+      ],
+      "support": [
+        {
+          "solid": 93,
+          "above_surface_m": [
+            0.12382,
+            0.9379
+          ],
+          "minimum_embedment_m": 0.3681
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "porch",
+          "issues": [],
+          "apron_grade": 0.51847,
+          "toe_above_paving_m": [
+            -0.08317,
+            -0.05634
+          ],
+          "landing_m": 1.542,
+          "apron_solid": 99,
+          "way": "way/6037408",
+          "street": "North 18th Street",
+          "wall_to_street_m": 7.80397,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.05181
+        }
+      ],
+      "issues": []
+    },
+    {
+      "id": "n18_studio",
+      "parcel": "way/207710034",
+      "files": {
+        "assets/puas/downtown/n18_studio.json": "40ee3c11cfa91785982418ef7a0fda98d8dded18441cba3eaf2ee3ab3ed6b56e",
+        "assets/puas/downtown/n18_studio.assembly.json": "91fd31c9f522f03f7f6b86f6ccc8b6f24fd7a68e4dc8e870053f6b0aa853e8b1",
+        "assets/puas/downtown/n18_studio.glb": "e9affa2e5029cb61d10740a84bfd5afeea73a90aee07d7c3b737b4b5b971b2de"
+      },
+      "faces": 67718,
+      "solids": 45,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        8.53692,
+        8.8437
+      ],
+      "floor_clearance_m": [
+        0.0863,
+        0.39308
+      ],
+      "nearest_street_m": 7.02376,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        290.0,
+        206.7057
+      ],
+      "support": [
+        {
+          "solid": 0,
+          "above_surface_m": [
+            0.0863,
+            0.39308
+          ],
+          "minimum_embedment_m": 0.83292
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "inaccessible",
+      "approaches": [],
+      "issues": []
+    },
+    {
+      "id": "n19_101",
+      "parcel": "way/207696517",
+      "files": {
+        "assets/puas/downtown/n19_101.json": "1106dab7e7fb4e06a46d97759fa5ee8ba821211749acaa1298cd3f88aa979d23",
+        "assets/puas/downtown/n19_101.assembly.json": "5b7b46a60c06ae487c62303a0fccd66600a78d4f819d4fb7302ca1e3c07bb092",
+        "assets/puas/downtown/n19_101.glb": "15ec51b20b175d8652cf15aa20f8e31b2bbaf0605f48ccd7db809120685a11cc"
+      },
+      "faces": 439575,
+      "solids": 376,
+      "vehicle_solids": [],
+      "terrain_y_m": [
+        11.64276,
+        12.63396
+      ],
+      "floor_clearance_m": [
+        0.10604,
+        1.09724
+      ],
+      "nearest_street_m": 2.66001,
+      "escaped_footprint_m2": 0.0,
+      "uncovered_ground_m2": 0.0,
+      "closest_ground_xz": [
+        362.0,
+        276.5143
+      ],
+      "support": [
+        {
+          "solid": 293,
+          "above_surface_m": [
+            0.08654,
+            1.07774
+          ],
+          "minimum_embedment_m": 0.25126
+        },
+        {
+          "solid": 342,
+          "above_surface_m": [
+            0.67049,
+            0.99908
+          ],
+          "minimum_embedment_m": 0.42692
+        },
+        {
+          "solid": 362,
+          "above_surface_m": [
+            0.05362,
+            0.17265
+          ],
+          "minimum_embedment_m": 0.31935
+        },
+        {
+          "solid": 367,
+          "above_surface_m": [
+            0.0782,
+            0.13335
+          ],
+          "minimum_embedment_m": 0.35865
+        }
+      ],
+      "road_conflicts": {},
+      "elevated_review": [],
+      "neighbors": [],
+      "access": "conditional",
+      "approaches": [
+        {
+          "portal": "tenant",
+          "issues": [],
+          "apron_grade": 0.2308,
+          "toe_above_paving_m": [
+            -0.05341,
+            -0.01697
+          ],
+          "apron_solid": 372,
+          "way": "way/6034193",
+          "street": "North 19th Street",
+          "wall_to_street_m": 6.53293,
+          "missing_ground_m2": 0.0,
+          "max_rise_per_station_m": 0.02282
+        }
+      ],
+      "issues": []
+    }
+  ],
+  "adjacent": [
+    {
+      "a": "main_1783",
+      "b": "main_1785",
+      "footprint_gap_m": 0.25956,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1785",
+      "b": "main_1787",
+      "footprint_gap_m": 0.26431,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1785",
+      "b": "main_1801",
+      "footprint_gap_m": 43.03039,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1787",
+      "b": "main_1789",
+      "footprint_gap_m": 0.25122,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1787",
+      "b": "main_1801",
+      "footprint_gap_m": 32.49752,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1789",
+      "b": "main_1791",
+      "footprint_gap_m": 0.20795,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1789",
+      "b": "main_1801",
+      "footprint_gap_m": 25.28152,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1791",
+      "b": "main_1793",
+      "footprint_gap_m": 0.30491,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1791",
+      "b": "main_1801",
+      "footprint_gap_m": 16.96568,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1793",
+      "b": "main_1795",
+      "footprint_gap_m": 0.32991,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1793",
+      "b": "main_1801",
+      "footprint_gap_m": 11.24212,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1795",
+      "b": "main_1799",
+      "footprint_gap_m": 0.4547,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1795",
+      "b": "main_1801",
+      "footprint_gap_m": 5.33752,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1799",
+      "b": "main_1801",
+      "footprint_gap_m": 0.09866,
+      "separate_vertical_layers": [
+        {
+          "a": "Grade",
+          "b": "Roof",
+          "minimum_vertical_separation_m": 3.786
+        }
+      ],
+      "issues": []
+    },
+    {
+      "a": "main_1799",
+      "b": "n18_arcade",
+      "footprint_gap_m": 1.25176,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "main_1809",
+      "footprint_gap_m": 38.39967,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "main_1813",
+      "footprint_gap_m": 51.33407,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "main_1821",
+      "footprint_gap_m": 19.86462,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "n18_102",
+      "footprint_gap_m": 23.58899,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "n18_116",
+      "footprint_gap_m": 48.24183,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "n18_arcade",
+      "footprint_gap_m": 21.28614,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "n18_cafe",
+      "footprint_gap_m": 36.89626,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "main_1801",
+      "b": "n18_hall",
+      "footprint_gap_m": 40.44341,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "n18_116",
+      "b": "n18_cafe",
+      "footprint_gap_m": 0.36552,
+      "separate_vertical_layers": [],
+      "issues": []
+    },
+    {
+      "a": "n18_116",
+      "b": "n18_studio",
+      "footprint_gap_m": 0.33135,
+      "separate_vertical_layers": [],
+      "issues": []
+    }
+  ],
+  "unresolved": 0
+}
