@@ -6,9 +6,13 @@ For fictional weapon art, use the [weapon art standard](../.agents/skills/last-h
 
 Use the [regional environment standard](Environment/STANDARD.md) for site and material reviews. The [regional survey](Environment/README.md) records current coverage, matched views, test results and unresolved work.
 
+For raid lighting, see the [SDFGI profiles and performance review](GI/README.md) and [matched gameplay views](GI/index.html).
+
 Apply the mandatory [architecture and environmental loot standard](ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md) when creating or changing buildings, interiors, site assets, generators or loot placements.
 
 **[Grounded survival realism](ArtDirection/LAST_HAUL_ART_BIBLE.md) is the approved visual direction for all future Last Haul work.** Use the [Woodlands comparison](Woodlands/compare.html) and [in-engine captures](Woodlands/README.md) as the quality reference. Adapt the treatment to the location and gameplay.
+
+The [HELIX wildlife field guide](Wildlife/README.md) covers solo raids, wildlife sourcing, sample recovery, population checks and performance.
 
 The [Drifter production ledger](Drifters/README.md) tracks raid integration, asset provenance, captures, checks and outstanding performance work.
 

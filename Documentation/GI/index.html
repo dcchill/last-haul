@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Last Haul · Indirect light review</title>
+<style>
+:root{background:#131716;color:#e2e8df;font:16px/1.5 system-ui,sans-serif;color-scheme:dark}
+body{margin:3vw auto;max-width:1520px;padding:0 3vw}
+header,nav,footer{display:flex;gap:1em;flex-wrap:wrap;align-items:center;justify-content:space-between}
+h1{font-size:clamp(1.8rem,3.6vw,3.6rem);font-weight:550;letter-spacing:-.04em;margin:0}
+h2{font-size:1.3em;font-weight:500} small,a,figcaption{color:#dfc596}
+select{border:1px solid #6e796e;background:#242c29;color:inherit;padding:.5em;border-radius:4px;font:inherit}
+main{display:grid;grid-template-columns:repeat(2,1fr);gap:1em;margin:1.5em 0}
+figure{margin:0;min-width:0}figcaption{padding:.5em 0;font-weight:600}
+.capture{overflow:hidden;cursor:zoom-in} img,video{width:100%;display:block} .zoom img{transform:scale(2.6);transform-origin:var(--x,50%) var(--y,50%)}
+.zoom .capture{cursor:zoom-out}p,footer{color:#abbcb1;max-width:84ch}
+video{background:black}section{border-top:1px solid #415045;margin-top:2rem;padding:1em 0}
+@media(max-width:760px){main{grid-template-columns:auto}}
+</style>
+<header><div><small>LAST HAUL &nbsp; / &nbsp; RAID LIGHTING &nbsp; / &nbsp; FORWARD+</small>
+<h1>Indirect light review</h1></div><a href="README.md">Measurements and limitations</a></header>
+<p>Compare the same eye position, weather, clock and exposure. Click a view to magnify both, then move across it to inspect edges. Images are reduced from the saved frames.</p>
+<nav><label>Station &nbsp;<select id="scene"></select></label>
+<label>Compare Balanced with &nbsp;<select id="baseline"><option value="reference">Ultra</option><option value="off">Off</option></select></label></nav>
+<main>
+<figure><figcaption id="title"></figcaption><div class="capture"><img id="left" alt="Comparison view"></div></figure>
+<figure><figcaption>Balanced</figcaption><div class="capture"><img id="right" alt="Balanced view"></div></figure>
+</main>
+<footer id="notes"></footer>
+<section><h2>Station 07 &nbsp; / &nbsp; Doorway in motion</h2>
+<video controls muted playsinline preload="metadata" src="station.mp4"></video>
+<p>Ultra, Balanced and Off from left to right. Every third frame at 20 fps. Inspect the jamb, desk light and noticeboard as the camera enters and backs away. Recording changes frame time, so the timing runs excluded frame readback.</p></section>
+<section><h2>Woodlands &nbsp; / &nbsp; Ground and air</h2>
+<p>Matched camera paths without vehicle bodies. Compare the tree shadows at speed and the canopy during the descent. The separate live runs in the report record vehicle physics and actual camera changes.</p>
+<video controls muted playsinline preload="none" src="drive.mp4"></video>
+<video controls muted playsinline preload="none" src="flight.mp4"></video></section>
+<script>
+const stations=[
+["general_store_approach","Main Street","Check the glazing, the shadow beneath the awning and the trees across the road."],
+["general_store_inside","Sales floor","Compare shelf contact, light on the tiles and the wall behind the counter."],
+["forest","Forest floor","Check the darker green undergrowth and the separation of trunks against distant mist."],
+["general_store_jamb","Store entrance","Inspect the housings and shadows at the sill."],
+["general_store_inside-night","Night shift","Check the warm practicals, glass reflections and back corners."],
+["general_store_approach-dusk","Dusk","Check separation between the interior and the exterior without lifting the street."],
+["forest-cloud","Overcast","Compare canopy and mid-distance trunks."],
+["forest-storm","Wet ground","Check how wetness and reduced sky light affect the forest floor."],
+["meadow_cabin_inside","Meadow Cabin","Check contact under the table, wall corners and the window reveals. PEDS enabled."],
+["highway","Badlands · Highway","Inspect road shoulders, distant rock and ground bounce.","badlands"],
+["lounge","Badlands · Lounge","Compare the corners and contrast with the outdoor view.","badlands"],
+["valley-snow","Whiteout · Valley","Compare snow highlights and silhouette in haze. Ultra is range limited here.","whiteout"],
+["mess","Whiteout · Mess","Check the contrast between warm fixtures and cool edges.","whiteout"],
+["marina","Everglades · Marina","Inspect glass, siding and the awning shadow.","everglades"],
+["desk","Everglades · Back office","Compare the papers, filing cabinet and foot of the wall.","everglades"],
+["spawn","Perimeter · Insertion","Check shadows around the wreck and fence.","perimeter"],
+["spawn","Shipping Terminal · Insertion","Check the tree line through mist.","terminal"],
+["spawn","Eidolon · Insertion","Surface view only. Underground lighting still needs review.","eidolon"]
+];
+const el=id=>document.getElementById(id), scene=el("scene"), baseline=el("baseline"), pair=document.querySelector("main");
+for(const [id,title] of stations)scene.add(new Option(title,id));
+function change(){
+ const [key,title,note,map]=stations[scene.selectedIndex], day=scene.selectedIndex<3;
+ const suffix="_"+key+"_0.webp";
+ el("left").src="captures/"+(map?map+"-":day?"final-":"before-")+baseline.value+suffix;
+ el("right").src="captures/"+(map?map+"-":day?"final-":"after-")+"balanced"+suffix;
+ el("title").textContent=baseline.selectedOptions[0].textContent;
+ el("notes").textContent=(day?"Native 4K":"Native 1080p")+" · "+note;
+ pair.classList.remove("zoom");
+}
+scene.onchange=baseline.onchange=change;
+for(const view of document.querySelectorAll(".capture")){
+ const track=e=>{const r=view.getBoundingClientRect();pair.style.setProperty("--x",(e.clientX-r.left)*100/r.width+"%");pair.style.setProperty("--y",(e.clientY-r.top)*100/r.height+"%")};
+ view.onpointermove=track;
+ view.onclick=e=>{track(e);pair.classList.toggle("zoom")};
+}
+change();
+</script>
+</html>

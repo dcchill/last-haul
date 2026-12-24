@@ -46,9 +46,11 @@ func _select(node: Node3D, urgent: bool) -> int:
 		return 0
 	var center := node.global_position+Vector3.UP*.9
 	var distance := cam.global_position.distance_to(center)
+	if not node.is_visible_in_tree():
+		return 4
 	if distance < 6.0 or urgent and distance < distances[1]:
 		return 0
-	if not node.is_visible_in_tree() or (not cam.is_position_in_frustum(center) and distance>distances[1]):
+	if not cam.is_position_in_frustum(center) and distance>distances[1]:
 		return 4
 	# A narrower FOV increases projected height. Keep a dead band around each boundary.
 	var size_distance := distance*tan(deg_to_rad(cam.fov)*.5)/.7

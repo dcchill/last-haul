@@ -26,7 +26,7 @@ var durability: float = 0.0
 ## Attachments: a cosmetic finish key, "" for the factory one. Never affects stats.
 var custom_name := ""
 var finish := ""
-## Which particular lock a key fits. Empty for everything else.
+## Lock identifier on keys, collection admission/species/stage on wildlife specimens.
 var tag := ""
 ## Backpacks/rigs carry their own grid with them.
 var contents: InvGrid = null
@@ -204,7 +204,7 @@ func to_dict() -> Dictionary:
 		d["uses"] = uses
 	if def().has("armor") or def().get("part", {}).has("durability") or def().has("vehicle_part") or def().has("fuel"):
 		d["dur"] = snappedf(durability, 0.01)
-	if custom_name != "":
+	if custom_name != "" and not ItemDB.has_tag(id,"wildlife"):
 		d["custom_name"] = custom_name
 	if finish != "":
 		d["finish"] = finish
@@ -320,6 +320,8 @@ static func from_dict(d: Dictionary) -> ItemStack:
 	s.custom_name = String(d.get("custom_name", ""))
 	s.finish = String(d.get("finish", ""))
 	s.tag = String(d.get("tag", ""))
+	if not s.tag.is_empty() and ItemDB.has_tag(item_id,"wildlife"):
+		s.custom_name = preload("res://scripts/wildlife/field_tag.gd").label(item_id,s.tag)
 	if d.has("contents") and s.contents != null:
 		s.contents = InvGrid.from_dict(d["contents"])
 		s.contents.no_containers = s.is_thermal_case()

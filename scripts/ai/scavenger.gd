@@ -434,6 +434,8 @@ func _perceive(dt := 0.2) -> void:
 			continue
 		var delta := candidate.global_position - global_position
 		var distance := delta.length()
+		if visible and candidate.is_in_group("wildlife") and not visible.is_in_group("wildlife"):
+			continue
 		if distance >= (vision if candidate == target else best):
 			continue
 		var flat := Vector3(delta.x, 0, delta.z).normalized()
@@ -472,7 +474,7 @@ func _perceive(dt := 0.2) -> void:
 		knowledge.seen(target, target.global_position)
 		_last_known = target.global_position
 		# Only a scav that actually sees the target refreshes the squad entry.
-		if squad_id != "":
+		if squad_id != "" and not target.is_in_group("wildlife"):
 			raid_ref.share_squad_target(squad_id, target, target.global_position)
 		return
 	if target != null:
@@ -582,7 +584,7 @@ func _set_target(actor: Node3D) -> void:
 	_last_known = actor.global_position
 	_last_seen_t = 0.0
 	knowledge.seen(actor, actor.global_position)
-	if squad_id != "":
+	if squad_id != "" and not actor.is_in_group("wildlife"):
 		raid_ref.share_squad_target(squad_id, actor)
 
 func _combat(dt: float) -> void:
@@ -594,6 +596,22 @@ func _combat(dt: float) -> void:
 		_end_cover()
 		return
 	suppressing = false
+	# A local defensive burst cannot become a flank, hunt or radio call.
+	if target.is_in_group("wildlife"):
+		if not raid_ref.are_hostile(self, target) or not _sees_actor(target):
+			target = null
+			_burst_left = 0
+			return
+		var aim := raid_ref.actor_eye_pos(target)
+		_face(aim)
+		velocity.x = 0.0
+		velocity.z = 0.0
+		if weapon_stack and weapon_stack.id != Rocket.ITEM:
+			if weapon_stack.rounds > 0:
+				_fire_burst(dt, aim)
+			else:
+				_start_reload()
+		return
 	var sees := line_of_sight(eye_pos(), raid_ref.actor_eye_pos(target))
 	_think_t -= dt
 	if _think_t > 0.0:
@@ -1284,6 +1302,8 @@ func _target_hitboxes() -> Array:
 		return (target as Infected).hitboxes
 	if target is Scavenger:
 		return (target as Scavenger)._hitboxes
+	if is_instance_valid(target) and target.is_in_group("wildlife"):
+		return target.hitboxes
 	return []
 
 ## The subset of the target's boxes with a clear line from the shooter's eye.
@@ -1483,6 +1503,8 @@ func apply_damage(info: DamageInfo) -> void:
 ## search, and the scav looks for cover.
 func _react_to_attacker(info: DamageInfo) -> void:
 	var attacker := info.source as Node3D
+	if is_instance_valid(attacker) and attacker.is_in_group("wildlife") and is_instance_valid(target):
+		return
 	if attacker != null and is_instance_valid(attacker) and _sees_actor(attacker):
 		_set_target(attacker)
 		return

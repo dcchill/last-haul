@@ -88,6 +88,11 @@ func advance(actor: Node3D, rig: Rig, dt: float, speed: float, crouch: float, te
 		reset()
 	var fresh := _last == Vector3.INF
 	var inverse := frame.affine_inverse()
+	# Preserve support in world height over discrete stair and rubble root steps.
+	var root_delta := 0.0 if fresh else clampf((frame.origin.y-_last.y)/frame.basis.y.length(),-.26,.26)
+	if not suspended:
+		_height -= Vector2.ONE*root_delta
+		_sink -= root_delta
 	var local := Vector3.FORWARD*speed if fresh else -(inverse*_last)/maxf(.001,dt)
 	local.y = 0
 	if speed<.08:
@@ -228,15 +233,16 @@ func advance(actor: Node3D, rig: Rig, dt: float, speed: float, crouch: float, te
 		var span := lengths.x+lengths.y-.003
 		var max_y := sqrt(maxf(.01,span*span-diff.x*diff.x-diff.z*diff.z))
 		drop = minf(drop,max_y-diff.y+crouch*.45)
-	_sink = lerpf(_sink,clampf(drop,-.16,.09),1.0 if fresh else 1-exp(-dt*(38 if drop<_sink else 14)))
-	_sink = minf(_sink, maxf(drop+.003,-.16))
+	_sink = lerpf(_sink,clampf(drop,-.23,.09),1.0 if fresh else 1-exp(-dt*(38 if drop<_sink else 14)))
+	_sink = minf(_sink, maxf(drop+.003,-.23))
 	pelvis.y += _sink
 
 func _ground(actor: Node3D, frame: Transform3D, point: Vector3, i: int, k: float) -> void:
 	var probe := frame*Vector3(point.x,0,point.z)
 	_ray.from = probe+Vector3.UP*.34
 	_ray.to = probe+Vector3.DOWN*.38
-	var hit := actor.get_world_3d().direct_space_state.intersect_ray(_ray)
+	var space := actor.get_world_3d().direct_space_state
+	var hit := space.intersect_ray(_ray)
 	var h := 0.0
 	var normal := Vector3.UP
 	surface[i] = ""
@@ -244,5 +250,15 @@ func _ground(actor: Node3D, frame: Transform3D, point: Vector3, i: int, k: float
 		surface[i] = String(hit.collider.get_meta("surface","concrete"))
 		h = clampf((hit.position.y-probe.y)/frame.basis.y.length(),-.22,.245)
 		normal = (frame.basis.inverse()*hit.normal).normalized()
+	# Probe ahead of the toe during swing. Raise before the ankle reaches a riser.
+		if not contact[i] and velocity.z<-.15:
+			var ahead := frame.basis*Vector3.FORWARD*.135
+			_ray.from += ahead
+			_ray.to += ahead
+			var toe := space.intersect_ray(_ray)
+			if not toe.is_empty() and toe.normal.y>.68:
+				var rise: float = (toe.position.y-hit.position.y)/frame.basis.y.length()
+				if rise>.105 and rise<.26:
+					h = minf(.30,h+rise*smoothstep(0,.3,_swing[i]))
 	_height[i] = lerpf(_height[i],h,k)
 	_normal[i] = _normal[i].lerp(normal,k).normalized()

@@ -898,6 +898,11 @@ func _camera(node,id: String,d: Dictionary) -> void:
 	holder.add_child(feed)
 	var cam := Camera3D.new()
 	cam.cull_mask = d.camera.cull_mask & ~PlayerBody.FP_ONLY_LAYER
+	# A remote, intermittently refreshed feed cannot converge a second
+	# SDFGI field. Keep the raid sky and fog on a local camera override.
+	var env := player.get_world_3d().environment
+	if env:
+		cam.environment = Graphics.GI.secondary_environment(env)
 	feed.add_child(cam)
 	cam.global_transform = d.camera.global_transform
 	cam.fov = d.camera.fov
@@ -931,6 +936,12 @@ func _process(_dt: float) -> void:
 	var source: Camera3D = f[0].devices[f[1]].camera
 	f[2].global_transform = source.global_transform
 	f[2].fov = source.fov
+	var env := player.get_world_3d().environment
+	if env and f[2].environment:
+		for key in ["fog_light_color","fog_density","fog_sun_scatter","ambient_light_energy",
+				"volumetric_fog_enabled","volumetric_fog_density","tonemap_exposure","adjustment_saturation","adjustment_contrast"]:
+			if f[2].environment.get(key)!=env.get(key):
+				f[2].environment.set(key,env.get(key))
 
 func refresh_data() -> void:
 	if live.has("reader"):

@@ -226,6 +226,8 @@ def build(key,d):
         return provisions.sachet, (key,)
     elif key.startswith(('drink_','maint_lube')):
         return provisions.bottle, (key,)
+    elif key.startswith('bio_wildlife'):
+        return provisions.field_specimen, (key,)
     elif key.startswith('treat_') or key in ('bio_adrenal','bio_gland','bio_plate'):
         return provisions.sterile, (key,d,)
     elif key.startswith('fot_') or key in ('val_shard','elec_board','maint_optic_service','wo_memory'):

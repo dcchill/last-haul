@@ -1,5 +1,7 @@
 # Third-party assets
 
+The [wildlife register](../wildlife/CREDITS.md) records the four CC0 1.0 models, maps and motion clips from Grab3D. The game adapts the wild boar, red deer stag, Labrador retriever and Arctic wolf. See the [recording credits](../audio/CREDITS.md#wildlife-recordings) for the individual CC0 wildlife calls, breaths and distress sounds.
+
 The Redline Operatives and their equipment use three [Meshy models supplied by the project owner](../scavs/redline_SOURCE.txt).
 Their generation plan and distribution rights remain under review.
 

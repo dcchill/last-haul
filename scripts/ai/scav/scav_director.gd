@@ -59,6 +59,7 @@ var _squad_anchors: Dictionary = {}
 var _quiet_t: Dictionary = {}
 var _env_t := 0.0
 var _relay_t := 0.0
+var _defence_t := 0.0
 var _relayed: Dictionary = {}
 var _relaying := false
 var _emitting := false
@@ -210,6 +211,11 @@ func _physics_process(dt: float) -> void:
 		sim.tick(_now, dt, cam)
 	last_tick_ms = (Time.get_ticks_usec() - t1) / 1000.0
 	_dispatch_commands()
+	if raid.wildlife:
+		_defence_t -= dt
+		if _defence_t <= 0.0:
+			_defence_t = ScavAgent.SIGHT_CHECK_S
+			_defend()
 	_handle_requests()
 	_env_t -= dt
 	if _env_t <= 0.0:
@@ -275,6 +281,16 @@ func _sync_actors(dt: float) -> void:
 		for k in node_actor.keys():
 			if not actor_nodes.has(node_actor[k]):
 				node_actor.erase(k)
+
+## A new native faction would give distant squads a persistent enemy. Only
+## the threatened body gets a fire order, with no pursuit or shared memory.
+func _defend() -> void:
+	for animal in raid.wildlife.animals:
+		if not is_instance_valid(animal) or not is_instance_valid(animal.threat):
+			continue
+		var guard := animal.threat as ScavAgent
+		if guard and raid.are_hostile(guard, animal):
+			guard.defend_against(animal)
 
 func _sync_bodies() -> void:
 	var removed := false

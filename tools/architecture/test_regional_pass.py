@@ -16,6 +16,11 @@ class RegionalDeployment(unittest.TestCase):
         with patch.object(Path, 'read_text', stale), self.assertRaisesRegex(ValueError, 'Lod_tree_'):
             sites.sources()
 
+    def test_same_frame_cannot_pass_as_before_and_after(self):
+        with patch.object(Path, 'read_bytes', return_value=b'old frame'):
+            with self.assertRaisesRegex(ValueError, 'reused frame'):
+                sites.matched_views(sites.PHOTO/'Passes')
+
     def test_property_evidence(self):
         folder = sites.PHOTO/'Whiteout/Pass/Buildings'
         with (folder/'coverage.csv').open(encoding='utf8',newline='') as file:

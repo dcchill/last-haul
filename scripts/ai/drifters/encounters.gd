@@ -3,11 +3,13 @@ extends RefCounted
 ## immutable raid slots. They never move into an animation or a pooled body.
 const Pop := preload("res://scripts/ai/drifters/population.gd")
 const Body := preload("res://scripts/ai/drifters/proxy.gd")
+const Contacts := preload("res://scripts/wildlife/contacts.gd")
 var owner: Node
 var raid: Raid
 var p: Pop
 var cfg: Dictionary
 var prey := []
+var defending := false
 var active := {}
 var grips := {}
 var pressure := Vector3.ZERO
@@ -64,6 +66,14 @@ func begin_frame() -> void:
 	for s in raid.scavengers:
 		if raid.is_valid_combatant(s):
 			prey.append(s)
+	defending = false
+	if raid.wildlife:
+		for animal in raid.wildlife.animals:
+			if not raid.is_valid_combatant(animal) or not is_instance_valid(animal.threat):
+				continue
+			if animal.threat is Infected and raid.are_hostile(animal, animal.threat):
+				prey.append(animal)
+				defending = true
 
 func emit_at(pos: Vector3, radius: float, kind: String, source: Node) -> void:
 	if radius<=0 or (source is Infected and kind!="scream"):
@@ -200,6 +210,11 @@ func see(g: Pop.Horde) -> void:
 		if actor is Player:
 			reach *= actor.light_detect_mult()*actor.helix.recognition(diff.length(),"drifter",tracking==actor.get_instance_id() and personal>.4)
 			reach *= actor.character.mod("visibility_mult")*(.65 if actor.crouching else 1.0)
+		elif defending and actor.is_in_group("wildlife"):
+			# Human prey is considered first. Never give the horde a distant animal.
+			if found or tracking or g.target:
+				continue
+			reach = minf(reach, Contacts.DEFENCE_M)
 		var d := diff.length()
 		if d>reach or (d>3 and diff.normalized().dot(fwd)<.28 and personal<.4):
 			continue
@@ -208,6 +223,10 @@ func see(g: Pop.Horde) -> void:
 		if score>best and clear(p.pos[i]+Vector3.UP*1.45,raid.actor_eye_pos(actor),car):
 			best = score
 			found = actor
+	if found and defending and found.is_in_group("wildlife"):
+		# Investigate the contact point without tracking a moving animal.
+		p.signal_at(g, found.global_position, best * .5, 0, i)
+		return
 	if found:
 		var first := g.target==0 and p.now-g.alerted>9
 		var chosen := p.signal_at(g,found.global_position,best,found.get_instance_id(),i)
@@ -218,7 +237,12 @@ func see(g: Pop.Horde) -> void:
 			Stimuli.emit(p.pos[i],34,"scream",emitter if is_instance_valid(emitter) else owner)
 
 func _contact(i: int, actor: Node3D) -> bool:
-	if not raid.is_valid_combatant(actor) or not (actor is Player or actor is Scavenger):
+	if not raid.is_valid_combatant(actor):
+		return false
+	if actor.is_in_group("wildlife"):
+		if not is_instance_valid(actor.threat) or not actor.threat is Infected or not raid.are_hostile(actor, actor.threat):
+			return false
+	elif not (actor is Player or actor is Scavenger):
 		return false
 	var car: RigidBody3D = actor.shell() if actor is Player else null
 	var point := actor.global_position
@@ -232,7 +256,8 @@ func _contact(i: int, actor: Node3D) -> bool:
 	if absf(diff.y)>1.2 or diff.length()>cfg.reach:
 		return false
 	var height := .46 if p.injury[i]&12 or p.fallen[i]>p.now else 1.14
-	return clear(p.pos[i]+Vector3.UP*height,point+Vector3.UP*height,car)
+	var contact: Vector3 = actor.eye_pos() if actor.is_in_group("wildlife") else point+Vector3.UP*height
+	return clear(p.pos[i]+Vector3.UP*height,contact,car)
 
 func fight(i: int, body: Body) -> void:
 	if p.stun[i]>p.now:
@@ -277,6 +302,8 @@ func fight(i: int, body: Body) -> void:
 	var closest: Node3D
 	var distance := INF
 	for actor: Node3D in prey:
+		if defending and closest and actor.is_in_group("wildlife") and not closest.is_in_group("wildlife"):
+			continue
 		var diff := actor.global_position-p.pos[i]
 		var d := diff.length()
 		if d>5 or not _contact(i,actor):

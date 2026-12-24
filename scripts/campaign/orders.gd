@@ -2,6 +2,7 @@ extends RefCounted
 ## A dispatch is a promise to do specific work at an existing desk. Returning
 ## to a desk counts, even if its documents were copied on an earlier trip.
 const Evidence := preload("res://scripts/lore/evidence.gd")
+const FieldTag := preload("res://scripts/wildlife/field_tag.gd")
 const ZONES := ["everglades", "badlands", "whiteout"]
 const SITES := {
 	"visitor": ["everglades", "EDEN visitor center", "Central", "qw_tour_card"],
@@ -22,6 +23,8 @@ const SITES := {
 # Extra assignments never displace the standing requests. A proof request
 # leaves physical custody with the player and the local Ellis dispatcher.
 const WORK := {
+	"field_tissue": {"site":"conservatory","extra":true,"title":"Back on the survey","fee":235,"proof":"bio_wildlife","brief":"The last survey card went in with the palm tags. Check the conservatory records and bring back tissue from an animal showing the first signs of HELIX.","reply":"Good thing you checked the date. Someone filed the same count two weeks running."},
+	"wolf_sample": {"site":"research","extra":true,"title":"The wolf tag","fee":400,"proof":"bio_wildlife_apex","brief":"We need the C02 receipt for the winter study. While you're up there, the lab is looking for a sample from that lone gray wolf. Only take it if you can get back down.","reply":"The desk wants the receipt. The lab just needs a copy of your field tag. Keep the sample."},
 	"crossing": {"site":"headquarters","extra":true,"trusted":true,"title":"A clean crossing","fee":380,"second":"marina","quiet":true,"brief":"East will lend us two boats if the shore party can travel without firing. Check the release schedule against the launch book.","reply":"The man at the pier asked if we could fit one more stretcher. We took the seats out."},
 	"rounds": {"site":"bl_mercy","extra":true,"trusted":true,"title":"House calls","fee":355,"second":"bl_haven","item":"med_bandage","brief":"Compare the driver’s list with the Haven tags. Central can spare a nurse for the houses along the road if you can cover her dressings.","reply":"She took the early bus. First stop is the little house by the bridge."},
 	"sealed": {"site":"bl_boneyard","extra":true,"trusted":true,"title":"Hold for collection","fee":390,"second":"bl_ellis","proof":"bl_west_orders","brief":"West needs someone who can read the order without breaking the seal on the parts case. Compare the hold slip with the duty copy at Ellis headquarters.","reply":"The seal stays. They can take the other crates off the truck."},
@@ -110,6 +113,8 @@ static func terms(job: Dictionary, p) -> String:
 		desks += " and "+SITES[job.second][1]
 	var lines := ["Inspect the field records at %s and extract from %s on the same trip." % [desks,Raid.zone_short_name(spec[0])]]
 	if job.has("proof"):
+		if ItemDB.has_tag(job.proof,"wildlife"):
+			lines.append("Deploy solo to collect wildlife specimens.")
 		lines.append("Extract with %s found on this trip. Keep the original." % ItemDB.display_name(job.proof))
 	if job.get("vehicle",false):
 		lines.append("Bring a vehicle home to your garage through a road exit. Deploy solo or as host.")
@@ -128,8 +133,14 @@ static func met(job: Dictionary, result: Dictionary, p) -> bool:
 		return false
 	if job.get("vehicle",false) and VehicleGarage.find(p,result.get("vehicle_kept",""))<0:
 		return false
-	if job.has("proof") and not p.loadout.find_stack(func(s): return s.id==job.proof and s.found_in_raid):
-		return false
+	if job.has("proof"):
+		if ItemDB.has_tag(job.proof,"wildlife"):
+			# Match the extraction manifest, including samples packed in nested bags.
+			if not p.loadout.all_stacks_flat().any(func(s):
+				return s.id==job.proof and s.found_in_raid and FieldTag.current(s.id,s.tag,p.career.ticket)):
+				return false
+		elif not p.loadout.find_stack(func(s): return s.id==job.proof and s.found_in_raid):
+			return false
 	return not job.has("item") or p.loadout.count_item(job.item)>=int(job.get("count",1))
 
 static func hand_over(job: Dictionary, p) -> void:

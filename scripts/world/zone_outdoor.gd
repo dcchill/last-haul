@@ -275,7 +275,7 @@ func _environment() -> void:
 	add_child(sun)
 	_env = env
 	_sun = sun
-	Graphics.register(we, sun)
+	Graphics.register(we, sun, str(conditions.get("zone", "perimeter")))
 	if atmosphere:
 		atmosphere.configure(env,sun,_sky)
 	grade = ZoneGrade.new()

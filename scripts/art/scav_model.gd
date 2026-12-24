@@ -40,6 +40,9 @@ var _crouch := 0.0
 ## The held weapon (a sibling in body space) and its carry pose.
 var _weapon: Node3D
 var _weapon_stand := Transform3D()
+var _weapon_pose := Transform3D()
+var _mesh: Node3D
+var _mesh_rest := Transform3D.IDENTITY
 var _armed_pose := false
 var _grip_r := Vector3.ZERO
 var _grip_l := Vector3.ZERO
@@ -83,6 +86,8 @@ static func create(wanted: String) -> ScavModel:
 	m.skeleton = skeletons[0]
 	# glTF models face +Z and the body faces -Z.
 	model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	m._mesh = model
+	m._mesh_rest = model.transform
 	m.add_child(model)
 	m._to_body = model.transform * InfectedSkin._relative(m.skeleton, model)
 	m._to_skel = m._to_body.affine_inverse()
@@ -135,6 +140,7 @@ func outfit_piece(id: String) -> Node3D:
 
 ## Bone poses set before entering the tree are not drawn, so they are applied here too.
 func _ready() -> void:
+	set_process(is_instance_valid(_weapon))
 	var owner_node := get_parent()
 	if owner_node and owner_node.has_meta("duty"):
 		_external_arms = true
@@ -163,6 +169,10 @@ func hold(weapon: Node3D, stack: ItemStack = null) -> void:
 	weapon.transform = Transform3D(carry, _hold_at - carry * grip_r)
 	_weapon = weapon
 	_weapon_stand = weapon.transform
+	_weapon_pose = _weapon_stand
+	weapon.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_mesh.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	set_process(true)
 	_armed_pose = true
 	_pose()
 	_place_worn(_crouch_drop())
@@ -218,6 +228,7 @@ func _exit_tree() -> void:
 	interaction.cancel()
 
 func relax() -> void:
+	release_interpolation()
 	interaction.cancel()
 	interaction.weight = 0
 	_live = false
@@ -248,7 +259,7 @@ func wear(helmet: Node3D) -> void:
 	helmet.position = _rest_pos("Head")
 	# The helmets were authored on a head bone 1.549 m high.
 	helmet.scale = Vector3.ONE * (_rest_pos("Head").y / 1.549)
-	_worn.append([helmet, helmet.position, true])
+	_worn.append([helmet, helmet.position, true,helmet.transform])
 	_place_worn(_crouch_drop())
 
 ## Puts a piece of scav gear on the chest in body space (forward is -Z).
@@ -261,7 +272,7 @@ func wear_gear(gear: Node3D) -> void:
 		var heavy := kind == "redline_heavy"
 		gear.position.y -= .084 if heavy else .039
 		gear.scale.y *= 1.24 if heavy else 1.12
-	_worn.append([gear, gear.position, false])
+	_worn.append([gear, gear.position, false,gear.transform])
 	_place_worn(_crouch_drop())
 
 ## Where the palm of "L" or "R" is in body space, as posed.
@@ -281,10 +292,26 @@ func _reach(side: String, palm: Vector3, hand_dir: Vector3, pole: Vector3) -> vo
 	var dir := hand_dir.normalized()
 	_arms[side] = [palm - dir * (_forearm(side) * PALM), dir, pole]
 
+func contact_reachable(at: Vector3) -> bool:
+	if _external_arms or action_lift>0 or at.y<.36:
+		return false
+	var shoulder := _rest_pos("UpperArm.L")-Vector3.UP*_crouch_drop()
+	var length: Vector2 = rig.lengths.LeftArm
+	# A supported bend is limited by the two feet and the actual upper arm span.
+	var bend := minf(.15,maxf(0,shoulder.y-at.y)*.45)
+	shoulder += Vector3(0,-bend,-bend*.74)
+	return shoulder.distance_to(at)<length.x+length.y*(1+PALM)-.018
+
+func _bend() -> float:
+	if interaction.weight<=0:
+		return 0.0
+	var dy := _rest_pos("UpperArm.L").y-_crouch_drop()-interaction.target.y
+	return clampf(dy*.45,0,.15)*smoothstep(0,1,interaction.weight)
+
 func _pose() -> void:
 	var down := _shift(_crouch_drop())
 	var upper_offset := down + Vector3(0, _breath(), 0)
-	var lean_basis := Basis(Vector3.RIGHT, -0.16 * _aim_blend + 0.08 * _recoil - action_lean)
+	var lean_basis := Basis(Vector3.RIGHT, -0.16 * _aim_blend + 0.08 * _recoil - action_lean - _bend()*1.75)
 	if _live:
 		lean_basis = Basis(Vector3.BACK,-expression.recoil.x)*Basis(Vector3.RIGHT,expression.recoil.y-expression.lean)*lean_basis*motion.chest
 	var pivot := _rest_pos("Hips")
@@ -294,8 +321,8 @@ func _pose() -> void:
 	var hips_rest := skeleton.get_bone_global_rest(hips)
 	var hip_basis := _to_skel.basis*motion.hips*_to_body.basis*hips_rest.basis
 	skeleton.set_bone_global_pose(hips, Transform3D(hip_basis, hips_rest.origin + _to_skel.basis * down))
-	var chest := skeleton.find_bone("Chest")
-	var chest_rest := _to_body * skeleton.get_bone_global_rest(chest)
+	var chest: int = rig.index.Chest
+	var chest_rest: Transform3D = rig.rest.Chest
 	var chest_pose := _lean * chest_rest
 	chest_pose.origin += upper_offset
 	skeleton.set_bone_global_pose(chest, _to_skel * chest_pose)
@@ -313,20 +340,27 @@ func _pose() -> void:
 	for side: String in _arms:
 		var target: Array = _arms[side]
 		var shoulder := _lean * _rest_pos("UpperArm." + side) + upper_offset
-		var upper := _rest_pos("LowerArm." + side).distance_to(_rest_pos("UpperArm." + side))
-		var fore := _forearm(side)
+		var lengths: Vector2 = rig.lengths.LeftArm if side=="L" else rig.lengths.RightArm
+		var upper := lengths.x
+		var fore := lengths.y
 		var goal: Vector3 = target[0]+upper_offset
 		if _live and not _armed_pose and not _external_arms:
 			var sign_side := 1 if side=="R" else -1
 			goal.z += sign_side*.17*cos(_phase)*motion.weight
 			goal.y += .075*motion.weight
-			if side=="L" and expression.gesture==3:
+			if side=="L" and interaction.weight>0:
+				var dir := (interaction.target-shoulder).normalized()
+				goal = goal.lerp(interaction.target-dir*fore*PALM,smoothstep(0,1,interaction.weight))
+			elif side=="L" and expression.gesture==3:
 				goal = goal.lerp(upper_offset+Vector3(-.15,1.14,-.26),expression.weight)
 		var wrist := DPMIK.reach_point(shoulder, goal, upper, fore)
 		var elbow := DPMIK.solve(shoulder, wrist, upper, fore, target[2])
 		_aim_bone("UpperArm." + side, "LowerArm." + side, shoulder, elbow - shoulder)
 		_aim_bone("LowerArm." + side, "Hand." + side, elbow, wrist - elbow)
-		_aim_bone("Hand." + side, "", wrist, target[1])
+		var pointing: Vector3 = target[1]
+		if side=="L" and not _armed_pose and interaction.weight>0:
+			pointing = pointing.lerp((interaction.target-shoulder).normalized(),smoothstep(0,1,interaction.weight))
+		_aim_bone("Hand." + side, "", wrist, pointing)
 
 func _pose_legs(down: Vector3) -> void:
 	for i in 2:
@@ -366,7 +400,8 @@ func _pose_weapon(upper_offset: Vector3) -> void:
 		var wrist := weapon_at+basis*(_grip_l-_grip_r)-left_dir.normalized()*lengths.y*PALM
 		var correction := DPMIK.reach_point(shoulder,wrist,lengths.x,lengths.y)-wrist
 		weapon_at += correction.limit_length(.125)
-	_weapon.transform = Transform3D(basis, weapon_at - basis * _grip_r)
+	_weapon_pose = Transform3D(basis, weapon_at - basis * _grip_r)
+	_weapon.transform = _weapon_pose
 	var support := _weapon.transform * _grip_l + Vector3(0, -0.12 * reload, 0.12 * reload)
 	if _short_weapon:
 		support += basis * Vector3(-0.028, -0.038, 0.025)
@@ -378,8 +413,31 @@ func _pose_weapon(upper_offset: Vector3) -> void:
 	_reach("L", support - upper_offset + action_support, left_dir,
 		Vector3(-0.8, -0.8, 0.1))
 
+# Godot interpolates the root in world space but draws the current bone pose.
+# Interpolating the receiver separately puts it a whole riser above the hand.
+func _process(_dt: float) -> void:
+	if not is_instance_valid(_weapon) or not _armed_pose:
+		release_interpolation()
+		return
+	if _live and schedule.level!=4 and is_physics_interpolated_and_enabled():
+		var frame := get_global_transform_interpolated()
+		# The current leg and pelvis solution already compensates vertical root motion.
+		frame.origin.y = global_position.y
+		_mesh.global_transform = frame*_mesh_rest
+		_weapon.global_transform = frame*_weapon_pose
+		for entry in _worn:
+			entry[0].global_transform = frame*entry[3]
+
+func release_interpolation() -> void:
+	set_process(false)
+	_mesh.transform = _mesh_rest
+	_mesh.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+	for entry in _worn:
+		entry[0].transform = entry[3]
+		entry[0].physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_INHERIT
+
 func _shift(drop: float) -> Vector3:
-	return Vector3(0,-drop,0)+(motion.pelvis+Vector3.RIGHT*expression.sway if _live else Vector3.ZERO)
+	return Vector3(0,-drop-_bend(),0)+(motion.pelvis+Vector3.RIGHT*expression.sway if _live else Vector3.ZERO)
 
 func _breath() -> float:
 	return expression.breath if _live else 0.0
@@ -395,14 +453,17 @@ func _place_worn(drop: float) -> void:
 		var piece: Node3D = entry[0]
 		piece.position = _lean * (entry[1] as Vector3) + down
 		piece.quaternion = ((_look_basis if entry[2] else Basis.IDENTITY)*_lean.basis).get_rotation_quaternion()
+		entry[3] = piece.transform
+		if _armed_pose and piece.physics_interpolation_mode!=Node.PHYSICS_INTERPOLATION_MODE_OFF:
+			piece.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 
 ## Swings a bone from its rest direction (towards `child`, or its own Y) onto `want`.
 func _aim_bone(bone: String, child: String, at: Vector3, want: Vector3) -> void:
 	var index: int = rig.index[bone]
-	var rest := skeleton.get_bone_global_rest(index)
-	var from := _rest_pos(child) - _rest_pos(bone) if child != "" else _to_body.basis * rest.basis.y
+	var rest: Transform3D = rig.rest[bone]
+	var from := _rest_pos(child) - rest.origin if child != "" else rest.basis.y
 	var swing := Basis(Quaternion(from.normalized(), want.normalized()))
-	var posed := _to_body.basis.inverse() * swing * _to_body.basis * rest.basis
+	var posed := _to_skel.basis * swing * rest.basis
 	skeleton.set_bone_global_pose(index, Transform3D(posed, _to_skel * at))
 
 func _rest_pos(bone: String) -> Vector3:

@@ -2,6 +2,7 @@
 
 Usage:  python tools/audio/build_sfx.py <source_dir>
         python tools/audio/build_sfx.py --meridian  (remix the existing WAVs only)
+        python tools/audio/build_sfx.py --wildlife <preview_dir>  (requires ffmpeg)
 
 <source_dir> holds the packs listed in SOURCES (download page in each entry),
 extracted under the relative paths in BASE. Kenney packs unzip into
@@ -373,20 +374,28 @@ def build_meridian():
 
 def main():
 	import whiteout
+	import wildlife
 	if sys.argv[1:] == ["--meridian"]:
 		build_meridian()
 		return
 	if len(sys.argv) == 3 and sys.argv[1] == "--whiteout":
 		whiteout.build(sys.argv[2], OUT_AUDIO, OUT_MANIFEST)
 		return
+	if len(sys.argv) == 3 and sys.argv[1] == "--wildlife":
+		wildlife.build(sys.argv[2], OUT_AUDIO, OUT_MANIFEST)
+		return
 	if len(sys.argv) != 2:
 		print(__doc__)
 		sys.exit(1)
 	src_root = sys.argv[1]
 	extra_credits, extra_cues = whiteout.read_existing(OUT_AUDIO, OUT_MANIFEST) if os.path.isfile(OUT_MANIFEST) and os.path.isfile(os.path.join(OUT_AUDIO, "CREDITS.md")) else ("", {})
+	if os.path.isdir(os.path.join(OUT_AUDIO, "wildlife")):
+		wild_credits, wild_cues = wildlife.read_existing(OUT_AUDIO, OUT_MANIFEST)
+		extra_credits = wild_credits + extra_credits
+		extra_cues.update(wild_cues)
 	if os.path.isdir(OUT_AUDIO):
 		for d in os.listdir(OUT_AUDIO):
-			if d == "whiteout":
+			if d in ("whiteout", "wildlife"):
 				continue
 			p = os.path.join(OUT_AUDIO, d)
 			if os.path.isdir(p):

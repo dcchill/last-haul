@@ -1731,7 +1731,7 @@ func _sync_scope_environment() -> void:
 	if env == null:
 		return
 	if _scope_env == null:
-		_scope_env = env.duplicate()
+		_scope_env = Graphics.GI.secondary_environment(env)
 		_scope_env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
 		_scope_env.tonemap_exposure = 1.0
 		_scope_env.glow_enabled = false

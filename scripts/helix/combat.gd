@@ -112,6 +112,8 @@ static func valid(p: Player, hb: Hitbox) -> bool:
 	if not is_instance_valid(hb) or not is_instance_valid(hb.actor):
 		return false
 	var a = hb.actor
+	if a.is_in_group("wildlife"):
+		return a.is_inside_tree() and not a.dead
 	if a is Player or not (a is Infected or a is Scavenger) or a.hp<=0 or not a.is_inside_tree():
 		return false
 	return a.raid_ref!=null and a.raid_ref.is_valid_combatant(a) and (a.raid_ref.are_hostile(p,a) or a.kind==Redline.FACTION)
@@ -193,8 +195,10 @@ func hit(p: Player,hb: Hitbox,id: String,power: float,dir: Vector3) -> void:
 		hb.armor = maxf(0,hb.armor-.025)
 		if hb.actor is Scavenger and hb.zone=="head" and hb.actor.helmet_stack:
 			hb.actor.helmet_stack.durability = maxf(0,hb.actor.helmet_stack.durability-2)
+	var wildlife := hb.actor.is_in_group("wildlife")
 	hb.actor.apply_hit(info,hb)
-	p.helix.credit(id)
+	if not wildlife:
+		p.helix.credit(id)
 	Sfx.play_at("impact_armor" if info.blocked_by_armor else "impact_flesh",info.point,-6,20)
 
 func tick(p: Player, dt: float) -> void:

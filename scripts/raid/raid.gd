@@ -50,6 +50,7 @@ var extracted_vehicle: Vehicle = null
 var elapsed := 0.0
 var infected: Array = []
 var world_events: Node
+var wildlife: Node
 var admission := 0
 var redline_alert := false
 var redline_involved := {}
@@ -515,6 +516,12 @@ func _insert() -> void:
 		world_events = preload("res://scripts/events/director.gd").new()
 		add_child(world_events)
 		world_events.begin(self)
+	# Client worlds do not yet replicate wildlife bodies or harvest claims.
+	# Keep those sessions unchanged until both can be replicated together.
+	if not Coop.active() and conditions.get("wildlife", not headless_test) and preload("res://scripts/wildlife/habitat.gd").eligible(conditions):
+		wildlife = preload("res://scripts/wildlife/director.gd").new()
+		add_child(wildlife)
+		wildlife.begin(self)
 	ready_to_play.emit()
 	if not headless_test:
 		await get_tree().process_frame
@@ -724,6 +731,8 @@ func is_valid_combatant(actor: Object) -> bool:
 		return actor.state != Scavenger.S.DEAD
 	if actor is Aircraft:
 		return not actor.wrecked and _faction(actor) != ""
+	if actor is Node and actor.is_in_group("wildlife"):
+		return not actor.dead
 	return false
 
 func provoke_redline(attacker: Object, victim: Object) -> void:
@@ -769,6 +778,16 @@ func are_hostile(a: Object, b: Object) -> bool:
 		return false
 	var ag := _faction(a)
 	var bg := _faction(b)
+	if ag == "wildlife" or bg == "wildlife":
+		# Ballistics uses this gate for deliberate player shots. AI needs a
+		# current, nearby threat and must still pass its own perception tests.
+		var animal := a if ag == "wildlife" else b
+		var other := b if ag == "wildlife" else a
+		if other is Player:
+			return is_valid_combatant(animal)
+		if other is Scavenger or other is Infected:
+			return preload("res://scripts/wildlife/contacts.gd").threatens(self, animal, other)
+		return false
 	if "player" in [ag,bg] and "west_jcc" in [ag,bg]:
 		return (a if ag == "west_jcc" else b).hostile_to(b if ag == "west_jcc" else a)
 	if "player" in [ag,bg] and Redline.FACTION in [ag,bg]:
@@ -820,6 +839,11 @@ func hostile_targets_for(actor: Object) -> Array[Node3D]:
 	for e in scavengers:
 		if is_valid_combatant(e) and are_hostile(actor, e):
 			out.append(e)
+	if wildlife and (actor is Scavenger or actor is Infected):
+		if not is_instance_valid(actor.target) or actor.target.is_in_group("wildlife"):
+			for animal in wildlife.animals:
+				if are_hostile(actor, animal):
+					out.append(animal)
 	return out
 
 func actor_eye_pos(actor: Node3D) -> Vector3:
@@ -841,6 +865,8 @@ func _faction(actor: Object) -> String:
 	if actor is Aircraft:
 		var a := actor as Aircraft
 		return "player" if a.pilot() is Player else a.faction
+	if actor is Node and actor.is_in_group("wildlife"):
+		return "wildlife"
 	return ""
 
 ## Records a squad's target as a stored position, not a live actor. The entry expires
@@ -901,6 +927,8 @@ func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 	return false
 
 func _credit_kill(kind: String, info: DamageInfo) -> bool:
+	if info and is_instance_valid(info.source) and info.source.is_in_group("wildlife"):
+		return false
 	var tally: Dictionary = stats.kills
 	var local := true
 	if Coop.phase=="active" and Coop.world and Coop.world.scene==self:

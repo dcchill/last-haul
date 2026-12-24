@@ -1117,12 +1117,16 @@ func _dress_far_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
 		return
 	assert(kind==RECOVERY.FAR)
 	mmi.multimesh.mesh = _far_tuft
+	mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _dress_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
 	if kind==RECOVERY.BRUSH:
 		mmi.multimesh.mesh = _plants.meshes.edge_brush
 		return
+	# Only wind-driven meadow blades and blooms. Keep rock, brush and canopy.
+	if kind>=RECOVERY.FIRST and kind<=RECOVERY.FLOWER:
+		mmi.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
 	mmi.multimesh.mesh = _plants.ground[kind]
 	if kind>=RECOVERY.FIRST and kind<RECOVERY.FLOWER:
 		RECOVERY.dress_close(mmi,_plants,kind,GRASS_TILE)

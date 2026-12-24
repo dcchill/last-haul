@@ -9,6 +9,7 @@ const MAX_GIVE := 999
 const Spawner = preload("res://scripts/aircraft/aircraft_spawner.gd")
 const USAGE := {
 	"help": "help - list commands",
+	"gi": "gi - show the local raid lighting profile and adaptive timing",
 	"playevent": "playevent [id] [region] - play a nearby event (default flyover). Also events play. Close console to resume.",
 	"helicopter": "helicopter [kestrel|transport|exit] - pilot a fueled armed or six-seat transport Kestrel, or get out after landing. Aliases: heli, helo, aircraft",
 	"helo": "helo redline [count] - pilot a Kestrel with Redline operators nearby",
@@ -172,6 +173,12 @@ func run(line: String) -> String:
 	args.remove_at(0)
 	match cmd:
 		"help": return "\n".join(PackedStringArray(USAGE.values()))
+		"gi":
+			if is_instance_valid(Game.raid) and Game.raid.is_inside_tree():
+				var we := Game.raid.get_tree().get_first_node_in_group(Graphics.ENV_GROUP)
+				if we and we.has_node("RaidGI"):
+					return JSON.stringify(we.get_node("RaidGI").report(),"  ")
+			return "No active raid lighting profile."
 		"horde": return _horde(args)
 		"godmode", "god": return _godmode(args)
 		"noclip": return _noclip(args)

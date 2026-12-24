@@ -5,12 +5,16 @@ extends RefCounted
 ## register(); Game.apply_settings() re-applies everything on a change. The screen
 ## treatment (grain, dither, render scale, PSX effects) belongs to ScreenFx.
 
+const GI := preload("res://scripts/core/gi_profile.gd")
+const Contributors := preload("res://scripts/core/gi_contributors.gd")
+const Session := preload("res://scripts/core/gi_session.gd")
 const ENV_GROUP := &"graphics_env"
 const SUN_GROUP := &"graphics_sun"
 
 ## The defaults match the game's authored look ("High").
 const DEFAULTS := {
 	"vsync": true, "fps_limit": 0, "fps_background": 0, "aa": 0,
+	"gi_adaptive": false, "gi_target": 60, "gi_floor": 8,
 	"sdfgi": 0, "ssao": 2, "ssil": 0, "ssr": 0, "shadows": 2, "bloom": true,
 	"lamp_shadows": 2, "vegetation": 2, "lod": 2, "aniso": 2, "haze_quality": 2,
 	"foliage_distance": 100,
@@ -50,10 +54,7 @@ const LAMP_GROUP := &"graphics_lamp"
 const LOD_THRESHOLD := [4.0, 2.0, 1.0, 0.5]
 ## Per haze_quality level: volumetric fog froxel grid (width/height, depth) and temporal filter.
 const HAZE := [[48, 48, false], [64, 48, true], [64, 64, true], [128, 96, true]]
-## Bounce light strength.
-const SDFGI_ENERGY := 1.0
-## Extra bounce from lamps and the flashlight: the surfaces they light are so dark that
-## at 1.0 nothing visible comes back. Only SDFGI uses it; direct light is unchanged.
+## Keep the original practical fixture bounce for lamps that participate.
 const LAMP_BOUNCE := 8.0
 
 static func setting(k: String):
@@ -69,15 +70,20 @@ static func preset() -> String:
 			return p
 	return "Custom"
 
-static func register(we: WorldEnvironment, sun: DirectionalLight3D) -> void:
+static func register(we: WorldEnvironment, sun: DirectionalLight3D, zone := "") -> void:
 	we.add_to_group(ENV_GROUP)
 	sun.add_to_group(SUN_GROUP)
+	var session := Session.new()
+	session.name = "RaidGI"
+	session.zone = zone
+	we.add_child(session)
 	apply_env(we.environment)
 	apply_sun(sun)
 
 static func apply(tree: SceneTree) -> void:
 	for we in tree.get_nodes_in_group(ENV_GROUP):
 		apply_env((we as WorldEnvironment).environment)
+		(we.get_node("RaidGI") as Session).refresh()
 	for sun in tree.get_nodes_in_group(SUN_GROUP):
 		apply_sun(sun)
 	for lamp: Light3D in tree.get_nodes_in_group(LAMP_GROUP):
@@ -88,15 +94,6 @@ static func apply(tree: SceneTree) -> void:
 		_apply_renderer(tree.root)
 
 static func apply_env(env: Environment) -> void:
-	env.sdfgi_enabled = level("sdfgi", 2) > 0
-	# 20 cm cells: walls are thick enough to block light, and four cascades reach about 100 m.
-	env.sdfgi_cascades = 4
-	env.sdfgi_min_cell_size = 0.2
-	env.sdfgi_y_scale = Environment.SDFGI_Y_SCALE_75_PERCENT
-	env.sdfgi_use_occlusion = true
-	env.sdfgi_bounce_feedback = 0.4
-	env.sdfgi_read_sky_light = true
-	env.sdfgi_energy = SDFGI_ENERGY
 	env.ssao_enabled = level("ssao", 3) > 0
 	env.ssil_enabled = level("ssil", 2) > 0
 	env.ssil_radius = 3.0
@@ -151,10 +148,6 @@ static func _apply_renderer(root: Window) -> void:
 	root.positional_shadow_atlas_size = sh[1]
 	RenderingServer.directional_soft_shadow_filter_set_quality(sh[3])
 	RenderingServer.positional_soft_shadow_filter_set_quality(sh[3])
-	var high_gi := level("sdfgi", 2) >= 2
-	RenderingServer.gi_set_use_half_resolution(not high_gi)
-	RenderingServer.environment_set_sdfgi_ray_count(RenderingServer.ENV_SDFGI_RAY_COUNT_32 if high_gi else RenderingServer.ENV_SDFGI_RAY_COUNT_8)
-	RenderingServer.environment_set_sdfgi_frames_to_converge(RenderingServer.ENV_SDFGI_CONVERGE_IN_15_FRAMES)
 	var ao: int = [RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_HIGH][level("ssao", 3)]
 	RenderingServer.environment_set_ssao_quality(ao, true, 0.5, 2, 50.0, 300.0)
 	var il := RenderingServer.ENV_SSIL_QUALITY_MEDIUM if level("ssil", 2) >= 2 else RenderingServer.ENV_SSIL_QUALITY_LOW
@@ -166,7 +159,15 @@ static func _apply_renderer(root: Window) -> void:
 static func on_node_added(n: Node) -> void:
 	if n is OmniLight3D or n is SpotLight3D:
 		var lamp := n as Light3D
-		lamp.light_indirect_energy = LAMP_BOUNCE
+		# Moving tactical lights and short pulses keep their direct beam.
+		# A fixture with justified moving bounce may opt in explicitly.
+		var policy := str(lamp.get_meta("gi_light","auto"))
+		if policy=="direct" or (policy=="auto" and Contributors.moving_root(lamp)):
+			lamp.light_bake_mode = Light3D.BAKE_DISABLED
+		elif policy=="bounce":
+			lamp.light_bake_mode = Light3D.BAKE_DYNAMIC
+		if lamp.light_bake_mode!=Light3D.BAKE_DISABLED and lamp.light_indirect_energy==1.:
+			lamp.light_indirect_energy = LAMP_BOUNCE
 		# A lamp that fades by its own distance keeps its settings.
 		if not lamp.distance_fade_enabled or lamp.distance_fade_begin == LAMP_FAR:
 			lamp.add_to_group(LAMP_GROUP)
@@ -175,10 +176,7 @@ static func on_node_added(n: Node) -> void:
 	var g := n as GeometryInstance3D
 	if g == null or g.gi_mode != GeometryInstance3D.GI_MODE_STATIC:
 		return
-	var p: Node = g
-	while p:
-		if p is CharacterBody3D or p is RigidBody3D or p is PhysicalBone3D or p is Camera3D or p is Skeleton3D \
-				or p is Door or p is LooseItem or p is Ballistics or p is GPUParticles3D or p is CPUParticles3D:
-			g.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC
-			return
-		p = p.get_parent()
+	if g.get_meta("gi_receiver_only",false):
+		g.gi_mode = GeometryInstance3D.GI_MODE_DISABLED
+	elif Contributors.moving_root(g):
+		g.gi_mode = GeometryInstance3D.GI_MODE_DYNAMIC

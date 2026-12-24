@@ -599,7 +599,8 @@ func _build_specimens(right: VBoxContainer) -> void:
 	var v := UITheme.section(right, "Specimen analysis", Vector2(590, 0))
 	v.add_child(UITheme.wrapped("Studying a specimen uses it up and teaches Biology. It adds nothing to adaptation research.", UITheme.DIM, 550))
 	for s in have:
-		v.add_child(UITheme.button("Analyze %s" % ItemDB.display_name(s.id), analyze.bind(s), 330))
+		var label: String = s.custom_name if s.custom_name != "" else ItemDB.display_name(s.id)
+		v.add_child(UITheme.button("Analyze %s" % label, analyze.bind(s), 330))
 
 func analyze(s: ItemStack) -> void:
 	if not Profile.stash.contains(s):
@@ -613,8 +614,13 @@ func analyze(s: ItemStack) -> void:
 	if c.thrift("analysis", c.mod("analysis_save")):
 		_say("Analyzed, and the specimen is intact. Biology +%d" % int(got), "good")
 	else:
-		Profile.stash.take(s.id, 1)
-		_say("Analyzed %s. Biology +%d" % [ItemDB.display_name(s.id), int(got)], "good")
+		# Two different field labels can share a single specimen ID.
+		if ItemDB.has_tag(s.id, "wildlife"):
+			Profile.stash.remove(s)
+		else:
+			Profile.stash.take(s.id, 1)
+		var label := s.custom_name if s.custom_name != "" else ItemDB.display_name(s.id)
+		_say("Analyzed %s. Biology +%d" % [label, int(got)], "good")
 	Sfx.ui("ui_buy")
 	Profile.save()
 	_rebuild_tabs()

@@ -1,0 +1,28 @@
+boar.glb 25500 tris, 41699 vertices, 39 joints
+  bind size XYZ m [0.436 0.868 1.502]
+  walk          17 keys 0.667s, low point   -0.0..   0.0mm  contact keys [9, 8, 9, 8], mean travel 0.8mm (28 pairs), edge ratio p99 1.29 max 3.49
+  sniff         85 keys 3.500s, low point   -0.0..   0.0mm  max supporting foot clearance 14.4mm
+  run           11 keys 0.417s, low point    0.0.. 166.7mm  contact keys [3, 2, 2, 2], mean travel 3.0mm (4 pairs), edge ratio p99 1.39 max 3.62
+  idle          41 keys 1.667s, low point   -0.0..  -0.0mm  max supporting foot clearance 6.4mm
+  death         31 keys 1.250s, low point   -0.0..   0.0mm
+deer.glb 30600 tris, 31758 vertices, 48 joints
+  bind size XYZ m [0.587 1.635 1.68 ]
+  walk          17 keys 0.667s, low point   -0.0..   0.0mm  contact keys [9, 8, 9, 8], mean travel 0.3mm (28 pairs), edge ratio p99 1.39 max 5.62
+  run           11 keys 0.417s, low point    0.0.. 147.8mm  contact keys [3, 2, 2, 2], mean travel 0.9mm (4 pairs), edge ratio p99 1.50 max 4.85
+  look-around   93 keys 3.833s, low point   -0.0..   0.0mm  max supporting foot clearance 5.5mm
+  jump          17 keys 0.667s, low point   -0.0..1437.8mm
+  idle          65 keys 2.667s, low point   -0.0..   0.0mm  max supporting foot clearance 0.6mm
+dog.glb 25500 tris, 19661 vertices, 30 joints
+  bind size XYZ m [0.341 0.718 1.1  ]
+  walk          17 keys 0.667s, low point   -0.0..   0.0mm  contact keys [9, 8, 9, 8], mean travel 0.6mm (28 pairs), edge ratio p99 1.35 max 3.29
+  wag-tail      39 keys 1.583s, low point   -0.0..   0.0mm  max supporting foot clearance 6.1mm
+  run           11 keys 0.417s, low point   -0.0..  96.0mm  contact keys [3, 2, 2, 2], mean travel 1.8mm (4 pairs), edge ratio p99 1.29 max 3.39
+  idle         153 keys 6.333s, low point   -0.0..   0.0mm  max supporting foot clearance 5.5mm
+  eat          101 keys 4.167s, low point   -0.0..   0.0mm  max supporting foot clearance 7.9mm
+wolf.glb 30600 tris, 48163 vertices, 34 joints
+  bind size XYZ m [0.506 1.075 1.547]
+  walk          17 keys 0.667s, low point   -0.0..   0.0mm  contact keys [9, 8, 9, 8], mean travel 0.4mm (28 pairs), edge ratio p99 1.58 max 4.90
+  run           11 keys 0.417s, low point   -0.0.. 136.8mm  contact keys [3, 2, 2, 2], mean travel 1.3mm (4 pairs), edge ratio p99 1.66 max 5.03
+  idle          41 keys 1.667s, low point   -0.0..   0.0mm  max supporting foot clearance 3.4mm
+  howl         121 keys 5.000s, low point   -0.0..   0.0mm  max supporting foot clearance 15.3mm
+  death         31 keys 1.250s, low point   -0.0..   0.0mm

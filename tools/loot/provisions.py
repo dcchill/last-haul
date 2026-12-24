@@ -97,6 +97,34 @@ def wrap(r,y0,y1,arc=1.25,depth=1):
     points=radial(a,r,np.array([[y0],[y1]]))*[1,1,depth]
     surface('print',points,uv_grid(33,2))
 
+def field_specimen(key):
+    # Long field vial, squat tissue jar, and an insulated steel return canister.
+    # Keep an uninterrupted cylindrical seat for the adhesive label.
+    r,h,shell,lid,ink,title,sub={
+        'bio_wildlife':(16,62,'glass','ivory',art.SEA,'TISSUE','FIELD SURVEY'),
+        'bio_wildlife_advanced':(29,60,'glass','signal',art.RED,'TISSUE','LAB RETURN'),
+        'bio_wildlife_apex':(32,86,'steel','navy',art.BLUE,'WOLF','WHITEOUT')
+    }[key]
+    turn(shell,[(0,r-3),(.6,r-1.4),(2,r-.35),(4,r),(h-9,r),
+                (h-6,r-.4),(h-4,r-1.5),(h-3,r-3),(h,r-3)],48)
+    ring('rubber',(0,h-2,0),r-2,1.2)
+    ribbed(0,h+6,0,r+1,14,lid,36)
+    cyl('ivory',(0,h+13,0),r-3,.5,40)
+    ring(lid,(0,h+13,0),r-2,.6)
+    if shell=='steel':
+        cyl('rubber',(0,6,0),r+1,12,48)
+        for y in [14, h-10]:
+            ring('steel',(0,y,0),r,1.1)
+    else:
+        ring('ivory',(0,5,0),r,.8)
+    art.tag(key,'WILDLIFE',title,sub,ink)
+    with at(angles=(0,16,0)):
+        wrap(r+.28,h*.48-r*.58,h*.48+r*.58,1.16)
+    for i in range(5):
+        arc=(4 if i%2 else 7)/r
+        y=h*.35+i*4
+        surface('ivory',radial(np.linspace(pi-arc,pi+arc,12),r+.16,np.array([[y],[y+.7]])))
+
 def sterile(key,d):
     if key in ['treat_catalyst','treat_suppressant']:
         special=key=='treat_catalyst'

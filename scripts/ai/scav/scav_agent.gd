@@ -262,9 +262,19 @@ func _fire_params(f: PackedFloat32Array) -> void:
 	_head = clampf(f[4], 0.0, 0.6)
 	_recoil_ctl = clampf(f[5], 0.0, 1.0)
 
+## Local targets use a negative ID private to this motor. Native orders
+## can replace it immediately. Keep movement, work and weapon choice intact.
+func defend_against(animal: Node3D) -> void:
+	if _attack_id or _suppress or _interact_key or _use_kind >= 0 or _freeze_t > 0:
+		return
+	if not weapon_stack or weapon_stack.id == Rocket.ITEM or _switch_t > 0 or _reload_t > 0:
+		return
+	if _sees_actor(animal):
+		_track(-animal.get_instance_id(), animal.eye_pos(), animal)
+
 ## A switch between engaging, flanking and taking cover can include CANCEL
 ## and ATTACK on the same tick. Only a new contact needs a fresh reaction.
-func _track(id: int, point: Vector3) -> void:
+func _track(id: int, point: Vector3, local: Node3D = null) -> void:
 	if id == 0:
 		_cease()
 		return
@@ -276,7 +286,7 @@ func _track(id: int, point: Vector3) -> void:
 		_sight_t = 0.0
 	_reaction_target = id
 	_attack_id = id
-	_attack_node = director.node_for_actor(id)
+	_attack_node = local if local else director.node_for_actor(id)
 	_attack_point = point
 	_suppress = false
 	_alert_turn_t = 0.0
@@ -436,6 +446,9 @@ func _fire_control(dt: float, moving: bool) -> void:
 		_sees = line_of_sight(eye_pos(), raid_ref.actor_eye_pos(_attack_node))
 		if _sees and not was and _seen_t > REACQUIRE_S:
 			_react_t = maxf(_react_t, _reaction)
+	if _attack_id < 0 and (not _sees or _attack_node.threat != self or not weapon_stack or weapon_stack.id == Rocket.ITEM):
+		_cease()
+		return
 	if has_target and _sees:
 		_seen_t = 0.0
 	var aim := Vector3.INF
@@ -532,6 +545,8 @@ func _boxes_of(actor: Node3D) -> Array:
 		return (actor as Infected).hitboxes
 	if actor is Scavenger:
 		return (actor as Scavenger)._hitboxes
+	if actor.is_in_group("wildlife"):
+		return actor.hitboxes
 	return []
 
 func _pick_point(boxes: Array, fallback: Vector3) -> Vector3:

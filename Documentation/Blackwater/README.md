@@ -1,5 +1,7 @@
 # Blackwater Everglades visual review
 
+See the [23 December regional pass](../Environment/Photoreal/Everglades/Pass/README.md) for current buildings, terrain, comparisons and verification. The earlier review follows.
+
 The [waterfront follow-up](marine/README.md) covers the replacement boats, fishing gear, shore vegetation, palm trunks and beach edges. Its [interactive gallery](marine/index.html) and [frame data](marine/frames.csv) supersede the earlier results below for those assets.
 
 13 December 2026 · Godot 4.7.2 · [Art direction](../ArtDirection/LAST_HAUL_ART_BIBLE.md) · [Woodlands](../Woodlands/README.md) · [Station 07](../Woodlands/station07/README.md)

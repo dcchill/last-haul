@@ -58,7 +58,18 @@ func _ready() -> void:
 	_preset.set_item_disabled(_preset.item_count - 1, true)
 	_preset.item_selected.connect(_use_preset)
 	_row(left, "Preset", _preset)
-	_options(left, "Global illumination (SDFGI)", "sdfgi", OFF_LOW_HIGH)
+	if Graphics.GI.supported():
+		_options(left, "Global illumination (SDFGI)", "sdfgi", Graphics.GI.CHOICES,
+			"Indirect light from nearby surfaces. Higher levels use more GPU time. Ultra uses full resolution.")
+		if OS.is_debug_build():
+			_check(left, "Adaptive GI (experimental)", "gi_adaptive",
+				"Allow fewer probe rays during sustained GPU load. Off keeps quality fixed. Performance already uses 8 rays.")
+			_options(left, "Adaptive GI target", "gi_target", [["60 FPS",60],["90 FPS",90],["120 FPS",120]],
+				"Limited by the frame cap and by display refresh with V-Sync.")
+			_options(left, "Minimum probe rays", "gi_floor", [["8 rays",8],["16 rays",16]],
+				"Limits adaptive reduction. Never raises the selected quality.")
+	else:
+		left.add_child(UITheme.label("SDFGI requires Forward+", UITheme.BODY, UITheme.DIM))
 	_options(left, "Ambient occlusion (SSAO)", "ssao", OFF_TO_HIGH)
 	_options(left, "Indirect light (SSIL)", "ssil", OFF_LOW_HIGH)
 	_options(left, "Reflections (SSR)", "ssr", OFF_LOW_HIGH)

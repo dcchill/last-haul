@@ -30,6 +30,7 @@ func begin(model, fallback: Transform3D, momentum: Vector3, push: Vector3) -> vo
 	_momentum = momentum.limit_length(1.35)
 	_push = push.limit_length(2.0)
 	model.interaction.cancel()
+	model.release_interpolation()
 	model._weapon = null
 	for entry in model._worn:
 		var index := sk.find_bone("Head" if entry[2] else "Chest")

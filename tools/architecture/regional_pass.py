@@ -9,7 +9,8 @@ PHOTO = ROOT / 'Documentation/Environment/Photoreal'
 YARDS = ('B02', 'D02', 'H03', 'H04')
 BINDINGS = {
     'zone_everglades.gd': ('interior.dress(self)', 'interior.doors(self)', 'shore.dress(self)',
-                            'fleet.install(self)', 'terrain/blackwater.gd'),
+                            'fleet.install(self)', 'terrain/blackwater.gd',
+                            'force_rebuild_on_load = false', 'blackwater/patches.scn'),
     'terrain/blackwater.gd': ('blackwater_ground.gdshader', 'blackwater_tide.gdshader',
                               'blackwater_crossing.gd', 'blackwater_trees.gd', '_fords(',
                               'footbridge_east_mesh.res', 'footbridge_west_mesh.res'),
@@ -23,7 +24,7 @@ BINDINGS = {
     'whiteout/terrain.gd': ('Pack.ground(', '_distant = _material.duplicate()'),
     'whiteout/alpine.gd': ('Pack.library(', 'Pack.TREES', 'Pack.LEDGES'),
     'whiteout/snowpack.gd': ('whiteout_spruce.gdshader', 'whiteout_snowpack.gdshader',
-                             'treeline/treeline.glb', 'bearing_normals'),
+                             'treeline/treeline.glb', 'bearing_normals', 'slot.ends_with("_far")'),
     'whiteout/works.gd': ('windrows.gd', 'plant_detail.gd'),
 }
 
@@ -39,7 +40,10 @@ def sources():
         for token in bindings:
             require(token in code, f'{name} missing {token}')
     schedule = json.loads((ROOT/'data/terrain/blackwater_joinery.json').read_text())
-    require(len(schedule) == 15 and {k for k,v in schedule.items() if not v} == {'conservatory'} and len(schedule.get('headquarters',[])) == 2, 'incomplete Blackwater wall schedule')
+    # The glasshouse frame has no opaque stud spans. Headquarters has two floors.
+    empty = {k for k,v in schedule.items() if not v}
+    require(len(schedule) == 15 and empty == {'conservatory'} and len(schedule.get('headquarters', [])) == 2,
+            'incomplete Blackwater wall schedule')
     with gzip.open(ROOT/'data/terrain/whiteout_sweep.gz') as f:
         require(len(f.read()) == 2400 * 2400 * 3, 'wrong Whiteout road field size')
     trees = ROOT/'assets/terrain/whiteout/treeline'
@@ -67,13 +71,31 @@ def join(rows, region, folder, records):
     require(not buildings, f'{region} missing properties {sorted(buildings)}')
 
 
+def matched_views(folder):
+    with (folder/'views.csv').open(encoding='utf8',newline='') as file:
+        rows = list(csv.DictReader(file))
+    keys = {r['key'] for r in rows}
+    require(len(keys) == len(rows) == 28 and
+            all(sum(r['region'] == m for r in rows) == 14 for m in ('Everglades','Whiteout')),
+            'incomplete camera register')
+    viewer = (folder/'index.html').read_text(encoding='utf8')
+    for key in keys:
+        images = [folder/stage/(key+'.jpg') for stage in ('before','after')]
+        require(f'value="{key}"' in viewer and all(image.is_file() for image in images),
+                f'missing comparison for {key}')
+        require(images[0].read_bytes() != images[1].read_bytes(), f'reused frame at {key}')
+
+
 def extend_coverage(rows, structures):
     sources()
+    matched_views(PHOTO/'Passes')
     for region in ('everglades','whiteout'):
         folder = PHOTO/region.capitalize()/'Pass/Buildings'
         with (folder/'coverage.csv').open(encoding='utf8',newline='') as file:
             join(rows,region,folder,csv.DictReader(file))
     for code in YARDS:
+        yard = PHOTO/'Whiteout/Pass/Buildings/sites'/(code+'.jpg')
+        require(yard.is_file(), f'missing {code} plant yard comparison')
         structures.append(['whiteout', code, 'scripts/world/whiteout/works.gd',
                            'Open plant yard. Service hardware and snow contact. Existing allocation.'])
     for entry in structures:

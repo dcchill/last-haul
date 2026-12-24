@@ -1,0 +1,112 @@
+{
+  "headless5": {
+    "result": [
+      "245 checks, 0 failures"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "graphics5": {
+    "result": [
+      "245 checks, 0 failures"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "compile5": {
+    "result": [
+      "compiled 759 scripts, 0 failures"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "check4": {
+    "result": [
+      "compiled 3 scripts, 0 failures"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "menu5": {
+    "result": [
+      "110 checks, 0 failures"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "regress3": {
+    "result": [
+      "15379 checks, 5 failures"
+    ],
+    "failures": [
+      "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] loose parts respond to wear",
+      "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] attachment studio",
+      "FAIL [test_field_os.test_modify_after_embedded_popup] right click opens embedded commands",
+      "FAIL [test_field_os.test_modify_after_embedded_popup] Modify opens the panel",
+      "FAIL [test_bunker_hub.test_carried_inventory_full_storage_safety] part removal explains refusal"
+    ],
+    "script_errors": {
+      "SCRIPT ERROR: Invalid access to property or key 'weapon' on a base object of type 'Dictionary'.": 12,
+      "SCRIPT ERROR: Cannot call method 'set_value_no_signal' on a null value.": 480
+    }
+  },
+  "control3": {
+    "result": [
+      "594 checks, 5 failures"
+    ],
+    "failures": [
+      "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] loose parts respond to wear",
+      "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] attachment studio",
+      "FAIL [test_field_os.test_modify_after_embedded_popup] right click opens embedded commands",
+      "FAIL [test_field_os.test_modify_after_embedded_popup] Modify opens the panel",
+      "FAIL [test_bunker_hub.test_carried_inventory_full_storage_safety] part removal explains refusal"
+    ],
+    "script_errors": {
+      "SCRIPT ERROR: Invalid access to property or key 'weapon' on a base object of type 'Dictionary'.": 12
+    }
+  },
+  "mixed": {
+    "result": [
+      "119 checks, 5 failures"
+    ],
+    "failures": [
+      "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] loose parts respond to wear",
+      "FAIL [test_field_os.test_weapon_preview_lighting_and_condition] attachment studio",
+      "FAIL [test_field_os.test_modify_after_embedded_popup] right click opens embedded commands",
+      "FAIL [test_field_os.test_modify_after_embedded_popup] Modify opens the panel",
+      "FAIL [test_bunker_hub.test_carried_inventory_full_storage_safety] part removal explains refusal"
+    ],
+    "script_errors": {
+      "SCRIPT ERROR: Invalid access to property or key 'weapon' on a base object of type 'Dictionary'.": 12
+    }
+  },
+  "targeted": {
+    "result": [
+      "248 checks, 0 failures"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "control_air": {
+    "result": [
+      "11 checks, 0 failures"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "panel-forward_plus": {
+    "result": [
+      "GI ROUND TRIP 3 true 90 16 selected 2",
+      "GI PANEL PASS forward_plus"
+    ],
+    "failures": [],
+    "script_errors": {}
+  },
+  "panel-gl_compatibility": {
+    "result": [
+      "GI PANEL PASS gl_compatibility"
+    ],
+    "failures": [],
+    "script_errors": {}
+  }
+}

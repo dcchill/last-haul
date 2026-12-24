@@ -1,0 +1,4 @@
+variant,scene,rep,frames,warmup_max_ms,enabled,cell,cascades,vram,frame,frame_p95,frame_p99,frame_worst,frame_valid,gpu,gpu_p95,gpu_p99,gpu_worst,gpu_valid,cpu_render,process,calls,primitives,fps,low1,over33,over50,paired_gpu_delta
+balanced,spawn,0,40,41.71,True,0.3,3,3144656192.0,4.4475,5.772,5.971,5.971,40,1.568,1.839,1.892,1.892,40,1.4965,40.181,945.0,2494674.0,224.7873,167.4761,0,0,0.038
+off,spawn,0,40,34.606,False,0.3,3,2865359712.0,4.4565,6.817,7.42,7.42,40,1.53,1.821,1.912,1.912,40,1.3245,40.181,945.0,2494674.0,233.141,134.7709,0,0,0.0
+reference,spawn,0,40,1839.243,True,0.2,4,3212250464.0,4.653,11.386,15.057,15.057,40,1.919,2.268,2.386,2.386,40,1.7465,1885.064,945.0,2494674.0,195.5455,66.4143,0,0,0.389

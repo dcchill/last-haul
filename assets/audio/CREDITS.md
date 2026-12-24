@@ -349,6 +349,37 @@ terms before a public build.
 | water/drown_bubbles_3.ogg | 40 CC0 water / splash / slime SFX | bubble_03.ogg | CC0 |
 | water/underwater_loop_1.ogg | 40 CC0 water / splash / slime SFX | loop_bubbles_02.ogg | CC0 |
 
+## Wildlife recordings
+
+The creators below released these Freesound recordings under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). Checked and retrieved 23 December 2026. No attribution required.
+
+For the boar, the source is domestic pig. The wolf uses a dog for the close growl and pant, with wolf recordings for the howl and yip. Deer exertion uses a shortened alarm snort. The wildlife builder trims, filters, level matches and fades the public HQ previews into mono 32 kHz Vorbis one-shots. Some cuts have speed or pitch adjustments.
+
+| Clip | Freesound author and page | Source | Seconds |
+|---|---|---|---|
+| wildlife/wild_deer_1.ogg | [kvgarlic](https://freesound.org/people/kvgarlic/sounds/816601/) | [816601_1050391-hq.mp3](https://cdn.freesound.org/previews/816/816601_1050391-hq.mp3) | 40.68–41.16 |
+| wildlife/wild_deer_2.ogg | [kvgarlic](https://freesound.org/people/kvgarlic/sounds/816601/) | [816601_1050391-hq.mp3](https://cdn.freesound.org/previews/816/816601_1050391-hq.mp3) | 44.14–44.68 |
+| wildlife/wild_deer_distress_1.ogg | [kvgarlic](https://freesound.org/people/kvgarlic/sounds/816601/) | [816601_1050391-hq.mp3](https://cdn.freesound.org/previews/816/816601_1050391-hq.mp3) | 51.38–51.99 |
+| wildlife/wild_deer_breath_1.ogg | [kvgarlic](https://freesound.org/people/kvgarlic/sounds/816601/) | [816601_1050391-hq.mp3](https://cdn.freesound.org/previews/816/816601_1050391-hq.mp3) | 44.15–44.57 |
+| wildlife/wild_dog_1.ogg | [Vrymaa](https://freesound.org/people/Vrymaa/sounds/737885/) | [737885_13973196-hq.mp3](https://cdn.freesound.org/previews/737/737885_13973196-hq.mp3) | 0.16–0.89 |
+| wildlife/wild_dog_2.ogg | [Vrymaa](https://freesound.org/people/Vrymaa/sounds/737885/) | [737885_13973196-hq.mp3](https://cdn.freesound.org/previews/737/737885_13973196-hq.mp3) | 1.51–2.92 |
+| wildlife/wild_dog_distress_1.ogg | [_natiKatz](https://freesound.org/people/_natiKatz/sounds/530604/) | [530604_1621161-hq.mp3](https://cdn.freesound.org/previews/530/530604_1621161-hq.mp3) | 0.04–1.94 |
+| wildlife/wild_dog_distress_2.ogg | [_natiKatz](https://freesound.org/people/_natiKatz/sounds/530604/) | [530604_1621161-hq.mp3](https://cdn.freesound.org/previews/530/530604_1621161-hq.mp3) | 2.32–3.75 |
+| wildlife/wild_dog_breath_1.ogg | [keweldog](https://freesound.org/people/keweldog/sounds/181767/) | [181767_3153523-hq.mp3](https://cdn.freesound.org/previews/181/181767_3153523-hq.mp3) | 2.45–3.78 |
+| wildlife/wild_dog_breath_2.ogg | [keweldog](https://freesound.org/people/keweldog/sounds/181767/) | [181767_3153523-hq.mp3](https://cdn.freesound.org/previews/181/181767_3153523-hq.mp3) | 6–7.31 |
+| wildlife/wild_boar_1.ogg | [wwstudioswastaken](https://freesound.org/people/wwstudioswastaken/sounds/620078/) | [620078_13582756-hq.mp3](https://cdn.freesound.org/previews/620/620078_13582756-hq.mp3) | 1.37–2.37 |
+| wildlife/wild_boar_2.ogg | [wwstudioswastaken](https://freesound.org/people/wwstudioswastaken/sounds/620078/) | [620078_13582756-hq.mp3](https://cdn.freesound.org/previews/620/620078_13582756-hq.mp3) | 5.68–6.74 |
+| wildlife/wild_boar_distress_1.ogg | [TheAcidRomance](https://freesound.org/people/TheAcidRomance/sounds/260640/) | [260640_2362629-hq.mp3](https://cdn.freesound.org/previews/260/260640_2362629-hq.mp3) | 8.21–8.9 |
+| wildlife/wild_boar_distress_2.ogg | [TheAcidRomance](https://freesound.org/people/TheAcidRomance/sounds/260640/) | [260640_2362629-hq.mp3](https://cdn.freesound.org/previews/260/260640_2362629-hq.mp3) | 10.28–10.83 |
+| wildlife/wild_boar_breath_1.ogg | [JarredGibb](https://freesound.org/people/JarredGibb/sounds/233186/) | [233186_4056007-hq.mp3](https://cdn.freesound.org/previews/233/233186_4056007-hq.mp3) | 1.2–1.65 |
+| wildlife/wild_boar_breath_2.ogg | [JarredGibb](https://freesound.org/people/JarredGibb/sounds/233186/) | [233186_4056007-hq.mp3](https://cdn.freesound.org/previews/233/233186_4056007-hq.mp3) | 2.52–2.98 |
+| wildlife/wild_wolf_1.ogg | [klangfabrik](https://freesound.org/people/klangfabrik/sounds/434049/) | [434049_181941-hq.mp3](https://cdn.freesound.org/previews/434/434049_181941-hq.mp3) | 1.78–2.68 |
+| wildlife/wild_wolf_2.ogg | [klangfabrik](https://freesound.org/people/klangfabrik/sounds/434049/) | [434049_181941-hq.mp3](https://cdn.freesound.org/previews/434/434049_181941-hq.mp3) | 5.5–6.82 |
+| wildlife/wild_wolf_distress_1.ogg | [Paresh](https://freesound.org/people/Paresh/sounds/158780/) | [158780_229952-hq.mp3](https://cdn.freesound.org/previews/158/158780_229952-hq.mp3) | 17.08–18.46 |
+| wildlife/wild_wolf_breath_1.ogg | [keweldog](https://freesound.org/people/keweldog/sounds/181767/) | [181767_3153523-hq.mp3](https://cdn.freesound.org/previews/181/181767_3153523-hq.mp3) | 10.1–11.44 |
+| wildlife/wild_wolf_breath_2.ogg | [keweldog](https://freesound.org/people/keweldog/sounds/181767/) | [181767_3153523-hq.mp3](https://cdn.freesound.org/previews/181/181767_3153523-hq.mp3) | 14–15.24 |
+| wildlife/wild_wolf_howl_1.ogg | [betchkal](https://freesound.org/people/betchkal/sounds/500646/) | [500646_339183-hq.mp3](https://cdn.freesound.org/previews/500/500646_339183-hq.mp3) | 40.36–48.42 |
+
 ## Whiteout recordings
 
 - [Time Voice Pack](https://opengameart.org/content/time-voice-pack) by RiddlesYouThis, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Excerpts rearranged into station announcements, equalised and given a short echo.

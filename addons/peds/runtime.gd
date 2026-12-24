@@ -106,6 +106,7 @@ func bind(mi: MeshInstance3D, part: Dictionary, item: Dictionary) -> void:
 		# Never edit a property that the scene serializer can persist. Only the
 		# rendering server hides the source for the lifetime of this preview.
 		var preview := MeshInstance3D.new()
+		preview.gi_mode = mi.gi_mode
 		preview.layers = mi.layers
 		preview.cast_shadow = mi.cast_shadow
 		mi.add_child(preview)

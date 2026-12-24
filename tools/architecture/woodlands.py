@@ -473,6 +473,9 @@ def extend_coverage(rows, structures):
         if title in ("Burned Homestead", "Old Homestead", "Ridge Cabin", "Hunting Shack", "Forestry Shack"):
             review += ". Below-canopy view in " + sheet(title.lower().replace(" ", "_")+"_rake")
         row[-3:] = ["Woodlands B. " + work, sheet(key), review + " Owner approved Woodlands B at 44f92dde."]
+    for row in rows[1:]:
+        if row[0] == "woodlands" and row[2] in {"General Store", "HELIX • Station 07", "Meadow Cabin"}:
+            row[-1] += " SDFGI comparison in ../GI/README.md. Traversal and release checks remain open."
     require(not kits, f"Unrecorded properties {list(kits)}")
     terrain = "scripts/world/terrain/dem_terrain.gd"
     with (PHOTO / "sectors.csv").open(newline="", encoding="utf8") as source:

@@ -1,0 +1,46 @@
+Godot Engine v4.7.2.stable.flathub.ed1daf0bf - https://godotengine.org
+
+light_set_max_sdfgi_cascade[&"", &""]
+gi_set_use_half_resolution[&""]
+viewport_set_measure_render_time[&"", &""]
+viewport_get_measured_render_time_cpu[&""]
+viewport_get_measured_render_time_gpu[&""]
+environment_set_sdfgi[&"", &"", &"", &"", &"RenderingServer.EnvironmentSDFGIYScale", &"", &"", &"", &"", &"", &""]
+environment_set_sdfgi_ray_count[&"RenderingServer.EnvironmentSDFGIRayCount"]
+environment_set_sdfgi_frames_to_converge[&"RenderingServer.EnvironmentSDFGIFramesToConverge"]
+environment_set_sdfgi_frames_to_update_light[&"RenderingServer.EnvironmentSDFGIFramesToUpdateLight"]
+VIEWPORT_DEBUG_DRAW_SDFGI 16
+VIEWPORT_DEBUG_DRAW_SDFGI_PROBES 17
+ENV_SDFGI_Y_SCALE_50_PERCENT 0
+ENV_SDFGI_Y_SCALE_75_PERCENT 1
+ENV_SDFGI_Y_SCALE_100_PERCENT 2
+ENV_SDFGI_RAY_COUNT_4 0
+ENV_SDFGI_RAY_COUNT_8 1
+ENV_SDFGI_RAY_COUNT_16 2
+ENV_SDFGI_RAY_COUNT_32 3
+ENV_SDFGI_RAY_COUNT_64 4
+ENV_SDFGI_RAY_COUNT_96 5
+ENV_SDFGI_RAY_COUNT_128 6
+ENV_SDFGI_RAY_COUNT_MAX 7
+ENV_SDFGI_CONVERGE_IN_5_FRAMES 0
+ENV_SDFGI_CONVERGE_IN_10_FRAMES 1
+ENV_SDFGI_CONVERGE_IN_15_FRAMES 2
+ENV_SDFGI_CONVERGE_IN_20_FRAMES 3
+ENV_SDFGI_CONVERGE_IN_25_FRAMES 4
+ENV_SDFGI_CONVERGE_IN_30_FRAMES 5
+ENV_SDFGI_CONVERGE_MAX 6
+ENV_SDFGI_UPDATE_LIGHT_IN_1_FRAME 0
+ENV_SDFGI_UPDATE_LIGHT_IN_2_FRAMES 1
+ENV_SDFGI_UPDATE_LIGHT_IN_4_FRAMES 2
+ENV_SDFGI_UPDATE_LIGHT_IN_8_FRAMES 3
+ENV_SDFGI_UPDATE_LIGHT_IN_16_FRAMES 4
+ENV_SDFGI_UPDATE_LIGHT_MAX 5
+rendering/global_illumination/gi/use_half_resolution false
+rendering/global_illumination/voxel_gi/quality 0
+rendering/global_illumination/sdfgi/probe_ray_count 1
+rendering/global_illumination/sdfgi/frames_to_converge 5
+rendering/global_illumination/sdfgi/frames_to_update_lights 2
+1 12.8000001907349 25.6000003814697 1.10000002384186 1.10000002384186
+2 12.8000001907349 51.2000007629395 1.10000002384186 1.10000002384186
+3 12.8000001907349 102.400001525879 1.10000002384186 1.10000002384186
+4 12.8000001907349 204.800003051758 1.10000002384186 1.10000002384186

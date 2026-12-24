@@ -559,6 +559,10 @@ func signature(s: ItemStack) -> String:
 	return JSON.stringify(info)
 
 func eligible(raid: Raid,s: ItemStack) -> bool:
+	# An abandoned aircraft can return a specimen to the field with the
+	# found-in-raid flag cleared. Only the bunker can dispatch wildlife.
+	if ItemDB.has_tag(s.id,"wildlife"):
+		return false
 	if s.total_weight()>5 or s.footprint(false).x>3 or s.footprint(false).y>3 or s.contents or ItemDB.is_bulky(s.id):
 		return false
 	for g in raid.player.loadout.carried_grids():

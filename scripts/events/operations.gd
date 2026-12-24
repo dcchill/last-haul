@@ -3,6 +3,7 @@ extends RefCounted
 ## health and consequences remain owned by the raid and the two simulations.
 const Unit := preload("res://scripts/world/whiteout/watch.gd")
 const Pop := preload("res://scripts/ai/drifters/population.gd")
+const Contacts := preload("res://scripts/wildlife/contacts.gd")
 var host: Node
 var units := []
 
@@ -421,5 +422,23 @@ func engage(e: Dictionary,site: Dictionary) -> void:
 				var response := DamageInfo.new()
 				response.amount = 23
 				u.apply_ballistic(response)
+			return
+	# Eidolon security at an active site reacts only to a visible attack
+	# after all of its regular contacts have been checked.
+	if host.raid.wildlife:
+		for animal in host.raid.wildlife.animals:
+			if not Contacts.committed(host.raid, animal):
+				continue
+			var point: Vector3 = animal.eye_pos()
+			if origin.distance_squared_to(point) > Contacts.DEFENCE_M * Contacts.DEFENCE_M or not clear(origin, point, [u.get_rid()]):
+				continue
+			u.display(3)
+			Stimuli.emit(origin, 70, "alarm", u)
+			var harm := DamageInfo.new()
+			harm.kind = DamageInfo.Kind.ENVIRONMENT
+			harm.source = u
+			harm.point = point
+			harm.amount = 9
+			animal.apply_damage(harm)
 			return
 	u.display(1)

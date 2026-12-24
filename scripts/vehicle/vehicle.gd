@@ -61,6 +61,7 @@ var cabin_c := 16.0
 var _env_t := 0.0
 var _noise_t := 0.0
 var ram_kills := 0
+var _wildlife_contacts := {}
 var _last_velocity := Vector3.ZERO
 ## Speed change of the collision being taken, summed while it lasts.
 var _blow := Vector3.ZERO
@@ -324,23 +325,29 @@ func _world_tick(dt: float) -> void:
 			_noise_t = float(VehicleDB.data().world.noise.interval)
 			Stimuli.emit(global_position, engine_noise(), "engine", occupant)
 
-## Anything infected caught in front of a car at speed is hit by it.
+## A living animal can survive a glancing impact. Count each pass once.
 func _ram() -> void:
 	var r: Dictionary = VehicleDB.data().world.ram
 	var heading := linear_velocity
 	heading.y = 0.0
 	var kmh := heading.length() * 3.6
 	if kmh < float(r.min_kmh):
+		_wildlife_contacts.clear()
 		return
 	heading = heading.normalized()
 	var half_len := float(def.body.length) * 0.5
 	var half_w := float(def.body.width) * 0.5 + float(r.width) * 0.5
 	var origin := global_position
-	for e: Node in get_tree().get_nodes_in_group("infected"):
-		var inf := e as Infected
-		if inf == null or inf.state == Infected.S.DEAD:
+	var touched := {}
+	var bodies := get_tree().get_nodes_in_group("infected")
+	bodies.append_array(get_tree().get_nodes_in_group("wildlife"))
+	for e: Node in bodies:
+		var animal := e.is_in_group("wildlife")
+		if animal and e.dead:
 			continue
-		var rel := inf.global_position - origin
+		if not animal and (not e is Infected or e.state == Infected.S.DEAD):
+			continue
+		var rel: Vector3 = e.global_position - origin
 		if absf(rel.y) > 1.6:
 			continue
 		var ahead := rel.dot(heading)
@@ -350,20 +357,36 @@ func _ram() -> void:
 		side.y = 0.0
 		if side.length() > half_w:
 			continue
-		_run_down(inf, kmh, heading, r)
+		if animal:
+			var key := e.get_instance_id()
+			if _wildlife_contacts.has(key):
+				touched[key] = true
+				continue
+			var q := PhysicsRayQueryParameters3D.create(origin + Vector3.UP * .65, e.eye_pos(), WORLD_MASK, [get_rid()])
+			if not get_world_3d().direct_space_state.intersect_ray(q).is_empty():
+				continue
+			touched[key] = true
+		_run_down(e, kmh, heading, r)
+	_wildlife_contacts = touched
 
-func _run_down(inf: Infected, kmh: float, heading: Vector3, r: Dictionary) -> void:
+func _run_down(actor: CharacterBody3D, kmh: float, heading: Vector3, r: Dictionary) -> void:
 	# A drifter can return its proxy to the pool during death.
-	var point := inf.global_position + Vector3.UP
-	var heavy: bool = bool(inf.sense_signature().get("heavy", false))
+	var point := actor.global_position + Vector3.UP
+	var heavy: bool = actor is Infected and actor.sense_signature().get("heavy", false)
 	var force_mult := state.mod_mult("ram_mult")
 	var amount := (kmh - float(r.min_kmh) + 4.0) * float(r.damage_per_kmh) * force_mult
-	var info := DamageInfo.melee(amount, point, heading, occupant if inf.raid_ref != null else null, 0.0, 0.0)
+	var info := DamageInfo.melee(amount, point, heading, occupant, 0.0, 0.0)
 	info.zone = "torso"
 	# The ragdoll inherits velocity when die() starts the simulation.
-	inf.velocity = heading * minf(kmh * float(r.knock_per_kmh) * force_mult, 10.0)
-	inf.die(info)
-	ram_kills += 1
+	actor.velocity = heading * minf(kmh * float(r.knock_per_kmh) * force_mult, 10.0)
+	if actor is Infected:
+		if actor.raid_ref == null:
+			info.source = null
+		actor.die(info)
+		ram_kills += 1
+	else:
+		info.kind = DamageInfo.Kind.ENVIRONMENT
+		actor.apply_damage(info)
 	var d: Dictionary = def.damage
 	state.impact("front", float(d.impact_threshold) + kmh * float(r.self_per_kmh) * state.mod_mult("ram_self_mult") / float(d.impact_per_mps))
 	linear_velocity *= float(r.slow) * (0.9 if heavy else 1.0)

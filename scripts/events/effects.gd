@@ -15,6 +15,7 @@ func loop(parent: Node3D, id: String, reach: float, size: float) -> AudioStreamP
 
 func lamp(parent: Node3D, color: Color, power: float, radius: float) -> OmniLight3D:
 	var light := OmniLight3D.new()
+	light.light_bake_mode = Light3D.BAKE_DISABLED
 	light.light_color = color
 	light.light_energy = power
 	light.omni_range = radius

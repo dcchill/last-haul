@@ -181,6 +181,14 @@ func park(body: Infected) -> void:
 		for scav in raid.scavengers:
 			if is_instance_valid(scav) and scav.target==body:
 				scav.target = null
+		if raid.wildlife:
+			for animal in raid.wildlife.animals:
+				if not is_instance_valid(animal):
+					continue
+				if animal.threat == body:
+					animal.threat = null
+				if animal.focus == body:
+					animal.focus = null
 		if raid.scav_director:
 			raid.scav_director.forget_proxy(body)
 		if raid.player.hold_target==body:
@@ -615,7 +623,7 @@ func _physics_process(dt: float) -> void:
 		if pop.stun[i]>pop.now:
 			body.state = Infected.S.STAGGER
 		if tier==3:
-			if encounters.players.size()>1 or pop.pos[i].distance_squared_to(raid.player.global_position)<25 or encounters.active.has(i) or encounters.grips.has(i) or raid.scavengers.size()>0:
+			if encounters.defending or encounters.players.size()>1 or pop.pos[i].distance_squared_to(raid.player.global_position)<25 or encounters.active.has(i) or encounters.grips.has(i) or raid.scavengers.size()>0:
 				encounters.fight(i,body)
 			if not pop.group[i]:
 				continue
@@ -782,7 +790,11 @@ func hurt(i: int, info: DamageInfo, multiplier := 1.0, limb := 0) -> bool:
 	if damage>=cfg.disable:
 		interrupt(i,damage)
 	if info.source is Node3D and raid.is_valid_combatant(info.source) and not info.source is Infected:
-		pop.signal_at(pop.groups[pop.group[i]],info.source.global_position,1.0,info.source.get_instance_id(),i)
+		var horde: Pop.Horde = pop.groups[pop.group[i]]
+		if not info.source.is_in_group("wildlife"):
+			pop.signal_at(horde,info.source.global_position,1.0,info.source.get_instance_id(),i)
+		elif not horde.target:
+			pop.signal_at(horde,info.source.global_position,.5,0,i)
 	return false
 
 func casualty(i: int, info: DamageInfo) -> void:

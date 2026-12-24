@@ -1,4 +1,4 @@
-# Last Haul · Three-map field review
+# Last Haul · Regional field review
 
 The [Phase 1 General Store comparison](../Market/index.html) supersedes the store images below for current review. The owner approved the [benchmark](../Market/README.md). Earlier reviews remain historical evidence.
 
@@ -6,9 +6,9 @@ The [Phase 1 General Store comparison](../Market/index.html) supersedes the stor
 
 Review the current [River Bend comparison](Badlands/Pass/index.html) and [field record](Badlands/Pass/README.md) for Badlands. Owner review is open.
 
-Compare the [seating and low tables in Everglades and Whiteout](Furniture.md). The owner requested this furniture pass for both regions. The wider Whiteout review remains open.
+Open the [Everglades and Whiteout comparison](Passes/index.html) for 28 matched cameras and the [verification record](Passes/README.md) for remaining checks. The [Blackwater](Everglades/Pass/README.md) and [Borealis](Whiteout/Pass/README.md) records cover buildings, grounds, interiors, controls and open checks. The [seating and tables](Furniture.md) have a separate installation record. Owner review remains open.
 
-## Property results
+## Earlier property results
 
 | Area | Building work and second installation | Props and second installation | Test and remaining risk |
 | --- | --- | --- | --- |

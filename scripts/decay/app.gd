@@ -245,6 +245,9 @@ func inspect(s: ItemStack,panel: Control) -> void:
 
 func sell(s: ItemStack) -> void:
 	inspect(s,right)
+	if Profile.raid_in_progress and ItemDB.has_tag(s.id,"wildlife"):
+		page.body(right,"List wildlife specimens from your bunker stash.")
+		return
 	var price_row := UI.row(right)
 	var label := UI.label(price_row,"Lot price $",20,UI.DIM)
 	var amount := input(price_row,DeCay.eco.value(s.to_dict(),region),"Lot USD")

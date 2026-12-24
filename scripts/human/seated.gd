@@ -72,7 +72,7 @@ func update(player: Player, dt: float) -> void:
 			var lever := air.model.cyclic if side=="r" else air.model.collective_lever
 			if lever:
 				var point := Vehicle._vec(profile.cyclic if side=="r" else profile.collective)
-				wrist = frame.affine_inverse()*air.to_local(lever.to_global(point))+Vector3(sign_x*.035,.035,.05)
+				wrist = frame.affine_inverse()*air.to_local(lever.to_global(point))+Vector3(sign_x*.047,.004,.068)
 				curl = .67
 		joints["curl_"+side] = curl
 		joints["wrist_"+side] = wrist

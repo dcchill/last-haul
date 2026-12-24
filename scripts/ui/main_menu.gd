@@ -419,6 +419,9 @@ func _slider(parent: Control, text: String, key: String, lo: float, hi: float) -
 	var sync := func():
 		s.set_value_no_signal(Game.settings[key])
 		reading.text = "%.2f" % s.value if key == "mouse_sensitivity" else ("%d°" % s.value if key == "fov" else "%d%%" % roundi(s.value * 100))
-	Game.settings_changed.connect(sync)
-	sync.call()
+	# Settings may change again after leaving the menu for a raid.
+	s.tree_entered.connect(func():
+		Game.settings_changed.connect(sync)
+		sync.call())
+	s.tree_exiting.connect(func(): Game.settings_changed.disconnect(sync))
 	parent.add_child(h)

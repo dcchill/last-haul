@@ -1,0 +1,46 @@
+{
+  "limits": {"awake":8, "wake_m":160, "sleep_m":195, "show_m":135, "safe_m":34, "encounter_m":42, "voices":5, "corpses":6, "remains_s":210, "altered":0.087, "exposure_bonus":0.23, "source_m":80, "apex":0.035},
+  "stages": [
+    {"name":"ordinary", "weight":0,  "health":1,    "senses":1,    "speed":1,    "memory":1,    "pitch":1,    "patch":0,    "tilt":0},
+    {"name":"early",    "weight":65, "health":1,    "senses":1.08, "speed":0.97, "memory":1.15, "pitch":0.97, "patch":0.29, "tilt":0.065},
+    {"name":"advanced", "weight":30, "health":1.08, "senses":1.13, "speed":1.04, "memory":1.35, "pitch":0.91, "patch":0.64, "tilt":0.13},
+    {"name":"extreme",  "weight":5,  "health":1.16, "senses":1.17, "speed":1.08, "memory":1.55, "pitch":0.86, "patch":0.96, "tilt":0.21}
+  ],
+  "species": {
+    "boar":{"model":"boar","call":"wild_boar","sizes":[1,1,1,2],"scale":1,"forage":"sniff","height":0.55,"head":[0.47,0.56],"width":0.44,"length":1.05,"walk":1.14,"run":5.5,"hp":72,"damage":18,"reach":1.45,"territory":18,"notice":22,"hearing":0.85,"memory":3.1,"warn":0.94,"rest":2.8,"courage":0.85,"crepuscular":0.21},
+    "deer":{"model":"deer","call":"wild_deer","sizes":[2,2,3,3,4],"scale":0.79,"forage":"look-around","height":0.79,"head":[1.16,0.65],"width":0.39,"length":1.18,"walk":1.9,"run":7.8,"hp":55,"damage":11,"reach":1.52,"territory":42,"notice":35,"hearing":1.18,"memory":4.3,"warn":0.82,"rest":3.2,"courage":0.18,"crepuscular":0.25},
+    "dog":{"model":"dog","call":"wild_dog","sizes":[1,2,2,3],"scale":1,"forage":"eat","height":0.42,"head":[0.58,0.42],"width":0.32,"length":0.78,"walk":0.88,"run":4.3,"hp":39,"damage":9,"reach":1.22,"territory":30,"notice":27,"hearing":1.09,"memory":4.0,"warn":0.68,"rest":1.9,"courage":0.49,"crepuscular":0},
+    "wolf":{"model":"wolf","call":"wild_wolf","sizes":[1],"scale":0.91,"forage":"idle","height":0.59,"head":[0.78,0.58],"width":0.43,"length":1.04,"walk":1.48,"run":6.55,"hp":62,"damage":15,"reach":1.45,"territory":37,"notice":34,"hearing":1.16,"memory":6,"warn":0.75,"rest":2.25,"courage":0.67,"crepuscular":0.16}
+  },
+  "habitats": {
+    "hammock":{"deer":4,"boar":6},
+    "cypress":{"boar":1},
+    "clearing":{"deer":9,"boar":1},
+    "farm":{"deer":4,"boar":6,"dog":2},
+    "settlement":{"dog":1},
+    "wash":{"dog":1},
+    "firs":{"deer":8,"wolf":2},
+    "den":{"wolf":1}
+  },
+  "regions": {
+    "everglades":{"activity":0.74,"sites":[
+      ["pond_bank","cypress",-276,-81],["cypress_cut","hammock",-276,127],["camp_edge","hammock",-375,205],
+      ["skiff_trail","hammock",65,353],["eden_margin","cypress",-224,167],["lake_ford","cypress",-93,268],
+      ["mangrove","cypress",-246,274],["south_verge","hammock",91,250]
+    ]},
+    "whiteout":{"activity":0.57,"sites":[
+      ["fir_hollow","den",-462,-304],["western_shelf","firs",-494,-103],["timber","firs",-455,65],
+      ["south_shelter","firs",-458,406],["freight_trees","firs",132,452],["tree_line","firs",-60,454],
+      ["west_bench","firs",-438,270],["south_moraine","firs",354,427]
+    ]},
+    "badlands":{"activity":0.55,"sites":[
+      ["filters","wash",-1750,-1044],["orchard","wash",449,1264],["mercyside","settlement",807,1503],
+      ["airfield_verge","settlement",-731,615],["freight_edge","settlement",-1480,-1130],["last_chance","wash",-916,-378]
+    ]},
+    "woodlands":{"activity":0.85,"grid_m":320,"sites":[
+      ["ridge","clearing",-2845,-2023],["slope","clearing",1664,-2625],["valley","clearing",2272,2120],
+      ["uplands","clearing",-3045,1382],["station","clearing",-249,-2214],["meadow","farm",-2102,353],
+      ["mill","settlement",2066,81],["east_street","settlement",3067,-517],["creek","farm",603,367]
+    ]}
+  }
+}

@@ -296,6 +296,27 @@ OPTIC_SOURCES = {
 }
 
 
+def habitat_neighbors(rows):
+    """Record the closest surveyed exterior within wake range, without adding
+    fictional buildings or changing site classifications and loot totals."""
+    cfg=read(ROOT/"data/wildlife.json")
+    for zone,region in cfg["regions"].items():
+        positions={}
+        for row in rows[1:]:
+            if row[0]==zone and row[15]!="alias":
+                point=ast.literal_eval(row[18])
+                positions[row[1]]=(row,(point[0],point[-1]))
+        require(positions,f"No exterior survey for {zone}")
+        names=set()
+        for name,kind,x,z in region["sites"]:
+            require(name not in names and kind in cfg["habitats"],f"Invalid habitat {zone}/{name}")
+            names.add(name)
+            row,point=min(positions.values(),key=lambda pair:math.dist(pair[1],(x,z)))
+            distance=math.dist(point,(x,z))
+            if distance<=cfg["limits"]["wake_m"]:
+                row[16]+=f" Nearest surveyed site to outdoor wildlife habitat {name} ({distance:.0f} m between origins)."
+
+
 def ledgers(land):
     rows=[["map","instance","title","archetype","access","before_volumes","program","before_search","before_loose",
            "before_quantity","after_search","after_loose","after_quantity","locks","supports","status","scope","source","position"]]
@@ -392,6 +413,7 @@ def ledgers(land):
                       "../Replayability/Bunker.md",
                       "Aisle and close view inspected. Other player layouts open" if row[4]=="open"
                       else "Expansion retained. Player placement review open"]
+    habitat_neighbors(rows)
     return {"coverage.csv":rows,"summary.csv":summary,"archetypes.csv":catalog,"structures.csv":extra}
 
 

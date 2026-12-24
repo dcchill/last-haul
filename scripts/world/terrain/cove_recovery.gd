@@ -78,6 +78,7 @@ static func install(plants, reach: float) -> void:
 # player's immediate surroundings need to draw individually modelled stems.
 static func dress_close(batch: MultiMeshInstance3D, plants, kind: int, tile: float) -> void:
 	var stems := MultiMeshInstance3D.new()
+	stems.gi_mode = batch.gi_mode
 	stems.multimesh = batch.multimesh.duplicate()
 	stems.multimesh.mesh = plants.meshes["basal"+str(kind-FIRST)]
 	stems.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

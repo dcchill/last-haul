@@ -1,5 +1,7 @@
 # Borealis wet services
 
+See the [23 December regional pass](Pass/README.md) for current buildings, terrain, comparisons and verification. The earlier review follows.
+
 The single-player Whiteout raid loads [C04](../../../../scenes/maps/whiteout/buildings/c04.tscn) and [F06](../../../../scenes/maps/whiteout/buildings/f06.tscn) through [Whiteout](../../../../scripts/world/zone_whiteout.gd). The service annex sits at (−55, 150.12, −325) on the upper research cut, with the laundry on the lower housing terrace at (338, 10.12, 183). Investigation started on `bdd54b43` with the [architecture skill](../../../../.agents/skills/last-haul-architecture/SKILL.md) at SHA-256 `8138e4f178604b2be2465cc20629e2a5d979253af31bb9a4e6af30d9d4595b0b`.
 
 ## Survey and design
