@@ -54,6 +54,17 @@ static func _record(archive: Dictionary, id: String, lot: Node3D, at: Vector3, a
 
 static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 	var order := ROUTE.duplicate()
+	if args.has("fidelity-recheck"):
+		order.clear()
+		for id in ["east_cary_wick", "main_1793", "main_1795", "main_1799", "franklin_pot", "cary_bonded"]:
+			var pose: Transform3D = zone.lots[id].inverse.affine_inverse()
+			for side in [-1.,1.]:
+				var eye := pose * Vector3(side*2.6,1.65,4.7)
+				var aim := pose * Vector3(0.,2.4,0.)
+				var key: String = id + ("_left" if side < 0. else "_right")
+				archive[key] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
+				order.append(key)
+		return order
 	if args.has("site-fronts"):
 		order.clear()
 		for id: String in zone.district.Data.data.grey:
@@ -267,7 +278,10 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 			"deane_wall":["main_1801",Vector3(6.8,1.65,4.2),Vector3(4.6,2.1,0.)],
 			"freshet_wall":["east_main_freshet",Vector3(-10.2,1.8,4.7),Vector3(-12.2,2.5,-.15)],
 			"davis_wall":["east_main_davis",Vector3(3.2,1.64,6.1),Vector3(.7,2.35,-.15)],
-			"hicks_wall":["east_cary_hicks",Vector3(2.0,1.64,4.3),Vector3(.1,2.15,-.15)]
+			"hicks_wall":["east_cary_hicks",Vector3(2.0,1.64,4.3),Vector3(.1,2.15,-.15)],
+			"deane_leader":["main_1801",Vector3(5.6,1.65,-18.3),Vector3(6.66,2.9,-15.48)],
+			"freshet_leader":["east_main_freshet",Vector3(-21.8,1.65,-49.0),Vector3(-23.176,2.75,-46.22)],
+			"davis_leader":["east_main_davis",Vector3(-18.4,1.65,-17.),Vector3(-19.642,2.75,-14.368)]
 		}
 		for id: String in details:
 			var view: Array = details[id]

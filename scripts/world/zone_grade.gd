@@ -52,6 +52,7 @@ var zone: ZoneOutdoor
 var env: Environment
 var base_density := 0.01
 var base_ambient := 0.3
+var outdoor_gi_fill := 0.0
 ## How far the day has gone toward dusk and then night, 0..1 each (see DayCycle).
 var late := 0.0
 var night := 0.0
@@ -243,7 +244,7 @@ func _apply() -> void:
 	_apply_fill()
 
 ## SDFGI replaces the sky ambient, which would leave unlit rooms pitch black. Two weak
-## shadowless lights, from above and below, stand in for the mood's ambient indoors.
+## shadowless lights stand in for the mood's ambient indoors and any regional sky fill.
 ## Strength of the upper and lower light; ceilings are pale, so little comes from below.
 const FILL := [2.8, 2.2]
 var _fill: Array[DirectionalLight3D] = []
@@ -261,7 +262,8 @@ func _apply_fill() -> void:
 			l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
 			add_child(l)
 			_fill.append(l)
-	var e: float = env.ambient_light_energy * _indoors()
+	var inside := _indoors()
+	var e: float = env.ambient_light_energy * (inside + outdoor_gi_fill*(1.-inside)*(1.-night))
 	for i in _fill.size():
 		_fill[i].visible = on and e > 0.001
 		_fill[i].light_energy = e * float(FILL[i])

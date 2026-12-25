@@ -49,7 +49,7 @@ void fragment(){
 	float forest = COLOR.r;
 	float yard = ribbon == 0 ? COLOR.g + (macro-.5)*.15 + (grain-.5)*.028 : 0.;
 	float canopy = smoothstep(172.0,430.0,dist);
-	vec3 col = mix(vec3(.107,.119,.076),vec3(.028,.05,.037),forest) * (.51+macro);
+	vec3 col = mix(vec3(.073,.094,.041),vec3(.033,.046,.025),forest) * (.51+macro);
 	vec2 tangent_n = vec2(0.0);
 	vec2 ar = vec2(1.0,.88);
 	col = mix(col,vec3(.106,.103,.088)*(.57+macro),rock);

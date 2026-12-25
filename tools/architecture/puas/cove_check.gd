@@ -26,6 +26,8 @@ func _ready() -> void:
 		Game.settings.merge(Graphics.PRESETS.High,true)
 		Graphics.apply(get_tree())
 		RenderingServer.viewport_set_measure_render_time(get_viewport().get_viewport_rid(),true)
+	if "fidelity-peds" in OS.get_cmdline_user_args():
+		Game.settings["environment_detail"] = 2
 	raid.headless_test = true
 	var cond := Raid.roll_conditions(13,[],"woodlands")
 	cond.merge({"population":"none","time":"day","weather":"clear","world_events":false},true)

@@ -2,9 +2,9 @@ extends RefCounted
 ## Per-raid presentation only. No writes to conditions, player or ThermalWorld.
 ## Colours are sRGB. Density is per metre. DayCycle supplies the solar arc.
 const COVE := {
-	"zenith":Color("7794a8"), "horizon":Color("a1b1b8"), "haze":.00073,
-	"sun":Color("fff6e8"), "key":3.24, "fill":1.03, "exposure":1.31,
-	"saturation":.946, "night_key":.64, "night_fill":.95,
+	"zenith":Color("6688b1"), "horizon":Color("aebdc9"), "haze":.00059,
+	"sun":Color("fff8ec"), "key":3.03, "fill":1.15, "exposure":1.27,
+	"saturation":.98, "night_key":.64, "night_fill":.95,
 	"deck":.78, "mist":.00155, "indoor":.43,
 }
 const BEND := {
@@ -109,6 +109,13 @@ func light(zone: ZoneOutdoor, hour: float) -> void:
 	var fill := lerpf(profile.fill,profile.night_fill,night)*(1.+dusk*.21+cloud*.19)
 	if desert:
 		zone._env.ambient_light_color = Color("b8c4d4").lerp(Color("c8d1d6"),cloud).lerp(Color("99b0cb"),night)
+	else:
+		# Retain sky reflections and directionality. A small contribution from
+		# diffuse skylight lifts leaf and building shadow detail on cloudy days.
+		grade.outdoor_gi_fill = lerpf(.09,.16,maxf(cloud,wet))
+		zone._env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+		zone._env.ambient_light_sky_contribution = lerpf(.78,1.,night)
+		zone._env.ambient_light_color = Color("a0b8cf").lerp(Color("bac3c9"),cloud).lerp(Color("43556d"),night)
 	horizon = (profile.horizon as Color).lerp(Color("84909a"),cloud*.75)
 	horizon = horizon.lerp(Color("bb8060") if desert else Color("93888a"),late).lerp(Color("28374e"),night)
 	var scatter := (.046 if desert else .033)*(1.-cloud)

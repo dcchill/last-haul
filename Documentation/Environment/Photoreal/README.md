@@ -4,6 +4,8 @@ The [Phase 1 General Store comparison](../Market/index.html) supersedes the stor
 
 **The owner rejected [Woodlands Phase 2](Woodlands/Phase2/README.md). The owner accepted the [local corrective trial](Woodlands/Recovery/README.md) for Woodlands. The owner approved the [Woodlands pass](Woodlands/Pass/README.md) as the regional standard and authorized Badlands.** Earlier photographic acceptance and the other regions remain open. Start with the [offline comparison viewer](index.html), [deployments and walks](routes.html), [iteration notes](REVIEW.md) and [120 gate decisions](compliance.csv). The viewer opens each original image directly. If the photograph is absent, select the extracted Last_Haul_Photorealistic_Map_Art_Direction folder. No photographs were imported into the game.
 
+The [Woodlands fidelity review](Woodlands/Fidelity/index.html) contains the current redeveloped map’s 445 native views, including 197 matched comparisons, the property and regional-road surveys, and the [validation record](Woodlands/Fidelity/validation.md). The new direction is open for owner review.
+
 Review the current [River Bend comparison](Badlands/Pass/index.html) and [field record](Badlands/Pass/README.md) for Badlands. Owner review is open.
 
 Open the [Everglades and Whiteout comparison](Passes/index.html) for 28 matched cameras and the [verification record](Passes/README.md) for remaining checks. The [Blackwater](Everglades/Pass/README.md) and [Borealis](Whiteout/Pass/README.md) records cover buildings, grounds, interiors, controls and open checks. The [seating and tables](Furniture.md) have a separate installation record. Owner review remains open.

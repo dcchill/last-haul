@@ -129,12 +129,36 @@ def check_sources():
     for file in files:
         if file.stem in ("cove_plants", "cove_bramble", "cove_bounds"):
             continue
-        match = legacy.search(file.read_text(encoding="utf8"))
+        text = file.read_text(encoding="utf8")
+        if file.stem == "cove_fidelity_details":
+            # Old slot names are migration keys only. The dictionary must
+            # resolve each one directly to its retained photographic mesh.
+            for alias in ('"foundation_broadleaf_weeds":terrain._plants.meshes.nettle1',
+                          '"dry_grass_tufts":terrain._plants.meshes.tuft0'):
+                require(text.count(alias) == 1, "Missing scanned plant replacement: " + alias)
+                text = text.replace(alias, "")
+        match = legacy.search(text)
         require(not match, f"{file} reintroduced {match}")
     terrain = (DEM / "dem_terrain.gd").read_text(encoding="utf8")
     for marker in ["cove_woodlot.gd", "WOODLOT.bind_soil(", "WOODLOT.new(", "_far_tuft = _plants.meshes.pasture_far",
                    "_plants.trees", "_plants.ground[kind]", "_dress_far_tree"]:
         require(marker in terrain, "Missing stream dependency " + marker)
+    # The fidelity scans are the original downloaded files, with native
+    # Godot imports, rather than baked lighting or enlarged approximations.
+    fidelity = COVE / "fidelity"
+    scan_sources = json.loads((fidelity / "sources.json").read_text())
+    for key, source in scan_sources.items():
+        require(source["license"] == "CC0 1.0" and source["page"] in credits,
+                "Missing verified fidelity credit " + key)
+        require(set(source["maps"]) == {"diffuse", "nor_gl", "arm"},
+                "Incomplete fidelity PBR family " + key)
+        for channel, record in source["maps"].items():
+            path = imported(fidelity / f"{key}_{channel}.jpg")
+            require(path.stat().st_size == record["size"] and hashlib.md5(path.read_bytes()).hexdigest() == record["md5"],
+                    "Fidelity scan digest " + str(path))
+            settings = path.with_suffix(".jpg.import").read_text()
+            require("mipmaps/generate=true" in settings and "compress/mode=2" in settings,
+                    "Fidelity scan import " + str(path))
     check_recovery()
 
 
@@ -198,14 +222,15 @@ def check_recovery_streams():
              'RECOVERY := preload("res://scripts/world/terrain/cove_recovery.gd")',
              "RECOVERY.install(_plants,_reach)", "CANOPY.install(_plants,_tree_swap(),TREE_RANGE)",
              "for i in CANOPY.SPECIES.size():", "by_species[species].append(tree[0])", "_tree_kinds = _plants.trees",
-             "_plan_trees,_dress_full_tree", "_plan_trees,_dress_far_tree",
-             "_plan_grass.bind(true),_dress_far_grass", "RECOVERY.edge_brush(self,area,groups)",
+             "_plan_trees,_dress_full_tree", "_plan_trees.bind(true),_dress_far_tree",
+             "_plan_grass.bind(true),_dress_far_grass", "RECOVERY.edge_brush(self,area,by_species,CANOPY.SPECIES.size(),trees)",
              "RECOVERY.plant(self,groups,point,f,rng,distant), 3 if distant else 1)",
              "SLOTS := [RECOVERY.FIRST,0,RECOVERY.BRUSH,6,7,RECOVERY.SCREE,RECOVERY.BRUSH]",
              "_far_tuft = _plants.meshes.pasture_far", "assert(kind==RECOVERY.FAR) mmi.multimesh.mesh = _far_tuft",
              "RECOVERY.dress_close(mmi,_plants,kind,GRASS_TILE)",
-             *(f"func _dress_{band}_tree(mmi: MultiMeshInstance3D, species: int)"
-               f" -> void: mmi.multimesh.mesh = _tree_kinds[species][{i}]" for i, band in enumerate(("full", "far"))))
+             "func _dress_full_tree(mmi: MultiMeshInstance3D, species: int) -> void: mmi.multimesh.mesh = _tree_kinds[species][0]",
+             "func _dress_far_tree(mmi: MultiMeshInstance3D, species: int) -> void: if species==CANOPY.SPECIES.size():",
+             "mmi.multimesh.mesh = _plants.meshes.edge_brush", "mmi.multimesh.mesh = _tree_kinds[species][1]")
     bindings(DEM/"cove_canopy.gd", '"res://assets/terrain/cove/canopy/"', 'preload(ROOT+"canopy.glb")',
              'mat.shader = SHADER', 'mesh.surface_set_material(i,plants.palette[slot])',
              'plants.trees.append([plants.meshes[id],plants.meshes[id+"_far"]])',
@@ -483,6 +508,9 @@ def extend_coverage(rows, structures):
         if row[0] == "woodlands" and row[2] == "HELIX • Station 07":
             row[-3] += " Regional road utility clearance corrected along the north verge."
             row[-1] += " See Richmond/woodlands/regional/README.md for the road traversal and retained station."
+    for row in rows[1:]:
+        if row[0] == "woodlands":
+            row[-1] += " Later regional material, lighting and landscape review in ../Environment/Photoreal/Woodlands/Fidelity/README.md."
     require(not kits, f"Unrecorded properties {list(kits)}")
     terrain = "scripts/world/terrain/dem_terrain.gd"
     with (PHOTO / "sectors.csv").open(newline="", encoding="utf8") as source:
@@ -537,6 +565,15 @@ def extend_coverage(rows, structures):
             f"Woodlands B. {road['cls']} ribbon. Generic shared road → {scan} with separate edge masks. "
             f"Keep alignment and grade. Midpoint in {sheet(tag)}. Ends not individually walked."
             + (" Road 34 divided at its northern junction; regional review open." if road["id"] == 34 else (" Original fork arm split at the new county turning connection." if road["id"] in (6,20) else ""))])
+    fidelity = " ../Environment/Photoreal/Woodlands/Fidelity/README.md"
+    structures.extend([
+        ["woodlands", "District finish and wet wear", "scripts/world/terrain/cove_fidelity.gd",
+         "51 opening-led material atlases, 157 survey-grade sealed exterior finishes, wet asphalt and paving." + fidelity],
+        ["woodlands", "Drainage and residential corners", "scripts/world/terrain/cove_fidelity_details.gd",
+         "Inlet debris, rooted house corner vegetation, rain leaders fitted to surveyed exposed wall runs." + fidelity],
+        ["woodlands", "Regional road and woodland floor fidelity", terrain,
+         "Photographic asphalt repair and joined ground courses; mature-tree coppice and shadow detail." + fidelity],
+    ])
     redevelopment = " Richmond/woodlands/redevelopment/README.md"
     for name in ("Ridge Lane", "County Road", "County Close", "Works Road", "Works Yard", "Field Lane"):
         structures.append(["woodlands", name, "tools/architecture/puas/cove_redevelopment.py",

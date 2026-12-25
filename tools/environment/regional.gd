@@ -33,6 +33,8 @@ func _survey() -> void:
 	Profile.new_profile()
 	var tier := "Low" if args.has("low") else ("High" if args.has("high") else "Ultra")
 	Game.settings.merge(Graphics.PRESETS[tier],true)
+	if args.has("fidelity-peds"):
+		Game.settings["environment_detail"] = 2
 	Game.settings.merge({"show_fps":false,"psx":false,"post_fx":true,"upscaler":0,"fov":80.},true)
 	get_window().mode = Window.MODE_WINDOWED
 	get_window().borderless = true
@@ -186,7 +188,7 @@ func _survey() -> void:
 				await RenderingServer.frame_post_draw
 				if raid.zone.terrain._streamed_at.distance_to(Vector2(cam.position.x,cam.position.z))<1.:
 					break
-		if region=="woodlands" and (args.has("district-fronts") or args.has("site-fronts")):
+		if region=="woodlands" and (args.has("district-fronts") or args.has("site-fronts") or args.has("fidelity-recheck")):
 			for step in 180:
 				if raid.zone.district.complete:
 					break
@@ -249,6 +251,13 @@ func _survey() -> void:
 			await _frame(key,"twilight",18.45,.31)
 			await _frame(key,"night",23.,.18)
 			air.wet = 0.
+			air.storm = 0.
+		if region=="woodlands" and args.has("fidelity-fog"):
+			air.front = true
+			air.wet = 0.
+			air.storm = .82
+			await _frame(key,"fog",hour,.88)
+			air.front = false
 			air.storm = 0.
 		var file := FileAccess.open(folder.path_join("manifest.json"),FileAccess.WRITE)
 		file.store_string(JSON.stringify(meta,"\t"))

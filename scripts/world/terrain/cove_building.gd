@@ -226,6 +226,7 @@ func finish(key: String) -> Material:
 		materials[key] = floor_mat
 	if key.begins_with("batten_") and key not in materials:
 		materials[key] = Boards.make(Boards.BATTEN,PALETTE[key.replace("batten_","lap_")][1],"745237",true)
+		materials[key].set_shader_parameter("cove_weather",true)
 	if key=="marble_tile" and not materials.has(key):
 		var tile := ShaderMaterial.new()
 		tile.resource_name = key
@@ -256,6 +257,7 @@ func finish(key: String) -> Material:
 		materials[key] = mat
 	if not materials.has(key) and key.begins_with("lap_"):
 		materials[key] = Boards.make(Boards.COVE_LAP,PALETTE[key][1],"745237",true)
+		materials[key].set_shader_parameter("cove_weather",true)
 	if not materials.has(key):
 		var family: String = PALETTE[key][0]
 		var path := "res://assets/terrain/cove/hay" if key=="hay" else "res://assets/materials/"+family+"/"+family

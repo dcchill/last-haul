@@ -9,6 +9,8 @@ uniform float rain;
 uniform bool meadow;
 uniform bool brush;
 uniform bool live;
+uniform bool wall_vine = false;
+global uniform float lh_cove_wet;
 varying vec3 shoot_normal;
 varying vec3 world;
 varying vec3 tint;
@@ -23,7 +25,7 @@ void vertex(){
 	shade = smoothstep(-.025,meadow ? .29 : .12,VERTEX.y);
 	if(live){
 		float breeze = sin(dot(base.xz+VERTEX.xz,vec2(.31,.46))+TIME*1.57)+.37*sin(TIME*2.4+base.z);
-		VERTEX.x += max(0.,VERTEX.y)*shade*breeze*lh_air.w*.042;
+		VERTEX.x += max(0.,VERTEX.y)*shade*breeze*lh_air.w*(wall_vine?.008:.042);
 	}
 	VERTEX = fade_collapse(fade_shape(VERTEX,fade_shown),fade_shown);
 	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
@@ -49,8 +51,9 @@ void fragment(){
 		color *= mix(.35,1.15,shade)*(meadow ? tint : vec3(1.));
 		BACKLIGHT = color*.27;
 	}
-	ALBEDO = color*(1.-.29*rain)*cloud_shadow(world);
+	float wet = wall_vine?lh_cove_wet:rain;
+	ALBEDO = color*(1.-.29*wet)*cloud_shadow(world);
 	AO = data.r;
-	ROUGHNESS = clamp(data.g-.29*rain,live ? .73 : .33,.97);
+	ROUGHNESS = clamp(data.g-.29*wet,live ? .73 : .33,.97);
 	SPECULAR = live ? .034 : .2;
 }

@@ -14,6 +14,12 @@ uniform float pitch;
 uniform bool vertical;
 uniform bool floorboards;
 uniform bool woodland;
+global uniform float lh_cove_wet;
+uniform bool study = false;
+uniform bool cove_weather = false;
+uniform sampler2D study_grade : filter_nearest, repeat_disable;
+uniform vec4 study_bounds;
+varying vec3 world;
 varying vec3 pos;
 varying vec3 face;
 varying mat3 to_view;
@@ -21,6 +27,7 @@ varying flat vec2 seed;
 
 void vertex() {
 	pos = VERTEX;
+	world = (MODEL_MATRIX*vec4(VERTEX,1.)).xyz;
 	face = NORMAL;
 	to_view = mat3(MODELVIEW_MATRIX);
 	seed = fract(MODEL_MATRIX[3].xz * vec2(.3791,.7117));
@@ -59,7 +66,14 @@ void fragment() {
 	float gap = 1.-smoothstep(.001-px.y,.002+px.y,abs(d));
 	float lip = 1.-smoothstep(.001-px.y,.011+px.y,abs(d+.006));
 	float strip = 1.-smoothstep(.026-px.y,.029+px.y,abs(d));
-	float foot = 1.-smoothstep(.06,.97,pos.y+.25*(wash-.5));
+	float height = pos.y;
+	float condition = 1.;
+	if (study) {
+		vec4 grade = texture(study_grade,(world.xz-study_bounds.xy)/study_bounds.zw);
+		height = world.y-grade.r;
+		condition = grade.g>0.?grade.g:1.;
+	}
+	float foot = 1.-smoothstep(.06,.97,height+.25*(wash-.5));
 	float rough = orm.g;
 	float cavity = gap;
 	float fade = .11*broad;
@@ -81,6 +95,13 @@ void fragment() {
 		if (woodland) {
 			col *= mix(vec3(1.),vec3(.37,.42,.28),splash);
 			col *= .97+.12*(wash-.5);
+			if (study) {
+				vec2 board = vec2(dot(world,horizontal),height);
+				float drip = texture(wear_tex,board*vec2(.85,.075)).g;
+				float flake = smoothstep(.48,.82,wear.r*.44+wear.g*.21+drip*.26+foot*.28+edge*.16);
+				col = mix(col,accent.rgb*vec3(.82,.76,.65),flake*.74*condition);
+				col *= 1.-smoothstep(.5,.87,drip)*(.18+.31*foot)*condition;
+			}
 		} else {
 			col = mix(col,vec3(.36,.239,.148),splash*.24);
 			fade += .068*smoothstep(.34,2.4,pos.y);
@@ -98,6 +119,11 @@ void fragment() {
 	NORMAL = normalize(to_view*(face+(detail-face*dot(face,detail))*(floorboards ? .45 : .68)));
 	ALBEDO = gi_albedo(max(col*grain*(1.-.21*cavity*show),vec3(.002)),PROJECTION_MATRIX);
 	ROUGHNESS = clamp(rough,.23,.96);
+	if (cove_weather && !floorboards) {
+		float wet = lh_cove_wet*(.42+.35*foot+.15*wash);
+		ALBEDO *= 1.-wet*.22;
+		ROUGHNESS = mix(ROUGHNESS,.42,wet*.72);
+	}
 	AO = orm.r*(1.-.27*cavity*show);
 	AO_LIGHT_AFFECT = .32;
 }

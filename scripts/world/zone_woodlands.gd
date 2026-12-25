@@ -71,8 +71,11 @@ func build(rng_: RandomNumberGenerator, conditions_: Dictionary) -> void:
 	var settlements := preload("res://scripts/world/terrain/cove_settlements.gd").new()
 	add_child(settlements)
 	settlements.build(self)
+	var fidelity := preload("res://scripts/world/terrain/cove_fidelity.gd").new()
+	fidelity.rural(settlements)
 	_meadow_spill = settlements.get_node("Meadow Cabin").window_spill
 	preload("res://scripts/world/terrain/cove_plan.gd").new().build(self)
+	fidelity.rural(get_node("Valley"))
 	preload("res://scripts/world/terrain/cove_backcountry.gd").new().build(self)
 	# Include the field bench in the clearance map before any spawn tile streams.
 	for insertion in insertions:
@@ -112,6 +115,7 @@ func light_for_hour(hour: float) -> void:
 	super.light_for_hour(hour)
 	if terrain and atmosphere:
 		terrain.apply_rain(atmosphere.wet)
+		RenderingServer.global_shader_parameter_set(&"lh_cove_wet",atmosphere.wet)
 		var daylight := (1.-grade.night)*(1.-grade.late*.48)*(1.-atmosphere.wet*.31)
 		for light in _meadow_spill:
 			light.light_energy = 1.74*daylight

@@ -10,6 +10,8 @@ const Layout := preload("res://scripts/world/puas/runtime.gd")
 const Data := preload("res://data/puas/woodlands/district.json")
 const Network := preload("cove_routes.gd")
 const Brick := preload("cove_brick.gd")
+const Fidelity := preload("cove_fidelity.gd")
+const Details := preload("cove_fidelity_details.gd")
 const OUT := "res://assets/puas/woodlands/"
 const PILOT := ["main_1783","main_1785","main_1787","main_1789","main_1791","main_1793","main_1795","main_1799","main_1801"]
 var index := District.new()
@@ -23,6 +25,8 @@ var active := false
 var complete := false
 var practice := false
 var network := Network.new()
+var fidelity := Fidelity.new()
+var details := Details.new()
 var retired := {}
 var regions: Array = []
 var unloading := []
@@ -121,10 +125,11 @@ func _streets() -> bool:
 			if not mat:
 				finishes.free()
 				return false
-			tile.set_surface_override_material(slot,mat)
+			tile.set_surface_override_material(slot,fidelity.street(mat))
 	finishes.free()
 	if not preload("res://scripts/world/puas/streets_fittings.gd").install(streets,streets.get_meta("fittings")):
 		return false
+	details.drains(streets,streets.get_meta("fittings"))
 	var ruins: Node3D = load("res://assets/puas/downtown/baked/east_damage.scn").instantiate()
 	for node in ruins.get_children():
 		if node.name.begins_with("Tile_"):
@@ -142,6 +147,9 @@ func _streets() -> bool:
 		push_error("Stale Woodlands sites")
 		return false
 	blocks.equip()
+	fidelity.studies(blocks)
+	details.study_plants(blocks,owner_zone.terrain)
+	details.yards(blocks,owner_zone.terrain)
 	for part: Node in blocks.get_children():
 		if part is GeometryInstance3D and part.name.begins_with("shell_"):
 			_aerial_shell(part)
@@ -218,7 +226,8 @@ func _process(_dt: float) -> void:
 		for i in mini(5,frontages.size()):
 			var key: String = frontages.pop_front()
 			group[key] = city.buildings[key]
-		History.frontages(group)
+		History.frontages(group,details.scanned_plants(owner_zone.terrain))
+		details.leaders(group)
 		return
 	palette.free()
 	palette = null
@@ -274,6 +283,7 @@ func _add_lot(key: String) -> bool:
 	var row: Dictionary = city.buildings[key]
 	var host: Node3D = row.host
 	var plan: Dictionary = row.plan
+	fidelity.property(host,plan)
 	if not Binding.station(host,plan,"woodlands",OUT) or not Access.doors(host,plan):
 		return false
 	var raid := owner_zone.get_parent() as Raid

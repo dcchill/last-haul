@@ -88,9 +88,11 @@ static func dress_close(batch: MultiMeshInstance3D, plants, kind: int, tile: flo
 # Coppice follows established trees rather than an independent random
 # grid. Root each cluster in the same tile as its parent. The outer grass
 # tile holds these at every distance, so the near band cannot double them.
-static func edge_brush(terrain, area: Rect2, groups: Array) -> void:
+static func edge_brush(terrain, area: Rect2, groups: Array, slot := BRUSH, trees = null) -> void:
+	if trees == null:
+		trees = terrain._trees_in(area)
 	var rng := RandomNumberGenerator.new()
-	for tree in terrain._trees_in(area):
+	for tree in trees:
 		var base: Vector3 = tree[0].origin
 		var parent := Vector2(base.x,base.z)
 		rng.seed = hash(parent)
@@ -99,7 +101,7 @@ static func edge_brush(terrain, area: Rect2, groups: Array) -> void:
 			continue
 		var lead := rng.randf_range(0.,TAU)
 		var h := rng.randf_range(.92,1.83)+.43*smoothstep(-.33,.28,bank)
-		for i in rng.randi_range(5,13):
+		for i in rng.randi_range(5,10):
 			var a := lead+rng.randf_range(-1.88,1.88)
 			var q := parent+Vector2.from_angle(a)*rng.randf_range(.86,4.91)
 			if terrain.YARD.has_point(q) or terrain.plot_at(q) or terrain._cleared(q.x,q.y) or terrain._on_feature(q.x,q.y,1.):
@@ -114,7 +116,7 @@ static func edge_brush(terrain, area: Rect2, groups: Array) -> void:
 					break
 			var axis := Basis(Vector3.UP,a).scaled_local(Vector3(1.12,1.16,1.06)*size)
 			var at := Vector3(q.x,terrain.height_at(q.x,q.y)-.056,q.y)
-			groups[BRUSH].append(Transform3D(axis,at))
+			groups[slot].append(Transform3D(axis,at))
 
 # Sample a community per patch. Use the same ecology and roots in the two
 # streaming bands. Skip non-grass species in the distant band.
@@ -158,7 +160,7 @@ static func plant(terrain, groups: Array, p: Vector2, f: Vector2, rng: RandomNum
 			kind = rng.randi_range(0,2)
 			width *= .84+.88*vigor
 		height = width
-	elif woodland>.56 and pick<.056:
+	elif woodland>.56 and pick<.085:
 		kind = [4,5,6,7][rng.randi_range(0,3)] if clearance>2. and not terrain._cleared(x,z) else 4
 		width *= .62
 		height = width

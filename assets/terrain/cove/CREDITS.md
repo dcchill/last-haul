@@ -147,3 +147,17 @@ godot --headless --path . --import
 Both 1K glTF archives and their included maps were checked against Poly Haven's published MD5 digests on 2026-12-24. The glTF digests are `e73af61886eedd147d66e7e295543142` and `85c3205fe0cdb2b23390ee1205d035c3`; the binary digests are `bff3e7d9375d8c5ea5723ad007e45258` and `636cd237cd1c9a793e3fc3edbf7f6a15`. The [converter](../../../tools/maps/woodlands/regional_utilities.py) selects the aged hydrant, retains physical material maps, sets the ground origin and reduces the dense model. The combined [utility kit](regional_utilities.glb) uses ordinary static collision at six installations. [The redevelopment review](../../../Documentation/Architecture/Richmond/woodlands/redevelopment/README.md) records their inspected context.
 
 The aerial canopy uses top projections of the existing approved five tree species from the original canopy generator. [The top-projection baker](../../../tools/maps/woodlands/aerial_canopy.py) reuses the established source materials and is required only when their authored canopy changes.
+
+## Photorealism and environmental integration
+
+The individual Poly Haven listings below and their [CC0 1.0 terms](https://polyhaven.com/license) were checked on 24 December 2026. The original JPG diffuse, OpenGL normal and ARM maps are retained with native resolution, GPU-compressed mipmapped imports and metre-scale UV projection. The download script verifies the published MD5 for every map. Exact download URLs, authors, dimensions, resolution and hashes are in [sources.json](fidelity/sources.json).
+
+| Source | Creator | Scale and resolution | In-game use |
+| --- | --- | --- | --- |
+| [Concrete](https://polyhaven.com/a/concrete) | Rob Tuytel | 4 m, 4K | Cast service foundations, aggregate and form marks |
+| [Concrete Wall 008](https://polyhaven.com/a/concrete_wall_008) | Charlotte Baglioni and Dario Barresi | 2.7 m, 4K | Lime render and weathered masonry details |
+| [Road Damaged](https://polyhaven.com/a/road_damaged) | Dimitrios Savva | 2.2 m, 4K | Street and surveyed rural asphalt repair |
+| [Herringbone Pavement](https://polyhaven.com/a/herringbone_pavement) | Charlotte Baglioni | 2 m, 2K | Clay pedestrian paving |
+| [Worn Brick Wall](https://polyhaven.com/a/worn_brick_wall) | Amal Kumar | 2 m, 2K | Weathered painted brick on residential and service studies |
+
+Existing approved Woodlands foliage, paper debris and industrial fittings are reused at the actual drainage and wall interfaces. The [fidelity review](../../../Documentation/Environment/Photoreal/Woodlands/Fidelity/README.md) records the resulting scene comparisons. The owner-supplied real photography was used as authoring reference.

@@ -271,7 +271,7 @@ static func _yard(host: Node3D, p: Dictionary, rng: RandomNumberGenerator) -> Ar
 	return runs
 
 
-static func frontages(buildings: Dictionary) -> void:
+static func frontages(buildings: Dictionary, greenery := {}) -> void:
 	if "city-before" in OS.get_cmdline_user_args():
 		return
 	var bank = preload("city_finish.gd").valley()
@@ -356,7 +356,7 @@ static func frontages(buildings: Dictionary) -> void:
 		for key: String in batches:
 			var mm := MultiMesh.new()
 			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = bank.meshes[key] if key in bank.meshes else prop(key)
+			mm.mesh = greenery[key] if key in greenery else (bank.meshes[key] if key in bank.meshes else prop(key))
 			mm.instance_count = batches[key].size()
 			for i in mm.instance_count:
 				mm.set_instance_transform(i,batches[key][i])

@@ -366,7 +366,7 @@ func _update_foliage_distance() -> void:
 
 func _set_far_grass_fade(reach: float) -> void:
 	var brush := _plants.meshes.edge_brush.surface_get_material(0) as ShaderMaterial
-	brush.set_shader_parameter("fade_far",Vector2(1.64,FAR_GRASS_SCALE)*reach)
+	brush.set_shader_parameter("fade_far",Vector2(2.8,4.3)*reach)
 	var mat := _far_tuft.surface_get_material(0) as ShaderMaterial
 	mat.set_shader_parameter("fade_near", Vector2(0.5, 0.85) * reach)
 	mat.set_shader_parameter("fade_far", Vector2(1.45, FAR_GRASS_SCALE) * reach)
@@ -503,6 +503,9 @@ func _prepare_material() -> void:
 		_material.set_shader_parameter("frost",load("res://assets/terrain/cove/frost.png"))
 		WOODLOT.bind_soil(_material)
 		RECOVERY.bind_soil(_material)
+		for channel: String in ["diffuse","nor_gl","arm"]:
+			_material.set_shader_parameter("road_repair_"+channel,
+				load("res://assets/terrain/cove/fidelity/road_damaged_"+channel+".jpg"))
 		_material.set_shader_parameter("parked",_parked)
 		_material.set_shader_parameter("tilled",_tilled)
 		for layer in ["shoulder","litter"]:
@@ -968,7 +971,7 @@ func _raise(area: Rect2, groups: Array, dress: Callable, shown: float) -> Node3D
 		dress.call(mmi, group[0])
 		var box := mm.mesh.get_aabb()
 		var size := maxf(box.position.length(), box.end.length()) * MAX_SCALE
-		mmi.visibility_range_end = shown + group[2] + size
+		mmi.visibility_range_end = minf(shown,float(mmi.get_meta("local_reach",shown))) + group[2] + size
 		root.add_child(mmi)
 	add_child(root)
 	return root
@@ -1088,11 +1091,12 @@ func _load_meshes() -> void:
 func _tree_swap() -> float:
 	return TREE_FULL * (0.62 + _detail * 0.15)
 
-func _plan_trees(area: Rect2) -> Array:
+func _plan_trees(area: Rect2, coppice := false) -> Array:
 	var by_species: Array = []
 	for i in CANOPY.SPECIES.size():
 		by_species.append([])
-	for tree in _trees_in(area):
+	var trees := _trees_in(area)
+	for tree in trees:
 		var species: int = tree[1]
 		var base: Vector3 = tree[0].origin
 		var point := Vector2(base.x,base.z)
@@ -1100,9 +1104,17 @@ func _plan_trees(area: Rect2) -> Array:
 		if species==4 and hash(point)%100<46:
 			species = 3
 		by_species[species].append(tree[0])
+	if coppice:
+		by_species.append([])
+		RECOVERY.edge_brush(self,area,by_species,CANOPY.SPECIES.size(),trees)
 	return _planned(by_species, area)
 
 func _dress_far_tree(mmi: MultiMeshInstance3D, species: int) -> void:
+	if species==CANOPY.SPECIES.size():
+		mmi.multimesh.mesh = _plants.meshes.edge_brush
+		mmi.set_meta("local_reach",58.*1.5*4.3)
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
 	mmi.multimesh.mesh = _tree_kinds[species][1]
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -1116,7 +1128,7 @@ func _stream_plants(at: Vector3, wait := false) -> bool:
 	ready = _stream(_far_grass, at, FAR_GRASS_TILE, _reach * FAR_GRASS_SCALE,
 		_plan_grass.bind(true), _dress_far_grass, wait) and ready
 	ready = _stream(_full_trees, at, FULL_TILE, _tree_swap(), _plan_trees, _dress_full_tree, wait) and ready
-	ready = _stream(_trees, at, TREE_TILE, TREE_RANGE, _plan_trees, _dress_far_tree, wait) and ready
+	ready = _stream(_trees, at, TREE_TILE, TREE_RANGE, _plan_trees.bind(true), _dress_far_tree, wait) and ready
 	if _aerial_active:
 		ready = _stream(_aerial_trees,at,AERIAL_TILE,AERIAL_RANGE,_plan_trees,_dress_aerial_tree,wait) and ready
 	else:
@@ -1144,9 +1156,7 @@ func _plan_grass(area: Rect2, distant := false) -> Array:
 	var groups := []
 	for i in RECOVERY.BRUSH+1:
 		groups.append([])
-	if distant:
-		RECOVERY.edge_brush(self,area,groups)
-	else:
+	if not distant:
 		# Authored regrowth codes survive changes to the mesh table.
 		const SLOTS := [RECOVERY.FIRST,0,RECOVERY.BRUSH,6,7,RECOVERY.SCREE,RECOVERY.BRUSH]
 		for plant in _regrowth.get(Vector2i(area.position/GRASS_TILE),[]):

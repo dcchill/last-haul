@@ -20,6 +20,9 @@ uniform sampler2D fines_arm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tarmac_diffuse : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tarmac_nor_gl : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D tarmac_arm : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D road_repair_diffuse : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D road_repair_nor_gl : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform sampler2D road_repair_arm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bedrock_diffuse : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bedrock_nor_gl : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D bedrock_arm : filter_linear_mipmap_anisotropic, repeat_enable;
@@ -54,13 +57,13 @@ void field_surface(vec3 point, vec3 up_dir, vec2 uv, float edge, float yard, flo
 	// grass clumps leave the stream. Keep the same near material beneath.
 	grass.albedo = mix( grass.albedo,vec3(.048,.071,.021)*(.58+macro),
 			smoothstep(38.,102.,dist)*.84);
-	leaves.albedo *= vec3(.64,.78,.73);
+	leaves.albedo *= vec3(.78,.89,.80);
 	dirt.albedo *= vec3(1.02,1.14,1.19);
 	chips.albedo *= vec3(.51,.56,.65);
 	grit.albedo *= vec3(1.74,1.98,2.12);
 	float brakes = noise(p*.51)*.41 + (grain-.5)*.23 + (dirt.arm.r-.8)*.22;
 	float crown = smoothstep(.24,.83,stand*.84+.29*macro+brakes-.23);
-	float litter_bank = smoothstep(.17,.63,macro*.52+brakes+.49*leaves.albedo.r+.12*wet);
+	float litter_bank = smoothstep(.13,.58,macro*.52+brakes+.49*leaves.albedo.r+.12*wet);
 	// Exposed mountain duff collects in the lee of fractured rock.
 	float scree = smoothstep(580.,708.,point.y)*smoothstep(.21,.71,noise(p*.38)+.53*grain-.28);
 	dirt = join_course(dirt,grit,.64*scree);
@@ -109,7 +112,12 @@ void field_surface(vec3 point, vec3 up_dir, vec2 uv, float edge, float yard, flo
 			float pitch = noise(p*.25)*.23+noise(p*.086)*.32;
 			float cracks = texture(frost,p*.136).r*smoothstep(.23,.54,macro);
 			float stripe = float(ribbon==1)*(1.-smoothstep(.012,.018,across))*smoothstep(.33,.63,grain+macro*.15+scatter*.34);
-			tar.albedo *= vec3(1.27,1.44,1.62)*(.62+pitch)*(1.-cracks*.69);
+			tar.albedo *= vec3(1.16,1.24,1.32)*(.64+pitch)*(1.-cracks*.69);
+			Course repair = course(road_repair_diffuse,road_repair_nor_gl,road_repair_arm,p/2.2);
+			float neutral = dot(repair.albedo,vec3(.2126,.7152,.0722));
+			repair.albedo = mix(repair.albedo,vec3(neutral),.80)*.83;
+			float scars = smoothstep(.40,.76,noise(p*.063)*.60+noise(p*.51)*.25+across*.22);
+			tar = join_course(tar,repair,scars*.58);
 			tar.albedo = mix(tar.albedo,vec3(.36,.257,.096),stripe*.61);
 			travel = join_course(travel,tar,sealed);
 		}

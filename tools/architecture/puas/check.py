@@ -200,6 +200,20 @@ def extend_coverage(rows):
     with (DOCS/"woodlands/redevelopment/parcel-changes.csv").open() as source:
         relocated = {row["id"] for row in csv.DictReader(source) if row["status"] == "Moved"}
     require(relocated <= set(placement["sites"]), "Unknown relocated Woodlands site")
+    fidelity = "../Environment/Photoreal/Woodlands/Fidelity/README.md"
+    masks = json.loads((built/"weather/register.json").read_text())
+    require(set(masks) == set(placement["properties"]), "Missing Woodlands facade exposure mask")
+    for key, mask in masks.items():
+        plan_path = folder/("east" if key.startswith("east_") else "")/(key+".json")
+        png = built/"weather"/(key+".png")
+        facade_plan = json.loads(plan_path.read_text())
+        source_openings = sum("exterior" in (o["a"],o["b"]) and o["kind"] in ("window","shopfront")
+                              for o in facade_plan["openings"])
+        require(mask["source_sha256"] == sha256(plan_path.read_bytes()).hexdigest()
+                and mask["sha256"] == sha256(png.read_bytes()).hexdigest()
+                and png.with_suffix(".png.import").is_file()
+                and mask["source_openings"] == source_openings,
+                "Outdated facade exposure for "+key)
     for key,pin in placement["grey"].items():
         study = dict(map="woodlands", instance="WestEnd/LocalStreets/Infill/"+key,
                      title="Infill beside "+pin[7], archetype="residential mass" if pin[6] else "block mass",
@@ -211,6 +225,7 @@ def extend_coverage(rows):
         if key in relocated:
             study["regional_evidence"] = "Richmond/woodlands/redevelopment/README.md"
             study["regional_review"] = "Open. Relocated sealed frontage and drive surveyed in Godot. Interior qualification pending."
+        study["regional_review"] += " Survey-grade weathered finish and exterior condition in " + fidelity
         rows.append([study.get(col,"") for col in rows[0]])
 
     brick = json.loads((built/"brick/palette.json").read_text())
@@ -237,6 +252,8 @@ def extend_coverage(rows):
             spec["regional_work"] += ". Intact assembly relocated with address, grade and dependent charts."
             spec["regional_evidence"] = "Richmond/woodlands/redevelopment/README.md"
             spec["regional_review"] = "Open. New approach inspected; retained room, access and navigation register retested."
+        spec["regional_work"] += ". Individual opening-led moisture and coating loss; scanned substrate and retained glazing."
+        spec["regional_review"] += " Fidelity review and unresolved checks in " + fidelity
         rows.append([spec.get(col,"") for col in rows[0]])
 
     for record in records:

@@ -90,6 +90,10 @@ occlusion_culling/use_occlusion_culling=true
 
 [shader_globals]
 
+lh_cove_wet={
+"type": "float",
+"value": 0.0
+}
 lh_air={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 1)
