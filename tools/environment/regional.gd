@@ -178,6 +178,28 @@ func _survey() -> void:
 		order = preload("res://tools/environment/snowline.gd").survey(raid.zone,archive)
 		if args.has("footings"):
 			order = preload("res://tools/environment/snowline.gd").footings(raid.zone,archive)
+	if region=="woodlands" and args.has("deane-review"):
+		var views := {
+			"deane_signal":[-2339.6,227.49,101.6,-2340.15,228.46,103.95],
+			"button":[-2341.02,227.68,104.2,-2340.28,227.22,103.95],
+			"east_head":[-2326.22,228.68,96.18,-2327.85,229.48,93.45],
+			"post_foot":[-2328.01,228.25,108.59,-2327.11,226.86,107.],
+			"truck":[-2334.26,226.73,135.75,-2330.94,226.05,139.8],
+			"van":[-2350.33,227.7,98.57,-2356.6,227.,101.12],
+			"cart":[-2346.82,228.13,113.68,-2346.28,227.14,110.33],
+			"call":[-2339.88,227.46,102.83,-2340.15,227.03,103.95],
+			"service_pole":[-2328.8,227.11,98.8,-2327.1,233.39,91.9],
+			"service_eye":[-2328.8,228.58,98.8,-2327.1,233.39,91.9],
+			"span_eye":[-2329.6,228.74,96.,-2327.,231.1,108.],
+			"pole_run":[-2329.6,227.21,96.,-2327.,231.1,108.],
+			"sedan":[-2333.68,227.37,106.94,-2330.84,226.65,111.2],
+			"windshield":[-2332.27,227.43,109.32,-2330.72,226.81,110.71],
+			"gutter":[-2338.78,227.52,103.5,-2339.74,225.9,104.39],
+			"along":[-2339.3,227.54,105.,-2343.,228.76,119.],
+		}
+		archive.merge(views)
+		order.append_array(views.keys())
+		meta["route_revision"] = "deane-1"
 	for key: String in order:
 		if args.has("select") and not args.has(key):
 			continue
@@ -188,7 +210,7 @@ func _survey() -> void:
 				await RenderingServer.frame_post_draw
 				if raid.zone.terrain._streamed_at.distance_to(Vector2(cam.position.x,cam.position.z))<1.:
 					break
-		if region=="woodlands" and (args.has("district-rooms") or args.has("district-fronts") or args.has("site-fronts") or args.has("fidelity-recheck")):
+		if region=="woodlands" and (args.has("district-rooms") or args.has("district-fronts") or args.has("site-fronts") or args.has("fidelity-recheck") or args.has("deane-review")):
 			for step in 180:
 				if raid.zone.district.complete:
 					break
@@ -239,6 +261,17 @@ func _survey() -> void:
 				await _frame(key,"snow",hour,0.)
 				raid.zone.grade.base_density = .00132
 				raid.zone.snow.precipitation = 0.
+		if args.has("deane-review"):
+			var sample: Dictionary = rows[key+"_clear"]
+			sample.merge({"ssao":grade.env.ssao_enabled,"ssil":grade.env.ssil_enabled,
+				"gi":grade.env.sdfgi_enabled,"haze":grade.env.volumetric_fog_density,
+				"sky":grade.env.ambient_light_sky_contribution,"aa":get_viewport().msaa_3d,
+				"taa":get_viewport().use_taa,"scale":get_viewport().scaling_3d_scale})
+			if args.has("showers") and key in ["deane_corner","deane_signal","market_in","sedan"]:
+				await _frame(key,"wet",hour,.95,24.)
+				air.wet = 0.
+				air.storm = 0.
+				air.humidity = .52
 		if region=="woodlands" and args.has("fidelity-weather"):
 			# Reproduce a dry overcast and a genuinely wet surface state independently.
 			air.wet = 0.

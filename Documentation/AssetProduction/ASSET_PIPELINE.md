@@ -187,3 +187,7 @@ python tools/assets/check_catalog.py
 Start every brief and generated prompt with the [art bible](../ArtDirection/LAST_HAUL_ART_BIBLE.md) and relevant [approved frames](../Woodlands/README.md). Use the repository skills for maps, level design, terrain, buildings, rooms, props, people and generated assets. The underlying tools may have older class limits, slot restrictions or specialized importers. Check these interfaces before export. Their defaults do not set the visual direction.
 
 For a repeatable processing example see [the Woodlands texture script](../../tools/maps/woodlands/canopy.py) and [license register](../../assets/terrain/cove/CREDITS.md). For generated assets also record model, input origin, rights and adaptation. See [AI usage](AI_USAGE.md).
+
+### Static environment kit checks
+
+After importing a static multi-mesh kit, run `godot --headless --script res://tools/assets/check_import.gd -- res://path/to/budgets.json` with a kit-specific [budget file and procedure](../../tools/maps/woodlands/fidelity/deane/README.md). Compare the reported totals with the visible population, matched player views and measured frame costs. The Deane example is under owner review. Its limits apply only to that trial.

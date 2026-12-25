@@ -26,6 +26,7 @@ var complete := false
 var practice := false
 var network := Network.new()
 var fidelity := Fidelity.new()
+var deane := preload("cove_deane.gd").new()
 var vacancy := preload("cove_vacancy.gd").new()
 var details := Details.new()
 var retired := {}
@@ -134,7 +135,10 @@ func _streets() -> bool:
 				return false
 			tile.set_surface_override_material(slot,fidelity.street(mat))
 	finishes.free()
-	if not preload("res://scripts/world/puas/streets_fittings.gd").install(streets,streets.get_meta("fittings")):
+	deane.load_kit()
+	vacancy.market_kit = deane.models
+	var fixtures := deane.crossing(streets,streets.get_meta("fittings"))
+	if not preload("res://scripts/world/puas/streets_fittings.gd").install(streets,fixtures):
 		return false
 	details.drains(streets,streets.get_meta("fittings"))
 	var ruins: Node3D = load("res://assets/puas/downtown/baked/east_damage.scn").instantiate()
@@ -154,6 +158,9 @@ func _streets() -> bool:
 		push_error("Stale Woodlands sites")
 		return false
 	blocks.equip()
+	deane.street(streets,blocks)
+	blocks.get_node("Service/Curb").material_override = fidelity.streets.granite
+	details.market_joints(streets,owner_zone.terrain,blocks.get_meta("deane").joints)
 	vacancy.deane = blocks.get_meta("deane")
 	fidelity.studies(blocks)
 	details.study_plants(blocks,owner_zone.terrain)
@@ -295,6 +302,9 @@ func _add_lot(key: String) -> bool:
 	var plan: Dictionary = row.plan
 	fidelity.property(host,plan)
 	vacancy.blackout(host)
+	if key=="main_1801":
+		deane.frontage(host)
+		fidelity.streets.asphalt.set_shader_parameter("parked",deane.footprints)
 	if not Binding.station(host,plan,"woodlands",OUT) or not Access.doors(host,plan):
 		return false
 	var raid := owner_zone.get_parent() as Raid

@@ -233,6 +233,10 @@ func _apply() -> void:
 		env.fog_density = base_density * _time_density
 		env.fog_sun_scatter = base_scatter
 		env.ambient_light_energy = base_ambient * lerpf(1.,air.profile.indoor,inside)
+		if zone is ZoneWoodlands and zone.district:
+			var camera := get_viewport().get_camera_3d()
+			if camera:
+				zone.district.deane.bounce(self,camera.global_position,inside)
 		env.volumetric_fog_density = air.profile.mist*(1.+air.wet*.85+air.storm*.56)*lerpf(1.,.28,inside)
 	else:
 		env.fog_light_color = _cur.fog

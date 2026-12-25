@@ -16,6 +16,9 @@ uniform sampler2D paver_arm : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform sampler2D wear : filter_linear_mipmap, repeat_enable;
 uniform vec3 tone : source_color;
 uniform float span;
+// Five stationary fleet envelopes in the West End survey. Keep the soft
+// occlusion on the receiving deck through changes of sun and cloud.
+uniform vec4 parked[10];
 uniform int grade;
 varying vec3 p;
 varying vec3 slope;
@@ -38,6 +41,8 @@ void fragment() {
 	float grit=edge*(.23+.77*macro.b)*(.46+.54*marks.g);
 	float steel=0.;
 	float asphalt=0.;
+	float corner=1.-smoothstep(19.,28.,length(p.xz-vec2(-2336.,108.)));
+	float contact=1.;
 	if (grade==0) {
 		// Break up repeating joints with the same scan in a second orientation.
 		mat2 turn = mat2(vec2(.8,.6),vec2(-.6,.8));
@@ -86,6 +91,23 @@ void fragment() {
 			color=mix(color,UV.x<1.5?vec3(.66,.43,.066):vec3(.72,.69,.61),paint*.88);
 			packed_map.g=mix(packed_map.g,.79,paint);
 		}
+		if (corner>0.) {
+			float worn=smoothstep(.07,.28,abs(marks.g-fine.r)*.72+macro.b*.15);
+			float apron=smoothstep(.66,.99,UV.y);
+			// Local wheel-path polishing, grit and drainage at the curb.
+			color*=mix(1.,.89+.14*worn-.27*apron,corner);
+			packed_map.g=mix(packed_map.g,.66+.18*apron,corner*.32);
+		}
+		if (abs(p.x+2339.)<24. && abs(p.z-119.)<25.) {
+			for (int i=0;i<10;i+=2) {
+				vec2 r=p.xz-parked[i].xy;
+				vec2 axis=parked[i].zw;
+				vec2 extent=parked[i+1].xy;
+				vec2 q=abs(vec2(dot(r,vec2(axis.y,-axis.x)),dot(r,axis)))-extent;
+				float dist=length(max(q,vec2(0.)))+min(max(q.x,q.y),0.);
+				if (extent.x>.01) contact*=.17+.83*smoothstep(-.43,.35,dist);
+			}
+		}
 		asphalt=1.;
 	} else if (grade==3) {
 		// The footway is real clay paving, with its own joints and worn relief.
@@ -94,6 +116,10 @@ void fragment() {
 		packed_map=texture(paver_arm,tile).rgb;
 		bump=texture(paver_normal,tile).rgb;
 		color=mix(color,color*vec3(.64,.66,.53),grit*.54);
+		// Older local pavers darken first at the edge of the gutter.
+		float bed=smoothstep(.41,.73,macro.g*.45+marks.g*.37+fine.r*.18);
+		color*=mix(vec3(1.),vec3(.76,.74,.73)*(.92+.24*bed-.24*edge),corner);
+		bump.xy=mix(bump.xy,mat2(vec2(.779,-.627),vec2(.627,.779))*(bump.xy-.5)+.5,corner);
 	} else if (grade>=1 && grade<=4) {
 		vec2 step_m=grade==1?vec2(.255,.167):grade==2?vec2(1.05):vec2(1.65,1.72);
 		vec2 q=vec2(dot(plane,vec2(.779,.627)),dot(plane,vec2(-.627,.779)));
@@ -128,7 +154,7 @@ void fragment() {
 	ROUGHNESS=mix(ROUGHNESS,.09,pond*.87);
 	NORMAL_MAP=mix(bump,vec3(.5,.5,1.),pond*.52);
 	NORMAL_MAP_DEPTH=1.06;
-	AO=packed_map.r;
+	AO=packed_map.r*contact;
 	METALLIC=steel;
 	SPECULAR=mix(.34,.51,wet);
 }

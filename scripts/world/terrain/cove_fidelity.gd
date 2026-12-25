@@ -163,6 +163,7 @@ func property(host: Node3D, plan: Dictionary) -> void:
 					glazing.resource_name = key
 					glazing.set_shader_parameter("wear",MARKS)
 					glazing.set_shader_parameter("age",age)
+					glazing.set_shader_parameter("storefront",plan.id=="main_1801")
 					glazing.set_shader_parameter("strikes",_glass_damage(plan,age))
 					cache[index] = glazing
 				elif key in FAMILIES and (outside or key in ["plaster","brick","wash"] or (node.name==&"Deck" and key=="wood")):

@@ -91,6 +91,21 @@ func drains(parent: Node3D, fittings: Array) -> void:
 	print("COVE fidelity drainage ",occupied,"/",fittings.filter(func(row): return row[0]=="drain").size())
 
 
+func market_joints(parent: Node3D, terrain: DemTerrain, joints: PackedVector3Array) -> void:
+	var plants: Dictionary = terrain._plants.meshes
+	var leaf := _dry_leaves()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1801
+	for p in joints:
+		var rot := Basis(Vector3.UP,rng.randf()*TAU)
+		_queue(plants.tuft0,p-Vector3.UP*.013,rot,rng.randf_range(.37,.78))
+		if rng.randf()>.42:
+			_queue(plants.nettle1,p-Vector3.UP*.012,rot,rng.randf_range(.33,.52))
+		if leaf.get_surface_count()>0 and rng.randf()>.38:
+			_queue(leaf,p+Vector3.UP*.009,rot,rng.randf_range(.44,.8))
+	_publish(parent)
+
+
 func yards(blocks: Node3D, terrain: DemTerrain) -> void:
 	var plants: Dictionary = terrain._plants.meshes
 	var rng := RandomNumberGenerator.new()

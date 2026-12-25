@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Main and 18th · Woodlands · Last Haul</title>
+<style>
+:root{color-scheme:dark;--fg:#eeeae0;--soft:#bbbfb9;--rule:#424a46;--accent:#efbc73}
+*{box-sizing:border-box}body{background:#141816;color:var(--fg);font:16px/1.5 system-ui,sans-serif;margin:auto;width:94%;max-width:1800px}
+a{color:var(--accent);text-underline-offset:4px}h1,h2{font:normal clamp(30px,3.4vw,59px)/1.1 Georgia,serif;margin:12px 0}
+h2{font-size:35px}p{color:var(--soft);max-width:84ch}header,section{padding:28px 0;border-bottom:1px solid var(--rule)}
+header small{letter-spacing:.17em;color:var(--accent)}nav,.bar{display:flex;gap:10px 18px;align-items:center;flex-wrap:wrap}
+button,select{font:inherit;padding:.52em .7em;border:1px solid var(--rule);border-radius:4px;background:#232b27;color:inherit;cursor:pointer}
+button:hover,button[aria-pressed=true]{background:var(--accent);color:#191910}
+img,video{display:block;width:100%;background:#0c0e0d;aspect-ratio:16/9;object-fit:contain}
+figure{margin:0;min-width:0}figcaption{padding:.55em 0;color:var(--soft);font-size:.94em}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#stage{margin:16px 0 0}#stage:not(.grid) img,video{max-height:77vh}
+#stage:not(.grid) figcaption{text-align:center}
+#refs img{aspect-ratio:3/2}#refs{grid-template-columns:repeat(3,1fr)}
+#details{grid-template-columns:repeat(auto-fit,minmax(min(400px,100%),1fr))}
+#methods{padding:25px 0 60px}#status{color:var(--accent);margin-left:auto}
+@media(max-width:800px){.grid,#refs{grid-template-columns:1fr}button,select{font-size:.87em}#status{margin-left:0}}
+</style>
+<header>
+<small>LAST HAUL &nbsp; / &nbsp; WOODLANDS &nbsp; / &nbsp; OWNER REVIEW</small>
+<h1>Main and 18th</h1>
+<p>Deane Market, 10:15 a.m. The dry route comes first. Open any frame at its original 1920 × 1080 size. Use the arrow keys to move through the route and Space to switch between versions.</p>
+<nav><a href="#street">Route</a><a href="#motion">Walk</a><a href="#trial">Lighting and geometry</a><a href="#detail">Close inspections</a><a href="#photos">Real photographs</a><a href="#methods">Measurements</a></nav>
+</header>
+<section id="street">
+<div class="bar"><button id="prev" aria-label="Previous view">←</button><select id="route" aria-label="View"></select><button id="next" aria-label="Next view">→</button>
+<button data-mode="1">Current</button><button data-mode="0">Original</button><button data-mode="2">Pair</button><span id="status"></span></div>
+<div id="stage"></div><p id="comment"></p>
+</section>
+<section id="motion">
+<h2>From the crossing to receiving</h2>
+<p>97.21 m through the real collision and streaming volumes. The survey camera follows the player at 1.64 m. Turns follow waypoint headings. The silent recording samples every sixth physics tick at 10 fps.</p>
+<video controls preload="none" poster="current/market_front_clear.jpg" src="walk.mp4"></video>
+</section>
+<section id="trial">
+<h2>What changed the picture?</h2>
+<p>Compare light, the first street replacements and the combination under the same sun. Look at the cap of the signal, the insulators and the space behind the windshield. The fifth view shows the adapted import before materials were grouped. The sixth shows the later storefront, ground, lighting and interior work.</p>
+<select id="test" aria-label="Experiment camera"></select><div class="grid" id="four"></div>
+</section>
+<section id="detail">
+<h2>Other angles</h2>
+<p>Supplemental captures include the button from its operating side, the far corner, the service run at standing height, the second vehicle types and the staff rooms. These have no baseline pair.</p>
+<div class="grid" id="details"></div>
+</section>
+<section id="photos">
+<h2>Real photographs from the reference pack</h2>
+<p>Study material only. Images load from the supplied Downloads folder on this workstation. Source links give credit and open the original records on other machines.</p>
+<div class="grid" id="refs"></div>
+</section>
+<footer id="methods"><h2>Evidence</h2>
+<p>Woodlands raid · Forward+ · High · native scale · 80° · population disabled. Review still open. No artwork, grading or retouching was applied to the game frames.</p>
+<nav><a href="README.md">Findings</a><a href="A/manifest.json">Baseline manifest</a><a href="current/manifest.json">Current manifest</a><a href="cost.csv">Paired timings</a><a href="import.json">Imported meshes</a><a href="families.csv">Asset register</a></nav>
+</footer>
+<script>
+const el=id=>document.getElementById(id);
+const views=[
+['deane_corner','Intersection','Compare the cornice, curved awning, street hardware and vehicles on both sides of the crossing.'],
+['deane_wall','Curved frontage','The striped edge follows the bay. Watch the junction of glass, brick and raised entrance.'],
+['market_front','Across the street','The upper panes still have similar values. Look for separated stone joints and the red sedan at the curb.'],
+['along','Along the sidewalk'],['market_reverse','Opposite frontage'],['market_side','Loading approach'],
+['deane_signal','Signal head','The baseline uses the matching control camera. The older long route used an unrelated crossing for this key.'],
+['call','Control from the road','The button faces the sidewalk. See the operator view below.'],
+['service_pole','Transformer · low inspection','This is a low diagnostic angle. Standing views appear under Other angles.'],
+['pole_run','Line posts · low inspection'],['sedan','Sedan'],['windshield','Paint and glass'],['gutter','Corner and hydrant'],
+['market_in','Threshold'],['market_aisles','Aisles'],['market_close','Shelf edge'],['market_till','Checkout'],['market_out','Toward the windows'],
+['deane_corner','Wet intersection'],['sedan','Wet sedan'],['market_in','Wet entrance']];
+function fill(id,rows){rows.forEach((v,i)=>el(id).add(new Option(v[1],i)))}
+function figure(src,title){const fig=document.createElement('figure'),a=document.createElement('a'),img=document.createElement('img'),cap=document.createElement('figcaption');a.href=src;a.target='_blank';img.src=src;img.alt=title;img.loading='lazy';cap.textContent=title;a.append(img);fig.append(a,cap);return fig}
+let mode=1;
+function show(m=mode){
+ mode=m;const i=el('route').selectedIndex,[key,title,note]=views[i],file='/'+key+(i>=18?'_wet':'_clear')+'.jpg';
+ const shortPair = key==='deane_signal'||(key==='deane_corner'&&i===0);
+ const old=shortPair?'control':'A';
+ const pair=[figure(old+file,'Original · '+title),figure((shortPair?'matched':'current')+file,'Current · '+title)];
+ el('stage').className=m===2?'grid':'';
+ el('stage').replaceChildren(...(m===2?pair:[pair[m]]));
+ el('status').textContent=(i+1)+' / '+views.length;
+ el('comment').textContent=note||'';
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.mode)===mode));
+}
+fill('route',views);el('route').onchange=()=>show();
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>show(Number(b.dataset.mode)));
+function move(n){el('route').selectedIndex=(el('route').selectedIndex+views.length+n)%views.length;show()}
+el('prev').onclick=()=>move(-1);el('next').onclick=()=>move(1);
+document.addEventListener('keydown',e=>{if(['SELECT','VIDEO','A'].includes(e.target.tagName)||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(e.key==='ArrowRight'?1:-1)}
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON'){e.preventDefault();show(mode===1?0:1)}});
+show();
+const trial=[0,6,8,10,13].map(i=>views[i]);fill('test',trial);
+function experiment(){const key=trial[el('test').selectedIndex][0];el('four').replaceChildren(...[
+['control','A · Original scene'],['B','B · Light only'],['C','C · Optimized street models only'],['D','D · First combined trial'],
+['Raw','Adapted import · Compare with C'],['matched','Current review candidate']].map(([d,t])=>figure(d+'/'+key+'_clear.jpg',t)))}
+el('test').onchange=experiment;experiment();
+for(const [k,t] of Object.entries({button:'Sidewalk control',east_head:'Opposite signal',post_foot:'Timber at the verge',service_eye:'Transformer at standing height',span_eye:'Span at standing height',truck:'Pickup',van:'Panel van',cart:'Trolley and basket return',market_loading:'Receiving',market_prep:'Prep',market_office:'Office',market_stock:'Stockroom'})){
+ el('details').append(figure((k.endsWith('_eye')?'current/':'details/')+k+'_clear.jpg',t))}
+const photos=[
+  [
+    "real_photos/01_street_architecture_and_scale/lynchburg_va_fifth_street.jpg",
+    "Lynchburg · Recessed storefronts and cornice depth",
+    "W. Scott Breckinridge Smith",
+    "CC BY-SA 3.0",
+    "https://commons.wikimedia.org/wiki/File:Streetscape,_Fifth_Street_Historic_District,_Lynchburg,_Virginia,_United_States,_2011.JPG"
+  ],
+  [
+    "real_photos/07_infrastructure_closeups/ny_walk_signal.jpg",
+    "Signal visor and lamp mask",
+    "Fb78",
+    "CC BY-SA 3.0",
+    "https://commons.wikimedia.org/wiki/File:US_Walk_Traffic_Signal.JPG"
+  ],
+  [
+    "real_photos/07_infrastructure_closeups/nj_weathered_transformer.jpg",
+    "Transformer and aged pole fittings",
+    "Famartin",
+    "CC BY-SA 4.0",
+    "https://commons.wikimedia.org/wiki/File:2023-09-06_07_51_00_Rusty_transformer_on_utility_pole_65399EW_along_Aquetong_Lane_in_the_Mountainview_section_of_Ewing_Township,_Mercer_County,_New_Jersey.jpg"
+  ],
+  [
+    "real_photos/04_interiors_and_environmental_storytelling/13_Abandoned_Walgreens_liminal_space_Febraury_2023.jpg",
+    "Abandoned shop · Light falloff and debris",
+    "Busition",
+    "CC BY-SA 4.0",
+    "https://commons.wikimedia.org/wiki/File%3AAbandoned_Walgreens_liminal_space_%28Febraury_2023%29.jpg"
+  ],
+  [
+    "real_photos/04_interiors_and_environmental_storytelling/14_Empty_shelves_at_Yonghui_Supermarket_before_closing.jpg",
+    "Depleted shelving and edge strips",
+    "Fumikas Sagisavas",
+    "CC0",
+    "https://commons.wikimedia.org/wiki/File%3AEmpty_shelves_at_Yonghui_Supermarket_before_closing.jpg"
+  ],
+  [
+    "real_photos/05_terrain_roads_vegetation_and_infrastructure/abandoned_rural_car.jpg",
+    "Vehicle · Settled dirt and contact",
+    "Godstar23",
+    "CC0",
+    "https://commons.wikimedia.org/wiki/File:Abandoned_car_in_Rocky_Hill.jpg"
+  ]
+];
+for(const [file,title,author,license,link] of photos){
+ const fig=figure('../../../../../../../../Downloads/Last_Haul_Woodlands_Visual_Fidelity_Recovery_Goal_and_Reference_Pack/'+file,title);
+ const credit=document.createElement('a');credit.textContent=author+' · '+license;credit.href=link;fig.append(credit);
+ fig.querySelector('img').onerror=()=>fig.querySelector('a').remove();el('refs').append(fig)}
+</script>
+</html>

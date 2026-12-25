@@ -161,3 +161,7 @@ The individual Poly Haven listings below and their [CC0 1.0 terms](https://polyh
 | [Worn Brick Wall](https://polyhaven.com/a/worn_brick_wall) | Amal Kumar | 2 m, 2K | Weathered painted brick on residential and service studies |
 
 Existing approved Woodlands foliage, paper debris and industrial fittings are reused at the actual drainage and wall interfaces. The [fidelity review](../../../Documentation/Environment/Photoreal/Woodlands/Fidelity/README.md) records the resulting scene comparisons. The owner-supplied real photography was used as authoring reference.
+
+## Main and 18th
+
+The Woodlands Deane trial adapts six models by tevy under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The [source register](../../../tools/maps/woodlands/fidelity/deane/sources.json) records the walk signal, transformer utility pole, family sedan, delivery van, pickup truck and shopping trolley set. See the [conversion notes](../../../tools/maps/woodlands/fidelity/deane/README.md) for changes to geometry, maps, pivots and materials.

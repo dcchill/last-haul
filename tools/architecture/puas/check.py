@@ -258,6 +258,8 @@ def extend_coverage(rows):
         spec["regional_review"] += " Fidelity review and unresolved checks in " + fidelity
         if row["instance"] == "main_1801":
             spec["regional_work"] += " Deane shopfront, sales floor, service route and display stock repaired."
+            spec["regional_work"] += " Deane crossing, service poles, fleet, display glazing, awning and curb trial."
+            spec["regional_review"] += ". Owner decision open in Documentation/Environment/Photoreal/Woodlands/Deane/README.md"
         spec["regional_review"] += ". Frontage, vacancy and applicable room screens in " + repair
         rows.append([spec.get(col,"") for col in rows[0]])
 

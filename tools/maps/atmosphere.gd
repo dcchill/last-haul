@@ -264,7 +264,7 @@ func _frame(key: String, state: String, clock: float, cover: float, seconds := -
 		"storm":air.storm if air else 0.,"shadow_range":raid.zone._sun.directional_shadow_max_distance,
 		"cover":cover,"room":grade._room_mood,"exposure":env.tonemap_exposure,"fog":env.fog_density,
 		"ambient":env.ambient_light_energy,"sun":raid.zone._sun.light_energy,
-		"samples":times.size(),"mean_ms":times.reduce(func(a,b): return a+b,0.)/times.size(),
+		"median_ms":times[times.size() >> 1],"samples":times.size(),"mean_ms":times.reduce(func(a,b): return a+b,0.)/times.size(),
 		"p95":times[ceili(times.size()*.95)-1],"p99":times[ceili(times.size()*.99)-1],"worst":times.back(),
 		"gpu_ms":RenderingServer.viewport_get_measured_render_time_gpu(rid),
 		"cpu_ms":RenderingServer.viewport_get_measured_render_time_cpu(rid),

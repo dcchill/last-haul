@@ -12,6 +12,7 @@ var banks := {}
 var cold := {}
 var stains: ShaderMaterial
 var deane: Dictionary
+var market_kit: Dictionary
 
 
 func _mesh(key: String) -> Mesh:
@@ -125,6 +126,11 @@ func retail(layer: Node3D, p: Dictionary) -> void:
 		return
 	var kit := MeshKit.new()
 	_ceiling(kit)
+	# The last basket return is stranded against the glazed corner.
+	# Leave the open entrance and both sides of the till unobstructed.
+	_part(layer,market_kit.cart,Vector3(5.43,.008,-1.57),Basis(Vector3.UP,1.24),38.)
+	_part(layer,market_kit.baskets,Vector3(2.86,.008,-.99),Basis(Vector3.UP,-.19),31.)
+	_end_rack(kit)
 	_headers(layer,kit)
 	# Rubber runner, fluted tread and two worn end bindings.
 	kit.box("rubber",Vector3(1.15,.008,-.99),Vector3(1.72,.014,1.13),.006)
@@ -395,3 +401,31 @@ func _solid(host: Node3D,frame: Transform3D,size: Vector3) -> void:
 	collision.shape = box
 	body.add_child(collision)
 	host.add_child(body)
+
+
+# A shallow impulse rack hooks onto the two standards at the aisle end.
+# The opposite one was removed, leaving the screw tabs and a broken rail.
+func _end_rack(kit: MeshKit) -> void:
+	for x in [-.6,1.9]:
+		kit.push_at(Vector3(x,0,-2.57))
+		for y in [.36,.71,1.06,1.41]:
+			for sign_x in [-1.,1.]:
+				var p := Vector3(sign_x*.049,y,0)
+				kit.box(STEEL,p,Vector3(.041,.077,.013),.004)
+				kit.cyl(RUST,p+Vector3.BACK*.009,.007,.012,8,Vector3.BACK)
+			if x>0:
+				continue
+			kit.box(PAINT,Vector3(0,y,.014),Vector3(.81,.048,.021),.003)
+			for i in 12:
+				var u := (i-5.5)*.071
+				var a := Vector3(u,y,.022)
+				var b := a+Vector3(0,-.018,.172)
+				kit.tube(STEEL,a,b,.004,.004,6,false)
+				kit.tube(STEEL,b,b+Vector3.UP*.095,.004,.004,6,false)
+			for h in [-.018,.077]:
+				kit.tube(STEEL,Vector3(-.4,y+h,.194),Vector3(.4,y+h,.194),.006,.006,8)
+			kit.box(RUST,Vector3(0,y+.044,.2),Vector3(.81,.048,.012),.003)
+			for index in (1 if y>1. else 3):
+				kit.box("pbr_paper_offwhite@aged",Vector3(-.31+index*.273,y+.044,.207),
+					Vector3(.089,.034,.001))
+		kit.pop()

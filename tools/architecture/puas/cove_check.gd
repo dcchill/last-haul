@@ -368,6 +368,9 @@ func traverse(player: Player, cam: Camera3D) -> void:
 	var market := "market-walk" in OS.get_cmdline_user_args()
 	var film := market and "walk-frames" in OS.get_cmdline_user_args() and DisplayServer.get_name()!="headless"
 	var output := "res://.godot/repair/walk-"+("reverse" if "reverse" in OS.get_cmdline_user_args() else "forward")
+	if "deane-review" in OS.get_cmdline_user_args():
+		output = "res://.godot/deane/walk"
+	var sample_interval := 6 if "deane-review" in OS.get_cmdline_user_args() else 24
 	var was_visible := player.visible
 	if film:
 		# The survey camera sits inside the third-person rig. Exclude the
@@ -438,7 +441,7 @@ func traverse(player: Player, cam: Camera3D) -> void:
 			distance += here.distance_to(previous)
 			previous = here
 			ticks += 1
-			if film and ticks%24==0:
+			if film and ticks%sample_interval==0:
 				await RenderingServer.frame_post_draw
 				var path := output.path_join("step_%04d.jpg"%ticks)
 				check(get_viewport().get_texture().get_image().save_jpg(path,.92)==OK,path)

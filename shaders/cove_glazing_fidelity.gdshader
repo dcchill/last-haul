@@ -2,6 +2,7 @@ shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque;
 global uniform float lh_cove_wet;
 uniform sampler2D wear : filter_linear_mipmap_anisotropic, repeat_enable;
+uniform bool storefront = false;
 uniform float age = .65;
 uniform vec3 glass_tint : source_color = vec3(.34,.44,.42);
 uniform vec4 strikes[6];
@@ -40,4 +41,12 @@ void fragment() {
 	ALPHA = clamp(.075+dust*.77+rim*.22+lh_cove_wet*.05*streak+crack*.43,.075,.69);
 	ROUGHNESS = clamp(.16+dust*.83+lh_cove_wet*.11+crack*.33,.12,.76);
 	SPECULAR = .32;
+	if (storefront) {
+		float upper = smoothstep(3.5,4.,position_local.y);
+		float runoff = smoothstep(.28,.79,texture(wear,p*vec2(.83,.11)).r);
+		ALBEDO *= mix(vec3(.52,.63,.68),vec3(.18,.25,.31),upper);
+		ALPHA = min(.77, ALPHA+.055+.18*rim+.12*runoff+.23*upper);
+		ROUGHNESS = max(.086,ROUGHNESS-.094+.07*runoff);
+		SPECULAR = .51;
+	}
 }

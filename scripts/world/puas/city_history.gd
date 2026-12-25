@@ -83,6 +83,12 @@ func deplete(f: Dictionary) -> Dictionary:
 			# Take rows together, leaving occasional stragglers and the price strip.
 			var group := str(key,"/",asset,"/",snappedf(row[2],.1))
 			var score := (group.hash()%100)*.86+(key+str(row)).hash()%100*.14
+			if goods and woodlands and plan.id=="main_1801" and f.id.begins_with("aisle_"):
+				# The middle of each facing was picked through first.
+				var remaining := int((key+str(row)).hash()%100)
+				if remaining < (57 if absf(row[1])<.28 else 24):
+					taken += 1
+					continue
 			if score<rate:
 				taken += 1
 				continue
