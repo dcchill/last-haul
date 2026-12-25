@@ -68,6 +68,9 @@ func build(zone: ZoneWoodlands) -> void:
 		zone.landmarks[spec[0].to_snake_case()] = lot.position
 		var label: String = "Covered Market" if spec[0]=="Small Town" else spec[0]
 		zone.bld(label,Rect2(p-size,size*2))
+	var crossing := preload("res://scripts/world/terrain/cove_highway_crossing.gd").new()
+	root.add_child(crossing)
+	crossing.install(terrain)
 	_outbuildings(zone,root,materials)
 	zone.school = preload("res://scripts/world/terrain/school/layout.gd").register(zone,root,materials,
 		preload("res://scripts/world/terrain/school/campus.gd"))

@@ -143,6 +143,57 @@ def bake(ref=None):
     add_mask = rasterize.mask_image(road_sd, np.full(h.shape, 99, dtype=np.float32), main_sd, CELL)
     mask[:, :, 0] = np.maximum(mask[:, :, 0], add_mask[:, :, 0])
     mask[:, :, 2] = np.maximum(mask[:, :, 2], add_mask[:, :, 2])
+    # The existing through route is continuous from the northern county
+    # line via East Main, the creek and the relay approach to the southern
+    # county. Surface the ordinary gravel legs at a six-metre carriageway;
+    # preserve the alternate ford (8), the eastern county road and all nodes.
+    highway = [roads[i] for i in (4, 17, 20, 36, 42, 45, 49)]
+    before_highway = h.copy()
+    for road in highway:
+        road["cls"] = "main"
+        road["w"] = spline.HALF["main"]
+        p = np.asarray(road["p"], dtype=float)
+        arc = spline._arc(p[:, ::2])
+        if road["id"] in (36, 45):
+            p[:, 1] = spline._limit_grade(p[:, 1], arc, .078, True, True)
+        if road["id"] == 17:
+            # A short single-span deck above the surveyed stream. The
+            # approach grades climb on both banks; the stream bed stays
+            # open under the central three segments. Road 8 remains a ford.
+            first, last = 16, 20
+            rise = np.interp(arc, arc[[12, first, last, len(arc)-1]], [0., .90, .90, 0.])
+            p[:, 1] += rise
+            road["span"] = [first, last]
+        road["p"] = np.round(p, 3).tolist()
+        print("Highway", road["id"], "max grade", round(float(np.max(abs(np.diff(p[:,1])/np.diff(arc)))),4))
+    rasterize._grade_roads(h, highway, X0, Z0, CELL)
+    # Preserve all other carriageways, including the old creek ford and
+    # the spur to the relay. Only the widened shoulders are blended.
+    other_sd = rasterize._signed([r for r in roads if r not in highway], h.shape, X0, Z0, CELL, 16)
+    protect = np.clip((2.5-other_sd)/2.5,0,1)
+    h = h*(1-protect)+before_highway*protect
+    first,last = roads[17]["span"]
+    span = dict(roads[17], p=roads[17]["p"][first:last+1])
+    span_sd = rasterize._signed([span], h.shape, X0, Z0, CELL, 16)
+    # Restore the true channel beneath the deck where the old ford had
+    # raised its bed. The surveyed stream mask itself is unchanged.
+    river_sd = (0.5-mask[:,:,1].astype(np.float32)/255)*rasterize.RANGE
+    # The restoration stops inside the span instead of reaching the
+    # abutments, where the graded approach must meet the deck exactly.
+    p = np.asarray(span["p"])[[0,-1],::2]
+    direction = p[1]-p[0]
+    length = np.linalg.norm(direction)
+    x = X0+np.arange(h.shape[1])*CELL
+    z = Z0+np.arange(h.shape[0])*CELL
+    along = ((x-p[0,0])[None,:]*direction[0]+(z-p[0,1])[:,None]*direction[1])/length
+    inside = np.clip((along-3.5)/3.5,0,1)*np.clip((length-along-3.5)/3.5,0,1)
+    restore = np.clip((3-span_sd)/3,0,1)*np.clip((3-river_sd)/3,0,1)*inside
+    h = h*(1-restore)+(before_highway-.68)*restore
+    highway_sd = rasterize._signed(highway, h.shape, X0, Z0, CELL,16)
+    highway_mask = rasterize.mask_image(highway_sd,np.full(h.shape,99,dtype=np.float32),highway_sd,CELL)
+    mask[:,:,0] = np.maximum(mask[:,:,0],highway_mask[:,:,0])
+    mask[:,:,2] = np.maximum(mask[:,:,2],highway_mask[:,:,2])
+    road_sd = np.minimum(road_sd,highway_sd)
     # The survey map is 16 m/pixel. Preserve all existing relief and water
     # pixels, adding only the new road strokes in the original road colour.
     chart = np.array(Image.open(io.BytesIO(source(ref, ART + "woodlands_map.png"))).convert("RGB"))

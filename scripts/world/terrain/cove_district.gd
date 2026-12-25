@@ -26,6 +26,8 @@ var network := Network.new()
 var retired := {}
 var regions: Array = []
 var unloading := []
+var aerial_view := false
+var aerial_ranges := {}
 
 
 func properties() -> Array:
@@ -140,6 +142,9 @@ func _streets() -> bool:
 		push_error("Stale Woodlands sites")
 		return false
 	blocks.equip()
+	for part: Node in blocks.get_children():
+		if part is GeometryInstance3D and part.name.begins_with("shell_"):
+			_aerial_shell(part)
 	return true
 
 
@@ -159,6 +164,12 @@ func _process(_dt: float) -> void:
 		return
 	var p := cam.global_position
 	var distance := Vector2(p.x+2340,p.z-155).length()
+	var high: bool = owner_zone.terrain._aerial_active
+	if high!=aerial_view:
+		aerial_view=high
+		for node: GeometryInstance3D in aerial_ranges:
+			if is_instance_valid(node):
+				node.visibility_range_end=1380. if high else aerial_ranges[node]
 	if unloading.size():
 		var lot: String = unloading.pop_back()
 		var wear := owner_zone.get_node_or_null("Wear_"+lot)
@@ -173,11 +184,11 @@ func _process(_dt: float) -> void:
 			active = false
 		return
 	if complete:
-		if distance>1050. and not practice and not Coop.active():
+		if distance>(1350. if aerial_view else 1050.) and not practice and not Coop.active():
 			_retire()
 		return
 	if not active:
-		if distance>840.:
+		if distance>(1100. if aerial_view else 840.):
 			return
 		if not _streets():
 			set_process(false)
@@ -238,6 +249,7 @@ func _process(_dt: float) -> void:
 
 
 func _retire() -> void:
+	aerial_ranges.clear()
 	var raid := owner_zone.get_parent() as Raid
 	if raid:
 		raid.routes.enabled = false
@@ -288,6 +300,9 @@ func _add_lot(key: String) -> bool:
 			DistanceFade.settle(node,150.,16.)
 		else:
 			DistanceFade.settle(node,515.,32.)
+	for node: GeometryInstance3D in host.find_children("*","GeometryInstance3D",true,false):
+		if node.name in [&"Shell",&"Roof",&"Grade",&"Glazing"]:
+			_aerial_shell(node)
 	for lamp: OmniLight3D in host.find_children("*","OmniLight3D",true,false):
 		if not lamp.distance_fade_enabled:
 			lamp.distance_fade_enabled = true
@@ -295,3 +310,11 @@ func _add_lot(key: String) -> bool:
 			lamp.distance_fade_length = 7.
 			lamp.distance_fade_shadow = 9.
 	return true
+
+
+## Continue the original structural shells at helicopter survey altitude.
+## Keep the ground/indoor trim ranges and original imported geometry.
+func _aerial_shell(node: GeometryInstance3D) -> void:
+	aerial_ranges[node]=node.visibility_range_end
+	if aerial_view:
+		node.visibility_range_end=1380.

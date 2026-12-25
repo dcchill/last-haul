@@ -35,6 +35,9 @@ const TREE_TILE := 64.0
 const FULL_TILE := 48.0
 const TREE_FULL := 93.0
 const TREE_RANGE := 470.0
+const AERIAL_TILE := 256.0
+const AERIAL_RANGE := 1380.0
+const AERIAL_CANOPY := preload("res://scripts/world/terrain/cove_aerial_canopy.gd")
 const GRASS_CELL := 0.54
 const GRASS_TILE := 16.0
 const GRASS_RANGE := 48.0
@@ -80,6 +83,9 @@ var _pins: Array[Vector3] = []
 # on worker threads, Vector2i -> [task, result].
 var _trees := {"tiles": {}, "jobs": {}}
 var _full_trees := {"tiles": {}, "jobs": {}}
+var _aerial_trees := {"tiles": {}, "jobs": {}}
+var _aerial_meshes: Array[Mesh] = []
+var _aerial_active := false
 var _grass := {"tiles": {}, "jobs": {}}
 var _far_grass := {"tiles": {}, "jobs": {}}
 var _far_tuft: Mesh
@@ -155,7 +161,7 @@ func _ready() -> void:
 
 func _exit_tree() -> void:
 	_finish_task()
-	for layer in [_trees, _full_trees, _grass, _far_grass]:
+	for layer in [_trees, _full_trees, _grass, _far_grass, _aerial_trees]:
 		_finish_jobs(layer)
 
 ## Reads the height grid. Safe to call again.
@@ -379,6 +385,11 @@ func _process(_dt: float) -> void:
 	cam.far = maxf(cam.far, 14000.0)
 	var at := cam.global_position
 	var here := Vector2(at.x,at.z)
+	var altitude := at.y-height_at(here.x,here.y)
+	var aerial := altitude>(100. if _aerial_active else 125.)
+	if aerial!=_aerial_active:
+		_aerial_active=aerial
+		_streamed_at=Vector2.INF
 	_refresh_ground(here)
 	# Avoid scanning hundreds of tile keys when stationary. Drain any pending work first.
 	if here.distance_squared_to(_streamed_at) < 1.0:
@@ -654,14 +665,15 @@ func _add_road_solid(root: Node3D) -> void:
 	var by_class := _roads.faces_in(Rect2(at, Vector2(size, size)), root.position, 0.0)
 	for surface: String in by_class:
 		var visual_only := surface.ends_with("_visual")
-		var cls := surface.trim_suffix("_visual")
-		var arr := _road_arrays(by_class[surface], at, PAVED_LIFT if cls == "main" else ROAD_LIFT)
+		var span := surface.ends_with("_span")
+		var cls := surface.trim_suffix("_visual").trim_suffix("_span")
+		var arr := _road_arrays(by_class[surface], at, PAVED_LIFT if cls == "main" else ROAD_LIFT, span)
 		var faces: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 		if faces.is_empty():
 			continue
 		if not visual_only:
 			var body := StaticBody3D.new()
-			body.name = "Road_" + cls
+			body.name = "Road_" + cls + ("_span" if span else "")
 			body.set_meta("surface", "asphalt" if cls == "main" else "gravel")
 			body.add_to_group("terrain_ground")
 			var shape := ConcavePolygonShape3D.new()
@@ -676,7 +688,7 @@ func _add_road_solid(root: Node3D) -> void:
 		var mi := MeshInstance3D.new()
 		mi.mesh = mesh
 		mi.material_override = _road_material(cls)
-		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if span else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(mi)
 
 ## The baked spline gives the footprint, but the graded ground is lower and
@@ -703,7 +715,7 @@ func _road_pieces(tri: PackedVector3Array) -> Array[PackedVector3Array]:
 					pieces.append(other)
 	return pieces
 
-func _road_arrays(strip: PackedVector3Array, at: Vector2, lift: float) -> Array:
+func _road_arrays(strip: PackedVector3Array, at: Vector2, lift: float, span := false) -> Array:
 	var faces := PackedVector3Array()
 	var uv := PackedVector2Array()
 	var normals := PackedVector3Array()
@@ -712,6 +724,7 @@ func _road_arrays(strip: PackedVector3Array, at: Vector2, lift: float) -> Array:
 	for i in range(0, strip.size(), 3):
 		# Carry the stripe/shoulder coordinate in y through the vertical cuts.
 		var tri := strip.slice(i, i + 3)
+		var profile := Plane(tri[0],tri[1],tri[2]) if span else Plane()
 		for j in 3:
 			tri[j].y = ACROSS[(i + j) % 6]
 		for poly in _road_pieces(tri):
@@ -724,7 +737,10 @@ func _road_arrays(strip: PackedVector3Array, at: Vector2, lift: float) -> Array:
 				continue
 			var points := poly.duplicate()
 			for j in points.size():
-				points[j].y = height_at(at.x + poly[j].x, at.y + poly[j].z) + lift
+				if span:
+					points[j].y = (profile.d-profile.normal.x*poly[j].x-profile.normal.z*poly[j].z)/profile.normal.y-.15+lift
+				else:
+					points[j].y = height_at(at.x + poly[j].x, at.y + poly[j].z) + lift
 			for j in range(2, points.size()):
 				var n := (points[j] - points[0]).cross(points[j - 1] - points[0])
 				if absf(n.y) < 0.000001:
@@ -813,6 +829,8 @@ func _add_walls() -> void:
 func _build_water() -> void:
 	if _water_built:
 		return
+	if _roads == null:
+		_roads = RoadNetwork.load_default()
 	_water_built = true
 	var data: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(FEATURES))
 	var chunks := {}  # Vector2i -> [verts, normals, index]
@@ -824,7 +842,7 @@ func _build_water() -> void:
 		for n in pts.size():
 			var at := Vector2(pts[n][0], pts[n][1])
 			# A road crosses here: the stream passes under it.
-			if feature_at(at.x, at.y).x > 0.525:
+			if feature_at(at.x, at.y).x > 0.525 and not is_finite(_roads.span_height(at)):
 				_water_strip(chunks, run, half)
 				run = []
 				continue
@@ -1098,7 +1116,29 @@ func _stream_plants(at: Vector3, wait := false) -> bool:
 	ready = _stream(_far_grass, at, FAR_GRASS_TILE, _reach * FAR_GRASS_SCALE,
 		_plan_grass.bind(true), _dress_far_grass, wait) and ready
 	ready = _stream(_full_trees, at, FULL_TILE, _tree_swap(), _plan_trees, _dress_full_tree, wait) and ready
-	return _stream(_trees, at, TREE_TILE, TREE_RANGE, _plan_trees, _dress_far_tree, wait) and ready
+	ready = _stream(_trees, at, TREE_TILE, TREE_RANGE, _plan_trees, _dress_far_tree, wait) and ready
+	if _aerial_active:
+		ready = _stream(_aerial_trees,at,AERIAL_TILE,AERIAL_RANGE,_plan_trees,_dress_aerial_tree,wait) and ready
+	else:
+		# Do not keep the high-altitude groups resident during ground travel.
+		for root: Node3D in _aerial_trees.tiles.values():
+			root.queue_free()
+		_aerial_trees.tiles.clear()
+		for key: Vector2i in _aerial_trees.jobs.keys():
+			var job: Array = _aerial_trees.jobs[key]
+			if WorkerThreadPool.is_task_completed(job[0]):
+				WorkerThreadPool.wait_for_task_completion(job[0])
+				_aerial_trees.jobs.erase(key)
+		ready = _aerial_trees.jobs.is_empty() and ready
+	return ready
+
+
+func _dress_aerial_tree(mmi: MultiMeshInstance3D, species: int) -> void:
+	if _aerial_meshes.is_empty():
+		for id: String in CANOPY.SPECIES:
+			_aerial_meshes.append(AERIAL_CANOPY.mesh_for(id))
+	mmi.multimesh.mesh = _aerial_meshes[species]
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _plan_grass(area: Rect2, distant := false) -> Array:
 	var groups := []

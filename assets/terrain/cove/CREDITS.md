@@ -136,3 +136,14 @@ The [installation ledger](../../../Documentation/Environment/Photoreal/Woodlands
 blender -b --factory-startup --python-exit-code 1 -P tools/maps/woodlands/grange.py
 godot --headless --path . --import
 ```
+
+## County and works infrastructure · Woodlands redevelopment
+
+| Source | Creator | License | Converted use |
+| --- | --- | --- | --- |
+| [Utility Box 02](https://polyhaven.com/a/utility_box_02) | James Ray Cock | CC0 1.0 | Grounded electrical cabinet, 6,268 triangles |
+| [Fire Hydrant](https://polyhaven.com/a/fire_hydrant) | Gonçalo Felício | CC0 1.0 | Aged cast-metal variant, 9,999 triangles |
+
+Both 1K glTF archives and their included maps were checked against Poly Haven's published MD5 digests on 2026-12-24. The glTF digests are `e73af61886eedd147d66e7e295543142` and `85c3205fe0cdb2b23390ee1205d035c3`; the binary digests are `bff3e7d9375d8c5ea5723ad007e45258` and `636cd237cd1c9a793e3fc3edbf7f6a15`. The [converter](../../../tools/maps/woodlands/regional_utilities.py) selects the aged hydrant, retains physical material maps, sets the ground origin and reduces the dense model. The combined [utility kit](regional_utilities.glb) uses ordinary static collision at six installations. [The redevelopment review](../../../Documentation/Architecture/Richmond/woodlands/redevelopment/README.md) records their inspected context.
+
+The aerial canopy uses top projections of the existing approved five tree species from the original canopy generator. [The top-projection baker](../../../tools/maps/woodlands/aerial_canopy.py) reuses the established source materials and is required only when their authored canopy changes.

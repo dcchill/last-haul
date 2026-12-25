@@ -139,6 +139,29 @@ func test_regional_connections_have_render_only_extensions() -> void:
 	terrain.free()
 
 
+func test_county_bridge_deck_above_channel() -> void:
+	var net := RoadNetwork.load_default()
+	var terrain := DemTerrain.new()
+	terrain.load_data()
+	var road: Dictionary = net.roads[17]
+	var point: Vector3 = road.pts[18]
+	var deck := net.span_height(Vector2(point.x,point.z))
+	t.check(is_finite(deck) and deck-terrain.height_at(point.x,point.z)>.5,
+		"county bridge carries the highway above the channel")
+	var tile := terrain._make_solid(terrain._solid_key(point))
+	var body := tile.get_node_or_null("Road_main_span") as StaticBody3D
+	t.check(body!=null,"county bridge has a dedicated deck collision")
+	if body:
+		var matched := false
+		var faces: PackedVector3Array = body.get_child(0).shape.get_faces()
+		for child in tile.get_children():
+			if child is MeshInstance3D and child.mesh.surface_get_arrays(0)[Mesh.ARRAY_VERTEX]==faces:
+				matched = true
+		t.check(matched,"county bridge collision matches running surface")
+	tile.free()
+	terrain.free()
+
+
 func test_station_utility_poles_clear_the_carriageway() -> void:
 	const Station := preload("res://scripts/world/terrain/cove_station.gd")
 	var net := RoadNetwork.load_default()

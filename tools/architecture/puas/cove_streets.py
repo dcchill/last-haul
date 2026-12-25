@@ -13,6 +13,8 @@ import shapely as sh
 from scipy.interpolate import RBFInterpolator
 from shapely.geometry import LineString, Point, box
 
+from .cove_redevelopment import REGIONAL_PATHS
+
 
 def terrain(dem, points):
     x, z = ((np.asarray(points) + [4500, 7000]) / 4).T
@@ -30,7 +32,7 @@ def landings(plan):
         yield a, u + dx * a["length"], v + dz * a["length"], dx, dz
 
 
-def controls(rows, plans, dem, world):
+def controls(rows, plans, dem, world, apron, limit):
     # A soft control inside each wall prevents uphill ground breaking
     # through a room. Hold steps and column feet much more tightly.
     samples = []
@@ -58,6 +60,15 @@ def controls(rows, plans, dem, world):
     for x in range(-2630, -2090, 14):
         for z in range(-120, 442, 14):
             samples.append([x, z, dem[(z + 7000) // 4, (x + 4500) // 4], 95.0])
+    # Continue the sparse ground controls along the new developed strips,
+    # rather than grading the entire larger district envelope.
+    x0,z0,x1,z1 = limit
+    candidates = np.array([(x,z) for x in range(x0,x1,14)
+                           for z in range(z0,z1,14)
+                           if not (-2630 <= x < -2090 and -120 <= z < 442)])
+    close = distances(apron,candidates) < 28
+    for (x,z),y in zip(candidates[close],terrain(dem,candidates[close])):
+        samples.append([x,z,y,95.0])
     s = np.array(samples)
     return RBFInterpolator(s[:, :2], s[:, 2], smoothing=s[:, 3], kernel="thin_plate_spline")
 
@@ -83,12 +94,12 @@ def distances(geom, points):
     return d
 
 
-def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, blocks):
+def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, blocks, limit):
     # The carriageways join before offsetting the curb. Protect both
     # existing regional ribbons and keep their centreline and grades.
-    streets = {k: p.buffer(w / 2, cap_style="flat") for k, (w, p) in paths.items() if k != "Historic approach"}
+    streets = {k: p.buffer(w / 2, cap_style="flat") for k, (w, p) in paths.items() if k not in REGIONAL_PATHS}
     road = sh.union_all(list(streets.values())).buffer(2.6).buffer(-2.6).simplify(0.035)
-    protected = sh.union_all([regional[i][1].buffer(regional[i][0] + 0.1) for i in (8, 17, 34, 41)])
+    protected = sh.union_all([regional[i][1].buffer(regional[i][0] + 0.1) for i in (4, 8, 17, 25, 34, 40, 41)])
     shell = sh.union_all([*plots.values(),*blocks.values()])
     pads = sh.union_all(list(lots.values()))
     foot = sh.union_all([p.buffer(2.2, join_style="mitre") for p in plots.values()])
@@ -164,7 +175,7 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, bl
     layers = [
         ("white", white.intersection(road).union(surfaces["paint"])),
         ("yellow", yellow.intersection(road)),
-        ("asphalt", road.union(surfaces["asphalt"].difference(walks))),
+        ("asphalt", road.difference(streets["Field Lane"]).union(surfaces["asphalt"].difference(walks))),
         ("granite", curb),
         ("brick", walks.intersection(brick)),
         ("concrete", walks),
@@ -184,8 +195,9 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, bl
     # each polygon's own rings or whole approach cells can disappear.
     lines = [p.boundary for _, patch in shapes for p in sh.get_parts(patch) if p.area > 0]
     lines.extend(apron.buffer(-margin).simplify(0.06).boundary for margin in (0.5, 1.22))
-    lines.extend(LineString([(x, -130), (x, 444)]) for x in range(-2640, -2100, 3))
-    lines.extend(LineString([(-2640, z), (-2100, z)]) for z in range(-130, 444, 3))
+    x0,z0,x1,z1 = limit
+    lines.extend(LineString([(x,z0),(x,z1)]) for x in range(x0,x1,3))
+    lines.extend(LineString([(x0,z),(x1,z)]) for z in range(z0,z1,3))
     parts = sh.get_parts(sh.polygonize([sh.union_all(lines, grid_size=0.002)]))
     parts = parts[sh.area(parts) > 0.0001]
     centres = sh.point_on_surface(parts)
@@ -210,12 +222,13 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, bl
     assert holes.area < .05, ("uncovered pavement", holes.area, holes.bounds)
     points, indices = np.unique(tris.reshape(-1, 2), axis=0, return_inverse=True)
     indices = indices.reshape(-1, 3)
-    heights = controls(rows, plans, dem, world)
-    grid = np.array([(x, z) for x in range(-2640, -2100, 4) for z in range(-132, 448, 4)])
+    heights = controls(rows, plans, dem, world, apron, limit)
+    grid = np.array([(x,z) for x in range(math.floor(x0/4)*4,x1+4,4)
+                     for z in range(math.floor(z0/4)*4,z1+4,4)])
     near = distances(apron,grid)
     keep = (near < 12) & (distances(protected,grid) > 1.5)
     keep &= ~sh.intersects_xy(box(-2174, 246, -2113, 336), grid[:, 0], grid[:, 1])
-    keep &= grid[:, 1] < 433
+    keep &= (grid[:, 1] < 433) | (grid[:, 1] > 510)
     grid = grid[keep]
     original = terrain(dem, grid)
     level = heights(grid)
@@ -303,8 +316,8 @@ def deck(rows, plans, plots, paths, lots, dem, world, links, regional, sites, bl
     # Reserve the paved strips and buildings only. Keep undergrowth and
     # the local tree stream in the irregular yards and vacant land.
     mask = []
-    for z in range(-130, 444, 2):
-        runs = apron.intersection(LineString([(-2640, z), (-2100, z)]))
+    for z in range(z0,z1,2):
+        runs = apron.intersection(LineString([(x0,z),(x1,z)]))
         for run in sh.get_parts(runs):
             if run.is_empty:
                 continue

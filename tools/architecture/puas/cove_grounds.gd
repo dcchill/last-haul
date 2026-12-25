@@ -188,7 +188,9 @@ func _place(row: Array) -> void:
 	var x := at(p.x+step,p.z)-at(p.x-step,p.z)
 	var z := at(p.x,p.z+step)-at(p.x,p.z-step)
 	axes = Basis(Quaternion(Vector3.UP,z.cross(x).normalized()))*axes
-	var mesh := _kit("fleet" if car else "valley_props",row[0],p,axes,203. if car else 88.)
+	var utility: bool = row[0] in ["utility_box","hydrant"]
+	var library := "regional_utilities" if utility else ("fleet" if car else "valley_props")
+	var mesh := _kit(library,row[0],p,axes,203. if car else 88.)
 	var bounds := mesh.get_aabb()
 	if car or bounds.size.y>.55:
-		_hit(p+axes*bounds.get_center(),bounds.size*Vector3(.91,.98,.91),"metal" if car else "wood",axes)
+		_hit(p+axes*bounds.get_center(),bounds.size*Vector3(.91,.98,.91),"metal" if car or utility else "wood",axes)

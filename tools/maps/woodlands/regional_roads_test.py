@@ -68,6 +68,22 @@ class RegionalRoadTests(unittest.TestCase):
         self.assertLess(cary.distance(LineString([p[::2] for p in self.roads[34]["p"]])), .1)
         self.assertEqual(len(self.city["placements"]), 51)
 
+    def test_paved_through_route_and_alternate_county(self):
+        primary = (33, 14, 22, 16, 31, 24, 26, 27, 40, 41, 17, 4,
+                   25, 47, 49, 20, 42, 36, 45)
+        # Preserve the three inherited steep ridge links and their endpoints.
+        self.assertTrue(all(self.roads[i]["cls"]=="main" for i in primary if i not in (14,22,16)))
+        self.assertEqual(self.roads[17]["span"], [16,20])
+        self.assertEqual(self.roads[8]["cls"], "gravel")
+        self.assertNotIn("span", self.roads[8])
+        regional = {i:LineString([p[::2] for p in self.roads[i]["p"]]) for i in (4,34,40,41)}
+        local = [LineString(p) for _,p in self.city["roads"]]
+        self.assertTrue(any(line.length>400 and line.distance(regional[34])<.01
+                            and line.distance(regional[40])<.01 for line in local))
+        self.assertTrue(any(line.distance(regional[4])<.01 and line.length>150 for line in local))
+        self.assertEqual(len(self.city["grey"]),157)
+        self.assertEqual(len(self.city["placements"]),51)
+
     def test_baked_heights(self):
         with gzip.open(TERRAIN / "woodlands_height.gz") as f:
             h = np.frombuffer(f.read(), dtype="<u2").reshape(4051, 2501) * .02

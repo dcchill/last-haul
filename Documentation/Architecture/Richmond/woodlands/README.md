@@ -1,6 +1,8 @@
 # Woodlands · West End
 
-**[Regional road correction](regional/README.md)** adds the north entrance and joins the southern and eastern county corridors.
+**[Current regional redevelopment](redevelopment/README.md)** extends the directional settlement into separate roadside, residential, works and field-edge districts, with the surveyed southern crossing and county connections. The [matched Godot viewer](redevelopment/index.html) and [validation](redevelopment/validation.md) track the current implementation.
+
+The [earlier regional road correction](regional/README.md) documents the original north entrance and southern/eastern county links.
 
 The [earlier street and property review](sites/README.md) builds on the [earlier town layout](town/README.md) with the same 51 properties. The [placement ledger](manifest.csv) and [runtime census](runtime.json) track the current build.
 

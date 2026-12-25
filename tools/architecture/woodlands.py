@@ -513,6 +513,15 @@ def extend_coverage(rows, structures):
                                     + ". Check the ford separately in " + sheet("ford"))
     for road in roads:
         tag = f"road_{road['id']:02d}"
+        if road["id"] in (4,17,20,36,42,45,49):
+            description = "Paved county through corridor; surveyed grade and 6.6 m carriageway."
+            if road.get("span"):
+                description += " Engineered deck over the retained stream and separate collision."
+            if road.get("visual_only"):
+                description += " Visual continuation beyond the original playable limit."
+            structures.append(["woodlands", tag, terrain,
+                description + " Richmond/woodlands/redevelopment/README.md"])
+            continue
         if road["id"] >= 40:
             if road.get("visual_only"):
                 description = "Visual continuation beyond the existing limit."
@@ -528,6 +537,18 @@ def extend_coverage(rows, structures):
             f"Woodlands B. {road['cls']} ribbon. Generic shared road → {scan} with separate edge masks. "
             f"Keep alignment and grade. Midpoint in {sheet(tag)}. Ends not individually walked."
             + (" Road 34 divided at its northern junction; regional review open." if road["id"] == 34 else (" Original fork arm split at the new county turning connection." if road["id"] in (6,20) else ""))])
+    redevelopment = " Richmond/woodlands/redevelopment/README.md"
+    for name in ("Ridge Lane", "County Road", "County Close", "Works Road", "Works Yard", "Field Lane"):
+        structures.append(["woodlands", name, "tools/architecture/puas/cove_redevelopment.py",
+            "Surveyed local connection, regenerated terrain, street deck and address register." + redevelopment])
+    structures.extend([
+        ["woodlands", "County highway bridge", "scripts/world/terrain/cove_highway_crossing.gd",
+         "Continuous concrete slab, steel rails, bearings and approach collision. Multi-angle retest." + redevelopment],
+        ["woodlands", "County utilities", "assets/terrain/cove/regional_utilities.glb",
+         "CC0 cabinet and aged hydrant, six fitted installations; close inspection." + redevelopment],
+        ["woodlands", "Aerial canopy", "scripts/world/terrain/cove_aerial_canopy.gd",
+         "Top projections of the approved five canopy species at survey altitude; ground model retained." + redevelopment],
+    ])
     for entries, expected, pattern in [
         (sectors, {"sector_"+s["sector"].lower() for s in sectors}, r"sector_[a-z]\d+"),
         ([r for r in roads if r["id"] < 40], {f"road_{r['id']:02d}" for r in roads if r["id"] < 40}, r"road_\d+"),

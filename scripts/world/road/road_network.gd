@@ -28,7 +28,7 @@ func load_file(path: String) -> void:
 		var pts := PackedVector3Array()
 		for p: Array in r.p:
 			pts.append(Vector3(p[0], p[1], p[2]))
-		roads.append({"id": r.id, "cls": r.cls, "w": float(r.w), "a": int(r.a), "b": int(r.b), "pts": pts, "visual_only": r.get("visual_only", false)})
+		roads.append({"id": r.id, "cls": r.cls, "w": float(r.w), "a": int(r.a), "b": int(r.b), "pts": pts, "visual_only": r.get("visual_only", false), "span": r.get("span", [])})
 	_index()
 
 func _index() -> void:
@@ -152,11 +152,31 @@ func faces_in(area: Rect2, origin: Vector3, lift: float) -> Dictionary:
 				if not area.intersects(Rect2(lo, hi - lo)):
 					continue
 				var cls: String = r.cls + ("_visual" if r.visual_only else "")
+				if not r.span.is_empty() and i >= r.span[0] and i < r.span[1]:
+					cls += "_span"
 				if not out.has(cls):
 					out[cls] = PackedVector3Array()
 				var up := Vector3(0, lift, 0) - origin
 				out[cls].append_array([l[0] + up, rr[0] + up, l[1] + up, l[1] + up, rr[0] + up, rr[1] + up])
 	return out
+
+## The bridge deck follows an engineered profile above the water. Return
+## its actual surface level only inside the span's carriageway.
+func span_height(at: Vector2) -> float:
+	for r: Dictionary in roads:
+		if r.span.is_empty():
+			continue
+		var points: PackedVector3Array = r.pts
+		for i in range(int(r.span[0]),int(r.span[1])):
+			var a := points[i]
+			var b := points[i+1]
+			var start := Vector2(a.x,a.z)
+			var delta := Vector2(b.x-a.x,b.z-a.z)
+			var t := (at-start).dot(delta)/delta.length_squared()
+			if t >= 0. and t <= 1. and at.distance_to(start+delta*t) <= r.w+.5:
+				return lerpf(a.y,b.y,t)-.15+.007
+	return NAN
+
 
 ## Left and right edge points of the road at control point i.
 func _edge(pts: PackedVector3Array, i: int, half: float) -> Array:

@@ -20,6 +20,7 @@ func residency() -> Dictionary:
 
 
 func _ready() -> void:
+	var began := Time.get_ticks_usec()
 	get_tree().create_timer(1500. if "district-regional-drive" in OS.get_cmdline_user_args() else (720. if "district-walk" in OS.get_cmdline_user_args() else 180.)).timeout.connect(get_tree().quit.bind(2))
 	if "district-meter" in OS.get_cmdline_user_args():
 		Game.settings.merge(Graphics.PRESETS.High,true)
@@ -28,10 +29,13 @@ func _ready() -> void:
 	raid.headless_test = true
 	var cond := Raid.roll_conditions(13,[],"woodlands")
 	cond.merge({"population":"none","time":"day","weather":"clear","world_events":false},true)
+	if "redevelopment-population" in OS.get_cmdline_user_args():
+		cond.population = "medium"
 	raid.setup(cond)
 	add_child(raid)
 	while not raid.started:
 		await get_tree().process_frame
+	var raid_ready_ms := (Time.get_ticks_usec()-began)/1000.
 	district = raid.zone.district
 	assert(district)
 	var player := raid.player
@@ -46,6 +50,8 @@ func _ready() -> void:
 		if district.complete:
 			break
 	assert(district.complete)
+	if "district-meter" in OS.get_cmdline_user_args():
+		print("DISTRICT LOAD ",JSON.stringify({"raid_ms":raid_ready_ms,"district_ms":(Time.get_ticks_usec()-began)/1000.}))
 	await get_tree().physics_frame
 	var buildings: Dictionary = district.city.buildings
 	check(buildings.size()==district.index.lots.size(),"instance count")
@@ -102,7 +108,9 @@ func _ready() -> void:
 	if "district-pilot" in OS.get_cmdline_user_args():
 		network._routes = "res://.godot/cove_pilot.res"
 	if "district-bake" in OS.get_cmdline_user_args():
-		var ring := PackedVector2Array([Vector2(-2670,-225),Vector2(-2040,-225),Vector2(-2040,460),Vector2(-2670,460)])
+		var ring := PackedVector2Array()
+		for pair: Array in district.Data.data.edge:
+			ring.append(Vector2(pair[0],pair[1]))
 		check(network.bake(district,buildings,ring),"navigation bake")
 	if not raid.nav_regions.size():
 		check(network.attach(raid,district),"navigation install")
@@ -126,6 +134,8 @@ func _ready() -> void:
 			await drive_east(cam)
 		elif "regional-north-through" in OS.get_cmdline_user_args():
 			await drive_north(cam)
+		elif "redevelopment-districts" in OS.get_cmdline_user_args():
+			await drive_new_districts(cam)
 		else:
 			await drive_regional(cam)
 		raid.free()
@@ -143,6 +153,21 @@ func _ready() -> void:
 		return
 	if "district-walk" in OS.get_cmdline_user_args():
 		await traverse(player,cam)
+		raid.free()
+		get_tree().quit(1 if failures else 0)
+		return
+	if "redevelopment-ai" in OS.get_cmdline_user_args():
+		await patrol_county(player,cam,map)
+		raid.free()
+		get_tree().quit(1 if failures else 0)
+		return
+	if "redevelopment-population" in OS.get_cmdline_user_args():
+		await populated_core(player,cam)
+		raid.free()
+		get_tree().quit(1 if failures else 0)
+		return
+	if "redevelopment-grade" in OS.get_cmdline_user_args():
+		await measure_district_grades(world,cam)
 		raid.free()
 		get_tree().quit(1 if failures else 0)
 		return
@@ -219,6 +244,120 @@ func _ready() -> void:
 	get_tree().quit(1 if failures else 0)
 
 
+## Exercise the native hostile actor with changed road navigation and collision.
+func patrol_county(player: Player, cam: Camera3D, map: RID) -> void:
+	var terrain: DemTerrain = raid.zone.terrain
+	var points := PackedVector3Array()
+	for p: Vector2 in [Vector2(-1960,-80),Vector2(-1937,-80),Vector2(-1934,-50)]:
+		points.append(NavigationServer3D.map_get_closest_point(map,Vector3(p.x,terrain.height_at(p.x,p.y),p.y)))
+	var origin := points[0]
+	cam.global_position = origin+Vector3.UP*2.
+	terrain._ensure_solid(origin,1,100)
+	player.global_position = Vector3(-2025,terrain.height_at(-2025,-93)+.1,-93)
+	var actor := raid.spawn_infected("stalker",origin,[points[1],points[2]])
+	var nearest := INF
+	var longest_path := 0
+	var began := Time.get_ticks_usec()
+	for tick in 5000:
+		await get_tree().physics_frame
+		nearest = minf(nearest,actor.global_position.distance_to(points[2]))
+		longest_path = maxi(longest_path,actor._path.size())
+		if nearest<1.5:
+			break
+	print("COUNTY PATROL feet ",actor.global_position," goal ",points[2]," closest ",nearest,
+		" path samples ",longest_path," elapsed ms ",(Time.get_ticks_usec()-began)/1000.)
+	check(nearest<1.5 and longest_path>1,"live Stalker follows changed county/works navigation")
+
+
+## Matched normal population workload on the unchanged core street.
+func populated_core(player: Player, cam: Camera3D) -> void:
+	var terrain: DemTerrain = raid.zone.terrain
+	var start := Vector3(-2334,terrain.height_at(-2334,116)+.12,116)
+	player.global_position = start
+	player.velocity = Vector3.ZERO
+	player._yaw = PI
+	player.condition.god_mode = true
+	player.intent_override = DPMIntent.new()
+	player.set_physics_process(true)
+	terrain._ensure_solid(start,1,100)
+	cam.global_position = start+Vector3.UP*1.64
+	cam.rotation.y = PI
+	for tick in 180:
+		await get_tree().physics_frame
+	var goal := Vector2(-2334,196)
+	var reached := false
+	var peak_bodies := 0
+	var pressure := "redevelopment-pressure" in OS.get_cmdline_user_args()
+	var placed := [0]
+	if pressure:
+		raid.drifters.debug_horde_finished.connect(func(count: int, _requested: int): placed[0] = count,CONNECT_ONE_SHOT)
+		var requested: bool = raid.drifters.queue_debug_horde(12)
+		check(requested,"representative local Drifter pressure requested")
+		if requested:
+			# A fixed surveyed verge shared by both layouts. The normal
+			# habitat checks still decide which individual spawn points work.
+			var job = raid.drifters._spawns[-1]
+			job.center = Vector3(-2346,terrain.height_at(-2346,67),67)
+			job.radius = 15.
+	for tick in 2400:
+		var delta := goal-Vector2(player.global_position.x,player.global_position.z)
+		if delta.length()<.18:
+			reached = true
+			break
+		player.intent_override.move = (delta*2.4).limit_length().rotated(player._yaw)
+		await get_tree().physics_frame
+		cam.global_position = player.global_position+Vector3.UP*1.64
+		peak_bodies = maxi(peak_bodies,raid.drifters.proxies.size())
+	player.intent_override.move = Vector2.ZERO
+	var stats: Dictionary = raid.drifters.metrics()
+	print("POPULATED CORE ",JSON.stringify(stats)," reached ",reached," feet ",player.global_position,
+		" pressure placed ",placed[0]," peak bodies ",peak_bodies)
+	check(reached and stats.conserved and stats.initial>0,"populated core movement and identity conservation")
+	if pressure:
+		check(placed[0]==12 and peak_bodies>0,"local Drifter bodies and navigation")
+
+
+## Sample the actual road deck collider every twelve metres.
+func measure_district_grades(world: PhysicsDirectSpaceState3D, cam: Camera3D) -> void:
+	const NAMES := ["Ridge Lane","County Road","County Close","Works Road","Works Yard","Field Lane"]
+	var terrain: DemTerrain = raid.zone.terrain
+	for i in NAMES.size():
+		var line := Curve2D.new()
+		for pair: Array in district.Data.data.roads[24+i][1]:
+			line.add_point(Vector2(pair[0],pair[1]))
+		var grades: Array[float] = []
+		var previous := Vector3.INF
+		var misses := 0
+		var steepest := 0.
+		var steepest_at := Vector2.ZERO
+		for j in range(1,ceili(line.get_baked_length()/12.)):
+			var p := line.sample_baked(j*12.)
+			var at := Vector3(p.x,terrain.height_at(p.x,p.y),p.y)
+			var hit := world.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*6.,at-Vector3.UP*4.,1))
+			if hit.is_empty():
+				cam.global_position = at+Vector3.UP*2.
+				terrain._ensure_solid(at,1,100)
+				for tick in 4:
+					await get_tree().physics_frame
+				hit = world.intersect_ray(PhysicsRayQueryParameters3D.create(at+Vector3.UP*12.,at-Vector3.UP*12.,1))
+			if hit.is_empty():
+				print("NO GRADE COLLIDER ",NAMES[i]," at ",at)
+				misses += 1
+				continue
+			var foot: Vector3 = hit.position
+			if previous.is_finite():
+				var grade := absf(foot.y-previous.y)/Vector2(foot.x-previous.x,foot.z-previous.z).length()
+				grades.append(grade)
+				if grade>steepest:
+					steepest=grade
+					steepest_at=p
+			previous=foot
+		grades.sort()
+		check(misses==0 and not grades.is_empty(),NAMES[i]+" measured deck")
+		if not grades.is_empty():
+			print("LOCAL GRADE ",NAMES[i]," samples ",grades.size()+1," p90 ",grades[ceili(grades.size()*.9)-1]," max ",grades[-1]," near ",steepest_at," misses ",misses)
+
+
 # Follow the player, so the same terrain collision and interior streams move
 # with the walk. No jumps between waypoints or navigation teleports.
 func traverse(player: Player, cam: Camera3D) -> void:
@@ -237,6 +376,12 @@ func traverse(player: Player, cam: Camera3D) -> void:
 		Vector2(-2334,196),Vector2(-2334,115),Vector2(-2334,99),Vector2(-2403,99),
 		Vector2(-2488,98),Vector2(-2541,94),Vector2(-2550,130),Vector2(-2569,166),
 		Vector2(-2590,154),Vector2(-2612,150),Vector2(-2622,150)]
+	if "redevelopment-walk" in OS.get_cmdline_user_args():
+		route = [Vector2(-2131,-101),Vector2(-2080,-103),Vector2(-2025,-93),
+			Vector2(-1960,-80),Vector2(-1940,-80),Vector2(-1934,-50),
+			Vector2(-1936,-22),Vector2(-1945,-2),Vector2(-1965,8),
+			Vector2(-2005,12),Vector2(-2070,18),Vector2(-2135,24),
+			Vector2(-2137,107),Vector2(-2140,195),Vector2(-2143,263)]
 	var distance := 0.
 	var ticks := 0
 	var airborne := 0
@@ -460,7 +605,9 @@ func drive_streets(cam: Camera3D) -> void:
 	var worst := 0.
 	var off := 0
 	var dist := 0.
+	var ticks := 0
 	for frame in 5600:
+		ticks=frame+1
 		var p := truck.global_position
 		xz = Vector2(p.x,p.z)
 		dist = path.get_closest_offset(xz)
@@ -487,7 +634,7 @@ func drive_streets(cam: Camera3D) -> void:
 				"p95_ms":frame_times[ceili(count*.95)-1],"p99_ms":frame_times[ceili(count*.99)-1],
 				"worst_ms":frame_times[-1],"samples":samples,"gpu":RenderingServer.get_video_adapter_name(),
 				"resolution":str(get_window().size),"renderer":RenderingServer.get_current_rendering_method()}))
-	print("DRIVE metres ",dist," peak km/h ",top," deviation ",worst," ungrounded ",off," end ",truck.global_position)
+	print("DRIVE metres ",dist," peak km/h ",top," deviation ",worst," ungrounded ",off," seconds ",float(ticks)/60.," end ",truck.global_position)
 	check(dist>path.get_baked_length()-3. and worst<4. and off==0,"SUV through Road 34, Cary, East Main and Market")
 	truck.free()
 
@@ -501,12 +648,8 @@ func drive_regional(cam: Camera3D) -> void:
 	approach.reverse()
 	for p in approach:
 		town.append(Vector2(p.x,p.z))
-	for pair in district.Data.data.roads[0][1].slice(1,-1):
+	for pair in district.Data.data.roads[0][1].slice(1):
 		town.append(Vector2(pair[0],pair[1]))
-	# A vehicle rounds the shared pavement at the oblique T junction.
-	# Do not drive to the mathematical centre and then turn in place.
-	for turn in [Vector2(-2306,429),Vector2(-2301,430.5),Vector2(-2298.3,433.2),Vector2(-2298.32,436.01)]:
-		town.append(turn)
 	var crossing: PackedVector3Array = net.roads[17].pts
 	var at := town[-1]
 	var first := 0
@@ -538,6 +681,8 @@ func drive_regional(cam: Camera3D) -> void:
 	if "regional-short" not in OS.get_cmdline_user_args():
 		town.reverse()
 		await drive_connection(cam,town, "reverse East Main")
+	if "redevelopment-fast" in OS.get_cmdline_user_args():
+		return
 	for id: int in [42,43]:
 		var points := PackedVector2Array()
 		for p: Vector3 in net.roads[id].pts:
@@ -571,7 +716,10 @@ func drive_connection(cam: Camera3D, points: PackedVector2Array, label: String) 
 	var off := 0
 	var dist := 0.
 	var length := path.get_baked_length()
+	var ticks := 0
+	var fast := "redevelopment-fast" in OS.get_cmdline_user_args()
 	for frame in ceili(length*12.)+1000:
+		ticks = frame+1
 		var p := truck.global_position
 		xz = Vector2(p.x,p.z)
 		dist = path.get_closest_offset(xz)
@@ -580,14 +728,18 @@ func drive_connection(cam: Camera3D, points: PackedVector2Array, label: String) 
 		if offset>3.5 or dist>length-4.:
 			break
 		var turning := xz.distance_to(Vector2(-2298,432)) < 35.
-		if "regional-through" in OS.get_cmdline_user_args() or "regional-east-through" in OS.get_cmdline_user_args() or "regional-north-through" in OS.get_cmdline_user_args():
+		if fast or "regional-through" in OS.get_cmdline_user_args() or "regional-east-through" in OS.get_cmdline_user_args() or "regional-north-through" in OS.get_cmdline_user_args() or "redevelopment-districts" in OS.get_cmdline_user_args():
 			var near := path.sample_baked(dist+4.)-path.sample_baked(dist)
 			var ahead := path.sample_baked(dist+16.)-path.sample_baked(dist+4.)
 			turning = turning or absf(near.angle_to(ahead))>.43
-		var look := path.sample_baked(dist+(3.3 if turning else 5.))
+		var look := path.sample_baked(dist+(3.3 if turning else (8. if fast else 5.)))
 		var heading := truck.global_basis.inverse()*Vector3(look.x-p.x,0.,look.y-p.z)
 		truck.input.steer = clampf(atan2(heading.x,-heading.z)*2.5,-1.,1.)
 		var speed := 10. if turning else 30.
+		if fast and not turning:
+			var near := path.sample_baked(dist+10.)-path.sample_baked(dist)
+			var ahead := path.sample_baked(dist+32.)-path.sample_baked(dist+10.)
+			speed = 24. if absf(near.angle_to(ahead))>.25 else 48.
 		truck.input.throttle = clampf((speed-truck.speed_kmh())*.15,-.6,.68)
 		cam.global_position = p+Vector3.UP*2.
 		cam.rotation.y = truck.rotation.y
@@ -595,9 +747,25 @@ func drive_connection(cam: Camera3D, points: PackedVector2Array, label: String) 
 		top = maxf(top,truck.speed_kmh())
 		await get_tree().physics_frame
 	print("REGIONAL DRIVE ",label," metres ",dist,"/",length," peak km/h ",top,
-		" deviation ",worst," ungrounded ",off," end ",truck.global_position)
+		" deviation ",worst," ungrounded ",off," seconds ",float(ticks)/60.," end ",truck.global_position)
 	check(dist>length-4. and worst<3.5 and off==0,label)
+	if fast:
+		check(top>40.,label+" faster approach")
 	truck.free()
+
+## Survey the six new local streets in both directions. Each is loaded
+## through the normal zone, with the same SUV, collision and steering.
+func drive_new_districts(cam: Camera3D) -> void:
+	const NEW_ROADS := {24:"Ridge Lane",25:"County Road",26:"County Close",
+		27:"Works Road",28:"Works Yard",29:"Field Lane"}
+	for id: int in NEW_ROADS:
+		var points := PackedVector2Array()
+		for p: Array in district.Data.data.roads[id][1]:
+			points.append(Vector2(p[0],p[1]))
+		await drive_connection(cam,points,NEW_ROADS[id]+" outward")
+		points.reverse()
+		await drive_connection(cam,points,NEW_ROADS[id]+" inward")
+
 
 ## Approach the existing limits at ordinary vehicle height, then reverse
 ## along the same road. The physical wall is independently sampled above

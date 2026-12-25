@@ -232,19 +232,24 @@ class Tree:
         print(f"{self.name}: {len(self.faces) * 2} triangles", flush=True)
 
 
-def raster(tree, angle, radius, height, maps):
+def raster(tree, angle, radius, height, maps, top=False):
     # Rasterize the exact textured stem and spray mesh orthographically.
     # Chunk by screen bounds to keep the memory independent of total overdraw.
     res = 384
     image = np.zeros((res, res, 4), dtype=np.uint8)
     depth = np.full((res, res), -np.inf)
-    basis = np.array([heading(angle), UP, heading(angle).cross(UP)])
+    basis = np.eye(3) if top else np.array([heading(angle), UP, heading(angle).cross(UP)])
     normals = np.array(tree.normals) @ basis.T
     field = np.zeros_like(image)
     positions = np.array(tree.verts)
-    projected = np.c_[(positions @ np.array(heading(angle)) / (2 * radius) + .5) * res,
-                      (1. - positions[:, 2] / height) * res,
-                      positions @ np.array(heading(angle).cross(UP))]
+    if top:
+        projected = np.c_[(positions[:,0]/(2*radius)+.5)*res,
+                          (.5-positions[:,1]/(2*radius))*res,
+                          positions[:,2]]
+    else:
+        projected = np.c_[(positions @ np.array(heading(angle)) / (2 * radius) + .5) * res,
+                          (1. - positions[:, 2] / height) * res,
+                          positions @ np.array(heading(angle).cross(UP))]
     tris = np.asarray(tree.faces)[:, [[0, 1, 2], [2, 3, 0]]].reshape(-1, 3)
     uvs = np.asarray(tree.coords)[:, [[0, 1, 2], [2, 3, 0]]].reshape(-1, 3, 2)
     for slot, pixels in enumerate(maps):
@@ -287,7 +292,12 @@ def raster(tree, angle, radius, height, maps):
             n = (surface * weights[opaque][front, :, None]).sum(axis=1)
             field[y, x, :3] = (128 + 127 * n).clip(0, 255)
             field[y, x, 3] = 255
-            shade = (.86 - .35 * y / res + .36 * z / radius).clip(.40, 1.12)
+            if top:
+                # Height and the splayed leaf normals describe the original
+                # crown relief without baking a hard directional shadow.
+                shade = (.58+.33*z/height+.16*np.abs(n[:,2])+.06*n[:,0]).clip(.48,1.12)
+            else:
+                shade = (.86 - .35 * y / res + .36 * z / radius).clip(.40, 1.12)
             color[:, :3] = (color[:, :3] * shade[:, None]).clip(0, 255)
             color[:, 3] = 255
             image[y, x] = color

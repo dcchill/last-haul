@@ -1,5 +1,7 @@
 # Woodlands regional roads
 
+For the current district-scale redevelopment and corrected southern crossing, see the [Woodlands redevelopment review](../redevelopment/README.md). This record preserves the earlier regional connection checkpoint.
+
 [Matched Godot viewer](index.html) · [Regional hierarchy](final-map.png) · [Detailed town plan](plan.svg) · [Annotated aerial study](aerial-study.svg) · [Source photographs and credits](references.csv)
 
 Review checkpoint against d77055cd and the owner's *Woodlands Road Layout Goal and Reference Photos* pack. The prior 51-property deployment and exploration rules are the baseline. The source photographs stay outside the project. Their authors, licenses and hashes are in the supplied PHOTO_CREDITS.md and reference_manifest.csv.

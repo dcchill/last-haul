@@ -9,11 +9,15 @@ import shapely as sh
 from shapely.geometry import LineString, Point, Polygon, box
 
 from .woodlands import CORE, RUINS, SRC, read, world
+from .cove_redevelopment import (DISTRICT, PROPERTY_SLOTS, WORKS_COURT, WORKS_DRIVE,
+                                  NORTH_COURT, NORTH_DRIVE)
 
 # Resolve the busy properties first. Each court includes its way out.
 # The long dimension of a stall runs along its local Z axis.
 # fmt: off
 COURTS = {
+    "Shared workshop yard": (WORKS_COURT, WORKS_DRIVE, None, "yard"),
+    "North public parking": (NORTH_COURT, NORTH_DRIVE, None, "asphalt"),
     "Market return": ([(-2228,124),(-2226,109),(-2191,111),(-2191,125),(-2200,130),(-2221,130)],
                       [(-2214,102),(-2214,117)], (-2221,126,5,0), "asphalt"),
     "Road 34": ([(-2187,159),(-2150,159),(-2149,177),(-2184,177)],
@@ -49,8 +53,7 @@ FEEDS = [
     [(-2151,189),(-2184,189),(-2217,189),(-2241,189),(-2266,189),(-2296,189),(-2324,189)],
     [(-2173,100),(-2203,99),(-2230,95),(-2257,95),(-2281,94),(-2310,94)],
     [(-2483,111),(-2482,136),(-2482,166),(-2481,189),(-2482,215),(-2484,246),(-2486,278),(-2488,299)],
-    [(-2417,-63),(-2395,-71),(-2367,-82),(-2348,-84)],
-    [(-2561,187),(-2568,212),(-2550,237),(-2527,256),(-2516,281),(-2514,308)],
+    [(-2417,-63),(-2429,-39),(-2425,-15),(-2406,6)],
     [(-2318,299),(-2282,299),(-2258,299),(-2228,299),(-2203,306),(-2181,320)],
 ]
 # fmt: on
@@ -94,7 +97,8 @@ def address(key, pin, paths, obstacles):
             ):
                 continue
             gap = reach - rw / 2
-            score = gap + 8 * (1 - facing) + (0 if name == street else 2)
+            preferred = street in ("Ridge Lane","Heights","County Close","County Road","Field Lane","Works Road","Works Yard")
+            score = gap + 8 * (1 - facing) + (0 if name == street else (45 if preferred else 2))
             options.append((score, name, yaw, width, depth, lane, gap))
     assert options, ("no approach", key, pin)
     return min(options, key=lambda item: item[0])[1:]
@@ -237,6 +241,14 @@ def survey_sites(
     # The mill and warehouse are wreckage fields. Leave the debris rim
     # and the gateway open. Group handling equipment on the surviving pad.
     work = {
+        "Shared workshop yard": [
+            ["delivery_van",-2055,70,0],
+            ["pallet_stack",-2023,69,18],
+            ["cable_spool_unwound",-2021,72,12],
+        ],
+        "North public parking": [
+            ["car_rust",-2244,-159,8],
+        ],
         "Road 34": [
             ["delivery_van", -2162, 162, 0],
             ["pallet_stack", -2173, 160.4, 2],
@@ -304,6 +316,44 @@ def survey_sites(
     approach = sh.union_all(
         [LineString(s["entry"]).buffer(0.85) for s in sites.values()]
     )
+    # Side courts for the larger relocated businesses and apartments.
+    # Retain their actual openings and any reserved frontage space.
+    for key in PROPERTY_SLOTS:
+        site=sites[key]
+        kind=site["use"].split("/")[0]
+        if kind in ("counter_shop","lunch_room") and site["width"]<10:
+            continue
+        x,z=site["front"]
+        a=site["face"]
+        w,d=site["width"]/2,site["depth"]
+        road=paths[site["street"]][1]
+        gap=road.distance(Point(x,z))
+        for side in (1,-1):
+            u=side*(w+5.8)
+            start=Point(world(x,z,a,u,-min(10,d*.7)))
+            toe=road.interpolate(road.project(start))
+            drive=LineString([start,toe])
+            pad=local(x,z,a,side*(w+2.2),-min(17,d+2),side*(w+13),-2)
+            aisle=drive.buffer(2.1)
+            paved=pad.union(aisle)
+            if not 8<drive.length<33 or paved.intersects(protected.union(approach).union(courts)):
+                continue
+            if any(aisle.intersects(old) for old in access) or not roads.intersects(aisle):
+                continue
+            site["drive"]=[coords(start),coords(toe)]
+            access.append(aisle)
+            paving["asphalt" if kind not in ("workshop","loft_conversion") else "yard"].append(paved)
+            courts=courts.union(paved)
+            # Keep a truck or car alongside the drive in an unobstructed
+            # portion of the court. The working lane stays clear.
+            u2=side*(w+10.6)
+            park=local(x,z,a,u2-1.3,-9.5,u2+1.3,-3.2)
+            if pad.contains(park) and park.disjoint(aisle) and park.disjoint(protected):
+                kind_="delivery_van" if kind in ("workshop","loft_conversion") else "car_green"
+                px,pz=world(x,z,a,u2,-6.35)
+                equipment.append([kind_,px,pz,a])
+            break
+
     clear = protected.union(tracks).union(approach).union(courts)
     for key, s in sites.items():
         x, z = s["front"]
@@ -327,6 +377,8 @@ def survey_sites(
                 paving["concrete"].append(line.buffer(1.36))
         # A side drive must reach the street without touching another
         # approach, the next lot, a side road, or the river setback.
+        if "drive" in s:
+            continue
         if (home and roll.random() < 0.77) or (
             not home
             and (residential or s["use"] == "block")
@@ -355,6 +407,36 @@ def survey_sites(
                 s["drive"] = [coords(p), coords(toe)]
                 paving["gravel" if home else "asphalt"].append(strip)
                 break
+    # Distribution cabinets and hydrants belong to the actual occupied
+    # street frontages, with small foundations and access for maintenance.
+    # Use the licensed, aged Poly Haven models at their measured stock size.
+    clear_utilities=protected.union(approach).union(roads).union(sh.union_all(access))
+    utility_sites=[("east_main_freshet","utility_box"),("east_cary_overland","utility_box"),
+                   ("east_s13_pantry","utility_box"),("east_main_davis","hydrant"),
+                   ("east_s13_finch","hydrant"),("east_s13_exchange","hydrant")]
+    installed=[]
+    for key,kind in utility_sites:
+        site=sites[key]
+        x,z=site["front"]
+        a=site["face"]
+        w=site["width"]*.5
+        road=paths[site["street"]][1]
+        reach=road.distance(Point(x,z))-paths[site["street"]][0]/2
+        for side in (-1,1):
+            for setback in (2.5,3.5,4.5):
+                at=Point(world(x,z,a,side*(w+1.8),max(1.5,reach-setback)))
+                pad=at.buffer(.8,quad_segs=4)
+                if pad.intersects(clear_utilities) or any(pad.intersects(p) for p in installed):
+                    continue
+                installed.append(pad)
+                paving["concrete"].append(pad)
+                equipment.append([kind,*coords(at),a])
+                break
+            else:
+                continue
+            break
+    assert len(installed)>=3,("regional utility installations",len(installed))
+    print("Utility installations",len(installed))
     print("Drives", sum("drive" in s for s in sites.values()))
     out = dict(
         sites=sites,
@@ -448,7 +530,16 @@ def grounds(
 
     fixed = sh.union_all(list(sites_solid.values()))
     wires = []
-    for line in FEEDS:
+    feeds=list(FEEDS)
+    for name,side in (("Ridge Lane",1),("County Road",-1),("Works Road",1),
+                      ("Works Yard",-1),("Field Lane",1),("North highway",1)):
+        w,line=paths[name]
+        verge=line.offset_curve(side*(w/2+2.4))
+        if verge.geom_type=="LineString":
+            feeds.append([coords(verge.interpolate(d)) for d in range(13,int(verge.length)-10,31)])
+    for line in feeds:
+        if len(line)<2:
+            continue
         run = []
         path = LineString(line)
         for j, (x, z) in enumerate(line):
@@ -601,7 +692,14 @@ def grounds(
         ("Church gardens", [(-2212, 216), (-2209, 242), (-2199, 246)], 9),
         ("Court green", [(-2279, 232), (-2299, 247), (-2285, 260)], 10),
         ("Hall verge", [(-2238, 224), (-2233, 240), (-2243, 251)], 9),
-        ("Rear shade", [(-2298, 118), (-2289, 147), (-2306, 180)], 8),
+        ("Rear shade", [(-2298,118),(-2289,147),(-2306,180)], 8),
+        ("Ridge hollow", [(-2528,-182),(-2542,-122),(-2519,-64),(-2470,-38)], 31),
+        ("North fields", [(-2271,-245),(-2221,-257),(-2158,-253)], 18),
+        ("County woodlot", [(-2090,-182),(-2050,-221),(-1978,-235),(-1933,-181)], 34),
+        ("Residential separation", [(-2071,-40),(-2027,-36),(-1993,-15),(-1959,-25)], 13),
+        ("Works riparian edge", [(-2004,157),(-1968,166),(-1932,149),(-1914,179)], 20),
+        ("Field hedge", [(-2287,604),(-2247,610),(-2184,602),(-2138,622)], 14),
+        ("Creek pasture", [(-2242,485),(-2191,489),(-2154,504),(-2100,510)], 11),
     ]
     out["greens"] = meadows
     for name, points, width in meadows:
@@ -612,7 +710,7 @@ def grounds(
             p = Point(
                 p.x + roll.gauss(0, width * 0.57), p.y + roll.gauss(0, width * 0.57)
             )
-            if -2642 < p.x < -2050 and p.y < 450:
+            if box(*DISTRICT).contains(p):
                 plant(p, roll, True)
     out["trees"], out["herbs"] = grove, herbs
     print(

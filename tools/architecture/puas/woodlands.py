@@ -14,9 +14,11 @@ import numpy as np
 from shapely import affinity, union_all
 from shapely.geometry import LineString, Point, Polygon, box
 
+from . import cove_redevelopment as redevelopment
+
 ROOT = Path(__file__).resolve().parents[3]
 DOC = ROOT / "Documentation/Architecture/Richmond"
-REVIEW = DOC / "woodlands/regional"
+REVIEW = DOC / "woodlands/redevelopment"
 SRC = ROOT / "data/puas/richmond"
 OUT = ROOT / "data/puas/woodlands"
 MODELS = ROOT / "assets/puas/downtown"
@@ -185,7 +187,8 @@ def survey():
                 use=plan["archetype"],
                 deployment="WestEnd/Blocks/" + key,
                 binding="runtime.json#" + key,
-                frontage=f"sites/fronts-{len(rows) // 10 + 1}.jpg",
+                frontage=(f"redevelopment/fronts/{key}_clear.jpg" if key in redevelopment.PROPERTY_SLOTS
+                          else f"sites/fronts-{len(rows) // 10 + 1}.jpg"),
                 review="open",
                 origin=plan["origin"],
                 yaw=plan["yaw"],
@@ -239,11 +242,12 @@ def geography():
     return roads, rivers, stores
 
 
-def layout(plans, rows):
+def layout(plans, rows, street_paths=None, new_sites=None):
     dem = topo()
     roads, _, _ = geography()
-    paths = {name: (w, LineString(line)) for name, (w, line) in STREETS.items()}
-    paths["Historic approach"] = (6.6, roads[34][1])
+    paths = street_paths or {name: (w, LineString(line)) for name, (w, line) in STREETS.items()}
+    if street_paths is None:
+        paths["Historic approach"] = (6.6, roads[34][1])
     sites = {key: (name, x, z, yaw) for name, group in SITES.items() for key, x, z, yaw in group}
     assert len(sites) == sum(map(len, SITES.values())) and not set(ROW) & sites.keys()
     for key in ROW:
@@ -251,6 +255,8 @@ def layout(plans, rows):
         x, z = grid(*p["origin"][::2])
         sites[key] = ("East Main", x - 60, z - 106.2, p["yaw"] + 128.65)
     assert sites.keys() == plans.keys(), plans.keys() ^ sites.keys()
+    if new_sites:
+        sites.update(new_sites)
     plots, walks = {}, {}
     for r in rows:
         k = r["id"]
@@ -294,11 +300,11 @@ def layout(plans, rows):
     return plots, walks, paths
 
 
-def check(plots, walks, paths):
+def check(plots, walks, paths, limit=LIMIT, street_names=STREETS):
     _, rivers, stores = geography()
     problems = []
     for k, p in plots.items():
-        if not p.is_valid or p.intersects(CORE) or not box(*LIMIT).contains(p):
+        if not p.is_valid or p.intersects(CORE) or not box(*limit).contains(p):
             problems.append((k, "protected"))
         for t, q in plots.items():
             if t < k and p.intersection(q).area > 0.02:
@@ -316,7 +322,7 @@ def check(plots, walks, paths):
         for s in read(SRC / "blasts.json")
     }
     occupied = union_all(
-        [*plots.values(), *[line.buffer(w / 2) for n, (w, line) in paths.items() if n in STREETS]]
+        [*plots.values(), *[line.buffer(w / 2) for n, (w, line) in paths.items() if n in street_names]]
     )
     assert occupied.disjoint(CORE) and occupied.distance(rivers) > 4
     assert all(occupied.disjoint(p) for p in [*scars.values(), *stores.values()])
@@ -336,14 +342,16 @@ def lots(rows, plots):
     return bounds
 
 
-def overlay(rows, plots, walks, paths, grey, sites):
+def overlay(rows, plots, walks, paths, grey, sites, street_plan, limit):
     from scipy.ndimage import gaussian_filter
 
     roads, rivers, stores = geography()
-    frame = box(-2670, -180, -2020, 465)
+    frame = box(*limit)
+    low_x,low_z,high_x,high_z=limit
+    width,height=high_x-low_x,high_z-low_z
     parts = [
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2670 -180 650 645" width="1300" height="1290">',
-        '<rect x="-2670" y="-180" width="650" height="645" fill="#e7ead9"/>',
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{low_x} {low_z} {width} {height}" width="{width*2}" height="{height*2}">',
+        f'<rect x="{low_x}" y="{low_z}" width="{width}" height="{height}" fill="#e7ead9"/>',
     ]
 
     def trace(p, color, w=0.6, label="", fill="none"):
@@ -400,7 +408,7 @@ def overlay(rows, plots, walks, paths, grey, sites):
             trace(union_all(areas).simplify(.13),"#998a72",.15,kind,"#c6bba9" if kind!="concrete" else "#ece2cd")
     for x,z,_,size,_ in sites["trees"]:
         trace(Point(x,z).buffer(2.32*size,quad_segs=2),"#639164",.22,"Canopy","#9bb580")
-    for name, (w, line) in STREETS.items():
+    for name, (w, line) in street_plan.items():
         trace(LineString(line), "#aa9a7f", w, name)
         trace(LineString(line), "#ede7db", 0.5)
     for name, line in LINKS.items():
@@ -439,11 +447,11 @@ def overlay(rows, plots, walks, paths, grey, sites):
         trace(LineString([r[:2] for r in feed]),"#5f4d37",.64,"Distribution")
     for boundary in sites["fences"]:
         trace(LineString(boundary),"#794e2c",.87)
-    patch(-2668, -178, 646, 45)
-    text(-2659, -162, "WOODLANDS    /    Main Street to East Main", 10)
-    text(-2659, -146, "N ↑    50 m")
-    text(-2561, -146, "96 m navigation grid    ·    2 m contours    ·    metres X / Z")
-    trace(LineString([(-2616, -148), (-2566, -148)]), "#233b39", 2)
+    patch(low_x+2, low_z+2, high_x-low_x-4, 45)
+    text(low_x+10, low_z+18, "WOODLANDS    /    Regional districts and Historic Main Street", 10)
+    text(low_x+10,low_z+34,"N ↑    50 m")
+    text(low_x+115,low_z+34,"96 m navigation grid    ·    2 m contours    ·    metres X / Z")
+    trace(LineString([(low_x+55,low_z+32),(low_x+105,low_z+32)]), "#233b39", 2)
     for i, (s, c) in enumerate(
         [
             ("Historic", "#b9532f"),
@@ -458,8 +466,8 @@ def overlay(rows, plots, walks, paths, grey, sites):
             ("Homes", "#b9bdb6"),
         ]
     ):
-        x = -2375 + (i % 5) * 69
-        z = -169 + (i // 5) * 16
+        x = high_x-350 + (i % 5) * 69
+        z = low_z+10 + (i // 5) * 16
         trace(box(x, z, x + 6, z + 6), c, 0.5, "", c)
         text(x + 9, z + 5, s, 6)
     for x, z, s in [
@@ -482,48 +490,44 @@ def overlay(rows, plots, walks, paths, grey, sites):
 
 
 if __name__ == "__main__":
-    plans, rows = survey()
-    plots, walks, paths = layout(plans, rows)
-    check(plots, walks, paths)
     from .cove_infill import fit
 
-    roads, rivers, _ = geography()
+    plans, rows = survey()
+    # Resolve the immutable pin identities against their original street
+    # plan before fitting their new addresses.
+    plots, walks, paths = layout(plans, rows)
+    roads, rivers, stores = geography()
     scars = [Point(RUINS[s["id"].capitalize()]).buffer(1.36 * s["radius"]) for s in read(SRC / "blasts.json")]
-    grey, blocks = fit(paths, lots(rows, plots), CORE, rivers, scars, LINKS, roads)
+    grey, _ = fit(paths, lots(rows, plots), CORE, rivers, scars, LINKS, roads)
+    street_plan = redevelopment.streets(STREETS, roads)
+    paths = redevelopment.paths(street_plan, roads)
+    plots, walks, paths = layout(plans, rows, paths, dict(redevelopment.property_positions(paths)))
+    check(plots, walks, paths, redevelopment.DISTRICT, street_plan)
+    grey, blocks = redevelopment.redistribute_studies(grey, plots, paths, CORE, rivers, scars, stores, LINKS)
     print(len(grey), "greyboxes")
     REVIEW.mkdir(exist_ok=True)
     import sys
     from .cove_sites import survey_sites
     sites = survey_sites(rows, plans, plots, walks, paths, grey, blocks, LINKS, roads, rivers)
-    overlay(rows, plots, walks, paths, blocks, sites)
+    overlay(rows, plots, walks, paths, blocks, sites, street_plan, redevelopment.DISTRICT)
 
     if "--plan" in sys.argv:
         sys.exit()
     from .cove_streets import deck
 
-    data = deck(rows, plans, plots, paths, lots(rows, plots), topo(), world, LINKS, roads, sites, blocks)
+    data = deck(rows, plans, plots, paths, lots(rows, plots), topo(), world, LINKS, roads, sites, blocks, redevelopment.DISTRICT)
     data["grounds"] = {k: sites[k] for k in ("trees","herbs","poles","fences","equipment","bays")}
     record = {
         "grey": grey,
         "sites": sites["sites"],
         "properties": list(plans),
         "placements": {r["id"]: [*r["destination"], r["turn"]] for r in rows},
-        "roads": list(STREETS.values()),
+        "roads": list(street_plan.values()),
         "links": list(LINKS.values()),
         "ruins": RUINS,
-        "edge": list(box(*LIMIT).exterior.coords)[:-1],
+        "edge": list(box(*redevelopment.DISTRICT).exterior.coords)[:-1],
         "regional": [
-            [
-                [-2134, 24],
-                [-2137, 107],
-                [-2140, 195],
-                [-2142, 244],
-                [-2144, 312],
-                [-2146, 337],
-                [-2151, 355],
-                [-2158, 364],
-                [-2182, 383],
-            ],
+            [[round(x,3),round(z,3)] for x,z in roads[34][1].coords],
             [[-2142, 24], [-2134, 24]],
             [[-2146, 107], [-2137, 107]],
             [[-2149, 195], [-2140, 195]],
@@ -531,6 +535,9 @@ if __name__ == "__main__":
             [[-2165, 366], [-2158, 364]],
             [[-2191, 384], [-2182, 383]],
             [[round(x, 3), round(z, 3)] for x, z in roads[41][1].coords],
+            [[round(x, 3), round(z, 3)] for x, z in paths["Outer county road"][1].coords],
+            [[round(x, 3), round(z, 3)] for x, z in roads[4][1].coords],
+            [[round(x, 3), round(z, 3)] for x, z in roads[17][1].coords],
         ],
     }
     (OUT / "district.json").write_text(json.dumps(record, indent=2) + "\n")

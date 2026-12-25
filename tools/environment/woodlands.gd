@@ -225,6 +225,43 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 		archive["north_plan"] = [-2310,560,-90,-2300,235,-95]
 		archive["fork_plan"] = [-1950,345,1170,-1950,238,1156]
 		order.append_array(["regional_plan","valley_context","north_plan","fork_plan"])
+	if args.has("redevelopment"):
+		# The same survey poses run on the unchanged base and the installed
+		# street/parcel layout. Each ground camera follows its local grade.
+		var district_stations := {
+			"ridge_lane":[-2407,-121,-2470,-142],
+			"ridge_grade_up":[-2468,-142,-2504,-160],
+			"ridge_grade_down":[-2503,-157,-2468,-142],
+			"county_arrival":[-1831,-338,-1817,-278],
+			"county_grade_up":[-1821,-300,-1830,-349],
+			"county_grade_down":[-1830,-346,-1817,-278],
+			"county_homes":[-1980,-81,-2035,-93],
+			"county_close":[-2026,-119,-2055,-173],
+			"works_approach":[-2136,24,-2048,18],
+			"works_street":[-2005,12,-2056,28],
+			"works_freshet":[-1917,89,-1960,73],
+			"field_lane":[-2271,549,-2180,558],
+			"field_reverse":[-2180,558,-2271,549],
+			"bridge_north":[-2291,420,-2302,448],
+			"bridge_south":[-2306,479,-2295,429],
+			"bridge_bank":[-2315,444,-2301,441],
+			"north_services":[-2242,-184,-2221,-175],
+			"utility_box":[-1931,94,-1934.506,90.708],
+			"hydrant":[-2052,-96,-2054.253,-92.525],
+			"utility_box_detail":[-1932.9,91.3,-1934.506,90.708],
+			"hydrant_detail":[-2052.8,-92.8,-2054.253,-92.525]
+		}
+		for id: String in district_stations:
+			var p: Array = district_stations[id]
+			var detail := id.ends_with("_detail")
+			archive[id] = [p[0],zone.terrain.height_at(p[0],p[1])+(1.4 if detail else 1.75),p[1],
+				p[2],zone.terrain.height_at(p[2],p[3])+(.55 if detail else 1.1),p[3]]
+			order.append(id)
+		archive["redevelopment_plan"] = [-2200,905,130,-2200,230,120]
+		archive["redevelopment_oblique"] = [-2430,670,470,-2140,235,50]
+		archive["redevelopment_county"] = [-1970,490,-175,-1970,235,-165]
+		archive["redevelopment_fields"] = [-2210,400,595,-2210,220,565]
+		order.append_array(["redevelopment_plan","redevelopment_oblique","redevelopment_county","redevelopment_fields"])
 	if args.has("roads"):
 		# Face down the centre section of every surveyed ribbon.
 		var ground = zone.terrain

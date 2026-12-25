@@ -18,7 +18,7 @@ def check_sites(layout, records):
     """Validate the field register without requiring the offline geometry packages."""
     sites, pins = layout["sites"], layout["grey"]
     require(sites.keys() == pins.keys() | layout["placements"].keys(), "Incomplete Woodlands site register")
-    roads = [line for _, line in layout["roads"]] + [layout["regional"][0]]
+    roads = [line for _, line in layout["roads"]] + layout["regional"]
 
     def reaches_street(point, tolerance):
         for line in roads:
@@ -38,14 +38,14 @@ def check_sites(layout, records):
         require(forward > .55*math.dist(start, end), "Reversed Woodlands approach "+key)
         # Road 34 is sampled on the regional ribbon. Its navigation trace
         # is coarser than the metre survey used for local street centres.
-        tolerance = .55 if site["street"] == "Historic approach" else .002
+        tolerance = .55 if site["street"] in ("Historic approach", "North highway", "Outer county road", "South highway") else .002
         if "drive" in site:
             drive = site["drive"]
             require(8 <= math.dist(*drive) <= 33 and reaches_street(drive[1], tolerance),
                     "Disconnected Woodlands drive "+key)
         if key in pins:
             x, z, w, d, yaw, storeys, home, road = pins[key]
-            if (site["face"]-yaw) % 180:
+            if not math.isclose(math.remainder(site["face"]-yaw,180),0.,abs_tol=.001):
                 w, d = d, w
             require(site["access"] == "study" and site["use"] == ("house" if home else "block")
                     and (site["width"],site["depth"],site["storeys"],site["street"]) == (w,d,storeys,road)
@@ -197,6 +197,9 @@ def extend_coverage(rows):
             "Woodlands trial volumes must remain separate from the 51 surveyed buildings")
     require(receipt.get("layout") == sha256((ROOT/"data/puas/woodlands/district.json").read_bytes()).hexdigest(),
             "Recheck navigation and FIELD OS against this layout")
+    with (DOCS/"woodlands/redevelopment/parcel-changes.csv").open() as source:
+        relocated = {row["id"] for row in csv.DictReader(source) if row["status"] == "Moved"}
+    require(relocated <= set(placement["sites"]), "Unknown relocated Woodlands site")
     for key,pin in placement["grey"].items():
         study = dict(map="woodlands", instance="WestEnd/LocalStreets/Infill/"+key,
                      title="Infill beside "+pin[7], archetype="residential mass" if pin[6] else "block mass",
@@ -205,9 +208,9 @@ def extend_coverage(rows):
                      status="greybox", scope="Closed frontage and approach study. No production credit.",
                      regional_evidence="Richmond/woodlands/sites/README.md",
                      regional_review="Open. Sealed regional exterior, no interior or gameplay allocation.")
-        if key in {"house_327_998", "house_328_1049", "house_395_1055", "house_474_1063"}:
-            study["regional_evidence"] = "Richmond/woodlands/regional/README.md"
-            study["regional_review"] = "Open. Corrected frontage and retained study ID; see regional route review."
+        if key in relocated:
+            study["regional_evidence"] = "Richmond/woodlands/redevelopment/README.md"
+            study["regional_review"] = "Open. Relocated sealed frontage and drive surveyed in Godot. Interior qualification pending."
         rows.append([study.get(col,"") for col in rows[0]])
 
     brick = json.loads((built/"brick/palette.json").read_text())
@@ -230,6 +233,10 @@ def extend_coverage(rows):
         if row["instance"] in brick:
             spec["regional_work"] += ". West End masonry: "+brick[row["instance"]]
             spec["regional_evidence"] = "Richmond/woodlands/brick/README.md"
+        if row["instance"] in relocated:
+            spec["regional_work"] += ". Intact assembly relocated with address, grade and dependent charts."
+            spec["regional_evidence"] = "Richmond/woodlands/redevelopment/README.md"
+            spec["regional_review"] = "Open. New approach inspected; retained room, access and navigation register retested."
         rows.append([spec.get(col,"") for col in rows[0]])
 
     for record in records:

@@ -21,13 +21,20 @@ func scan(city: Node3D, buildings: Dictionary, compiling: bool) -> String:
 			var a := Vector2(lane[i-1][0],lane[i-1][1])
 			var b := Vector2(lane[i][0],lane[i][1])
 			var tangent := (a-b).normalized()
-			var side := tangent.orthogonal()*1.8
+			var side := tangent.orthogonal()
+			var width := 1.8
+			if lane in Data.data.regional:
+				var nearest := terrain._roads.nearest((a.x+b.x)*.5,(a.y+b.y)*.5,7.)
+				if not nearest.is_empty():
+					width = nearest.half+1.1
+			side *= width
 			var steps := ceili(a.distance_to(b)/1.5)
 			for j in steps:
 				var p := a.lerp(b,float(j)/steps)
 				var q := a.lerp(b,float(j+1)/steps)
 				for at: Vector2 in [p-side,q-side,p+side,p+side,q-side,q+side]:
-					stripes.append(Vector3(at.x,terrain.height_at(at.x,at.y),at.y))
+					var deck := terrain._roads.span_height(at)
+					stripes.append(Vector3(at.x,deck if is_finite(deck) else terrain.height_at(at.x,at.y),at.y))
 	if compiling:
 		_floor(stripes,Transform3D.IDENTITY)
 	return (key+str(hash(stripes))).sha256_text()
@@ -63,7 +70,7 @@ class Valley extends "res://scripts/raid/raid_routes.gd":
 	# Join the ordinary terrain sampler and the local Recast tiles without
 	# snapping remote forest destinations onto a city street.
 	var enabled := false
-	const EXTENT := Rect2(-2670,-225,630,685)
+	const EXTENT := Rect2(-2670,-420,950,1075)
 
 	func _on_street(map: RID, at: Vector3) -> bool:
 		return enabled and EXTENT.has_point(Vector2(at.x,at.z)) \

@@ -180,6 +180,12 @@ func _survey() -> void:
 		if args.has("select") and not args.has(key):
 			continue
 		await _place(key)
+		if region=="woodlands" and raid.zone.terrain.get("_aerial_active"):
+			# Let the production worker queue settle before the aerial sample.
+			for step in 260:
+				await RenderingServer.frame_post_draw
+				if raid.zone.terrain._streamed_at.distance_to(Vector2(cam.position.x,cam.position.z))<1.:
+					break
 		if region=="woodlands" and (args.has("district-fronts") or args.has("site-fronts")):
 			for step in 180:
 				if raid.zone.district.complete:
@@ -189,7 +195,7 @@ func _survey() -> void:
 		for frame in (24 if args.has("preview") else 65):
 			await RenderingServer.frame_post_draw
 		await _frame(key,"clear",hour,0.)
-		if region=="woodlands" and args.has("regional-roads") and key in ["regional_plan","valley_context","north_plan","fork_plan"]:
+		if region=="woodlands" and args.has("regional-roads") and (key in ["regional_plan","valley_context","north_plan","fork_plan"] or key.begins_with("redevelopment_")):
 			var density: float = grade.base_density
 			grade.base_density = 0.
 			await _frame(key,"survey",hour,0.)

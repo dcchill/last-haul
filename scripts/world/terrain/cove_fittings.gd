@@ -66,6 +66,8 @@ func load_set(path: String) -> void:
 		mesh.resource_name = str(item.name)
 		for i in mesh.get_surface_count():
 			var slot := mesh.surface_get_material(i).resource_name
+			if path=="regional_utilities":
+				continue
 			if item.name=="tractor" and slot.begins_with("farm_"):
 				mesh.surface_set_material(i,_tractor_finish(slot))
 			elif slot.begins_with("road_"):

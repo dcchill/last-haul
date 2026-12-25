@@ -1,0 +1,195 @@
+Woodlands redevelopment | actual compact check outputs
+Baseline 85d4e006 | 2026-12-24
+
+Source tests
+Ran 12 tests in 0.205s
+OK
+
+Architecture verifier
+Using 3351 missing Phase 2 files from 0cb14b49406924258f1ffa4bea42949f06176552. Live files take precedence.
+Phase 2 coverage {'excluded': 108, 'reconstructed': 94, 'revised': 234, 'retained': 92}
+Phase 2 1775 pairs, 4812 frames
+coverage.csv 844
+structures.csv 197
+Validated map coverage, room programs, placements, protected inventory, seed parity and capture index.
+
+Catalog
+0 errors, 16 warnings
+
+Fresh utility import
+UTILITY MATERIAL hydrant (1024.0, 1024.0) normal (1024.0, 1024.0) roughness (1024.0, 1024.0)
+UTILITY MATERIAL utility_box (1024.0, 1024.0) normal (1024.0, 1024.0) roughness (1024.0, 1024.0)
+
+Navigation bake
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+CITY routes tiles=64 faces=25003 points=20169 surfaces=55 obstacles=5970
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+STREAM { "total": 37, "resident": 7, "peak": 9, "installed": 23, "retired": 16, "revisits": 12, "urgent": 17, "work_us": 395641, "peak_frame_us": 117830 } failures 0
+
+Site and re-entry receipt
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+GROUNDS 157 sealed paths 117 drives. Greatest step 0.15617370605469 at house_110_749 entry failures 0
+STREAM { "total": 37, "resident": 7, "peak": 9, "installed": 23, "retired": 16, "revisits": 12, "urgent": 17, "work_us": 379473, "peak_frame_us": 97550 } failures 0
+RETURN 48 doors 64 regions 0 failures
+RETURN 48 doors 64 regions 0 failures
+RESIDENCY [{"heap_bytes":3104636285,"nodes":41165,"regions":64,"stations":46},{"heap_bytes":2246414352,"nodes":26999,"regions":0,"stations":0},{"heap_bytes":3127281657,"nodes":45822,"regions":64,"stations":46},{"heap_bytes":2240734936,"nodes":26522,"regions":0,"stations":0},{"heap_bytes":3127921757,"nodes":45822,"regions":64,"stations":46}]
+
+Southern regional drive
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+REGIONAL DRIVE continuous Cove to southern county metres 4202.79296875/4206.6875 peak km/h 30.5116664886475 deviation 0.95802843570709 ungrounded 0 seconds 542.166666666667 end (-2565.653, 270.7474, 2778.944)
+
+Northern regional drive
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+REGIONAL DRIVE continuous East Main to northern county metres 7000.982421875/7004.857421875 peak km/h 30.1943984985352 deviation 2.3919472694397 ungrounded 0 seconds 923.033333333333 end (-161.6551, 501.4937, -3146.077)
+
+Eastern regional drive
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+REGIONAL DRIVE continuous historic core to eastern county metres 8815.84765625/8819.71484375 peak km/h 30.2476547241211 deviation 0.97216641902924 ungrounded 0 seconds 1108.61666666667 end (5416.937, 349.3079, -520.5102)
+
+Local streets
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+REGIONAL DRIVE Ridge Lane outward metres 197.71630859375/201.668716430664 peak km/h 30.0039539337158 deviation 1.05628275871277 ungrounded 0 seconds 30.0333333333333 end (-2506.408, 247.4027, -177.092)
+REGIONAL DRIVE Ridge Lane inward metres 197.799575805664/201.668731689453 peak km/h 31.1957130432129 deviation 0.90883833169937 ungrounded 0 seconds 26.3 end (-2344.525, 237.1116, -95.59547)
+REGIONAL DRIVE County Road outward metres 548.382690429688/552.348999023438 peak km/h 30.5939609527588 deviation 0.73279678821564 ungrounded 0 seconds 70.1333333333333 end (-1829.393, 251.3226, -345.6586)
+REGIONAL DRIVE County Road inward metres 548.367980957031/552.349182128906 peak km/h 31.042707824707 deviation 0.72765016555786 ungrounded 0 seconds 68.1666666666667 end (-2126.793, 237.529, -101.1341)
+REGIONAL DRIVE County Close outward metres 109.831161499023/113.779823303223 peak km/h 29.5531127929688 deviation 0.60617733001709 ungrounded 0 seconds 16.1 end (-2074.374, 237.3791, -182.437)
+REGIONAL DRIVE County Close inward metres 109.779838562012/113.779830932617 peak km/h 30.259073638916 deviation 0.55328631401062 ungrounded 0 seconds 14.3666666666667 end (-2025.144, 232.4357, -96.9974)
+REGIONAL DRIVE Works Road outward metres 269.368225097656/273.362609863281 peak km/h 30.0276123046875 deviation 0.82592868804932 ungrounded 0 seconds 35.9833333333333 end (-1939.228, 233.4442, -76.08099)
+REGIONAL DRIVE Works Road inward metres 269.370269775391/273.362548828125 peak km/h 30.2091201782227 deviation 0.82497572898865 ungrounded 0 seconds 34.8833333333333 end (-2130.678, 228.7796, 23.60851)
+REGIONAL DRIVE Works Yard outward metres 141.132675170898/144.994155883789 peak km/h 30.4420680999756 deviation 0.41510543227196 ungrounded 0 seconds 18.1333333333333 end (-1901.764, 222.9009, 130.2147)
+REGIONAL DRIVE Works Yard inward metres 141.026718139648/144.994186401367 peak km/h 29.4032764434814 deviation 0.40782275795937 ungrounded 0 seconds 19.2833333333333 end (-1964.244, 228.2576, 11.8947)
+REGIONAL DRIVE Field Lane outward metres 205.223327636719/209.119430541992 peak km/h 30.0044586181641 deviation 0.26145511865616 ungrounded 0 seconds 26.4333333333333 end (-2113.312, 224.189, 586.9478)
+REGIONAL DRIVE Field Lane inward metres 205.1787109375/209.119415283203 peak km/h 30.0086643218994 deviation 0.25823876261711 ungrounded 0 seconds 25.95 end (-2306.861, 221.9249, 549.7787)
+
+Fast through route
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+REGIONAL DRIVE East Main through route metres 980.037780761719/983.893310546875 peak km/h 48.5541973114014 deviation 1.06686890125275 ungrounded 0 seconds 105.616666666667 end (-2311.356, 222.7616, 582.964)
+REGIONAL DRIVE reverse East Main metres 979.979736328125/983.893005371094 peak km/h 48.241711807251 deviation 1.10276806354523 ungrounded 0 seconds 103.483333333333 end (-2129.601, 243.4195, -220.2399)
+
+Boundary approaches
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+REGIONAL DRIVE departure 33 metres 158.13688659668/162.073135375977 peak km/h 30.1605159759521 deviation 0.09910906851292 ungrounded 0 seconds 21.1 end (-159.3389, 501.0763, -3151.549)
+REGIONAL DRIVE arrival 33 metres 158.094940185547/162.073181152344 peak km/h 30.1577899932861 deviation 0.05171781405807 ungrounded 0 seconds 21.8833333333333 end (-193.7651, 509.9467, -3003.1)
+REGIONAL DRIVE departure 36 metres 158.065780639648/162.005599975586 peak km/h 30.1803634643555 deviation 0.05477571114898 ungrounded 0 seconds 20.7166666666667 end (-2566.322, 270.3765, 2784.856)
+REGIONAL DRIVE arrival 36 metres 158.053588867188/162.005599975586 peak km/h 30.0086540222168 deviation 0.06384032219648 ungrounded 0 seconds 21.7166666666667 end (-2545.613, 277.6839, 2632.825)
+REGIONAL DRIVE departure 29 metres 158.569030761719/162.441253662109 peak km/h 30.2334377288818 deviation 0.04667752981186 ungrounded 0 seconds 22.7333333333333 end (5422.26, 348.7116, -517.7144)
+REGIONAL DRIVE arrival 29 metres 158.470993041992/162.441253662109 peak km/h 30.2500133514404 deviation 0.03122805804014 ungrounded 0 seconds 22.4666666666667 end (5283.68, 346.5108, -586.1249)
+
+Player traverse
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+TRAVERSE (-2131.0, -101.0) feet (-2131.0, 237.5533, -100.8601) metres 14.8968995402101 ticks 279 airborne 0
+TRAVERSE (-2080.0, -103.0) feet (-2080.147, 233.6382, -102.9939) metres 65.9961309165228 ticks 1186 airborne 0
+TRAVERSE (-2025.0, -93.0) feet (-2025.153, 232.0753, -93.02776) metres 121.941004389198 ticks 2176 airborne 0
+TRAVERSE (-1960.0, -80.0) feet (-1960.153, 233.8316, -80.02985) metres 188.275857717963 ticks 3361 airborne 0
+TRAVERSE (-1940.0, -80.0) feet (-1940.146, 233.7671, -80.00009) metres 208.284221838461 ticks 3718 airborne 0
+TRAVERSE (-1934.0, -50.0) feet (-1934.03, 231.3089, -50.14846) metres 238.868273111293 ticks 4263 airborne 0
+TRAVERSE (-1936.0, -22.0) feet (-1935.99, 229.4444, -22.14986) metres 266.997963143745 ticks 4762 airborne 0
+TRAVERSE (-1945.0, -2.0) feet (-1944.939, 228.4793, -2.136623) metres 288.94292191253 ticks 5153 airborne 0
+TRAVERSE (-1965.0, 8.0) feet (-1964.863, 228.4368, 7.93103) metres 311.269002747023 ticks 5552 airborne 0
+TRAVERSE (-2005.0, 12.0) feet (-2004.849, 228.7397, 11.98514) metres 351.464872751618 ticks 6267 airborne 0
+TRAVERSE (-2070.0, 18.0) feet (-2069.843, 227.3691, 17.98624) metres 416.78033672669 ticks 7424 airborne 0
+TRAVERSE (-2135.0, 24.0) feet (-2134.861, 228.8154, 23.98784) metres 482.117920952151 ticks 8591 airborne 0
+TRAVERSE (-2137.0, 107.0) feet (-2136.996, 224.5827, 106.8466) metres 565.135934913764 ticks 10061 airborne 0
+TRAVERSE (-2140.0, 195.0) feet (-2139.995, 222.5248, 194.8481) metres 653.214731931919 ticks 11618 airborne 0
+TRAVERSE (-2143.0, 263.0) feet (-2142.993, 221.7934, 262.8492) metres 721.290005080635 ticks 12823 airborne 0
+
+All accessible thresholds
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+THRESHOLD main_1801 [0.074, 0.079]
+THRESHOLD main_1785 [0.074, 0.078]
+THRESHOLD main_1787 [0.074, 0.078]
+THRESHOLD main_1813 [0.074, 0.112]
+THRESHOLD main_1783 [0.074, 0.197]
+THRESHOLD main_1793 [0.075, 0.093]
+THRESHOLD n18_102 [0.074, 0.205]
+THRESHOLD n19_101 [0.076, 0.136]
+THRESHOLD main_1791 [0.074, 0.076]
+THRESHOLD n18_cafe [0.073, 0.085]
+THRESHOLD main_1821 [0.074, 0.156]
+THRESHOLD main_1795 [0.079, 0.092]
+THRESHOLD main_1809 [0.075, 0.122]
+THRESHOLD n18_hall [0.074, 0.074]
+THRESHOLD franklin_arcade [0.074, 0.077]
+THRESHOLD franklin_clark [0.074, 0.074]
+THRESHOLD franklin_ferry [0.072, 0.074]
+THRESHOLD franklin_grist [0.187, 0.074]
+THRESHOLD franklin_ives [0.074, 0.073]
+THRESHOLD franklin_orchard [0.187, 0.073]
+THRESHOLD franklin_porter [0.074, 0.073]
+THRESHOLD franklin_pot [0.07, 0.08]
+THRESHOLD franklin_view [0.07, 0.075]
+THRESHOLD east_cary_chandler [0.074, 0.07]
+THRESHOLD east_cary_harbor [0.074, 0.078]
+THRESHOLD east_cary_hicks [0.074, 0.08]
+THRESHOLD east_cary_linden [0.073, 0.078]
+THRESHOLD east_cary_overland [0.075, 0.071]
+THRESHOLD east_main_davis [0.073, 0.074]
+THRESHOLD east_main_freshet [0.074, 0.089]
+THRESHOLD east_main_halyard [0.074, 0.076]
+THRESHOLD east_s13_exchange [0.075, 0.071]
+THRESHOLD east_s13_finch [0.074, 0.074]
+THRESHOLD east_s13_garnet [0.073, 0.078]
+THRESHOLD east_s13_pantry [0.071, 0.076]
+THRESHOLD cary_bonded [0.072, 0.073]
+THRESHOLD cary_moss [0.073, 0.089]
+ENTRY failures 0
+
+Live actor
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+COUNTY PATROL feet (-1934.164, 231.4126, -51.4565) goal (-1934.013, 231.4937, -49.97348) closest 1.49288141727448 path samples 13 elapsed ms 1799.881
+
+Road deck grades
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+LOCAL GRADE Ridge Lane samples 16 p90 0.17586024172706 max 0.2118269383603 near (-2488.091, -144.1364) misses 0
+LOCAL GRADE County Road samples 46 p90 0.09835406613712 max 0.17429556253431 near (-1828.364, -337.3394) misses 0
+LOCAL GRADE County Close samples 9 p90 0.08039214271686 max 0.08039214271686 near (-2028.989, -128.4695) misses 0
+LOCAL GRADE Works Road samples 22 p90 0.06941728460759 max 0.08176432516012 near (-1938.164, -70.81921) misses 0
+LOCAL GRADE Works Yard samples 12 p90 0.05835724340735 max 0.07317658111433 near (-1956.724, 42.79414) misses 0
+LOCAL GRADE Field Lane samples 17 p90 0.03422447245285 max 0.04672707502949 near (-2114.35, 586.3002) misses 0
+
+Focused water and deck retest
+4 checks, 0 failures
+
+Woodlands, roads and architecture final
+4015 checks, 0 failures
+
+Field OS, map and storage final
+94 checks, 0 failures
+
+Profile migration final
+125 checks, 0 failures
+
+FIELD OS aerial bake
+woodlands_aerial  (1264, 765)  OK
+
+Baseline normal population
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 36 regions 175 points (-2334.024, 223.4611, 195.9761)
+POPULATED CORE {"backlog":0,"blocked":0,"bodies":0,"budget":1670.0,"changes":0,"conserved":true,"dead":0,"ehis":false,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":104,"groups":13,"initial":163,"latency":0.0,"lod":[163,0,0,0],"lures":0,"max_us":2076.0,"mean_us":235.624325943678,"merges":6,"misses":0,"native_grid":true,"neighbor_scans":0,"p95_us":338.0,"paths":0,"paths_cached":0,"peak_changes":0,"peak_per_slot":0,"pending":0,"pool":6,"pose_hits":0,"ragdolls":0,"rare":false,"rays":8543,"recent_us":215.399284263671,"rejected_regions":0,"relay_count":0,"requested":163,"social_skipped":0,"splits":0,"stale":0,"steers":[5379,0,0,0],"surface_index":false,"surface_us":0,"sweeps":5181,"tick":1669,"voices":0,"worker_us":0} reached true feet (-2334.001, 223.3342, 195.8257)
+
+Current normal population
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+POPULATED CORE {"backlog":0,"blocked":0,"bodies":0,"budget":1670.0,"changes":40,"conserved":true,"dead":0,"ehis":false,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":107,"groups":13,"initial":163,"latency":0.0,"lod":[163,0,0,0],"lures":0,"max_us":5934.0,"mean_us":255.951555023924,"merges":6,"misses":20,"native_grid":true,"neighbor_scans":0,"p95_us":396.0,"paths":0,"paths_cached":0,"peak_changes":3,"peak_per_slot":0,"pending":0,"pool":26,"pose_hits":0,"ragdolls":0,"rare":false,"rays":8600,"recent_us":221.146659177457,"rejected_regions":0,"relay_count":0,"requested":163,"social_skipped":0,"splits":0,"stale":0,"steers":[5368,152,0,0],"surface_index":false,"surface_us":0,"sweeps":5322,"tick":1672,"voices":0,"worker_us":0} reached true feet (-2334.001, 223.3327, 195.826)
+
+Baseline fixed verge pressure
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 36 regions 175 points (-2334.024, 223.4611, 195.9761)
+POPULATED CORE {"backlog":0,"blocked":0,"bodies":0,"budget":1670.0,"changes":0,"conserved":true,"dead":0,"ehis":false,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":103,"groups":13,"initial":163,"latency":0.0,"lod":[163,0,0,0],"lures":0,"max_us":927.0,"mean_us":235.535971223022,"merges":6,"misses":0,"native_grid":true,"neighbor_scans":0,"p95_us":322.0,"paths":0,"paths_cached":0,"peak_changes":0,"peak_per_slot":0,"pending":0,"pool":6,"pose_hits":0,"ragdolls":0,"rare":false,"rays":8550,"recent_us":222.745033553679,"rejected_regions":0,"relay_count":0,"requested":163,"social_skipped":0,"splits":0,"stale":0,"steers":[5379,0,0,0],"surface_index":false,"surface_us":0,"sweeps":5181,"tick":1668,"voices":0,"worker_us":0} reached true feet (-2334.001, 223.3342, 195.8257) pressure placed 0 peak bodies 0
+ERROR: West End: local Drifter bodies and navigation
+
+Current fixed verge pressure
+CHECK 51 properties 209 rooms 100 searches 48 doors 9 locks
+NAV 64 regions 167 points (-2334.024, 223.4611, 195.9761)
+POPULATED CORE {"backlog":0,"blocked":0,"bodies":12,"budget":1670.0,"changes":63,"conserved":true,"dead":0,"ehis":false,"event_depth":0,"event_dropped":0,"event_expired":0,"grid":114,"groups":14,"initial":175,"latency":0.0,"lod":[163,12,0,0],"lures":0,"max_us":3886.0,"mean_us":340.292814371257,"merges":6,"misses":25,"native_grid":true,"neighbor_scans":0,"p95_us":587.0,"paths":0,"paths_cached":0,"peak_changes":3,"peak_per_slot":0,"pending":0,"pool":19,"pose_hits":0,"ragdolls":0,"rare":false,"rays":11005,"recent_us":285.268510152927,"rejected_regions":0,"relay_count":0,"requested":163,"social_skipped":0,"splits":0,"stale":0,"steers":[5368,1638,912,0],"surface_index":false,"surface_us":0,"sweeps":7720,"tick":1670,"voices":0,"worker_us":0} reached true feet (-2334.001, 223.3327, 195.826) pressure placed 12 peak bodies 12
