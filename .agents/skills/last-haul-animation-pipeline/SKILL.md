@@ -5,6 +5,8 @@ description: Reconstruct and validate Last Haul skeletal motion, first-person gu
 
 Read [the reconstruction guide](../../../tools/local_animation/MATCHING.md), the project art and quality instructions, the relevant rig README and runtime pose path. Check reference rights and preserve source files. Identify the action, contact events, camera, frame timestamps, rig hierarchy, procedural layers and transition requirements.
 
+For first-person weapons, use the [owner's AR-15 motion standard](../../../Documentation/HumanAnimation/WeaponMotion.md). Match its dynamics across the arsenal while preserving the weight, hand contacts and action of each assembly. The source, bakes and captures are private pending licence review.
+
 Use match.py for supported calibrated references. Start with one representative motion in a fresh ignored job. Record the reference hash, profile, hardware and timing. Keep video, extracted landmarks and review renders private. For a new rig or motion, implement and test its mapping, calibration, occlusion model and constraints before scoring it. Do not substitute the example walk or an authored guess for a missing observation. The legacy planar and Blender tools remain useful for inspection and interchange.
 
 Fit locally, render, overlay, measure and correct each proposed key. Keep the root fixed for limb solves. Reject low coverage, local misses, implausible turns, clipping, deformation or temporal failures even above 90%. Retain failed evidence and stop on exhausted retries. Keep weights and camera fixed per job.

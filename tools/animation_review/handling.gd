@@ -32,8 +32,9 @@ func _ready():
 	add_child(hands)
 	var start := Time.get_ticks_msec()
 	var items := Handling.Carry.PROFILE.keys()
-	for id in ["rifle_ak105", "rifle_aks74u", "rifle_m4_carbine"]:
-		if options.has(id):
+	# Include explicitly requested modular assemblies with their own parts.
+	for id in options:
+		if id not in items and (id == "rifle_m4_carbine" or ItemDB.items.get(id, {}).get("weapon", {}).has("pose")):
 			items.append(id)
 	for id in items:
 		if options.has("only") and not options.has(id):
@@ -277,6 +278,7 @@ func write_frame(i: int, t: float, duration: float):
 			"grasp":w._m4.fingers.grasp, "support":w._m4.fingers.support})
 	else:
 		row.trigger = m.hands.trigger
+		row.seating = m.hands.seating
 		if m.pistol:
 			row.slide_ready = m.hands.slide_ready
 			row.slide_press = m.hands.slide_press

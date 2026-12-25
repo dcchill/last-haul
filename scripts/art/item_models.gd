@@ -98,7 +98,7 @@ static func visual_bounds(model: Node3D) -> AABB:
 ## This particular item, with the parts it carries.
 static func build_stack(s: ItemStack) -> Node3D:
 	var id := s.id
-	var d := ItemDB.get_def(id)
+	var d := s.def()
 	if id.begins_with("cloth_redline_"):
 		return _redline_clothing(id)
 	if d.has("part"):
@@ -147,8 +147,16 @@ static func _redline_clothing(id: String) -> Node3D:
 ## have independent origins, so swapping helmets never stretches the harness.
 static func worn_helmet(id: String) -> Node3D:
 	var holder := Node3D.new()
-	var gear := _product(id)
+	var gear := build(id) if id.begins_with("cloth_") else _product(id)
 	gear.rotation.y = PI
+	if id.begins_with("cloth_"):
+		var box := visual_bounds(gear)
+		var wrap := id == "cloth_redline_wrap"
+		var brim := id == "cloth_sunhat"
+		gear.scale = Vector3(.38 if brim else .217,.15 if wrap else (.111 if brim else .167),.424 if brim else .241) / box.size
+		gear.position = Vector3(0,-.068 if wrap else (.102 if brim else .081),-.012) - Vector3(box.get_center().x,box.position.y,box.get_center().z) * gear.scale
+		holder.add_child(gear)
+		return holder
 	var height: float = OPEN_HELMETS.get(id, {"jcc_g2": .019513, "jcc_r4": -.063, "helmet_overseer": -.055}.get(id, -.054))
 	gear.position = Vector3(0, height, -.022)
 	holder.add_child(gear)
@@ -198,7 +206,7 @@ static func worn_gear(id: String, layered := false) -> Node3D:
 			holder.add_child(straps)
 	else:
 		piece.rotation.y = PI
-		piece.position.y = -.103
+		piece.position.y = -.123 if id == "armor_redline_field" else -.103
 		if layered and id.begins_with("rig_"):
 			piece.position.y += .02
 			piece.scale *= Vector3(1.06, 1, 1.17)

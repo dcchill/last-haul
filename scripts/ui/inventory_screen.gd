@@ -77,6 +77,8 @@ func _init_screen() -> void:
 	panel.allow_selling = false
 	panel.player = player if raid else null
 	panel.item_used.connect(use_item)
+	if hub:
+		panel.wardrobe_requested.connect(_open_wardrobe,CONNECT_DEFERRED)
 	panel.market_requested.connect(func(s):
 		shell.memory["deCay"] = {"tab":"Sell","item":s}
 		shell.activate("deCay"))
@@ -89,6 +91,19 @@ func _init_screen() -> void:
 	shell.setup(self)
 	panel.setup(player.loadout, mode)
 	_show_default()
+
+func _open_wardrobe(slot: String) -> void:
+	if not is_open or panel.dragging() or not preload("res://scripts/inventory/outfit.gd").allowed():
+		return
+	_set_open(false)
+	if is_open:
+		return
+	if player.tablet_active:
+		_restore()
+	hub.open_wardrobe()
+	if hub.wardrobe:
+		hub.wardrobe._select(slot)
+		hub.wardrobe.closed.connect(func(): open_inventory.call_deferred())
 
 func can_open() -> bool:
 	if player.dead or not player.input_enabled or player.condition.using_item() or player.traversing() or player.swimming():
@@ -393,6 +408,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if not player.tablet_active:
 		if get_viewport().gui_get_focus_owner() is LineEdit or get_viewport().gui_get_focus_owner() is TextEdit:
+			return
+		if hub and hub.get("wardrobe"):
 			return
 		if hub and event.is_action_pressed("inventory") and (hub.services.visible or hub.pause_menu.visible):
 			hub.close_service()

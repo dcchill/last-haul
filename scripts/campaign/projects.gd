@@ -49,8 +49,8 @@ static func list_for(p, group: String) -> Dictionary:
 			for group_def in Case.SETS:
 				options["set/"+group_def.items[0]] = group_def.title
 		"Field work":
-			if Orders.WORK.has(p.career.order):
-				options["order/"+p.career.order] = Orders.WORK[p.career.order].title
+			for id in Orders.active_ids(p.career):
+				options["order/"+id] = Orders.active(p.career,id).title
 			for id in Story.CASES:
 				if Story.known(p,id):
 					options["case/"+id] = Story.CASES[id].title
@@ -80,11 +80,11 @@ static func requirements(p, key: String) -> Dictionary:
 			if HelixDB.has_family(id) and id not in p.adaptations:
 				return HelixDB.family(id).get("unlock",{}).get("items",{})
 		"order":
-			var job: Dictionary = Orders.WORK.get(id,{})
-			if p.career.order==id and job.has("item"):
+			var job: Dictionary = Orders.active(p.career,id)
+			if job.has("item"):
 				return {job.item:job.get("count",1)}
-			if p.career.order==id and job.has("proof"):
-				return {job.proof:1}
+			if job.has("proof"):
+				return {job.proof:job.get("proof_count",1)}
 		"set":
 			var need := {}
 			for item in _collection(id).get("items",[]):
@@ -237,9 +237,10 @@ static func detail(p, key: String) -> Dictionary:
 			lines.append(Story.CASES[id].lead)
 			lines.append("Filed with "+p.career.decisions[id] if view.done else Story.missing(p,id))
 		"order":
-			if p.career.order!=id or not Orders.WORK.has(id): return view
-			view.title = Orders.WORK[id].title
-			lines.append(Orders.terms(Orders.WORK[id],p))
+			var job := Orders.active(p.career,id)
+			if job.is_empty(): return view
+			view.title = job.title
+			lines.append(Orders.terms(job,p))
 			needed = {}
 	for item in needed:
 		lines.append("%s   /   %d of %d    ·    %s" % [ItemDB.display_name(item),counts.get(item,0),needed[item],SOURCE.get(item,"Salvage or trade")])

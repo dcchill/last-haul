@@ -95,6 +95,9 @@ static func apply(tree: SceneTree) -> void:
 
 static func apply_env(env: Environment) -> void:
 	env.ssao_enabled = level("ssao", 3) > 0
+	# Forward+ blends the environment's light affect through this channel.
+	# Honor the region's authored direct-light contact occlusion on PBR surfaces.
+	env.ssao_ao_channel_affect = 1.0
 	env.ssil_enabled = level("ssil", 2) > 0
 	env.ssil_radius = 3.0
 	env.ssil_intensity = 0.8
@@ -149,7 +152,7 @@ static func _apply_renderer(root: Window) -> void:
 	RenderingServer.directional_soft_shadow_filter_set_quality(sh[3])
 	RenderingServer.positional_soft_shadow_filter_set_quality(sh[3])
 	var ao: int = [RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_LOW, RenderingServer.ENV_SSAO_QUALITY_MEDIUM, RenderingServer.ENV_SSAO_QUALITY_HIGH][level("ssao", 3)]
-	RenderingServer.environment_set_ssao_quality(ao, true, 0.5, 2, 50.0, 300.0)
+	RenderingServer.environment_set_ssao_quality(ao, level("ssao", 3) < 3, 0.5, 2, 50.0, 300.0)
 	var il := RenderingServer.ENV_SSIL_QUALITY_MEDIUM if level("ssil", 2) >= 2 else RenderingServer.ENV_SSIL_QUALITY_LOW
 	RenderingServer.environment_set_ssil_quality(il, true, 0.5, 4, 50.0, 300.0)
 

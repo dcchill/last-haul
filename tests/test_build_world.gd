@@ -274,7 +274,8 @@ func test_gunsmith_hub() -> void:
 	var hub = await _open()
 	_stock()
 	_give("tool_vehicle",1)
-	_give("rifle_m4_carbine",1)
+	var rifle := ItemStack.create("rifle_slr")
+	t.check(Profile.loadout.equip("primary",rifle),"own service rifle")
 	var svc: BuildService = hub.build_service
 	var capture := OS.get_environment("LH_SMITH_CAPTURE")
 	var cam: Camera3D
@@ -327,8 +328,12 @@ func test_gunsmith_hub() -> void:
 		await _photo(capture+"/fitted")
 	panel._tab("Presets")
 	panel._save()
+	if capture != "":
+		await _photo(capture+"/preset")
 	panel._tab("Lists")
 	panel._save()
+	if capture != "":
+		await _photo(capture+"/acquisition")
 	panel._physical()
 	panel._tab("Parts")
 	panel._lamp()
@@ -367,7 +372,16 @@ func test_gunsmith_hub() -> void:
 	t.check("part_red_dot_micro" in panel.book.favorites,"favorites retained")
 	panel._change({})
 	panel._tab("Finish")
+	panel.weapon_name.text_submitted.emit("Wren")
+	t.eq(panel.weapon_name.text,"Wren","submitted weapon name")
+	panel.undo_button.pressed.emit()
+	t.eq(panel.weapon_name.text,panel.gun.custom_name,"undo restores the displayed name")
+	panel.redo_button.pressed.emit()
+	t.eq(panel.weapon_name.text,"Wren","redo restores the draft name")
+	panel.undo_button.pressed.emit()
 	panel._paint("woodland")
+	if capture != "":
+		await _photo(capture+"/finish")
 	panel._tab("Range")
 	t.eq(panel.gun.finish,"","range does not repaint owned gun")
 	var saved := Profile.to_dict().duplicate(true)
@@ -385,7 +399,7 @@ func test_gunsmith_hub() -> void:
 	t.check(panel.action.disabled,"cannot assemble a reference")
 	t.check(not panel.order.review([panel.gun],panel.d,0).error.is_empty(),"reference rejected by service")
 	panel._load(Profile.gunsmith.presets[0].design)
-	t.eq(panel.gun.id,"rifle_m4_carbine","load switches to compatible owned weapon")
+	t.eq(panel.gun.id,"rifle_slr","load switches to compatible owned weapon")
 	var parallax = panel.references.filter(func(s): return s.id == "rifle_parallax").front()
 	panel.picker.select(panel.guns.find(parallax))
 	panel._select(panel.picker.selected)
@@ -398,6 +412,17 @@ func test_gunsmith_hub() -> void:
 		if capture != "":
 			await _photo(capture+"/integrated_"+key)
 	hub.build_ui.close()
+	await t.get_tree().process_frame
+	hub.open_wardrobe()
+	var wardrobe = hub.wardrobe
+	t.eq(wardrobe.station,piece,"completed station linked")
+	wardrobe._select("primary")
+	wardrobe._open_bench(rifle)
+	t.eq(wardrobe.bench.gun,rifle,"same equipped instance")
+	wardrobe.bench._change({})
+	wardrobe.request_leave()
+	t.check(not wardrobe.bench and hub.wardrobe == wardrobe,"bench returns to wardrobe")
+	wardrobe.request_leave()
 	await t.get_tree().process_frame
 	if capture != "":
 		await _photo(capture+"/upgraded")

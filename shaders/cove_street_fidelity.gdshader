@@ -1,4 +1,5 @@
 shader_type spatial;
+#include "res://shaders/cove_courses.gdshaderinc"
 #include "res://shaders/regional_clouds.gdshaderinc"
 global uniform float lh_cove_wet;
 uniform sampler2D diffuse : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -43,18 +44,36 @@ void fragment() {
 	float asphalt=0.;
 	float corner=1.-smoothstep(19.,28.,length(p.xz-vec2(-2336.,108.)));
 	float contact=1.;
+	vec2 dx=dFdx(plane), dy=dFdy(plane);
+	vec2 local_plane = plane;
+	if (corner>0.) {
+		// Continuous drift in the tar and dirt only. Never bend built courses.
+		vec2 drift = textureLod(wear,plane*.043,5.).rb;
+		local_plane += corner*(drift-.5)*.32;
+		marks = textureGrad(wear,local_plane*.33,dx*.33,dy*.33).rgb;
+	}
 	if (grade==0) {
-		// Break up repeating joints with the same scan in a second orientation.
-		mat2 turn = mat2(vec2(.8,.6),vec2(-.6,.8));
-		vec2 shifted = turn*uv+vec2(.37,.49);
-		float change = smoothstep(.30,.72,macro.b*.72+marks.r*.28)*.76;
-		color = mix(color,texture(diffuse,shifted).rgb*tone,change);
-		packed_map = mix(packed_map,texture(arm,shifted).rgb,change);
-		vec3 shifted_normal = texture(nor_gl,shifted).rgb;
-		shifted_normal.xy = transpose(turn)*(shifted_normal.xy-.5)+.5;
-		bump = mix(bump,shifted_normal,change);
+		if (corner<1.) {
+			// Break up repeating joints with the same scan in a second orientation.
+			mat2 turn = mat2(vec2(.8,.6),vec2(-.6,.8));
+			vec2 shifted = turn*uv+vec2(.37,.49);
+			float change = smoothstep(.30,.72,macro.b*.72+marks.r*.28)*.76;
+			color = mix(color,textureGrad(diffuse,shifted,turn*dx/span,turn*dy/span).rgb*tone,change);
+			packed_map = mix(packed_map,textureGrad(arm,shifted,turn*dx/span,turn*dy/span).rgb,change);
+			vec3 shifted_normal = textureGrad(nor_gl,shifted,turn*dx/span,turn*dy/span).rgb;
+			shifted_normal.xy = transpose(turn)*(shifted_normal.xy-.5)+.5;
+			bump = mix(bump,shifted_normal,change);
+		}
+		if (corner>0.) {
+			vec2 a,b,c;
+			vec3 w;
+			course_samples(local_plane/span,vec2(91.,89.),a,b,c,w);
+			color=mix(color,course_map(diffuse,dx/span,dy/span,a,b,c,w)*tone,corner);
+			packed_map=mix(packed_map,course_map(arm,dx/span,dy/span,a,b,c,w),corner);
+			bump=mix(bump,course_map(nor_gl,dx/span,dy/span,a,b,c,w),corner);
+		}
 		// Worn tar, older patch repairs and open aggregate, sampled at physical scale.
-		vec2 alternate=plane/2.0;
+		vec2 alternate=local_plane/2.0;
 		vec3 smooth_tar=texture(other_diffuse,alternate).rgb;
 		float neutral=dot(smooth_tar,vec3(.2126,.7152,.0722));
 		smooth_tar=mix(smooth_tar,vec3(neutral),.72)*.74;
@@ -62,7 +81,7 @@ void fragment() {
 		color=mix(color,smooth_tar,repair*.78);
 		packed_map=mix(packed_map,texture(other_arm,alternate).rgb,repair*.78);
 		bump=mix(bump,texture(other_nor_gl,alternate).rgb,repair*.78);
-		vec2 patch_uv=plane/2.2;
+		vec2 patch_uv=local_plane/2.2;
 		vec3 exposed=texture(damaged_color,patch_uv).rgb;
 		float grey=dot(exposed,vec3(.2126,.7152,.0722));
 		// Keep the fractured aggregate within the value range of aged binder.
@@ -115,11 +134,23 @@ void fragment() {
 		color=texture(paver_color,tile).rgb*vec3(1.09,.87,.72);
 		packed_map=texture(paver_arm,tile).rgb;
 		bump=texture(paver_normal,tile).rgb;
+		if (corner>0.) {
+			vec2 a,b,c;
+			vec3 w;
+			// The two-metre herringbone scan repeats 7 by 22 times.
+			course_samples(tile,vec2(7.,22.),a,b,c,w);
+			mat2 turn = mat2(vec2(.779,-.627),vec2(.627,.779));
+			vec2 tx=turn*dx*.5, ty=turn*dy*.5;
+			vec3 clay=course_map(paver_color,tx,ty,a,b,c,w);
+			color=mix(color,clay*vec3(.97,.79,.68)*(.75+.49*macro.r+.14*marks.g),corner);
+			packed_map=mix(packed_map,course_map(paver_arm,tx,ty,a,b,c,w),corner);
+			bump=mix(bump,course_map(paver_normal,tx,ty,a,b,c,w),corner);
+		}
 		color=mix(color,color*vec3(.64,.66,.53),grit*.54);
 		// Older local pavers darken first at the edge of the gutter.
 		float bed=smoothstep(.41,.73,macro.g*.45+marks.g*.37+fine.r*.18);
 		color*=mix(vec3(1.),vec3(.76,.74,.73)*(.92+.24*bed-.24*edge),corner);
-		bump.xy=mix(bump.xy,mat2(vec2(.779,-.627),vec2(.627,.779))*(bump.xy-.5)+.5,corner);
+		bump.xy=mix(bump.xy,mat2(vec2(.779,.627),vec2(-.627,.779))*(bump.xy-.5)+.5,corner);
 	} else if (grade>=1 && grade<=4) {
 		vec2 step_m=grade==1?vec2(.255,.167):grade==2?vec2(1.05):vec2(1.65,1.72);
 		vec2 q=vec2(dot(plane,vec2(.779,.627)),dot(plane,vec2(-.627,.779)));

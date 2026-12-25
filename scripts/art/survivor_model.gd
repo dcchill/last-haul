@@ -337,7 +337,18 @@ func _apply_bones(j: Dictionary) -> void:
 		var g: Transform3D
 		if _solved.has(b):
 			var i: int = _solved[b]
-			g = Transform3D(_r_inv * turns[i] * _r * _rest_basis[b], _to_skel * points[i])
+			var rotation := turns[i]
+			# Some retargeted leg channels roll half a turn relative to the
+			# boot. Swing the boot frame onto the solved segment for skinning
+			# only. Contact points, leg lengths and the animation stay intact.
+			if i in [PlayerAnimator.THIGH_L,PlayerAnimator.SHIN_L,PlayerAnimator.THIGH_R,PlayerAnimator.SHIN_R]:
+				var foot := PlayerAnimator.FOOT_L if i < PlayerAnimator.FOOT_L else PlayerAnimator.FOOT_R
+				var bind := _rest_pos(PlayerAnimator.BONES[i+1]) - _rest_pos(PlayerAnimator.BONES[i])
+				var direction := (points[i+1]-points[i]).normalized()
+				var frame := turns[foot]
+				if direction.length_squared() > .99 and rotation.x.dot(frame.x) < -.7:
+					rotation = Basis(Quaternion((frame * bind).normalized(),direction)) * frame
+			g = Transform3D(_r_inv * rotation * _r * _rest_basis[b], _to_skel * points[i])
 			var local := pg.affine_inverse() * g
 			skeleton.set_bone_pose_position(b, local.origin)
 			skeleton.set_bone_pose_rotation(b, local.basis.orthonormalized().get_rotation_quaternion())

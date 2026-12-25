@@ -19,6 +19,7 @@ var rest: Transform3D
 var closed: Transform3D
 var shell: bool
 var pistol: bool
+var palm_seat: bool
 var _stack: ItemStack
 var ak: bool
 var rock: bool
@@ -30,6 +31,7 @@ var _last_left: Transform3D
 var _last_right: Transform3D
 var _last_weights: Vector4
 var _last_hook := 0.0
+var _last_seating := 0.0
 var _left_velocity := Vector3.ZERO
 var _right_velocity := Vector3.ZERO
 var _exit_left := Vector3.ZERO
@@ -48,6 +50,7 @@ func _init(stack: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> vo
 	hands = Hands.new(stack, model, motion_rig)
 	carry = Carry.new(id)
 	pistol = id == "pistol_p9"
+	palm_seat = stack.def().weapon.caliber in ["9mm", "45"]
 	var pose: String = stack.def().weapon.get("pose", id)
 	ak = pose == "rifle_ak47"
 	rock = ak or pose == "rifle_galil"
@@ -81,6 +84,21 @@ func _init(stack: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> vo
 func _window(f: float, a: float, b: float, c: float, d: float) -> float:
 	return smoothstep(a, b, f) * (1.0 - smoothstep(c, d, f))
 
+## Guide the top in, check the upward stroke briefly, then drive the base
+## home. Both the animated P9 and the procedural exchanges land on SEAT.
+static func palm_stroke(f: float) -> float:
+	return 0.32 * smoothstep(0.55, 0.584, f) + 0.68 * smoothstep(0.586, SEAT, f)
+
+static func palm_impact(f: float) -> float:
+	return smoothstep(0.609, 0.628, f) * (1.0 - smoothstep(0.628, 0.675, f))
+
+## The glove springs off the plate while the seated magazine stays put.
+func release_palm(target: Transform3D, f: float) -> Transform3D:
+	var bounce := _window(f, SEAT, 0.656, 0.658, 0.732)
+	target.origin += rest.basis * Vector3(-0.018, -0.042, 0.009) * bounce
+	target.basis = Basis(Vector3.RIGHT, -0.14 * bounce) * target.basis
+	return target
+
 func _arc(a: Transform3D, b: Transform3D, k: float, via: Vector3) -> Transform3D:
 	var tr := a.interpolate_with(b, k)
 	tr.origin += via * (4.0 * k * (1.0 - k))
@@ -94,15 +112,51 @@ func state_pose(w) -> Array:
 	if w.state == "clearing":
 		var progress: float = w.state_t / maxf(0.05, w._clear_time)
 		var reach := _window(progress, 0.0, 0.15, 0.79, 0.96)
-		return [Vector3(-0.042,0.084,0.054)*reach, Vector3(0.28,0.39,0.58 if rock else -0.5)*reach]
+		var pull := _window(progress,.16,.26,.275,.38) + _window(progress,.51,.68,.70,.79)
+		var release := _window(progress,.28,.36,.375,.48) + _window(progress,.7,.77,.79,.88)
+		var pos := Vector3(-.042,.084,.054)*reach + Vector3(-.012,-.021,.032)*(pull-.64*release)
+		var rot := Vector3(.28,.39,.58 if rock else -.5)*reach + Vector3(-.09,-.045,.11)*(pull-release)
+		return [pos,rot]
 	if w.state == "pumping":
 		var cycle := _window(w.state_t, 0.0, 0.11, 0.29, 0.52)
-		return [Vector3(-0.013,0.023,0.016)*cycle, Vector3(0.12,0.12,0.32 if bolt else -0.14)*cycle]
+		var pull := _window(w.state_t,.06,.18,.215,.346)
+		var close := _window(w.state_t,.24,.365,.39,.51)
+		var travel := pull - .61*close
+		return [Vector3(-.013,.023,.016)*cycle + Vector3(.009,-.014,.032)*travel,
+			Vector3(.12,.12,.32 if bolt else -.14)*cycle + Vector3(-.078,.034,.058)*travel]
 	if shell:
 		return _loading_pose(w)
 	var f := clampf(w.state_t / w.reload_total(), 0.0, 1.0)
-	if ak:
-		return _ak_pose(f, w._reload_empty, w._ak != null and w._ak.alternate)
+	if pistol:
+		return _mag_pose(f,w)
+	var result := _ak_pose(f,w._reload_empty,w._ak != null and w._ak.alternate) if ak else _mag_pose(f,w)
+	# Roll out to break the support grip, come back under the receiver
+	# for extraction, then bring the well towards the returning hand.
+	# Retain the AK and Galil lip pivots and each assembly's reach.
+	var lead := _window(f,0,.063,.087 if w._reload_empty else .071,.166)
+	var clear := _window(f,.083,.185,.385 if w._reload_empty else .347,.482 if w._reload_empty else .434)
+	var hang := _window(f,.218,.327,.37,.464)
+	var meet := _window(f,.429,.504,.537,.61)
+	var hit := _window(f,.591,.621,.628,.695)
+	var recover := _window(f,.653,.748,.764,.864)
+	var settle := _window(f,.834,.905,.927,1.0)
+	var leverage := .64 if rock or id.begins_with("lmg_") else 1.0
+	if bolt or id == "launcher_rook":
+		leverage = .39
+	# Keep the receiver out at working distance. Rocking boxes need more
+	# clearance on the first turn, and a loaded drum limits wrist rotation.
+	var extend := _window(f,0,.15,.65,.83)
+	result[0] += (Vector3(.028,-.066,-.063)*extend + Vector3(-.054,-.009,-.029)*lead
+		+ Vector3(.002,-.045,-.035)*clear + Vector3(.027,-.046,.023)*hang
+		+ Vector3(.016,-.024,.012)*meet + Vector3(-.016,-.042,-.024)*recover
+		+ Vector3(.011,-.023,-.029)*settle)*leverage
+	result[1] += (Vector3(-.134,-.232,.056)*extend + Vector3(.152,-.093,1.22)*lead
+		+ Vector3(-.18,-.127,.58)*clear + Vector3(-.122,-.103,.303)*hang
+		+ Vector3(.039,-.068,-.211)*meet + Vector3(-.02,.025,.102)*hit
+		+ Vector3(-.143,-.11,.326)*recover + Vector3(-.109,.014,.13)*settle)*leverage
+	return result
+
+func _mag_pose(f: float, w) -> Array:
 	var up := _window(f, 0.0, 0.165, 0.805 if w._reload_empty else 0.72, 0.98)
 	var dip := _window(f, OUT, 0.342, 0.413, 0.563)
 	var push := _window(f, 0.574, SEAT, SEAT, 0.687)
@@ -152,6 +206,14 @@ func state_pose(w) -> Array:
 	# Separate the shift under the magazine's weight from the seating impulse.
 	pos = pos*up + Vector3(0.014,-0.02,-0.012)*dip + Vector3(0.004,0.014,-0.009)*push
 	rot = rot*up + Vector3(-0.048,-0.07,-0.083)*dip + Vector3(0.034,0.006,0.029)*push
+	if palm_seat:
+		# The grip-fed FMG-9 brings the hand much closer to the lens.
+		# Lift its long magazine into view for the catch and the return.
+		if id == "smg_fmg9":
+			pos += Vector3(-0.012, 0.086, -0.035) * _window(f, 0.025, 0.16, 0.68, 0.83)
+		var impact := palm_impact(f)
+		pos += Basis.from_euler(rot).y * (0.017 * impact)
+		rot += Vector3(0.037, -0.009, 0.042) * impact
 	return [pos + shift*rack, rot + turn*rack]
 
 func _loading_pose(w) -> Array:
@@ -168,7 +230,12 @@ func _loading_pose(w) -> Array:
 	var pos := Vector3(-0.057,0.083,0.05) if bolt else Vector3(-0.022,0.105,0.086)
 	var rot := Vector3(0.295,0.272,0.78) if bolt else Vector3(0.47,0.298,-0.944)
 	var load := -1.0 if bolt else 1.0
-	return [pos*into + Vector3(0,0.007*load,-0.004)*press, rot*into + Vector3(0.016*load,-0.009,0.018*load)*press]
+	var cast := _window(w.state_t,0,.092,.098,.234)
+	var turn := _window(w.state_t,.06,.209,.216,.33)
+	pos += Vector3(-.011,-.016,.022)*turn
+	rot.z += .15*load*turn
+	return [pos*into + Vector3(0,.017*load,-.013)*press + Vector3(.019,-.02,-.03)*cast,
+		rot*into + Vector3(.043*load,-.026,.06*load)*press + Vector3(.076,-.078,-.3*load)*cast]
 
 func _rest_slide() -> void:
 	action.position.z = closed.origin.z + (SLIDE_TRAVEL if _stack.rounds == 0 else 0.0)
@@ -200,6 +267,7 @@ func cancel() -> void:
 		_last_right = hands.right
 		_last_weights = Vector4(hands.hold, hands.grasp, hands.pinch, hands.lift)
 		_last_hook = hands.hook
+		_last_seating = hands.seating
 		# One wrist can already be planted while the other is returning.
 		# Its last approach velocity must not push it through the grip.
 		_exit_left = _left_velocity if free_left else Vector3.ZERO
@@ -306,6 +374,7 @@ func parts(w, dt: float, pulled: bool) -> void:
 		hands.pinch = lerpf(hands.pinch, _last_weights.z, k)
 		hands.lift = lerpf(hands.lift, _last_weights.w, k)
 		hands.hook = lerpf(hands.hook, _last_hook, k)
+		hands.seating = lerpf(hands.seating, _last_seating, k)
 	if continuing and dt > 0.0:
 		_left_velocity = ((hands.left.origin - previous_left) / dt).limit_length(4.0)
 		_right_velocity = ((hands.right.origin - previous_right) / dt).limit_length(4.0)
@@ -457,8 +526,10 @@ func _exchange(weapon: Transform3D, f: float, empty: bool) -> void:
 	hands.pouch_magazine = hands.pouch_exchange and (not drop or f >= 0.38)
 	var long_mag := id == "smg_vektor_m45"
 	var take := smoothstep(0.014, 0.331 if drop else 0.153, f)
-	var dip := _window(f, 0.242, 0.362, 0.385, 0.535 if rock else 0.56)
-	var clear := _window(f, OUT, 0.278, 0.537, SEAT)
+	var dip := _window(f, .241, .348, .398, .535 if rock else .55)
+	var clear := _window(f, OUT, .252, .559, SEAT)
+	if palm_seat and f >= 0.55:
+		clear = 1.0 - palm_stroke(f)
 	var path := Vector3(0, -0.092, -0.008)
 	if pistol:
 		path = Vector3(0,-0.094,0.035)
@@ -479,7 +550,12 @@ func _exchange(weapon: Transform3D, f: float, empty: bool) -> void:
 	var pouch := Transform3D(Basis.from_euler(Vector3(0.152,-0.19,-0.24)) * rest.basis, low)
 	# The incoming stroke takes a shorter inside line than extraction.
 	var arc := Vector3(-0.074,-0.011,-0.025) if f < 0.373 else Vector3(-0.041,0.009,0.026)
+	# Lead the palm with the top of the box on the way up. The twist
+	# clears before contact, so the magazine still seats on its own axis.
+	var turn := _window(f,.396,.444,.464,.539)
+	arc.x -= .026 * turn
 	carried = _arc(carried, pouch, dip, arc)
+	carried.basis = Basis.from_euler(Vector3(-.23,.16,.32)*turn) * carried.basis
 	mag.transform = carried
 	mag.visible = true
 	if drop and f < 0.38:
@@ -493,18 +569,17 @@ func _exchange(weapon: Transform3D, f: float, empty: bool) -> void:
 		mag.visible = free < 1.0
 		carried = pouch
 
+	# Short magazines run out of exposed sidewall. Let the fingers roll
+	# under the base only as the well closes over their carry contacts.
+	if hands.seat_grip:
+		hands.seating = 1.0 - smoothstep(0.005, 0.085, carried.origin.distance_to(rest.origin))
 	var fresh := carried * hands.carry
 	hands.grasp = _window(f, 0.291 if drop else 0.098, 0.378 if drop else 0.168, 0.646, 0.716)
 	if not drop:
 		hands.grasp *= 1.0 - _window(f, 0.314, 0.362, 0.384, 0.44)
-	if pistol:
-		# Let the palm finish the stroke under the base plate as the firing
-		# fingers leave less room along the sides of the magazine.
-		var press := 0.0 if drop else 1.0 - smoothstep(OUT, 0.266, f)
-		press += smoothstep(0.541, SEAT, f)
-		fresh.origin += Vector3(-0.009,-0.044,0.008) * press
-		hands.grasp *= 1.0 - press
-		hands.pinch = press * take * (1.0 - smoothstep(0.642, 0.715, f))
+	if palm_seat and f >= SEAT:
+		fresh = release_palm(fresh, f)
+		hands.grasp = 1.0 - smoothstep(SEAT, 0.688, f)
 	hands.left = _arc(hands.support, fresh, take, Vector3(-0.072,-0.041,0.0))
 	hands.hold = 1.0 - smoothstep(0, 0.51, take)
 	var recover := smoothstep(0.661, 0.92, f)

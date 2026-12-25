@@ -11,7 +11,7 @@ func _init(id: String) -> void:
 
 func rules() -> Dictionary:
 	var i: Dictionary = Profile.bunker.instances.get(iid, {})
-	if not Coop.authority() or Profile.coop_pending or i.get("phase") != "completed" or not i.get("upgrade", {}).is_empty():
+	if Profile.raid_in_progress or not Coop.authority() or Profile.coop_pending or i.get("phase") != "completed" or not i.get("upgrade", {}).is_empty():
 		return {}
 	return BuildDefs.capability(BuildDefs.buildable(i.def), "gunsmith")
 
@@ -331,7 +331,7 @@ func _apply(r: Dictionary) -> String:
 		var gun: ItemStack = j.gun
 		saved[gun] = [gun.parts,gun.finish,gun.custom_name,gun.found_in_raid,gun.rail_positions,gun.market_id,gun.service.duplicate(true)]
 		for p in j.out + j.parts.values():
-			saved[p] = [p.parts,p.finish,p.custom_name,p.found_in_raid]
+			saved[p] = [p.parts,p.finish,p.custom_name,p.found_in_raid,p.ar.duplicate(true),p.ar_boot]
 		WeaponParts._commit(gun,j)
 		gun.finish = j.trial.finish
 		gun.custom_name = j.trial.custom_name
@@ -367,7 +367,10 @@ func _apply(r: Dictionary) -> String:
 			s.parts = old[0]
 			s.finish = old[1]
 			s.custom_name = old[2]
-			if old.size() > 4:
+			if old.size() == 6:
+				s.ar = old[4]
+				s.ar_boot = old[5]
+			elif old.size() > 6:
 				s.rail_positions = old[4]
 				s.market_id = old[5]
 				s.service = old[6]

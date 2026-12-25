@@ -267,6 +267,8 @@ func _survey() -> void:
 				"gi":grade.env.sdfgi_enabled,"haze":grade.env.volumetric_fog_density,
 				"sky":grade.env.ambient_light_sky_contribution,"aa":get_viewport().msaa_3d,
 				"taa":get_viewport().use_taa,"scale":get_viewport().scaling_3d_scale})
+			if args.has("deane-controls"):
+				await _deane_controls(key)
 			if args.has("showers") and key in ["deane_corner","deane_signal","market_in","sedan"]:
 				await _frame(key,"wet",hour,.95,24.)
 				air.wet = 0.
@@ -492,3 +494,77 @@ func _market_walk(meta: Dictionary) -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	get_tree().quit(0 if ok and visited else 1)
+
+
+# Only after the ordinary capture. The grade clock is already stopped by the survey.
+func _deane_controls(key: String) -> void:
+	var env := grade.env
+	var sun: DirectionalLight3D = raid.zone._sun
+	var site: Node3D = raid.zone.district.city.buildings.main_1801.host
+	var lights := {}
+	for light: Light3D in site.find_children("*","Light3D",true,false):
+		if light.is_visible_in_tree():
+			lights[str(light.position)] = [light.light_energy,light.shadow_enabled,light.light_bake_mode]
+	var geometry := {}
+	var glowing := 0
+	for node: MeshInstance3D in site.find_children("*","MeshInstance3D",true,false):
+		if not node.mesh or not node.is_visible_in_tree():
+			continue
+		var slots := {}
+		for i in node.mesh.get_surface_count():
+			var mat := node.get_active_material(i)
+			if mat is BaseMaterial3D and mat.emission_enabled:
+				glowing += 1
+			if mat is ShaderMaterial:
+				if mat.shader==Mats.FLAT_SHADER and mat.get_shader_parameter("emission_energy"):
+					glowing += 1
+				slots[mat.resource_name] = mat.shader.resource_path
+		if node.name in [&"Deck",&"Glazing",&"Shell",&"Interiors",&"Ceiling",&"Roof",&"Sashes"]:
+			geometry[str(node.name)] = [node.cast_shadow,node.gi_mode,slots]
+	rows[key+"_clear"].diagnosis = {"active":lights,"glowing_slots":glowing,"surfaces":geometry,
+		"reflections":env.reflected_light_source,"ambient_source":env.ambient_light_source,
+		"tonemap":env.tonemap_mode,"attributes":str(cam.attributes),"sun_axis":str(sun.basis.z),
+		"bias":sun.shadow_bias,"normal_bias":sun.shadow_normal_bias,"ssr":env.ssr_enabled,
+		"ao":[env.ssao_radius,env.ssao_intensity,env.ssao_light_affect,env.ssao_ao_channel_affect]}
+	var swatches := Node3D.new()
+	cam.add_child(swatches)
+	for i in 4:
+		var ball := MeshInstance3D.new()
+		var mesh := SphereMesh.new()
+		mesh.radius = .105
+		mesh.height = .21
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = Color("767676") if i<2 else Color("dedede")
+		mat.roughness = [.55,.95,.18,.075][i]
+		mat.metallic = float(i==2)
+		if i==3:
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			mat.albedo_color.a = .21
+		mesh.material = mat
+		ball.mesh = mesh
+		ball.position = Vector3((i-1.5)*.26,-.19,-1.08)
+		swatches.add_child(ball)
+	await _frame(key,"swatches",hour,0.)
+	swatches.free()
+	# Isolate specular environment and window contribution, preserving the real shell.
+	var source := env.reflected_light_source
+	env.reflected_light_source = Environment.REFLECTION_SOURCE_DISABLED
+	await _frame(key,"no_sky_reflection",hour,0.)
+	env.reflected_light_source = source
+	var daylight: Array = raid.zone.district.deane.spill
+	for lamp in daylight:
+		lamp.visible = false
+	await _frame(key,"no_windows",hour,0.)
+	for lamp in daylight:
+		lamp.visible = true
+	var static_sun := sun.visible
+	sun.visible = false
+	await _frame(key,"no_sun",hour,0.)
+	sun.visible = static_sun
+	if key.begins_with("market_"):
+		# Test a lower solar angle against the canopy. Compare the result
+		# with its source removed, keeping the diffuse window response.
+		await _frame(key,"early",8.,0.)
+		sun.visible = false
+		await _frame(key,"early_sky",8.,0.)
+		sun.visible = static_sun

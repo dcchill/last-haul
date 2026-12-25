@@ -79,17 +79,21 @@ static func _choose(page, field: String, key: String) -> void:
 	page.choose(field,key)
 
 static func _order(page, job: Dictionary, label: String) -> void:
-	var spec: Array = Orders.SITES[job.site]
+	var spec: Array = Orders.spec(job)
 	page.head(page.right,label.to_upper()+"   /   "+Raid.zone_short_name(spec[0]).to_upper())
 	UI.label(page.right,job.title,34,UI.TEXT,true)
 	page.body(page.right,job.brief)
 	_note(page.right,Orders.terms(job,Profile))
 	if page.raid and spec[0]==page.svc.zone_id:
-		var stops := [job.site]
+		var stops := []
+		if job.get("site","") != "": stops.append(job.site)
 		if job.has("second"): stops.append(job.second)
 		for stop in stops:
 			var visited: bool = stop in page.player.get_meta("visited_desks",[])
 			page.body(page.right,Orders.SITES[stop][1]+("   /   Checked this trip" if visited else "   /   Unchecked this trip"))
+		if job.has("kill"):
+			var kills: int = page.player.get_meta("quest_kills",{}).get(job.kill,0)
+			page.body(page.right,"Personal eliminations   /   %d of %d" % [kills,int(job.get("kill_count",1))])
 		if job.get("quiet",false):
 			var shots: int = page.raid.stats.shots if Coop.authority() else page.player.get_meta("verified_shots",-1)
 			page.body(page.right,"Shots fired   /   %d" % shots if shots>=0 else "Waiting for squad report")
@@ -98,9 +102,14 @@ static func summary(page) -> void:
 	var c := Profile.career
 	var current := Story.current(c)
 	if c.order!="":
-		current = Orders.WORK[c.order]
+		current = Orders.active(c)
 	if not current.is_empty():
 		_order(page,current,"Under way")
+		for id in c.active_orders:
+			_order(page,c.active_orders[id],"Under way")
+	elif not c.active_orders.is_empty():
+		for id in c.active_orders:
+			_order(page,c.active_orders[id],"Under way")
 	elif c.operation!="":
 		_note(page.right,"One Nation   /   Both legs filed. Review the order in Inquiries.")
 	elif not page.raid:
@@ -134,21 +143,21 @@ static func _dispatch(page) -> void:
 		if c.stage<2:
 			_order(page,Story.current(c),"Leg %d of 2" % (c.stage+1))
 		return
-	if not _local() and c.order=="":
+	if not _local() and Orders.active_ids(c).is_empty():
 		page.body(page.left,"Check for work in your bunker. Copies of accepted orders travel with you.")
 		return
 	var choices := {}
-	for id in Orders.offers(Profile):
-		var job: Dictionary = Orders.WORK[id]
-		var zone: String = Orders.SITES[job.site][0]
+	for id in (Orders.offers(Profile) if _local() else Orders.active_ids(c)):
+		var job: Dictionary = Orders.active(c,id) if id in Orders.active_ids(c) else Orders.WORK[id]
+		var zone: String = Orders.spec(job)[0]
 		choices[id] = "%s   /   %s" % [Raid.zone_short_name(zone),job.title]
 	var pick := _index(page,choices,"offer")
-	page.body(page.left,"One open order. No deadline. You can try again after a lost trip.")
+	page.body(page.left,"No deadline. You can try again after a lost trip. %d open." % Orders.active_ids(c).size())
 	if pick=="":
 		page.body(page.right,"No open requests.")
 		return
-	var job: Dictionary = Orders.WORK[pick]
-	var command: String = Orders.SITES[job.site][2]
+	var job: Dictionary = Orders.active(c,pick) if pick in Orders.active_ids(c) else Orders.WORK[pick]
+	var command: String = Orders.spec(job)[2]
 	var sender := "Relief desk" if c.ending=="free" or job.get("civilian",false) else command+" dispatch"
 	_order(page,job,sender)
 	page.body(page.right,"On return   /   %d scrip" % job.fee)
@@ -156,9 +165,9 @@ static func _dispatch(page) -> void:
 		page.body(page.right,"Personal request   /   Cleared by your regional desk and the general register.")
 	elif c.standing[command]>=10 and sender!="Relief desk":
 		page.body(page.right,{"Central":"They kept your last receipt on the board.","East":"Coast office asked for you again.","West":"Your signature’s already on file."}[command])
-	if c.order=="":
+	if pick not in Orders.active_ids(c) and _local():
 		_button(page,"Accept order","accept",pick)
-	else:
+	elif pick in Orders.active_ids(c):
 		_pin(page,"order/"+pick)
 		_button(page,"Release order","cancel",pick,true)
 
@@ -266,8 +275,8 @@ static func _final(page) -> void:
 	if c.decisions.size()<4 or c.jobs<3:
 		_note(page.right,"%d of 4 inquiries filed   /   %d of 3 dispatches returned" % [c.decisions.size(),mini(c.jobs,3)])
 		return
-	if c.order!="":
-		page.body(page.right,"Finish or release your open dispatch first.")
+	if not Orders.active_ids(c).is_empty():
+		page.body(page.right,"Finish or release your open dispatches first.")
 		return
 	page.body(page.right,"Choose two linked deployments. You can withdraw before signing the final order. Supplies handed over stay with the crew.")
 	for key in Story.FINALS:

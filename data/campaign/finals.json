@@ -1,0 +1,111 @@
+{
+  "restore": {
+    "title": "A Nation Restored",
+    "need": [
+      "East",
+      "Central",
+      "West"
+    ],
+    "jobs": [
+      "quiet",
+      "power"
+    ],
+    "brief": "Prove a quiet passage on the coast. Restore the line before the joint movement.",
+    "after": "Rowan and Harlow have accepted a joint dispatch under Reyes. All three commands share relief traffic.",
+    "support": [
+      "East",
+      "Central",
+      "West"
+    ]
+  },
+  "transfer": {
+    "title": "A New Generation",
+    "need": [
+      "Central",
+      "West"
+    ],
+    "jobs": [
+      "lab",
+      "coach"
+    ],
+    "brief": "Separate the interviews from the charts, then cover the ambulance handover for Central.",
+    "after": "The next order came from Reyes. The old command stamps are still in the drawer. Central signs for all three now.",
+    "support": [
+      "Central",
+      "West"
+    ]
+  },
+  "east": {
+    "title": "Old Glory",
+    "need": [
+      "East"
+    ],
+    "jobs": [
+      "lab",
+      "clinic"
+    ],
+    "brief": "Secure the disputed paperwork, then keep the coastal intake operating for Rowan.",
+    "after": "Rowan’s containment orders now cover the western stations. Half the drivers on the old sheet have yet to report.",
+    "support": [
+      "East"
+    ]
+  },
+  "west": {
+    "title": "Continuity",
+    "need": [
+      "West"
+    ],
+    "jobs": [
+      "power",
+      "bearings"
+    ],
+    "brief": "Restore metering in the desert and service the lower line under Harlow’s custody.",
+    "after": "Harlow controls the relay schedule. The first open channel went to the mountain. The coast is waiting for a slot.",
+    "support": [
+      "West"
+    ]
+  },
+  "peace": {
+    "title": "A Fragile Peace",
+    "need": [
+      "East",
+      "West"
+    ],
+    "jobs": [
+      "boats",
+      "strip"
+    ],
+    "brief": "Trace a civilian crossing. Secure the transport seals for a limited exchange.",
+    "after": "The crossing opened at first light. The guards still change at the line. Each side signs its own book.",
+    "support": [
+      "East",
+      "West"
+    ]
+  },
+  "fracture": {
+    "title": "The Second Fracture",
+    "need": [
+      "Central"
+    ],
+    "jobs": [
+      "coach",
+      "quiet"
+    ],
+    "brief": "Pull the ambulance detail out. Check a route for the last families before breaking off negotiations.",
+    "after": "The talks broke down. Both commands pulled their trucks. Central is moving families in pairs when it can.",
+    "support": []
+  },
+  "free": {
+    "title": "Beyond the Flag",
+    "need": [],
+    "jobs": [
+      "pay",
+      "clinic"
+    ],
+    "brief": "Clear the civilian payroll and supply the intake crew before turning in your papers.",
+    "after": "Your name’s off the duty roll. The clinic kept your number. They’ll call you directly for the next run.",
+    "support": [
+      "Central"
+    ]
+  }
+}

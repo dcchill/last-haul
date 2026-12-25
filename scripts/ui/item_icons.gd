@@ -135,7 +135,13 @@ static func inspection(s: ItemStack) -> Texture2D:
 static func _tex_at(path: String, rot: bool) -> Texture2D:
 	var key := path + ("#r" if rot else "")
 	if not _cache.has(key):
-		var tex: Texture2D = load(path) if ResourceLoader.exists(path) else null
+		var tex: Texture2D
+		if path.get_file() == ItemDB.AR15.ID+".png" and ItemDB.AR15.installed():
+			var local := path.replace(DIR, ItemDB.AR15.DIR)
+			if FileAccess.file_exists(local):
+				tex = ImageTexture.create_from_image(Image.load_from_file(local))
+		elif ResourceLoader.exists(path):
+			tex = load(path)
 		if tex and rot:
 			var img := tex.get_image()
 			img.rotate_90(CLOCKWISE)

@@ -929,7 +929,15 @@ func squad_cover_taken(_id: String, pos: Vector3, actor: Scavenger) -> bool:
 			return true
 	return false
 
-func _credit_kill(kind: String, info: DamageInfo) -> bool:
+func _credit_kill(kind: String, info: DamageInfo, victim: Node = null) -> bool:
+	# Quest credit requires a personally attributable death, including solo raids.
+	# General raid statistics retain their existing semantics.
+	if is_instance_valid(victim) and not victim.has_meta("quest_death_credited") and info and info.kind != DamageInfo.Kind.ENVIRONMENT and is_instance_valid(info.source) and info.source is Player and info.source in squad():
+		victim.set_meta("quest_death_credited",true)
+		var actor: Player = info.source
+		var verified: Dictionary = actor.get_meta("quest_kills",{})
+		verified[kind] = int(verified.get(kind,0))+1
+		actor.set_meta("quest_kills",verified)
 	if info and is_instance_valid(info.source) and info.source.is_in_group("wildlife"):
 		return false
 	var tally: Dictionary = stats.kills
@@ -950,7 +958,7 @@ func on_scavenger_killed(e: Scavenger, _info: DamageInfo) -> void:
 		world_events.trace(e.global_position,"aftermath")
 	if drifters:
 		drifters.encounters.emit_at(e.global_position,16,"corpse",e)
-	var local := _credit_kill(e.kind,_info)
+	var local := _credit_kill(e.kind,_info,e)
 	var entry := "Eidolon Security / Overseer" if e.kind == "overseer" else "Infected / " + e.kind.capitalize()
 	if e.kind == Redline.FACTION:
 		entry = "Redline / Redline Operative"
@@ -1158,7 +1166,7 @@ func _learn_from_extraction(survivor: Player = player) -> void:
 		c.award("weather_extract", {"source": "raid"})
 
 func on_infected_killed(e: Infected, _info: DamageInfo) -> void:
-	_credit_kill(e.kind,_info)
+	_credit_kill(e.kind,_info,e)
 
 func show_record(id: String) -> void:
 	var r: Dictionary = RecordNote.RECORDS.get(id, {})
@@ -1240,6 +1248,7 @@ func build_result(outcome: String, where: String) -> Dictionary:
 		"extract_name": where,
 		"duration": elapsed,
 		"kills": stats.kills.duplicate(),
+		"quest_kills": player.get_meta("quest_kills",{}).duplicate() if player else {},
 		"shots": stats.shots,
 		"hits": stats.hits,
 		"damage_dealt": stats.damage_dealt,

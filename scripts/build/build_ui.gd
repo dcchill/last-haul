@@ -104,6 +104,14 @@ func _show(extra := {}) -> void:
 		UITheme.Design.SOUND.play("launch","Build")
 		opened.emit()
 
+var gunsmith
+
+func request_leave() -> void:
+	if is_instance_valid(gunsmith):
+		gunsmith.request_leave()
+	else:
+		close()
+
 func close() -> void:
 	if not visible:
 		return
@@ -112,6 +120,7 @@ func close() -> void:
 	closed.emit()
 
 func _clear() -> void:
+	gunsmith = null
 	if _body != null:
 		_body.queue_free()
 		_body = null
@@ -156,6 +165,7 @@ func _rebuild() -> void:
 		"text": title = String(_extra.get("title", ""))
 	if kind == "text" and title == "Gunsmith":
 		var bench := preload("res://scripts/gunsmith/panel.gd").new()
+		gunsmith = bench
 		bench.setup(world.pieces.get(_extra.text), close)
 		dim.add_child(bench)
 		return

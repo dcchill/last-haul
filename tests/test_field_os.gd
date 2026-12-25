@@ -3,6 +3,18 @@ var t
 const Service := preload("res://scripts/field_os/service.gd")
 const Station := preload("res://scripts/field_os/station.gd")
 
+# No live part currently wears per shot. Exercise the optional durability
+# contract on a current mesh without restoring the retired oilcan to ItemDB.
+class WearPart extends ItemStack:
+	func _init() -> void:
+		id = "part_m249_can"
+		durability = 100.0
+
+	func def() -> Dictionary:
+		var d := ItemDB.get_def(id).duplicate(true)
+		d.part.durability = 100
+		return d
+
 func test_weapon_preview_lighting_and_condition() -> void:
 	var pane := Control.new()
 	pane.size = Vector2(640, 360)
@@ -24,7 +36,7 @@ func test_weapon_preview_lighting_and_condition() -> void:
 	rifle.fouling = .9
 	preview.inspect(rifle)
 	t.eq(preview._variant, worn, "no extra icon in the same condition band")
-	var can := ItemStack.create("part_supp_oilcan")
+	var can := WearPart.new()
 	can.durability *= .25
 	t.check(ItemIcons._custom(can), "loose parts respond to wear")
 	preview.inspect(can)
@@ -38,8 +50,8 @@ func test_weapon_preview_lighting_and_condition() -> void:
 func test_weapon_icon_render_queue() -> void:
 	if DisplayServer.get_name() == "headless":
 		return
-	for id in ["rifle_parallax", "pistol_p9", "part_supp_oilcan"]:
-		var worn := ItemStack.create(id)
+	for id in ["rifle_parallax", "pistol_p9", "part_m249_can"]:
+		var worn := WearPart.new() if id == "part_m249_can" else ItemStack.create(id)
 		worn.fouling = .28
 		worn.durability *= .72
 		var stale := ItemIcons.for_stack(worn)
@@ -257,7 +269,7 @@ func test_modify_after_embedded_popup() -> void:
 	panel.allow_selling = false
 	screen.add_child(panel)
 	var loadout := Loadout.new()
-	loadout.equip("primary", ItemStack.create("rifle_m4_carbine"))
+	loadout.equip("primary", ItemStack.create("rifle_m16_service"))
 	panel.setup(loadout, "hub")
 	for i in 4:
 		await t.get_tree().process_frame

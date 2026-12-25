@@ -3,6 +3,7 @@ extends Control
 ## Inventory management: equipment slots, carried grids and one "other side"
 ## (container, stash or ground). Owns drag state and all move rules.
 
+signal wardrobe_requested(slot: String)
 signal market_requested(stack)
 signal item_used(stack)
 signal notice(text: String)
@@ -815,7 +816,7 @@ func _take_all() -> void:
 
 # ------------------------------------------------------------------ context menu
 
-enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN, M_TRANSFER, M_MARKET }
+enum { M_USE, M_SPLIT, M_EQUIP, M_UNEQUIP, M_UNLOAD, M_DROP, M_SELL, M_MODIFY, M_OPEN, M_TRANSFER, M_MARKET, M_WARDROBE }
 const TREAT_BASE := 100
 
 var mod_panel: WeaponModPanel = null
@@ -862,6 +863,8 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 		_menu.add_item("Split in half", M_SPLIT)
 	if view is SlotView:
 		_menu.add_item("Unequip", M_UNEQUIP)
+		if view.slot in Loadout.SLOTS and field_os and mode == "hub" and loadout == Profile.loadout and preload("res://scripts/inventory/outfit.gd").allowed():
+			_menu.add_item("Wardrobe & loadouts", M_WARDROBE)
 	elif d.has("weapon") or d.get("category") in ["helmet", "armor", "rig", "backpack", "clothing"]:
 		_menu.add_item("Equip", M_EQUIP)
 	if d.has("weapon") and s.rounds > 0 and not _network_inventory():
@@ -965,6 +968,10 @@ func _on_menu(id: int) -> void:
 				if not _ground(back):
 					s.rounds = back.count
 					notice.emit("No room for the remaining ammunition; it stays loaded")
+		M_WARDROBE:
+			if _menu_view is SlotView and mode == "hub" and loadout == Profile.loadout:
+				wardrobe_requested.emit(_menu_view.slot)
+			return
 		M_MODIFY:
 			open_modify(s)
 			return

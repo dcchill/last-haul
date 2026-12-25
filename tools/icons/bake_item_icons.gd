@@ -56,6 +56,13 @@ func _bake(s: ItemStack,key: String) -> void:
 		failed += 1
 		return
 	var crop := image.get_region(used)
+	if key == ItemDB.AR15.ID:
+		var folder := ItemDB.AR15.DIR
+		DirAccess.make_dir_recursive_absolute(folder+"large/")
+		_save(crop,Vector2i(96,96),folder+"large/"+key+".png")
+		_save(crop,ItemIcons.grid_size(key),folder+key+".png")
+		rendered += 1
+		return
 	_save(crop,Vector2i(256,256),PROOFS+key+".png")
 	_save(crop,Vector2i(96,96),ItemIcons.DIR+"large/"+key+".png")
 	if key == s.id:

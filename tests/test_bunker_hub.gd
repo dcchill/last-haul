@@ -192,6 +192,16 @@ func test_inventory_keys_and_service_switching() -> void:
 	t.check(hub.player.ui_open and hub.player.input_enabled, "tablet allows slow walking")
 	t.check(os.panel.other_grid == Profile.stash and not os.panel.allow_selling, "tablet shows the bunker stash without remote sales")
 	t.check(os.panel.valid_target.call(), "stash works anywhere in the bunker")
+	var primary: SlotView = os.panel._views.filter(func(v): return v is SlotView and v.slot == "primary")[0]
+	os.panel._menu_view = primary
+	os.panel._menu_stack = Profile.loadout.slots.primary
+	os.panel._on_menu(InventoryPanel.M_WARDROBE)
+	await t.get_tree().process_frame
+	t.check(hub.wardrobe and hub.wardrobe.slot == "primary" and not os.is_open,"open wardrobe from equipped slot")
+	if hub.wardrobe:
+		hub.wardrobe.request_leave()
+	await t.get_tree().process_frame
+	t.check(os.is_open,"return to tablet")
 	var view: GridView = os.panel._views.filter(func(v): return v is GridView and v.grid == Profile.stash)[0]
 	t.check(view.is_visible_in_tree(), "stash grid is on screen")
 	var kit: ItemStack = Profile.stash.stacks()[0]
@@ -302,7 +312,7 @@ func test_carried_inventory_full_storage_safety() -> void:
 	panel._menu_view = panel._views.filter(func(v): return v is SlotView and v.slot == "armor")[0]
 	panel._on_menu(InventoryPanel.M_UNEQUIP)
 	t.eq(loadout.slots.armor, armor, "failed unequip keeps equipment worn")
-	var rifle := ItemStack.create("rifle_m4_carbine")
+	var rifle := ItemStack.create("rifle_m16_service")
 	loadout.unequip("primary")
 	loadout.equip("primary", rifle)
 	var signature := WeaponParts.signature(rifle)

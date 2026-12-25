@@ -99,6 +99,17 @@ static func has_weapon(id: String) -> bool:
 static func has_part(id: String) -> bool:
 	return Parts.POSES.has(id) or Armory.POSES.has(id + "/left") or FACTORY.has(id) or FORE_END.has(id) or id == "part_bipod" or id in RECEIVER_POSE
 
+## A shared action clock does not imply a shared magazine shape or socket.
+static func load_pose(item: ItemStack, contact: String) -> Pose:
+	var provider: String = item.parts.magazine.id if item.parts.has("magazine") else ""
+	if not Armory.POSES.has(provider + "/mag"):
+		provider = pose_id(item.id)
+	var key := provider + "/" + contact
+	if _library.has(key):
+		return _library[key]
+	var row: Array = Armory.POSES.get(key, Weapons.POSES.get(provider, {}).get(contact, []))
+	return _cache_pose(key, provider, row, 0)
+
 static func library_pose(id: String, side: int, from_clip := false) -> Pose:
 	var key := "%s/%d" % [id, side]
 	if from_clip and PROCEDURAL_WRISTS.has(id):
@@ -121,6 +132,9 @@ static func library_pose(id: String, side: int, from_clip := false) -> Pose:
 			row = PROCEDURAL_WRISTS[profile][side] + row.slice(2)
 	elif Parts.POSES.has(profile):
 		row = Parts.POSES[profile]
+	return _cache_pose(key, profile, row, side)
+
+static func _cache_pose(key: String, profile: String, row: Array, side: int) -> Pose:
 	if row.size() != 17 or not row[0] is Vector3 or not row[0].is_finite():
 		return null
 	for i in range(1, 17):

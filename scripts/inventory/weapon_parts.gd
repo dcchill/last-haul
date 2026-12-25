@@ -217,7 +217,10 @@ static func returns_hint(s: ItemStack, slot: String, part: ItemStack) -> String:
 	var result := evaluate(s,slot,part,"fit" if part else "remove")
 	if result.code != "ok":
 		return result.message
-	var extras: Array = result.plan.out.filter(func(p): return p != s.parts.get(slot))
+	return _returns(s,slot,result.plan.out)
+
+static func _returns(s: ItemStack, slot: String, displaced: Array) -> String:
+	var extras: Array = displaced.filter(func(p): return p != s.parts.get(slot))
 	if extras.is_empty():
 		return ""
 	return "Also removes " + ", ".join(extras.map(func(p): return ItemDB.display_name(p.id)))
@@ -238,7 +241,7 @@ static func empty_hint(s: ItemStack, slot: String) -> String:
 	return text
 
 ## UI catalog order remains stable. No ownership or pricing filters here.
-static func compatible_ids(s: ItemStack, slot: String) -> Array:
+static func compatible_ids(s: ItemStack, slot: String, hints: Variant = null) -> Array:
 	var ids := []
 	if slot not in slots(s):
 		return ids
@@ -246,8 +249,11 @@ static func compatible_ids(s: ItemStack, slot: String) -> Array:
 		var p: Dictionary = ItemDB.items[id].get("part",{})
 		if p.get("slot") != slot or not matches_host(s.def().weapon,p):
 			continue
-		if evaluate(s,slot,ItemStack.create(id)).code == "ok":
+		var result := evaluate(s,slot,ItemStack.create(id))
+		if result.code == "ok":
 			ids.append(id)
+			if hints is Dictionary:
+				hints[id] = _returns(s,slot,result.plan.out)
 	return ids
 
 static func refusal(s: ItemStack, part: ItemStack) -> String:

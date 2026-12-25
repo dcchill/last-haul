@@ -46,6 +46,21 @@ Check the Model 700 at full draw with and without an optic. The shaft should rem
 
 The [review script](review_handling.py) projects loose-part visibility changes into the 80° 16:9 player camera. It checks the first or last visible mesh vertices. A shell consumed by a queued insertion needs visual review at the port. This check does not model occlusion or alternate fields of view.
 
+## Magazine contacts
+
+Capture the factory assembly and use the [contact fitter](fit_contacts.py) to place the index pad and align the palm with the front edge at that height. The [modular fits](fit_armory_hands.py) follow the magazine part across compatible receivers. The AK family keeps its original shared contact. Check both AK variants against the saved rock-in motion. Check the installed part in the game after swapping it. Keep each contact in the moving magazine's frame and inspect the thumb from above.
+
+For a separate magazine report, run the following after setting up the job and standard geometry below. Include the modular geometry in the same private folder. The script samples the game rig at 240 Hz. Render the player and side views separately for visual review.
+
+~~~powershell
+& $env:GODOT @opts res://tools/animation_review/contacts.tscn -- $geometry armory
+$boxes = & $p -c "import sys; sys.path.insert(0, 'tools/local_animation'); from fit_contacts import BOX_GRIPS, BASE_GRIPS; print(*BOX_GRIPS, *BASE_GRIPS, sep=chr(10))"
+& $env:GODOT @opts $scene -- "$job/boxes" measure 240fps only @boxes clips empty tactical
+& $p tools/local_animation/review_handling.py "$job/boxes" $geometry --magazines
+~~~
+
+Inspect `magazine-report.json` for both takes of each named assembly. For a side grip the index should reach at least 40% of the way up the free magazine and all four pads should clear its base. For a 9mm or .45 reload measure the fingertips against the tilted floorplate. The lower two pads should cup the underside. Step through the upward drive from 58.6% to 62% and check that the palm rebounds without moving the seated magazine. Also sample the P9 in the player camera because its local view uses a dedicated clip. Compare the rigid carry and seated push separately. During the roll the thumb and index keep their purchase as the lower fingers clear the edge. Gaps estimate skin clearance from a mesh envelope. Check the actual glove from both sides. The regular handling report still covers the other grips, wrists and mechanism.
+
 ## Reproduce the review
 
 From the repository root, set `$env:GODOT` and `$p` as in [MATCHING.md](MATCHING.md#reproduce-the-controlled-capture). The geometry pass uses default assemblies. The M4 has its own calibration. Keep it alongside the per-item files for this combined review.

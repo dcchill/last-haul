@@ -46,6 +46,8 @@ func contact_id() -> int:
 	return -uid
 
 func bind(p: Pop, i: int) -> void:
+	if has_meta("quest_death_credited"):
+		remove_meta("quest_death_credited")
 	slot = i
 	uid = p.id[i]
 	state = S.PATROL

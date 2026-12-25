@@ -928,6 +928,7 @@ func _view_ui(which: String) -> void:
 			main.show_screen("hub")
 			main.current.open_service("ArmsDealer")
 		"bunker": main.show_screen("hub")
+		"wardrobe": main.show_screen("hub", {"tab":"wardrobe"})
 		"bunker_shop":
 			main.show_screen("hub")
 			var hub = main.current

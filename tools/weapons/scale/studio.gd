@@ -40,6 +40,9 @@ func _ready() -> void:
 	FileAccess.open(folder.path_join("migration.json"),FileAccess.WRITE).store_string(
 		JSON.stringify({"aliases":migrations,"retired":ItemStack.RETIRED_PARTS},"\t"))
 	var ids := ItemDB.items.keys()
+	# Only registered sources belong in the release ledger and lineup.
+	# Private reference captures live with their local animation job.
+	ids.erase(ItemDB.AR15.ID)
 	ids.sort()
 	for id in ids:
 		var d: Dictionary = ItemDB.items[id]

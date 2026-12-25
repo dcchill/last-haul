@@ -756,6 +756,8 @@ func damage_taken_mult() -> float:
 	return 1.0
 
 func die(info: DamageInfo) -> void:
+	if state == S.DEAD:
+		return
 	set_state(S.DEAD, "killed")
 	state = S.DEAD
 	hp = 0.0

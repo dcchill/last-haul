@@ -1,4 +1,6 @@
 shader_type spatial;
+#include "res://shaders/cove_courses.gdshaderinc"
+uniform vec2 lattice = vec2(0.);
 // Authored Woodlands elevation masks and genuine scanned substrates. The
 // original UV and roughness data remain the first material course.
 global uniform float lh_cove_wet;
@@ -50,12 +52,24 @@ void fragment() {
 	if (triplanar) {
 		coord = horizontal ? pos.xz*base_scale.xz : vec2(panel.x,-panel.y)*base_scale.xy;
 	}
-	vec3 color = texture(base_tex,coord).rgb*base_color.rgb;
+	vec3 color, orm, normal;
+	if (lattice.x>0.) {
+		vec2 a, b, c;
+		vec3 weights;
+		course_samples(coord,lattice,a,b,c,weights);
+		vec2 dx=dFdx(coord), dy=dFdy(coord);
+		color=course_map(base_tex,dx,dy,a,b,c,weights);
+		orm=course_map(base_arm,dx,dy,a,b,c,weights);
+		normal=course_map(base_normal,dx,dy,a,b,c,weights);
+	} else {
+		color=texture(base_tex,coord).rgb;
+		orm=texture(base_arm,coord).rgb;
+		normal=texture(base_normal,coord).rgb;
+	}
+	color*=base_color.rgb;
 	if (lime_render) {
 		color = mix(vec3(.69,.60,.47),color,.48);
 	}
-	vec3 orm = texture(base_arm,coord).rgb;
-	vec3 normal = texture(base_normal,coord).rgb;
 	float rough = clamp(orm.g*base_rough,.18,.99);
 	float wall = 1.-smoothstep(.23,.79,abs(n.y));
 	float local_y = pos.y;
@@ -87,10 +101,15 @@ void fragment() {
 		}
 		physical = horizontal ? world.xz : vec2(abs(n.x)>abs(n.z)?world.z:world.x,local_y);
 	}
-	vec3 coarse = texture(marks,physical*vec2(.31,.19)+palette_offset).rgb;
-	vec3 fine = texture(marks,physical*1.43+coarse.r*.19).rgb;
+	vec2 field = physical;
+	if (lattice.x>0.) {
+		vec2 variation = textureLod(marks,physical*.053+palette_offset,5.).rg;
+		field += (variation-.5)*.63;
+	}
+	vec3 coarse = texture(marks,field*vec2(.31,.19)+palette_offset).rgb;
+	vec3 fine = texture(marks,field*1.43+coarse.r*.19).rgb;
 	float ground = wall*(1.-smoothstep(.1,1.13,local_y+coarse.g*.33-.24));
-	float eaves = wall*pow(texture(marks,physical*vec2(.76,.075)+palette_offset).g,3.1);
+	float eaves = wall*pow(texture(marks,field*vec2(.76,.075)+palette_offset).g,3.1);
 	float outdoor = exterior ? (.23+.77*outward) : 0.;
 	if (study) outdoor=1.;
 	if (study) {
@@ -106,6 +125,10 @@ void fragment() {
 	float loss = clamp(fracture*(exterior?(.26+.74*outward):.63),0.,.95);
 	float salts = clamp(mask.a*condition*1.12+ground*.15*coarse.b,0.,.68)*outdoor;
 	vec2 scan = physical/exposed_span + palette_offset*.19;
+	if (lattice.x>0. && family==2) {
+		// Avoid a repeated form-tie mark over every stone cap.
+		scan += (textureLod(marks,physical*.21,5.).rg-.5)*.12;
+	}
 	vec3 damaged = texture(exposed_tex,scan).rgb;
 	vec3 damage_orm = texture(exposed_arm,scan).rgb;
 	vec3 damage_normal = texture(exposed_normal,scan).rgb;

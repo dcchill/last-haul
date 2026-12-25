@@ -499,6 +499,76 @@ func test_fitted_armory_contacts() -> void:
 		t.check(h._poses == Hands.Grips.POSES[Resolver.pose_id(id)], id + " keeps the original actions")
 		model.free()
 
+func test_magazine_grips() -> void:
+	var arms := PlayerWeapons.ViewHands.new()
+	t.add_child(arms)
+	for id in ItemDB.items:
+		var spec: Dictionary = ItemDB.items[id].get("weapon", {})
+		if spec.get("reload_style") != "mag" or id in ["rifle_m4_carbine", "rifle_ar15"]:
+			continue  # Dedicated tracks have their own contact tests.
+		var w := PlayerWeapons.new()
+		w.stack = ItemStack.create(id)
+		w.wdef = spec
+		w.model = WeaponModels.build_stack(w.stack, false)
+		w.model.position = w.HIP_POS
+		w._handling = PlayerWeapons.Handling.new(w.stack, w.model)
+		var h := w._handling.hands
+		if w._handling.ak:
+			t.check(h.load_grip == Resolver.load_pose(ItemStack.create("rifle_ak47"), "mag"),
+				id + " retains the original AK rock-in grip")
+			w.model.free()
+			w.free()
+			continue
+		var bottom: bool = id in ["pistol_p9", "smg_ghm9", "smg_fmg9", "rifle_meridian", "smg_hornet", "smg_vektor_m45"]
+		t.eq(w._handling.palm_seat, bottom, id + " seating style")
+		var mag := w._handling.mag
+		var bounds := AABB()
+		for mesh: MeshInstance3D in mag.find_children("*", "MeshInstance3D", true, false):
+			var box := WeaponModels._relative_xf(mesh, mag) * mesh.get_aabb()
+			bounds = bounds.merge(box) if bounds.has_volume() else box
+		t.check(h.load_grip.valid() and bounds.has_volume(), id + " has a fitted magazine")
+		w.state = "reloading"
+		w.state_t = w.reload_total() * 0.50
+		w._animate_parts(1.0 / 60)
+		h.pose(arms, w.model.transform)
+		var local := (w.model.transform * mag.transform).affine_inverse() * arms.rig.global_transform
+		for digit in range(1, 5):
+			var name := "DEF-%s.03.L" % Resolver.Pose.DIGITS[digit]
+			var distal := local * arms.rig.get_bone_global_pose(arms.rig.find_bone(name))
+			var pad: Vector3 = distal * (Vector3.UP * [0.0, 0.017, 0.018, 0.017, 0.014][digit])
+			if bottom:
+				var height := pad.y - bounds.position.y
+				t.check(height > -0.015 and height < (0.045 if digit <= 2 else 0.023), id + " cups base " + name)
+			else:
+				t.check(pad.y > bounds.position.y and pad.y < bounds.end.y, id + " finger above base " + name)
+				if digit == 1:
+					t.check(pad.y > bounds.position.y + 0.4 * bounds.size.y, id + " index leads up the magazine")
+		t.check(h.seating == 0.0 and h.grasp == 1.0, id + " free carry")
+		t.check(h.body_digit(0, 4, 1.0).is_equal_approx(h.load_grip.body_fingers[4]), id + " survivor follows magazine")
+		w.state_t = w.reload_total() * 0.62
+		w._animate_parts(1.0 / 60)
+		var short_box: bool = id in ["rifle_l115a3", "rifle_m200", "rifle_parallax", "rifle_vss"]
+		t.eq(h.seating, 1.0 if short_box else 0.0, id + " slide only where clearance requires it")
+		if short_box:
+			t.check(h.seat_grip.valid() and h.carry.origin.y < h.load_grip.wrist.origin.y, id + " roll under well")
+			w._handling.cancel()
+			t.eq(h.seating, 0.0, id + " cancel resets seating")
+		w.model.free()
+		w.free()
+	arms.free()
+
+func test_grip_follows_replacement_magazine() -> void:
+	for pair in [["rifle_as_val", "rifle_vss"],
+			["rifle_slr", "rifle_qbz97"], ["lmg_m249_field", "lmg_m249_para"]]:
+		var host := ItemStack.create(pair[0])
+		var other := ItemStack.create(pair[1])
+		var factory := Resolver.load_pose(host, "mag")
+		host.rounds = 0
+		t.check(_fit(host, other.parts.magazine.id), "fit " + other.parts.magazine.id)
+		t.check(Resolver.load_pose(host, "mag") != factory and Resolver.load_pose(host, "mag") == Resolver.load_pose(other, "mag"),
+			host.id + " takes the installed magazine grip")
+		t.check(Resolver.load_pose(host, "seat") == Resolver.load_pose(other, "seat"), host.id + " follows seating clearance")
+
 func _tick_rig(p: Player, frames: int) -> void:
 	var w := p.weapons
 	for tick in frames:

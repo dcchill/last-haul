@@ -157,7 +157,16 @@ func property(host: Node3D, plan: Dictionary) -> void:
 			var key := src.resource_name
 			var index := [src,outside,node.name==&"Deck"]
 			if not cache.has(index):
-				if key=="glass" and node.name==&"Glazing":
+				if key=="tile" and plan.id=="main_1801":
+					var floor_tile := ShaderMaterial.new()
+					floor_tile.resource_name = key
+					floor_tile.shader = preload("res://shaders/cove_sales_floor.gdshader")
+					floor_tile.set_shader_parameter("tile",preload("res://assets/terrain/cove/lunch/marble_tile.jpg"))
+					floor_tile.set_shader_parameter("arm",preload("res://assets/terrain/cove/lunch/marble_tile_arm.jpg"))
+					floor_tile.set_shader_parameter("relief",preload("res://assets/terrain/cove/lunch/marble_tile_nor_gl.jpg"))
+					floor_tile.set_shader_parameter("wear",MARKS)
+					cache[index] = floor_tile
+				elif key=="glass" and node.name==&"Glazing":
 					var glazing := ShaderMaterial.new()
 					glazing.shader = GLASS
 					glazing.resource_name = key
@@ -174,6 +183,11 @@ func property(host: Node3D, plan: Dictionary) -> void:
 						mat.set_shader_parameter("height",float(record.height))
 						mat.set_shader_parameter("floor_finish",node.name==&"Deck" and key=="wood")
 						mat.set_shader_parameter("age",age)
+						if plan.id=="main_1801" or (outside and key=="brick" and plan.id in ["east_cary_harbor","main_1799"]):
+							# One complete running bond spans two brick courses.
+							var lattice: Vector2 = {"brick":Vector2(5,7),"wash":Vector2(1,10),
+								"wood":Vector2(83,13)}.get(key,Vector2(79,83))
+							mat.set_shader_parameter("lattice",lattice)
 						mat.set_shader_parameter("palette_offset",float(str(plan.id).hash()%997)*.017)
 					cache[index] = mat
 				else:

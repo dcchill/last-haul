@@ -43,10 +43,16 @@ void fragment() {
 	SPECULAR = .32;
 	if (storefront) {
 		float upper = smoothstep(3.5,4.,position_local.y);
-		float runoff = smoothstep(.28,.79,texture(wear,p*vec2(.83,.11)).r);
+		// Rain tracks follow upright panes. Uneven film remains at the sill.
+		vec2 pane = vec2(position_local.x-position_local.z,position_local.y);
+		float sill = 1.-smoothstep(.56,.95,pane.y);
+		float film = texture(wear,pane*.094).g;
+		float runoff = smoothstep(.28,.79,texture(wear,pane*vec2(.83,.11)+film*.13).r);
+		float soil = clamp(.21*runoff+.19*film+.29*sill,0.,.65);
 		ALBEDO *= mix(vec3(.52,.63,.68),vec3(.18,.25,.31),upper);
-		ALPHA = min(.77, ALPHA+.055+.18*rim+.12*runoff+.23*upper);
-		ROUGHNESS = max(.086,ROUGHNESS-.094+.07*runoff);
+		ALPHA = min(.76, ALPHA*.78+.34*rim+soil*.41+upper*(.14+.26*film));
+		ALBEDO = mix(ALBEDO,vec3(.24,.196,.134),soil*.32);
+		ROUGHNESS = max(.086,ROUGHNESS-.108+.21*soil);
 		SPECULAR = .51;
 	}
 }

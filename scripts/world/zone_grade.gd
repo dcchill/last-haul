@@ -197,6 +197,8 @@ func _process(dt: float) -> void:
 		_sky_time += dt * sky_drift
 	_apply()
 	_apply_sky()
+	if zone is ZoneWoodlands and zone.district:
+		zone.district.deane.adapt(self,cam,dt)
 
 ## Step-in snap, for screenshots and teleports.
 func snap() -> void:

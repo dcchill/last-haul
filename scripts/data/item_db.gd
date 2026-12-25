@@ -2,6 +2,7 @@ extends Node
 ## Immutable item and loot-table definitions loaded from data/*.json.
 ## Gameplay code reads definitions through here; it never hardcodes item behavior by id.
 
+const AR15 := preload("res://scripts/art/ar15_kit.gd")
 const ITEMS_PATH := "res://data/items.json"
 const LOOT_PATH := "res://data/loot_tables.json"
 ## Every weapon attachment and how its modifiers stack (generated, see tools/weapons/attachments).
@@ -40,6 +41,8 @@ func _ready() -> void:
 func load_data() -> void:
 	items = _read_json(ITEMS_PATH).get("items", {})
 	items.merge(_read_json("res://data/armory.json").get("items", {}))
+	if AR15.installed():
+		items[AR15.ID] = AR15.definition(items.rifle_mcx)
 	loot_tables = _read_json(LOOT_PATH).get("tables", {})
 	for path in ["res://data/whiteout_items.json", "res://data/badlands_items.json"]:
 		var regional := _read_json(path)

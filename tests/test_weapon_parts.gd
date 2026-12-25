@@ -576,6 +576,9 @@ func _editor_photo(name: String) -> void:
 	for i in 8:
 		await RenderingServer.frame_post_draw
 	var image := t.get_viewport().get_texture().get_image() as Image
+	if OS.get_environment("LH_STUDIO_REVIEW") == "1":
+		t.eq(image.save_png(dir.path_join(name+".png")),OK,"studio capture")
+		return
 	t.eq(image.save_jpg(dir.path_join(name+".jpg"),.95),OK,"editor capture")
 
 func _buttons(node: Control) -> Array:

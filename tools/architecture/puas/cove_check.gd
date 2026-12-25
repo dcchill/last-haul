@@ -233,6 +233,8 @@ func _ready() -> void:
 			check(district.complete and not restored.locked and restored.is_open,"restored reader state")
 			check(absf(restored.panel.rotation_degrees.y)>85 and restored.get_node("Threshold").enabled,"restored panel and path")
 			check(raid.nav_regions.size()==count,"restored navigation")
+			if "daylight-check" in OS.get_cmdline_user_args():
+				check_market_light(cam)
 			print("RETURN ",district.retired.size()," doors ",raid.nav_regions.size()," regions ",failures," failures")
 			samples.append(residency())
 			check(samples[-1].stations==samples[0].stations,"station count after district return")
@@ -370,6 +372,26 @@ func traverse(player: Player, cam: Camera3D) -> void:
 	var output := "res://.godot/repair/walk-"+("reverse" if "reverse" in OS.get_cmdline_user_args() else "forward")
 	if "deane-review" in OS.get_cmdline_user_args():
 		output = "res://.godot/deane/walk"
+	var daylight := film and "daylight" in OS.get_cmdline_user_args()
+	var trace: FileAccess
+	var torch := player.flashlight
+	var parent := torch.get_parent()
+	var resting := torch.transform
+	if daylight:
+		output = "res://.godot/daylight/" + ("reverse" if "reverse" in OS.get_cmdline_user_args() else "walk")
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output))
+		trace = FileAccess.open(output.path_join("eyes.csv"),FileAccess.WRITE)
+		if not trace:
+			check(false,"cannot write walk trace in "+output)
+			return
+		trace.store_csv_line(["tick","x","y","z","yaw","room","ambient","exposure","eyes","torch","gpu_ms","draw_calls"])
+		# Hiding the player hides its lamp. Carry the same light on the
+		# follower camera and use the character's actual eye attributes.
+		torch.reparent(cam,false)
+		raid.zone.get_node("DayCycle").set_process(false)
+		raid.zone.atmosphere.cover = .87 if "overcast" in OS.get_cmdline_user_args() else 0.
+		raid.zone.atmosphere.wet = 0.
+		raid.zone.atmosphere.storm = 0.
 	var sample_interval := 6 if "deane-review" in OS.get_cmdline_user_args() else 24
 	var was_visible := player.visible
 	if film:
@@ -378,7 +400,7 @@ func traverse(player: Player, cam: Camera3D) -> void:
 		player.visible = false
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output))
 		cam.fov = 80.
-		raid.zone.light_for_hour(10.25)
+		raid.zone.light_for_hour(23. if daylight and "night" in OS.get_cmdline_user_args() else 10.25)
 	var store: Node3D = district.city.buildings.main_1801.host
 	if market:
 		origin = Vector3(-2334,227.6,99)
@@ -438,11 +460,22 @@ func traverse(player: Player, cam: Camera3D) -> void:
 			var here := player.global_position
 			cam.global_position = here+Vector3.UP*1.64
 			cam.rotation.y = player._yaw
+			if daylight:
+				cam.attributes = player.camera.attributes
+				var local := store.to_local(here)
+				torch.visible = local.z < -9.95 and local.x < -3.4
 			distance += here.distance_to(previous)
 			previous = here
 			ticks += 1
 			if film and ticks%sample_interval==0:
 				await RenderingServer.frame_post_draw
+				if daylight:
+					var grade: ZoneGrade = raid.zone.grade
+					trace.store_csv_line([str(ticks),str(here.x),str(here.y),str(here.z),str(cam.rotation.y),
+						grade._room_mood,str(grade.env.ambient_light_energy),str(grade.env.tonemap_exposure),
+						str(cam.attributes.exposure_multiplier if cam.attributes else 1.),str(torch.visible),
+						str(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid())),
+						str(Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME))])
 				var path := output.path_join("step_%04d.jpg"%ticks)
 				check(get_viewport().get_texture().get_image().save_jpg(path,.92)==OK,path)
 			airborne += int(not player.is_on_floor())
@@ -454,6 +487,11 @@ func traverse(player: Player, cam: Camera3D) -> void:
 			break
 	player.intent_override.move = Vector2.ZERO
 	player.set_physics_process(false)
+	if daylight:
+		trace.close()
+		torch.visible = false
+		torch.reparent(parent,false)
+		torch.transform = resting
 	if film:
 		player.visible = was_visible
 
@@ -889,3 +927,63 @@ func drive_north(cam: Camera3D) -> void:
 		for p in next.slice(1):
 			points.append(Vector2(p.x,p.z))
 	await drive_connection(cam,points,"continuous East Main to northern county")
+
+
+func check_market_light(cam: Camera3D) -> void:
+	var grade: ZoneGrade = raid.zone.grade
+	var site: Node3D = district.city.buildings.main_1801.host
+	var kit: RefCounted = district.deane
+	var old := cam.global_transform
+	for section in ["Deck","Interiors"]:
+		var deck: MeshInstance3D = site.get_node(section)
+		var tile := false
+		for i in deck.mesh.get_surface_count():
+			var mat := deck.get_active_material(i)
+			if mat.resource_name=="tile":
+				tile = mat is ShaderMaterial and mat.shader.resource_path=="res://shaders/cove_sales_floor.gdshader"
+		check(tile,"Deane floor in "+section)
+	var lenses := 0
+	for node: MeshInstance3D in site.find_children("*","MeshInstance3D",true,false):
+		if not node.mesh:
+			continue
+		for i in node.mesh.get_surface_count():
+			if node.mesh.surface_get_material(i)==Mats.still("light_warm"):
+				var lens := node.get_active_material(i) as ShaderMaterial
+				check(lens and lens.get_shader_parameter("emission_energy")==0.,"unpowered lamp face")
+				lenses += 1
+	check(lenses>0 and Mats.still("light_warm").get_shader_parameter("emission_energy")>0.,"local lamp override")
+	var racks := 0
+	for node: MultiMeshInstance3D in site.find_children("*","MultiMeshInstance3D",true,false):
+		var mesh := node.multimesh.mesh
+		for i in mesh.get_surface_count():
+			var mat := mesh.surface_get_material(i)
+			if mat is ShaderMaterial and mat.shader==preload("res://shaders/cove_shelf.gdshader"):
+				check(mat.get_shader_parameter("sheltered")==true,"sheltered enamel")
+				racks += node.multimesh.instance_count
+	check(racks>0,"stocked shelves after district return")
+	check(kit.spill.size()==6 and site.find_children("*","ReflectionProbe",true,false).is_empty(),"one set of openings after stream")
+	cam.global_position = site.to_global(Vector3(.65,1.64,-7.8))
+	raid.zone.light_for_hour(10.25)
+	grade.snap()
+	var initial := grade.env.tonemap_exposure
+	check(grade._room_mood!="","enclosed sales floor")
+	for lamp: Light3D in site.find_children("*","Light3D",true,false):
+		if lamp is SpotLight3D and lamp in kit.spill:
+			check(lamp.light_energy>0. and lamp.light_bake_mode==Light3D.BAKE_DISABLED,"diffuse window")
+		else:
+			check(not lamp.visible,"vacant fixture "+str(lamp.name))
+	kit.adapt(grade,cam,1./60.)
+	check(grade.env.tonemap_exposure>initial and grade.env.tonemap_exposure-initial<.01,"gradual entry")
+	for tick in 120:
+		kit.adapt(grade,cam,1./60.)
+	check(grade.env.tonemap_exposure>initial*1.08,"aisle adaptation")
+	raid.zone.light_for_hour(23.)
+	grade.snap()
+	for lamp in kit.spill:
+		check(is_zero_approx(lamp.light_energy),"no daylight after dark")
+	cam.global_transform = old
+	raid.zone.light_for_hour(10.25)
+	grade.snap()
+	for tick in 120:
+		kit.adapt(grade,cam,1./60.)
+	check(is_equal_approx(grade.env.tonemap_exposure,initial),"exposure restored on exit")

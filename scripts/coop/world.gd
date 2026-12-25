@@ -989,7 +989,7 @@ func _resolve(slot: String, outcome: String, where: String, grant := {}) -> void
 			"helix_activations":p.helix.activations,"helix_successes":p.helix.successes.size(),"damage_taken":p.condition.damage_taken,
 			"death_cause":p.get_meta("death_cause",""),"health_before":Coop.plans[slot].health,
 			"infection_before":Coop.plans[slot].infection.duplicate(),
-			"kills":p.get_meta("personal_kills",{}).duplicate(),"field_entries":p.get_meta("field_entries",{}).duplicate(),
+			"quest_kills":p.get_meta("quest_kills",{}).duplicate(),"kills":p.get_meta("personal_kills",{}).duplicate(),"field_entries":p.get_meta("field_entries",{}).duplicate(),
 			"shots":p.weapons.shots_fired,"distance":p.distance_moved,"found":[],"value_found":0,
 			"health_after":p.survivor.health,"infection_after":p.survivor.infection.duplicate()}
 		result.merge(intel.result(slot,outcome=="extracted"))

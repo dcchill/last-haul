@@ -3,6 +3,39 @@ extends RefCounted
 
 var t
 
+func _photo(id: String) -> void:
+	var dir := OS.get_environment("LH_KIT_CAPTURE")
+	if dir.is_empty() or DisplayServer.get_name() == "headless":
+		return
+	for i in 10:
+		await RenderingServer.frame_post_draw
+	var img := t.get_viewport().get_texture().get_image() as Image
+	if OS.get_environment("LH_STUDIO_REVIEW") == "1":
+		t.eq(img.save_png(dir.path_join(id+".png")),OK,"studio capture")
+		return
+	img.resize(1280,roundi(img.get_height()*1280.0/img.get_width()),Image.INTERPOLATE_LANCZOS)
+	t.eq(img.save_jpg(dir.path_join(id+".jpg"),.94),OK,"capture "+id)
+
+# Compare the existing PBR atlas with the fitted cloth in the same live raid.
+# Alternate the order to reduce drift from streaming and shader warmup.
+func _sample_cloth(r: Raid) -> void:
+	if OS.get_environment("LH_KIT_BENCH") != "1" or DisplayServer.get_name() == "headless":
+		return
+	var body := r.player.body.skin.body_mesh
+	var mat := body.get_surface_override_material(0)
+	for on in [false,true,true,false]:
+		body.set_surface_override_material(0,mat if on else null)
+		for i in 20:
+			await RenderingServer.frame_post_draw
+		var samples := []
+		for i in 120:
+			var start := Time.get_ticks_usec()
+			await RenderingServer.frame_post_draw
+			samples.append(Time.get_ticks_usec()-start)
+		samples.sort()
+		print("CLOTH ",on," us median ",samples[60]," p95 ",samples[113]," viewport ",t.get_viewport().size," draws ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," video ",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+	body.set_surface_override_material(0,mat)
+
 func _wait_raid(main: Node) -> Raid:
 	var start := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - start < maxi(60000, OS.get_environment("LH_RAID_LOAD_TIMEOUT_MS").to_int()):
@@ -33,10 +66,27 @@ func test_three_raid_loop() -> void:
 	main.current.begin_game()
 	t.check(await _wait_screen(main,"bunker_hub.gd"), "a new character enters the bunker")
 	t.eq(int(Profile.stats.raids), 0, "clean record before deployment")
+	main.current.open_wardrobe()
+	var room = main.current.wardrobe
+	room._tint("Trousers","Moss")
+	room._tint("Jacket","Slate")
+	room._select("recipes")
+	room.title.text = "First aid"
+	room._edit("new")
+	room._apply()
+	t.eq(Profile.wardrobe.dyes.get("Trousers"),"Moss","apply a bunker fitting")
+	await _photo("deployment")
+	room.request_leave()
 	# --- Raid 1: loot and extract
 	main.current.services._deploy()
 	var r: Raid = await _wait_raid(main)
 	t.check(r.hud != null and r.inventory_ui != null, "raid has HUD and inventory")
+	if not OS.get_environment("LH_KIT_CAPTURE").is_empty():
+		r.player.view.set_third_person(true)
+		await _photo("raid")
+		await _sample_cloth(r)
+		r.player.view.set_third_person(false)
+		await _photo("sleeves")
 	# Reproduce a wound through the live damage, HUD and physical treatment paths.
 	var hit := DamageInfo.melee(18.0,r.player.global_position,Vector3.RIGHT,null,1.0)
 	hit.limb = "arm_l"
@@ -88,10 +138,23 @@ func test_three_raid_loop() -> void:
 		await t.get_tree().process_frame
 	t.check(await _wait_screen(main, "results.gd"), "extraction leads to the results screen")
 	t.eq(int(Profile.stats.extracts), 1, "extraction recorded")
+	await _photo("return")
 	t.check(Profile.loadout.count_item("val_shard") == 1, "extracted loot carried home")
 	# --- Hub: move loot to stash, sell, buy, treat
-	main.show_screen("hub")
+	var back = main.current.find_children("*","Button",true,false).filter(func(b): return b.text == "Return to wardrobe")
+	t.eq(back.size(),1,"wardrobe return available")
+	back.front().pressed.emit()
 	await t.get_tree().process_frame
+	var fitting = main.current.wardrobe
+	t.check(fitting != null and fitting.draft.slots.primary == Profile.loadout.slots.primary,"surviving instance ready to fit")
+	fitting._tint("Jacket","Riverbed")
+	fitting._select("recipes")
+	fitting.title.text = "After extraction"
+	fitting._edit("new")
+	fitting._apply()
+	t.eq(Profile.wardrobe.dyes.Jacket,"Riverbed","use the newly earned cloth")
+	await _photo("unlocked")
+	fitting.request_leave()
 	var hub = main.current.services
 	var s := Profile.loadout.find_stack(func(x): return x.id == "val_shard")
 	Profile.loadout.remove_stack(s)
@@ -122,6 +185,8 @@ func test_three_raid_loop() -> void:
 	t.eq(Profile.stash.entries.size(), stash_n, "stash persists across sessions")
 	t.eq(Profile.currency, money, "currency persists across sessions")
 	t.eq(int(Profile.stats.raids), 2, "raid count persists")
+	t.eq(Profile.wardrobe.recipes.front().title,"First aid","recipe survives field loss")
+	t.check(preload("res://scripts/inventory/outfit.gd").unlocked("Riverbed"),"extraction pattern kept")
 	# --- Raid 3: re-equip from the issue kit path, then abandon (MIA)
 	main.show_screen("hub", {"tab": "operations"})
 	await t.get_tree().process_frame

@@ -4,6 +4,8 @@ For Sentinel and Spectre, follow the [AR optics standard and validation record](
 
 For fictional weapon art, use the [weapon art standard](../.agents/skills/last-haul-weapon-art-standard/SKILL.md) and the [Vektor PC-9 Meridian review](Meridian/README.md). Check weapon and attachment imports against the [scale reference](../tools/weapons/scale/reference-v1.json). Run the [catalog guard and full assembly check](../tools/weapons/scale/verify.py) before accepting changed art.
 
+For first-person handling, use the [AR-15 motion standard and local review procedure](HumanAnimation/WeaponMotion.md).
+
 Use the [regional environment standard](Environment/STANDARD.md) for site and material reviews. The [regional survey](Environment/README.md) records current coverage, matched views, test results and unresolved work.
 
 For raid lighting, see the [SDFGI profiles and performance review](GI/README.md) and [matched gameplay views](GI/index.html).
@@ -19,6 +21,8 @@ The [Drifter production ledger](Drifters/README.md) tracks raid integration, ass
 The [HELIX implementation and capture log](HELIX/README.md) covers mutation mechanics, FIELD OS, raid checks and remaining work.
 
 The [survivor campaign guide](Replayability/README.md) covers field assignments, investigations, regional freight, the bunker display, equipment history and replay tests.
+
+The [Quest Studio guide](QuestStudio/README.md) covers visual campaign authoring, the existing runtime integration, playtest isolation and validation.
 
 The [Environmental Detail Generator](PEDS/README.md) covers reversible building weathering, pilot captures and performance checks.
 

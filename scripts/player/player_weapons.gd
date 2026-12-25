@@ -32,6 +32,8 @@ const M4Motion := preload("res://scripts/player/m4_motion.gd")
 var _m4: M4Motion
 const P9Motion := preload("res://scripts/player/p9_motion.gd")
 var _p9: P9Motion
+const AR15Motion := preload("res://scripts/player/ar15_motion.gd")
+var _ar15: AR15Motion
 const Handling := preload("res://scripts/player/weapon_handling.gd")
 var _handling: Handling
 ## Sampled once, even when only the third-person model is visible.
@@ -203,7 +205,7 @@ func _ready() -> void:
 
 func equip_initial() -> void:
 	var first := "primary" if player.loadout.slots["primary"] != null else ("secondary" if player.loadout.slots["secondary"] != null else "")
-	_set_weapon("" if player.safe_mode else first)
+	_set_weapon("" if player.safe_mode else first, true)
 	state = "drawing"
 	state_t = 0.0
 
@@ -423,7 +425,7 @@ func _fallback_slot() -> String:
 			return s
 	return ""
 
-func _set_weapon(s: String) -> void:
+func _set_weapon(s: String, initial := false) -> void:
 	if ar_display:
 		ar_display.blank()
 		AROptic.stow(ar_display.part)
@@ -464,6 +466,7 @@ func _set_weapon(s: String) -> void:
 	_ak = null
 	_m4 = null
 	_p9 = null
+	_ar15 = null
 	_handling = null
 	held_meshes.clear()
 	var previous_hands := grip_hands
@@ -497,6 +500,8 @@ func _set_weapon(s: String) -> void:
 		for path in ["Body/Barrel", "Mag/Round"]:
 			_handling.hands.profile.moving[path] = model.get_node(path)
 	grip_hands = _handling.hands if _handling else Handling.Hands.new(stack, model)
+	if stack.id == AR15Motion.Kit.ID:
+		_ar15 = AR15Motion.new(model, grip_hands, initial and stack.rounds > 0)
 	grip_hands.inherit_pose(previous_hands)
 	var left := model.get_node_or_null("GripL") as Node3D
 	var right := model.get_node_or_null("GripR") as Node3D
@@ -527,7 +532,7 @@ func _set_weapon(s: String) -> void:
 	_pose_rot = _LOWERED_ROT
 	if grip_hands.top_grip:
 		_pose_rot = Handling.FMG_CARRY_ROT
-	if _ak or _p9:
+	if _ak or _p9 or _ar15:
 		_pose_pos = HIP_POS
 		_pose_rot = Vector3.ZERO
 	_pose_pos_v = Vector3.ZERO
@@ -549,6 +554,8 @@ func _pose_view_arms() -> void:
 	if arms == null:
 		arms = ViewHands.new()
 		viewmodel.add_child(arms)
+		if player.body:
+			player.body._dress()
 	if player.body and player.body.parcel_pose>=0:
 		arms.show()
 		arms.empty(player.body)
@@ -559,7 +566,7 @@ func _pose_view_arms() -> void:
 	if model == null or player.helix.hands_busy():
 		arms.empty(player.body)
 	elif model.visible and grip_hands:
-		grip_hands.pose(arms, model.transform)
+		grip_hands.pose(arms, model.transform, _handling.carry if _handling and not _ar15 else null)
 	elif model.visible:
 		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12,
 			_ak, _m4.wrist if _m4 else Transform3D.IDENTITY, _m4.fingers if _m4 else null)
@@ -1023,7 +1030,9 @@ func _fire() -> void:
 		shot.pitch_scale *= float(wdef.get("suppressed_pitch", 0.82))
 	Stimuli.emit(player.global_position, float(wdef.noise), "gunshot", player)
 	player.condition.on_own_shot(float(wdef.noise))
-	if _p9:
+	if _ar15:
+		_ar15.fire(_fire_cd)
+	elif _p9:
 		_p9.fire()
 	elif bool(wdef.get("slide", wdef.model == "pistol")):
 		_cycle_action(Handling.SLIDE_TRAVEL, 0.03, 0.07)
@@ -1174,6 +1183,8 @@ func draw_time() -> float:
 		return 0.0
 	# Allow time for the folded FMG to swing open before the grip change.
 	var base := 1.08 if grip_hands and grip_hands.top_grip else 0.45
+	if _ar15 and _ar15._first_draw:
+		base = 1.65
 	return base / float(wdef.get("handling", 1.0)) * player.character.mod("draw_time_mult")
 
 ## Seconds the reload under way takes in full. Everything that times or animates a reload
@@ -1264,7 +1275,11 @@ func _apply_shot_recoil() -> void:
 	_idle_t = 0.0
 	# Free aim already raises the model. Ease out the extra spring tilt as the sights align.
 	var pulse := clampf(rv / 3.0, 0.15, 1.0) * lerpf(1.0, 0.35, ads_t)
-	if _p9:
+	if _handling and not _ar15:
+		# Existing pistol and AK clips already contribute most of the kick.
+		var gain := .38 if _p9 or _ak else 1.0
+		_handling.carry.fire(float(wdef.recoil_v)*.76*gain, rh*2.0)
+	if _p9 or _ar15:
 		return # The Fire take already includes the cosmetic kick.
 	if _m4:
 		_m4.shot_time = 0.0
@@ -1492,11 +1507,6 @@ func _animate_shell() -> void:
 func _ease(t: float) -> float:
 	return t * t * (3.0 - 2.0 * t)
 
-func _ease_out_back(t: float) -> float:
-	var c1 := 1.3
-	var c3 := c1 + 1.0
-	return 1.0 + c3 * pow(t - 1.0, 3) + c1 * pow(t - 1.0, 2)
-
 ## 0 -> 1 between a and b, smoothed.
 func _ramp(f: float, a: float, b: float) -> float:
 	return _ease(clampf((f - a) / (b - a), 0.0, 1.0))
@@ -1542,7 +1552,10 @@ func _animate(dt: float) -> void:
 	var scope_motion := _scope_motion_scale()
 	var sight := model.get_node_or_null("Sight") as Marker3D
 	var eye_d: float = {"scope": 0.05, "dot": 0.13, "bead": 0.17, "iron": 0.22}.get(model.get_meta("sight_kind", "iron"), 0.2)
-	var ads_pos := Vector3(0, 0, -eye_d) - (sight.position if sight else Vector3.ZERO)
+	var aim_roll := AR15Motion.AIM_ROLL if _ar15 else 0.0
+	if _ar15:
+		eye_d = .168
+	var ads_pos := Vector3(0, 0, -eye_d) - (Basis(Vector3.BACK, aim_roll) * sight.position if sight else Vector3.ZERO)
 	ads_pos.z -= float(model.get_meta("sight_travel",0.0))
 	ads_pos -= model.get_meta("eyepiece_offset",Vector3.ZERO)
 	if _flip > 0.0:
@@ -1589,11 +1602,14 @@ func _animate(dt: float) -> void:
 	rot *= scope_motion
 	# Raising to the shoulder follows a slight arc (dip, cant, then settle).
 	var arc := sin(e * PI)
-	pos += HIP_POS.lerp(ads_pos, e) + Vector3(-0.01, -0.018, 0.015) * arc
+	pos += HIP_POS.lerp(ads_pos, e) + Vector3(-.019, -.022, .025) * arc
+	# The stock comes in before the muzzle levels. Both offsets vanish
+	# on the sight axis, including under magnification.
+	rot.x += .052 * arc * (1.0-1.6*e)
 	# Raise the held pose before solving the arms, so the wrist follows the
 	# receiver while the shoulders stay seated outside the player camera.
 	pos.y += VIEWMODEL_HIP_LIFT * framing * (1.0 - _ease(_sprint_w)) * (1.0 - _ease(_lower_w))
-	rot.z += 0.07 * arc
+	rot.z += .135 * arc + aim_roll * e
 	# Aim drift (the actual shot direction) carried by the weapon.
 	var swayv := _aim_sway_offset()
 	rot.x += deg_to_rad(swayv.y)
@@ -1601,8 +1617,13 @@ func _animate(dt: float) -> void:
 
 	# --- State poses
 	var motion := Transform3D.IDENTITY
-	if _p9:
-		var walk := clampf(move_amt * 2.0, 0.0, 1.0) if grounded else 0.0
+	var walk := clampf(move_amt * 2.0, 0.0, 1.0) if grounded else 0.0
+	var phase := player.body.phase() * TAU - .9 if player.body and player.body.is_processing() else b
+	if _handling and not _ar15:
+		_handling.carry.advance(dt, running and ads_t < .05 and _wall_pull < .12, phase, _heft())
+	if _ar15:
+		motion = _ar15.pose(self, dt, walk, _sprint_w, hip)
+	elif _p9:
 		motion = _p9.pose(self, dt, walk, _sprint_w, hip)
 	elif _ak and state == "drawing":
 		motion = _ak.draw(state_t / draw_time())
@@ -1615,11 +1636,7 @@ func _animate(dt: float) -> void:
 		pos += sp[0]
 		rot += sp[1]
 		if _handling:
-			var walk_weight := clampf(move_amt * 2.0, 0, 1) if grounded else 0.0
-			# _bob_t is latched by physics. The local animator advances the
-			# same foot cycle on each rendered frame, even above 60 Hz.
-			var phase := player.body.phase() * TAU - 0.9 if player.body and player.body.is_processing() else b
-			motion = _handling.carry.stride(phase, walk_weight, _ease(_sprint_w), hip)
+			motion = _handling.carry.stride(phase, walk, _ease(_sprint_w), hip)
 		elif _ak:
 			motion = _ak.movement(_sway_t, clampf(move_amt * 2.0, 0, 1) if grounded else 0.0, _ease(_sprint_w), hip)
 		elif _m4:
@@ -1655,6 +1672,8 @@ func _animate(dt: float) -> void:
 	var mp := _pose_pos + _spr_pos
 	if _ak or _m4:
 		motion = motion * (_ak.shot(dt) if _ak else _m4.shot(dt))
+	if _handling and not _ar15:
+		motion *= _handling.carry.shot(dt,e)
 	if _ak or _m4 or _handling:
 		mb = mb * motion.basis
 		mp += motion.origin
@@ -1665,7 +1684,7 @@ func _animate(dt: float) -> void:
 		model.transform = Transform3D(fb * mb, pivot + fb * (mp - pivot))
 	else:
 		model.transform = Transform3D(mb, mp)
-	if not _p9:
+	if not _p9 and not _ar15:
 		_animate_parts(dt)
 	if grip_hands:
 		if _m4:
@@ -1772,15 +1791,18 @@ func _state_pose() -> Array:
 	var r := Vector3.ZERO
 	match state:
 		"holstering":
-			var k := clampf(state_t / SWAP_TIME, 0, 1)
-			k = k * k * k
-			p += _LOWERED_POS * k
-			r += _LOWERED_ROT * k
+			var f := clampf(state_t / SWAP_TIME, 0, 1)
+			var k := smoothstep(.07,.64,f)
+			var tuck := _bump(f,0,.52)
+			p += Vector3(-.07,-.34,.023)*k + Vector3(.02,.008,-.047)*tuck
+			r += Vector3(-.67,.43,-.38)*k + Vector3(.12,-.07,-.19)*tuck
 		"drawing":
-			var dur := draw_time()
-			var k := 1.0 - _ease_out_back(clampf(state_t / dur, 0, 1))
-			p += _LOWERED_POS * k
-			r += _LOWERED_ROT * k
+			var f := clampf(state_t / draw_time(),0,1)
+			var k := 1.0 - smoothstep(0,.37,f)
+			var drive := _bump(f,.04,.57)
+			var check := _bump(f,.29,.83)
+			p += _LOWERED_POS*k + Vector3(-.046,.029,-.054)*drive + Vector3(.01,-.007,.013)*check
+			r += _LOWERED_ROT*k + Vector3(.144,-.12,.18)*drive + Vector3(-.047,.027,-.092)*check
 		"reloading":
 			if not _shell_loading:
 				var f := clampf(state_t / reload_total(), 0, 1)
@@ -1836,7 +1858,14 @@ func _step_springs(target_pos: Vector3, target_rot: Vector3, dt: float) -> void:
 	var steps := clampi(ceili(dtc / 0.004), 1, 16)
 	var h := dtc / steps
 	# Keep the short FMG presentation in phase with its hinged parts.
-	var frequency := 55.0 if _handling and _handling.folding(state) else POSE_W
+	var frequency := POSE_W
+	if _handling:
+		if _handling.folding(state):
+			frequency = 55.0
+		elif not _ar15 and not _p9 and state in ["drawing","holstering","pumping","clearing","reloading","inspecting"]:
+			frequency = 40.0 / sqrt(_heft())
+		elif ads_t > 0.0:
+			frequency = 30.0
 	var w2 := frequency * frequency
 	var c := 2.0 * frequency
 	# Spring stiffness falls with weight (and the inertia setting); damping keeps a visible overshoot.
@@ -1890,7 +1919,9 @@ func _detect_body_events() -> void:
 ## Replicas can have an action clock (authority) or equipment alone. Run
 ## solely from that state at the body's existing distance-dependent rate.
 func sample_remote_grip(dt: float) -> void:
-	if _handling:
+	if _ar15:
+		_ar15.pose(self,dt,0.0,0.0,1.0)
+	elif _handling:
 		_handling.parts(self, dt, false)
 	elif _m4:
 		if state == "reloading":
@@ -1987,10 +2018,14 @@ func on_holder_hurt(amount: float, cause: String) -> void:
 	if stack != null and ThermalOptic.fitted(stack) and amount > 0.0:
 		ThermalOptic.on_holder_hurt(stack, amount, cause == "fall")
 
+func inspect_time() -> float:
+	return 4.8 if _ar15 else INSPECT_TIME
+
 func _start_inspect() -> void:
 	state = "inspecting"
 	state_t = 0.0
-	_reload_events = [{"t": 0.55, "ev": "look"}, {"t": 1.2, "ev": "check"}, {"t": 1.9, "ev": "report"}]
+	var pace := inspect_time() / INSPECT_TIME
+	_reload_events = [{"t": 0.55*pace, "ev": "look"}, {"t": 1.2*pace, "ev": "check"}, {"t": 1.9*pace, "ev": "report"}]
 
 func _process_inspect() -> void:
 	while not _reload_events.is_empty() and state_t >= _reload_events[0].t:
@@ -2004,7 +2039,7 @@ func _process_inspect() -> void:
 					Sfx.play("relay_click", -14.0, 0.02)
 			"report":
 				notice.emit(inspect_text(), "info")
-	if state_t >= INSPECT_TIME:
+	if state_t >= inspect_time():
 		_reload_events.clear()
 		state = "idle"
 

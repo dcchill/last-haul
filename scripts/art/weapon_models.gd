@@ -18,6 +18,8 @@ static var hd := false
 const EquipmentSurface := preload("res://scripts/art/equipment_surface.gd")
 
 static func build(model: String, procedural := false, allow_hd := true, scoped := false) -> Node3D:
+	if model == "ar15_local" and ItemDB.AR15.installed():
+		return ItemDB.AR15.build()
 	var root := Node3D.new()
 	root.name = "Weapon_" + model
 	if not procedural and allow_hd and hd and _from_asset(root, model, HD_DIR):

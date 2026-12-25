@@ -179,6 +179,16 @@ func _ready() -> void:
 	b.offset_top = -62
 	b.offset_bottom = -20
 	add_child(b)
+	if Coop.authority():
+		var kits := UITheme.button("Return to wardrobe",func(): Game.goto_hub("wardrobe"),280)
+		kits.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+		kits.offset_left = 358
+		kits.offset_right = 638
+		kits.offset_top = -62
+		kits.offset_bottom = -20
+		add_child(kits)
+		if outcome == "extracted" and int(Profile.stats.extracts) in [1,5]:
+			mast.add_child(UITheme.label("Cloth finish unlocked  /  " + ("Riverbed" if int(Profile.stats.extracts) == 1 else "Night pine"),16,UITheme.ACCENT))
 	Sfx.ui("extract_done" if outcome == "extracted" else "ui_error", -6.0)
 
 # Arrival, interrupted contact and loss have different silhouettes, even on a

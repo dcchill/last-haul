@@ -16,7 +16,11 @@ var player: Player = null
 var _rail := preload("res://scripts/ui/rail_controls.gd").new()
 var _vp: SubViewport
 var _pivot: Node3D
-var _slots: VBoxContainer
+var _slots: GridContainer
+var _zoom := 1.0
+var _offset := Vector2.ZERO
+var _heading: Label
+const Art := preload("res://scripts/ui/armory_style.gd")
 var _choices: VBoxContainer
 var _stats: GridContainer
 var _notes: Label
@@ -58,37 +62,27 @@ func _accessible() -> bool:
 	return loadout.holds(stack) or (other != null and other.contains(stack))
 
 func _build() -> void:
-	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(UITheme.backdrop())
-	var row := HBoxContainer.new()
-	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	row.offset_left = 12
-	row.offset_top = 12
-	row.offset_right = -12
-	row.offset_bottom = -12
-	row.add_theme_constant_override("separation", 8)
-	add_child(row)
-	var left := UITheme.section(row, ItemDB.display_name(stack.id), Vector2(420, 0))
-	(left.get_parent() as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var root := Art.room(self,.35)
+	var head := Art.header(root,"FIELD KIT")
+	Art.label(head,ItemDB.display_name(stack.id),22)
+	Art.gap(head)
+	Art.label(head,"CARRIED ONLY" if player else "INVENTORY",14,Art.SOFT,true)
+	Art.primary(Art.button(head,"Done",close))
+	var row := Art.row(root,26)
+	row.size_flags_vertical = Art.GROW
+	var left := Art.column(row)
+	left.size_flags_horizontal = Art.GROW
 	var holder := SubViewportContainer.new()
 	holder.stretch = true
 	holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	holder.custom_minimum_size = Vector2(380, 180)
 	holder.gui_input.connect(_turn)
 	left.add_child(holder)
-	var guide := Control.new()
-	guide.mouse_filter = MOUSE_FILTER_IGNORE
-	guide.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	holder.add_child(guide)
-	guide.draw.connect(func():
-		UITheme.Design.bracket(guide,Rect2(Vector2.ZERO,guide.size).grow(-4),UITheme.MED,18)
-		UITheme.Design.ruler(guide,Rect2(20,guide.size.y-16,guide.size.x-40,12),UITheme.LINE,12))
 	_vp = SubViewport.new()
 	_vp.own_world_3d = true
 	_vp.transparent_bg = true
 	_vp.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	Studio.backdrop(holder)
 	# The container's resize can arrive before the stretched viewport has its size.
 	_vp.size_changed.connect(_frame_model)
 	holder.add_child(_vp)
@@ -97,9 +91,11 @@ func _build() -> void:
 	_rail.changed.connect(_move_rail)
 	left.add_child(_rail)
 	_stats = GridContainer.new()
-	_stats.columns = 6
+	_stats.columns = 9
 	_stats.add_theme_constant_override("h_separation", 8)
 	_stats.add_theme_constant_override("v_separation", 0)
+	Art.rule(left)
+	_heading = Art.label(left,"",14,Art.GOLD,true)
 	left.add_child(_stats)
 	_notes = UITheme.wrapped("", UITheme.DIM)
 	left.add_child(_notes)
@@ -109,26 +105,22 @@ func _build() -> void:
 	_bar.custom_minimum_size = Vector2(0, 6)
 	_bar.visible = false
 	left.add_child(_bar)
-	_msg = UITheme.wrapped("Drag to turn the weapon.", UITheme.DIM)
-	left.add_child(_msg)
-	left.add_child(UITheme.button("Done", close, 120))
-	var list := ScrollContainer.new()
-	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	UITheme.section(row, "Mounts", Vector2(250, 0)).add_child(list)
-	_slots = VBoxContainer.new()
-	list.add_child(_slots)
-	var pick := UITheme.section(row, "Compatible parts", Vector2(320, 0))
-	var sc := ScrollContainer.new()
-	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	pick.add_child(sc)
+	_msg = Art.label(left,"Drag to turn   /   Right drag to pan   /   Scroll to zoom   /   Double-click to frame",15,Art.SOFT)
+	_msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var right := Art.column(row,9)
+	right.custom_minimum_size.x = 363
+	Art.label(right,"MOUNTS",15,Art.GOLD,true)
+	_slots = GridContainer.new()
+	_slots.columns = 2
+	_slots.add_theme_constant_override("h_separation",10)
+	Art.scroll(right,_slots).size_flags_stretch_ratio = 1.35
+	Art.rule(right)
+	Art.label(right,"COMPATIBLE PARTS",15,Art.GOLD,true)
 	_choices = VBoxContainer.new()
-	_choices.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	sc.add_child(_choices)
+	Art.scroll(right,_choices)
 
 func _studio() -> void:
-	Studio.light(_vp, true)
+	Art.light(Studio.light(_vp, true))
 	var cam := Camera3D.new()
 	cam.position = Vector3(0, 0.0, 1.5)
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL
@@ -149,8 +141,8 @@ func _frame_model() -> void:
 		bounds = bounds.merge(aabb) if bounds.has_volume() else aabb
 	var cam := _vp.get_camera_3d()
 	if cam and bounds.has_volume():
-		cam.position = bounds.get_center() + Vector3(0, 0, 2)
-		cam.size = Studio.fit(bounds.size.x, bounds.size.y, Vector2(_vp.size))
+		cam.position = bounds.get_center() + Vector3(_offset.x, _offset.y, 2)
+		cam.size = Studio.fit(bounds.size.x, bounds.size.y, Vector2(_vp.size)) / _zoom
 	_vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_rail.surface.queue_redraw()
 
@@ -159,6 +151,21 @@ func _move_rail(slot: String, target: Array, expected: String) -> void:
 		_act(WeaponParts.Rails.move.bind(stack,slot,target,expected),WeaponParts.swap_time(stack.parts[slot]))
 
 func _turn(e: InputEvent) -> void:
+	if e is InputEventMouseButton and e.pressed:
+		if e.double_click:
+			_zoom = 1.
+			_offset = Vector2.ZERO
+			_pivot.rotation_degrees = Vector3(8,64,0)
+			_frame_model()
+			return
+		if e.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
+			_zoom = clampf(_zoom * (1.16 if e.button_index == MOUSE_BUTTON_WHEEL_UP else .86),.55,6.)
+			_frame_model()
+			return
+	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+		_offset += Vector2(-e.relative.x,e.relative.y)*_vp.get_camera_3d().size/maxf(1,_vp.size.y)
+		_frame_model()
+		return
 	if _rail.handle(e):
 		return
 	if e is InputEventMouseMotion and e.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -188,10 +195,16 @@ func _refresh() -> void:
 		_selected = open[0] if not open.is_empty() else ""
 	_show_model(stack)
 	for slot in open:
-		_slots.add_child(UITheme.label(String(WeaponParts.LABEL[slot]), 13, UITheme.ACCENT if slot == _selected else UITheme.DIM))
+		Art.label(_slots,WeaponParts.LABEL[slot],15,Art.GOLD if slot == _selected else Art.SOFT)
 		var part: ItemStack = stack.parts.get(slot)
-		var b := UITheme.button(UITheme.fit(ItemDB.display_name(part.id) if part else "Empty", 210), _select.bind(slot), 226)
-		_slots.add_child(b)
+		var b := Art.button(_slots,ItemDB.display_name(part.id) if part else "Empty",_select.bind(slot))
+		b.toggle_mode = true
+		b.set_pressed_no_signal(slot == _selected)
+		b.size_flags_horizontal = Art.GROW
+		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		b.clip_text = true
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		b.tooltip_text = b.text
 	_list_choices()
 
 func _show_model(s: ItemStack) -> void:
@@ -201,12 +214,15 @@ func _show_model(s: ItemStack) -> void:
 	var m := WeaponModels.build_stack(s)
 	_pivot.add_child(m)
 	_rail.present(s,_selected if s==stack else "",m)
+	for mesh in _rail.meshes:
+		mesh.material_overlay = null
 	var muzzle := m.get_node_or_null("Muzzle") as Node3D
 	m.position = Vector3(0, 0.03, -(muzzle.position.z + 0.3) * 0.5 if muzzle else 0.0)
 	_frame_model()
 
 func _select(slot: String) -> void:
 	_selected = slot
+	_choices.get_parent().scroll_vertical = 0
 	_refresh()
 
 func _list_choices() -> void:
@@ -263,22 +279,20 @@ func _change(slot: String, part: ItemStack, expected: String, old: ItemStack) ->
 	return WeaponParts.fit(stack,part,grids())
 
 func _choice(s: ItemStack, p: Dictionary) -> void:
-	var row := HBoxContainer.new()
-	row.add_child(ItemIcons.rect(s.id,Vector2(72,36),s))
-	var b := UITheme.button(UITheme.fit(ItemDB.display_name(s.id), 190), _act.bind(_change.bind(_selected,s,WeaponParts.signature(stack),stack.parts.get(_selected)), WeaponParts.swap_time(s)), 205)
+	var info := "Owned   /   %+.2f kg" % (s.total_weight() - (stack.parts[_selected].total_weight() if stack.parts.has(_selected) else 0.0))
+	if player != null:
+		info += "   /   %.1fs" % WeaponParts.swap_time(s)
+	var change := _change.bind(_selected,s,WeaponParts.signature(stack),stack.parts.get(_selected))
+	var b := Art.item_button(_choices,s,ItemDB.display_name(s.id),info,_act.bind(change,WeaponParts.swap_time(s)),false)
 	b.tooltip_text = ItemDB.display_name(s.id)
-	b.mouse_entered.connect(_preview.bind(_selected, s))
+	b.toggle_mode = false
+	b.mouse_entered.connect(_preview.bind(_selected,s))
 	b.mouse_exited.connect(_restore)
-	row.add_child(b)
-	_choices.add_child(row)
+	b.focus_entered.connect(_preview.bind(_selected,s))
+	b.focus_exited.connect(_restore)
 	var hint := WeaponParts.returns_hint(stack,_selected,s)
 	if hint != "":
 		_choices.add_child(UITheme.wrapped(hint,UITheme.WARN,280))
-	var rarity := String(s.def().rarity)
-	var info := "%s · %+.2f kg" % [rarity.capitalize(), s.total_weight() - (stack.parts[_selected].total_weight() if stack.parts.has(_selected) else 0.0)]
-	if player != null:
-		info += " · %.1fs" % WeaponParts.swap_time(s)
-	_choices.add_child(UITheme.wrapped(info, ItemDB.RARITY_COLOR.get(rarity, UITheme.DIM), 280))
 	var lines := [WeaponStats.describe(p.get("mods", {}))]
 	if AROptic.is_ar(s.id):
 		lines.append(AROptic.status(s))
@@ -342,11 +356,14 @@ func _show_stats(now_stack: ItemStack, trial: ItemStack = null) -> void:
 	for c in _stats.get_children():
 		_stats.remove_child(c)
 		c.queue_free()
+	_heading.text = "INSTALLED   /   PREVIEW" if trial else "INSTALLED   /   EFFECTS AGAINST BASE"
 	var now := WeaponParts.effective(now_stack)
 	var next := WeaponParts.effective(trial) if trial != null else {}
 	for stat in WeaponStats.ids():
 		var a := _ratio(now, stat)
 		var b := _ratio(next, stat) if trial != null else a
+		if is_equal_approx(a,1.) and is_equal_approx(b,1.):
+			continue
 		_cell(WeaponStats.label(stat), "%+d%%" % roundi((a - 1.0) * 100.0), "%+d%%" % roundi((b - 1.0) * 100.0), (b - a) * WeaponStats.better(stat), trial != null)
 	var aim_a := float(now.get("ads_time", 0.0))
 	var aim_b := float(next.get("ads_time", aim_a))
@@ -371,12 +388,11 @@ func _parts_weight(s: ItemStack) -> float:
 		kg += p.total_weight()
 	return kg
 
-## One stat in the two-across table: name, value, and the new value when a part is pointed at.
 func _cell(title: String, value: String, after: String, gain: float, comparing: bool) -> void:
-	_stats.add_child(UITheme.label(title, 16, UITheme.DIM))
-	_stats.add_child(UITheme.label(value, 16, UITheme.TEXT))
+	Art.label(_stats,title,15,Art.SOFT).size_flags_horizontal = Art.GROW
+	Art.label(_stats,value,15)
 	var changed := comparing and after != value
-	_stats.add_child(UITheme.label("> " + after if changed else "", 16, UITheme.GOOD if gain > 0.0 else UITheme.WARN))
+	Art.label(_stats,"→ " + after if changed else "",15,UITheme.GOOD if gain > 0.0 else UITheme.WARN)
 
 # ------------------------------------------------------------------ changes
 

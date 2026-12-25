@@ -5,7 +5,7 @@ from pathlib import Path
 
 import numpy as np
 
-from fit_contacts import contact_gaps, contact_hulls, region
+from fit_contacts import BASE_GRIPS, BOX_GRIPS, SEATED, contact_gaps, contact_hulls, region
 from fit_fingers import chain, gaps, names, planes
 from review_fingers import interval
 
@@ -36,24 +36,66 @@ def contact_result(mode, relative, hulls, attached=True):
     # frame cannot rule out a hand slipping during the exchange.
     spread = np.max(np.linalg.norm(np.array(relative) - relative[0], axis=2))
     clearance = contact_gaps(relative[0], hulls).min((1, 2))
-    required = {"right": [0, 2, 3, 4], "action": [0, 1, 2]}.get(mode, range(5))
+    # The two lower fingers can roll clear of the base on a short box.
+    required = {"right": [0, 2, 3, 4], "action": [0, 1, 2], "seat": [0, 1, 2]}.get(mode, range(5))
     ok = attached and spread < 1 and clearance.min() >= -3 and clearance[required].max() <= 6
     return dict(samples=len(relative), drift_mm=round(float(spread), 4),
                 gap_mm=clearance.round(3).tolist(), passed=bool(ok))
 
 
+def magazine_contacts(item, cfg, rows, raw):
+    # The free grip and the final push are rigid in magazine space. During
+    # the roll between them only the thumb and index must remain planted.
+    phases = {"mag": [], "seat": [], "roll": []}
+    for i, row in enumerate(rows):
+        if row["weights"][1] != 1 or not row["visible"]:
+            continue
+        position = row.get("seating", 0)
+        phase = "mag" if position == 0 else "seat" if position == 1 else "roll"
+        points = chain(raw[i, :15].reshape(5, 3, 10))
+        frame = np.array(row["mag"]).reshape(4, 3)
+        phases[phase].append((points - 1000 * frame[3]) @ frame[:3].T)
+    if not any(phases.values()):
+        return
+    vertices = region(item, cfg, "mag")
+    hulls = contact_hulls(item, "mag", vertices)
+    for phase, relative in phases.items():
+        if not relative:
+            continue
+        if phase == "roll":
+            gap = np.array([contact_gaps(p, hulls).min((1, 2)) for p in relative])
+            yield phase, dict(samples=len(relative), min_gap_mm=round(float(gap.min()), 3),
+                              guide_gap_mm=round(float(gap[:, :2].max()), 3),
+                              passed=bool(gap.min() >= -3 and gap[:, :2].max() <= 6))
+            continue
+        result = contact_result(phase, relative, hulls)
+        if phase == "mag" and item in BOX_GRIPS:
+            height = relative[0][1:, -1, 1] - vertices[:, 1].min()
+            result["pad_height_mm"] = height.round(2).tolist()
+            if height.min() <= 0 or height[0] < .4 * np.ptp(vertices[:, 1]):
+                result["passed"] = False
+        if phase == "mag" and item in BASE_GRIPS:
+            # Measure normal to the actual plate, including tilted bases.
+            x, y, z, slope = BASE_GRIPS[item]
+            height = (relative[0][:, -1] - [x, y, z]) @ [0, np.cos(slope), np.sin(slope)]
+            result["floorplate_mm"] = height.round(2).tolist()
+            if height[:2].max() > 40 or height[3:].max() > 0 or height.min() < -15:
+                result["passed"] = False
+        yield phase, result
+
+
 def contacts(item, cfg, rows, raw):
     # Each mask covers the fully constrained part of the gesture. During a
     # release the fingers deliberately leave the mesh at different times.
-    hold, grasp, _, lift, hook = np.array([r["weights"] for r in rows]).T
+    hold, _, _, lift, hook = np.array([r["weights"] for r in rows]).T
     ak_reload = item == "rifle_ak47" and (lift == 1).any()
     right_bolt = item in ("rifle_rem700", "rifle_parallax") or ak_reload
     trigger = np.array([r.get("trigger", 0) for r in rows])
     ready = np.array([r.get("slide_ready", 0) for r in rows])
+    yield from magazine_contacts(item, cfg, rows, raw)
     masks = {
         "right": (lift == 0) & (trigger == 0),
         "left": (hold == 1) & (ready == 0),
-        "mag": (grasp == 1) & np.array([r["visible"] for r in rows]),
         "action": (lift if right_bolt else hook) == 1,
     }
     for mode, mask in masks.items():
@@ -65,8 +107,8 @@ def contacts(item, cfg, rows, raw):
         relative = []
         for i in np.flatnonzero(mask):
             pts = chain(raw[i, hand:hand+15].reshape(5, 3, 10))
-            if mode in ("mag", "action"):
-                frame = np.array(rows[i][mode]).reshape(4, 3)
+            if mode == "action":
+                frame = np.array(rows[i]["action"]).reshape(4, 3)
                 pts = (pts - 1000 * frame[3]) @ frame[:3].T
             else:
                 pts -= 1000 * np.array(cfg[mode])
@@ -142,7 +184,7 @@ def exposed_swaps(item, cfg, rows):
     return exposed
 
 
-def check(path, geometry):
+def check(path, geometry, magazines=False):
     rows = [json.loads(line) for line in path.read_text().splitlines()]
     item, clip = path.parent.name.rsplit("_", 1)
     m4 = item == "rifle_m4_carbine"
@@ -152,6 +194,14 @@ def check(path, geometry):
     dt = np.diff([r["t"] for r in rows])
     if not np.allclose(dt, dt[0]) or dt[0] <= 0 or rows[-1]["t"] < rows[0]["duration"] + .23:
         raise ValueError(f"Incomplete clock or recovery in {path}")
+    if magazines:
+        # Modular barrels and grips need different calibration patches.
+        # This explicit report only measures the removable part.
+        checks = dict(magazine_contacts(item, cfg, rows, raw))
+        required = {"mag", "seat", "roll"} if item in SEATED else {"mag"}
+        missing = required - checks.keys()
+        issues = sorted(missing | {name for name, result in checks.items() if not result["passed"]})
+        return dict(frames=len(rows), contacts=checks, issues=issues)
     rate = peak_turn(raw[:, :, 6:], dt)
     joints = np.array([r["joints"] for r in rows])
     velocity = np.diff(joints, axis=0) / dt[:, None, None]
@@ -165,6 +215,8 @@ def check(path, geometry):
         required.add("trigger")
     if clip in ("empty", "tactical") and not m4:
         required.add("mag")
+        if item in SEATED:
+            required.update(("seat", "roll"))
     if item == "pistol_p9" and clip == "empty":
         required.add("slide_release")
     elif clip in ("empty", "clear", "cycle") and item not in ("launcher_rook", "shotgun_farmhand", "rifle_m4_carbine"):
@@ -218,11 +270,18 @@ def main():
     parser.add_argument("job", type=Path)
     parser.add_argument("geometry", type=Path)
     parser.add_argument("--encode", action="store_true", help="Make one native-rate MP4 per full render")
+    parser.add_argument("--magazines", action="store_true", help="Report only magazine contacts for box reloads")
     args = parser.parse_args()
-    results = {p.parent.name: check(p, args.geometry) for p in sorted(args.job.glob("*/trace.ndjson"))}
+    paths = sorted(args.job.glob("*/trace.ndjson"))
+    if args.magazines:
+        fitted = BOX_GRIPS.keys() | BASE_GRIPS.keys()
+        paths = [p for p in paths if p.parent.name.rsplit("_", 1)[0] in fitted
+                 and p.parent.name.endswith(("_empty", "_tactical"))]
+    results = {p.parent.name: check(p, args.geometry, args.magazines) for p in paths}
     if not results:
         parser.error("No handling.tscn traces in this job")
-    (args.job / "handling-report.json").write_text(json.dumps(results, indent=2))
+    report = "magazine-report.json" if args.magazines else "handling-report.json"
+    (args.job / report).write_text(json.dumps(results, indent=2))
     if args.encode:
         from capture import ff
         for key, stats in results.items():

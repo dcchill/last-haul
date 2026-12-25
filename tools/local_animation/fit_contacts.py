@@ -126,22 +126,45 @@ def fit_index(item, data, pose, grip):
     return R.from_matrix(local[1]).as_quat()
 
 
-# Wrist height and upper limit of the contact patch in Mag space (mm).
-# Leave the portion that enters the receiver clear of the thumb.
+# Index pad height and front edge (mm in Mag space), local slope (radians).
+# Follow the bend where the glove lands, not the line from lip to floorplate.
 BOX_GRIPS = {
-    "rifle_m16_service": (-96, -19), "rifle_mcx": (-130, -58),
-    "rifle_galil": (-80, -1), "rifle_parallax": (-39, 6),
-    "smg_hornet": (-101, -29), "smg_vektor_m45": (-133, -46),
+    "rifle_mcx": (-79, -36, .15), "rifle_m16_service": (-38, -45, .28),
+    "rifle_galil": (-37, -53, .34),
+    "rifle_slr": (-38, -38, .20),
+    "rifle_as_val": (-41, -36, .25), "rifle_vss": (-9, -44, .31),
+    "rifle_qbz191": (-36, -40, .43), "rifle_qbz97": (-43, -21, .18),
+    "rifle_m200": (-19, -64, .02), "rifle_l115a3": (24, -36, .04),
+    "rifle_parallax": (36, -24, -.02),
+    "lmg_m249_field": (-38, -99, 0), "lmg_m249_para": (-38, -99, 0),
+}
+
+# Floorplate centre in Mag space (mm) and angle around X (radians).
+# The lower two fingers curl under the plate. The index and thumb steer.
+BASE_GRIPS = {
+    "smg_hornet": (0, -144, 0, 0), "smg_vektor_m45": (0, -220, -37, .16),
+    "pistol_p9": (3, -45, 1, -.09), "rifle_meridian": (0, -123, 41, -.38),
+    "smg_fmg9": (0, -88, 30, 0), "smg_ghm9": (0, -171, 30, -.17),
+}
+
+# Short rifle boxes lose usable sidewall during seating.
+SEATED = {
+    "rifle_vss": (-39, -53, .29), "rifle_m200": (-51, -64, .02),
+    "rifle_l115a3": (-27, -36, .04), "rifle_parallax": (-19, -28, -.02),
 }
 
 
-def solve(item, data, mode, *, section=None, vertical=False):
+def solve(item, data, mode, *, section=None, vertical=False, seated=False):
+    inspecting = mode == "inspect_mag"
+    if inspecting:
+        mode = "mag"
     handle = mode in ("action", "reload_action")
     right = mode in ("right", "reload_action") or handle and item in ("rifle_rem700", "rifle_parallax")
     tube = item in ("shotgun_farmhand", "rifle_rem700")
     wrap = vertical or (mode == "mag" and not tube and item != "launcher_rook") or (mode == "left" and item == "pistol_p9")
+    base = BASE_GRIPS.get(item) if mode == "mag" and not inspecting else None
     ak_mag = item == "rifle_ak47" and mode == "mag"
-    box = BOX_GRIPS.get(item) if mode == "mag" else None
+    box = (SEATED if seated else BOX_GRIPS).get(item) if mode == "mag" else None
     side = "R" if right else "L"
     s = data[side]
     labels = names(side)
@@ -157,6 +180,12 @@ def solve(item, data, mode, *, section=None, vertical=False):
     palm = R.from_quat(s["palm"])
     knuckles = p[:, 0] - np.array(s["pivot"])*1000
     verts = region(item, data, mode) if section is None else section
+    # The broad ammo boxes expose their left end to the hand. Rotate the
+    # fitting space so the fingers hook that corner, then undo it on output.
+    box_frame = R.identity()
+    if box and item.startswith("lmg_"):
+        box_frame = R.from_euler("y", 90, degrees=True)
+        verts = box_frame.inv().apply(verts)
     hulls = contact_hulls(item, mode, verts)
     center = (verts.min(0) + verts.max(0)) * .5
     goal = np.array([.40, .46, .50, .54, .56])
@@ -184,12 +213,22 @@ def solve(item, data, mode, *, section=None, vertical=False):
         offset = center + [-46, 7, 68]
         if mode == "mag":
             offset[1] -= 18
-        if box:
-            offset[1] = box[0]
         if ak_mag:
-            # Reach around the upper, straighter section of the curved box.
             basis = palm_frame([.2, .06, -1], [.05, 1, .18])
             offset = np.array([-45., -95., 54.])
+        if base:
+            guide = np.array(base[:3])
+            tangent = R.from_rotvec([base[3], 0, 0])
+            half = np.ptp(verts[:, 0]) * .5
+            basis = tangent * palm_frame([.42, .07, -1], [-.66, .78, 0])
+            offset = guide + tangent.apply([-57, -23, 64])
+        if box:
+            index_y, front, slope = box
+            tangent = R.from_rotvec([slope, 0, 0])
+            guide = np.array([0, index_y, front])
+            half = np.abs(verts[:, 0]).max()
+            basis = tangent * palm_frame([.21, 0, -1], [.04, 1, 0])
+            offset = guide + tangent.apply([-half-32, -28, 86])
         goal = np.array([.49, .48, .55, .60, .65])
     else:
         offset += [-3, 4, 0]
@@ -276,6 +315,40 @@ def solve(item, data, mode, *, section=None, vertical=False):
                     extra.extend((out[4, 1:] - [[24, -37, -4], [12, -41, -19],
                                                 [-2, -43, -20]]).ravel()*.75)
                     extra.extend((out[2:4, -1, 2]+19)*.58)
+        elif base:
+            local = (out - guide) @ tangent.as_matrix()
+            pads = local[:, -1]
+            targets = [[-half-7, 24, 6], [half+6, 26, -12], [half+6, 8, -5],
+                       [9, -7, 2], [-5, -8, 14]]
+            if item == "pistol_p9":
+                # The firing hand ends just above the plate. Flatten the
+                # first two fingers so they clear its little finger.
+                targets[:3] = [[-half-7, 6, 0], [half+5, 0, -16], [8, -7, -6]]
+                extra.extend(np.maximum(out[1:, :, 1] + 45, 0).ravel() * 3)
+                extra.extend(np.maximum(out[0, :, 1] + 34, 0) * 2)
+            extra.extend(((pads - targets) * [.50, .62, .26]).ravel())
+            extra.extend(np.maximum(local[0, :, 0] + half + 4, 0) * 2)
+            extra.extend(gap[:, -1, -1] * .9)
+            extra.extend(np.maximum(local[3:, :, 1] + 6, 0).ravel())
+            extra.append(max(0, np.linalg.norm(offset + x[3:6])-248) * 4)
+        elif box:
+            # The thumb pad opposes the fingertips. Keep knuckles stacked
+            # along the near wall and wrap around the leading edge. A
+            # lower finger can fold under a short box during the final push.
+            local = (out - guide) @ tangent.as_matrix()
+            pads = local[:, -1]
+            extra.extend((pads[:, 1] - [3, 0, -21, -40, -58]) * .53)
+            extra.extend((local[1:, 0, 0] + half + 17) * .40)
+            extra.extend((local[1:, 0, 2] - 9) * .23)
+            extra.extend(np.maximum(local[0, :, 0] + half + 4, 0) * 3)
+            extra.extend((pads[0] - [-half-7, 3, 32]) * [.65, .19, .22])
+            extra.extend((pads[1:, 0] - min(half + 6, 21)) * (.24 if seated else .56))
+            extra.extend((pads[1:, 2] - 10) * .24)
+            extra.extend(gap[:, -1, -1] * .87)
+            extra.extend(gap[1:, 1, 1] * .29)
+            extra.extend(np.maximum(out[:, :, 1] - index_y - 9, 0).ravel() * 1.65)
+            if not seated:
+                extra.extend(np.minimum(out[:, :, 1] - verts[:, 1].min() - 8, 0).ravel())
         elif wrap:
             if item == "pistol_p9" and mode == "left":
                 # The thumb pivots at its base while all other fingers keep
@@ -283,11 +356,6 @@ def solve(item, data, mode, *, section=None, vertical=False):
                 pivot = out[0, 0] + np.asarray(data["left"]) * 1000
                 radius = np.linalg.norm(out[0, -1] - out[0, 0])
                 extra.append((np.linalg.norm(pivot - [-22, -33, 7]) - radius) * 3)
-            if box:
-                extra.extend(np.maximum(out[:, :, 1] - box[1], 0).ravel() * 1.7)
-                extra.extend(gap[:, -1, -1] * .56)
-                extra.extend((out[1:, -1, 0]-12)*.4)
-                extra.append(x[4] * .42)
             if ak_mag:
                 extra.extend(x[3:6]*.6)
                 extra.extend(x[:3]*22)
@@ -317,6 +385,15 @@ def solve(item, data, mode, *, section=None, vertical=False):
     best = None
     for scale in (1, .35, .7):
         initial = np.r_[np.zeros(6), target*scale, np.zeros(15)]
+        if base:
+            initial[6:9] = [.55, .68, .9]
+            initial[21:24] = [-.19, .12, -.34]
+        if box:
+            # Start with the web outside the near wall. Starting from the
+            # relaxed fist can trap the thumb inside a narrow magazine.
+            initial[:6] = [.28, -.04, .16, -7, -28, 0]
+            initial[6:9] = [.55, .67, .94]
+            initial[21:24] = [-.19, .12, -.42]
         if item == "pistol_p9" and mode == "right":
             # Start below the slide with the web behind the tang.
             initial[:6] = [.21, -.16, .09, -5, -14, 37]
@@ -332,7 +409,7 @@ def solve(item, data, mode, *, section=None, vertical=False):
         if check.min() > -1 and check.max() < 4:
             break
     print(item, mode, clearance.round(1), 'offset', (offset+best.x[3:6]).round(1), flush=True)
-    result = dict(origin=(offset+best.x[3:6])/1000, palm=turn.as_quat(),
+    result = dict(origin=box_frame.apply(offset+best.x[3:6])/1000, palm=(box_frame*turn).as_quat(),
                   digits=R.from_matrix(local.reshape(15, 3, 3)).as_quat(), gap=clearance)
     if mode == "right" and section is None:
         result["trigger"] = fit_index(item, data, pose, best.x)
@@ -361,6 +438,10 @@ def generate(folder):
         data = json.loads(src.read_text())
         lines.append(f'\t"{src.stem}": {{')
         modes = ["right", "left", "mag", "action"]
+        if src.stem in SEATED:
+            modes.insert(3, "seat")
+        if src.stem == "pistol_p9":
+            modes.insert(3, "inspect_mag")
         if src.stem == "rifle_ak47":
             modes.append("reload_action")
         for mode in modes:
@@ -368,7 +449,7 @@ def generate(folder):
                 continue
             if mode in ("mag", "action") and mode.capitalize() not in data["points"]:
                 continue
-            profile = solve(src.stem, data, mode)
+            profile = solve(src.stem, data, "mag", seated=True) if mode == "seat" else solve(src.stem, data, mode)
             lines.append(f'\t\t"{mode}": [{vec(profile["origin"])}, {vec(profile["palm"])},')
             for digit in np.split(profile["digits"], 5):
                 lines.append("\t\t\t" + ", ".join(map(vec, digit)) + ",")

@@ -55,6 +55,8 @@ static func reload_frame(f: float, empty: bool) -> float:
 	if f < Handling.OUT:
 		return remap(f, 0.0, Handling.OUT, 0.0, 7.0)
 	if f < Handling.SEAT:
+		if f >= 0.55:
+			f = lerpf(0.55, Handling.SEAT, Handling.palm_stroke(f))
 		return remap(f, Handling.OUT, Handling.SEAT, 7.0, 35.0)
 	if not empty:
 		return remap(f, Handling.SEAT, 1.0, 35.0, 74.0)
@@ -72,7 +74,8 @@ func pose(w, dt: float, walking: float, sprint: float, hip: float) -> Transform3
 	match w.state:
 		"drawing":
 			var f := clampf(t / w.draw_time(), 0.0, 1.0)
-			frame = f * 29.0
+			# Bring the grip up quickly and leave room for the second hand.
+			frame = (f + .103 * sin(PI*f)) * 29.0
 			_sample(&"Equip", frame / FPS, dt, 0.0)
 			lower = 1.0 - smoothstep(0.0, 0.48, f)
 		"holstering":
@@ -131,7 +134,7 @@ func pose(w, dt: float, walking: float, sprint: float, hip: float) -> Transform3
 	hands.reset()
 	if hands.clip:
 		hands.clip.read(hands)
-		_contacts(handling, frame)
+		_contacts(w, frame)
 	hands.trigger = clampf((handling.trigger.position.z - rig.get_bone_rest(_bones.Trigger).origin.z) / 0.0045, 0.0, 1.0)
 
 	# Keep the full authored orientation at hip. Remove the resting cant at
@@ -144,11 +147,48 @@ func pose(w, dt: float, walking: float, sprint: float, hip: float) -> Transform3
 	motion.basis *= Basis.IDENTITY.slerp(_rest.basis, hip)
 	motion.origin += (HIP - w.HIP_POS) * hip
 	motion.origin.y -= lower * 0.22
-	return motion
+	# Move the complete rig so the slide, fingers and feed stay registered.
+	return _follow_through(w, walking, sprint, hip) * motion
+
+func _follow_through(w, walking: float, sprint: float, hip: float) -> Transform3D:
+	var shift := Vector3.ZERO
+	var turn := Vector3.ZERO
+	match w.state:
+		"idle":
+			var phase := _stride * TAU
+			var reach := sin(phase-.21)
+			var foot := cos(phase*2.0-.5)
+			var step := walking*hip
+			var run := smoothstep(.0,1.0,sprint)*hip
+			shift = Vector3(.007*reach,-.004*foot,-.006*reach)*step
+			shift += Vector3(.022*reach,-.012*foot,.012*reach)*run
+			turn = Vector3(-.02*foot,.035*reach,.074+.029*reach)*step
+			turn += Vector3(.125-.04*foot,.09*cos(phase),.18+.084*reach)*run
+		"drawing", "holstering":
+			var draw: bool = w.state == "drawing"
+			var f := clampf(w.state_t / (w.draw_time() if draw else w.SWAP_TIME),0,1)
+			var sweep := sin(PI*f) * (1.0 if draw else -1.0)
+			shift = Vector3(-.038,.018,-.027)*sweep
+			turn = Vector3(.078,-.067,.23)*sweep
+		"reloading":
+			var f := clampf(w.state_t/w.reload_total(),0,1)
+			var open := smoothstep(0,.085,f)*(1.0-smoothstep(.085,.214,f))
+			var meet := smoothstep(.44,.56,f)*(1.0-smoothstep(.56,Handling.SEAT,f))
+			var seat := Handling.palm_impact(f)
+			turn = Vector3(.084,-.13,.31)*open + Vector3(.056,.075,-.14)*meet + Vector3(.052,.016,.078)*seat
+			shift = Vector3(-.026,-.018,-.029)*open + Vector3(-.014,.01,.016)*meet + Vector3(.009,.014,-.01)*seat
+		"inspecting":
+			var f := clampf(w.state_t/w.INSPECT_TIME,0,1)
+			var present := smoothstep(.015,.19,f)*(1.0-smoothstep(.38,.56,f))
+			var roll := smoothstep(.4,.64,f)*(1.0-smoothstep(.81,.994,f))
+			turn = Vector3(.064,.087,-.22)*present + Vector3(.037,-.08,.265)*roll
+			shift = Vector3(-.015,.009,.021)*present + Vector3(.017,.007,-.012)*roll
+	return Transform3D(Basis.from_euler(turn),shift)
 
 ## The survivor's palm is shorter than the source glove. Follow the original
 ## wrist between contacts, then seat the fitted fingers on each moving part.
-func _contacts(m: Handling, frame: float) -> void:
+func _contacts(w, frame: float) -> void:
+	var m: Handling = w._handling
 	var h := m.hands
 	var magazine := 0.0
 	var slide := 0.0
@@ -164,12 +204,20 @@ func _contacts(m: Handling, frame: float) -> void:
 			slide = smoothstep(65.0, 73.0, frame) * (1.0 - smoothstep(95.0, 104.0, frame))
 	h.grasp = 0.0
 	if magazine > 0.0:
+		var inspecting := player.current_animation == "Inspect"
+		h.load_grip = Handling.Hands.Resolver.load_pose(w.stack, "inspect_mag" if inspecting else "mag")
 		var target := m.mag.transform * h.carry
-		var press := 1.0 - smoothstep(0.0, 0.075, m.mag.position.distance_to(m.rest.origin))
-		target.origin += Vector3(-0.009, -0.044, 0.008) * press
+		h.grasp = magazine
+		if inspecting:
+			var press := 1.0 - smoothstep(0.0, 0.075, m.mag.position.distance_to(m.rest.origin))
+			target.origin += Vector3(-0.009, -0.044, 0.008) * press
+			h.grasp *= 1.0 - press
+			h.pinch = magazine * press
+		else:
+			var f: float = w.state_t / w.reload_total()
+			target = m.release_palm(target, f)
+			h.grasp *= 1.0 - smoothstep(Handling.SEAT, 0.688, f)
 		h.left = h.left.interpolate_with(target, magazine)
-		h.grasp = magazine * (1.0 - press)
-		h.pinch = magazine * press
 	if slide > 0.0:
 		# Seat the thumb and index finger on the rear serrations.
 		var rack := m.action.transform * h.handle

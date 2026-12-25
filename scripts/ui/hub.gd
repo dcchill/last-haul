@@ -20,6 +20,7 @@ var initial_tab := ""
 var tabs: TabContainer
 var top: Label
 signal stash_requested
+signal wardrobe_requested
 var tablet_busy: Callable
 var inv_panel: InventoryPanel
 var trader_box: VBoxContainer
@@ -91,7 +92,11 @@ func _ready() -> void:
 		var holder := CenterContainer.new()
 		holder.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		stash_tab.add_child(holder)
-		holder.add_child(UITheme.button("Open stash in FIELD OS", stash_requested.emit))
+		var links := VBoxContainer.new()
+		holder.add_child(links)
+		links.add_child(UITheme.button("Open stash in FIELD OS", stash_requested.emit))
+		if Coop.authority():
+			links.add_child(UITheme.button("Wardrobe & loadouts",wardrobe_requested.emit))
 	stash_tab.add_child(inv_panel)
 	inv_panel.setup(Profile.loadout, "hub")
 	inv_panel.set_other(Profile.stash, "Stash")
@@ -753,13 +758,17 @@ func _build_ops() -> void:
 	var bulletin := Profile.Career.bulletin(Profile,zone_id)
 	var assignment := Profile.Career.Story.current(Profile.career)
 	if Profile.career.order!="":
-		assignment = Profile.Career.Orders.WORK[Profile.career.order]
+		assignment = Profile.Career.Orders.active(Profile.career)
 	if bulletin!="":
 		ops = UITheme.section(file,"Field reports")
 		ops.add_child(UITheme.wrapped(bulletin,UITheme.TEXT))
-	if not assignment.is_empty() and Profile.Career.Orders.SITES[assignment.site][0]==zone_id:
+	if not assignment.is_empty() and Profile.Career.Orders.spec(assignment)[0]==zone_id:
 		ops = UITheme.section(file,assignment.title)
 		ops.add_child(UITheme.wrapped(Profile.Career.Orders.terms(assignment,Profile),UITheme.ACCENT))
+	for active in Profile.career.active_orders.values():
+		if Profile.Career.Orders.spec(active)[0]==zone_id:
+			ops = UITheme.section(file,active.title)
+			ops.add_child(UITheme.wrapped(Profile.Career.Orders.terms(active,Profile),UITheme.ACCENT))
 	ops = UITheme.section(file,"Loadout check")
 	var l2 := Profile.loadout
 	var warnings := []

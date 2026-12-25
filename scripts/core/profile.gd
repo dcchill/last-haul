@@ -49,6 +49,7 @@ var flags: Dictionary = {}
 var stats: Dictionary = {}
 ## Plans and preferences survive the removal of individual benches.
 var gunsmith := {}
+var wardrobe := {}
 ## Bunker furniture, containers, recipes, rooms and finishes. See BuildState; saved under "bunker".
 var bunker := BuildState.new()
 ## Vehicles kept at home: [{"uid", "type", "data"}]. See VehicleGarage. Saved from v8.
@@ -111,6 +112,7 @@ func new_profile() -> void:
 	flags = {}
 	bunker.reset()
 	gunsmith = {}
+	wardrobe = {}
 	vehicles = []
 	selected_vehicle = ""
 	deployed_vehicle = ""
@@ -404,6 +406,7 @@ func to_dict() -> Dictionary:
 		"raid_counter": raid_counter,
 		"raid_in_progress": raid_in_progress,
 		"gunsmith": gunsmith.duplicate(true),
+		"wardrobe": wardrobe.duplicate(true),
 		"bunker": bunker.to_dict(),
 		"vehicles": vehicles.duplicate(true),
 		"selected_vehicle": selected_vehicle,
@@ -472,6 +475,7 @@ func from_dict(d: Dictionary) -> void:
 	raid_counter = int(d.get("raid_counter", 0))
 	career = Career.restore(d.get("career"), raid_counter)
 	raid_in_progress = bool(d.get("raid_in_progress", false))
+	wardrobe = d.wardrobe.duplicate(true) if d.get("wardrobe") is Dictionary else {}
 	gunsmith = d.gunsmith.duplicate(true) if d.get("gunsmith") is Dictionary else {}
 	# v6 added the bunker. Older saves simply start with an empty one.
 	if d.get("bunker") is Dictionary:

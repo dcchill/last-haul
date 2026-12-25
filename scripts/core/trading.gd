@@ -80,6 +80,8 @@ static func stock(shop: String) -> Array:
 				owner = "FoodEast" if id.begins_with("drink_") else "FoodWest"
 			if owner == shop:
 				out.append(id)
+	if shop == "ArmsDealer" and ItemDB.has(ItemDB.AR15.ID):
+		out.append(ItemDB.AR15.ID)
 	if shop == "Gunsmith":
 		for id in ItemDB.items:
 			if ItemDB.items[id].has("part") and id not in out and not Optic.is_ar(id):

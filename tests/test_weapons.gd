@@ -598,6 +598,10 @@ func test_p9_first_person_clips() -> void:
 			if i == 62:
 				t.check(m.mag.position.distance_to(m.rest.origin) < 0.001, "P9 seats at the inventory cue")
 				t.check((m.action.position.z > m.closed.origin.z + 0.02) == empty, "P9 only locks on empty reload")
+				t.check(palms.grasp > 0.99 and palms.left.is_equal_approx(m.mag.transform * palms.carry), "P9 palm drives the base")
+			if i == 66:
+				t.check(m.mag.position.distance_to(m.rest.origin) < 0.001 and palms.left.origin.y < (m.mag.transform * palms.carry).origin.y - 0.02,
+					"P9 glove rebounds independently of seated magazine")
 			if i == 86:
 				t.check(m.action.position.distance_to(m.closed.origin) < 0.001, "P9 closes at the bolt cue")
 		t.eq(item.rounds, rounds, "P9 cosmetic sampling cannot transfer ammo")
@@ -776,7 +780,7 @@ func test_viewmodel_contacts_and_recovery() -> void:
 				t.check(not m.mag.visible and gate.is_equal_approx(h.left), id + " no jump across shell event")
 				w._shells_in = 0
 			else:
-				for f in [0.18, 0.21, 0.23, 0.50, 0.56, 0.59, 0.62, 0.78, 0.83, 0.86]:
+				for f in [0.18, 0.21, 0.23, 0.50, 0.56, 0.59, 0.62, 0.66, 0.78, 0.83, 0.86]:
 					w.state_t = w.reload_total() * f
 					w._animate_parts(dt)
 					if ak:
@@ -792,11 +796,15 @@ func test_viewmodel_contacts_and_recovery() -> void:
 					if id == "rifle_galil" and f in [0.21, 0.23, 0.56, 0.59]:
 						var lip := m.mag.transform * m.GALIL_LIP
 						t.check(lip.distance_to(m.rest * m.GALIL_LIP) < 0.0001 and m.mag.rotation.x > 0.1, "Galil rocks on its front edge")
+					if m.palm_seat and f == 0.59:
+						t.check(m.mag.position.y < m.rest.origin.y - 0.042 and h.left.is_equal_approx(m.mag.transform * h.carry),
+							id + " holds the base just before the drive")
+					if m.palm_seat and f == 0.66:
+						t.check(m.mag.transform.is_equal_approx(m.rest) and h.left.origin.y < (m.rest * h.carry).origin.y - 0.02,
+							id + " glove bounces off the seated base")
 					if f == 0.62:
 						if id == "launcher_rook":
 							t.check(not m.mag.visible, "Rook sleeve gone at seating")
-						elif m.pistol:
-							t.check(h.pinch == 1.0 and h.grasp == 0.0, "P9 palm against floor plate")
 						else:
 							t.check(h.left.is_equal_approx(m.mag.transform * h.carry), id + " held through seating")
 					if f in [0.18, 0.62] and id != "launcher_rook":
@@ -895,7 +903,11 @@ func test_mcx_assembly() -> void:
 func test_roster() -> void:
 	var ids: Array = ItemDB.items.keys().filter(func(id): return ItemDB.items[id].has("weapon"))
 	ids.sort()
-	t.eq(ids, ROSTER, "the weapons of the game")
+	var expected := ROSTER.duplicate()
+	if ItemDB.AR15.installed():
+		expected.append("rifle_ar15")
+		expected.sort()
+	t.eq(ids, expected, "the weapons of the game")
 	for id in ItemDB.items:
 		if ItemDB.items[id].has("ammo"):
 			var cal: String = ItemDB.items[id].ammo.caliber
@@ -907,6 +919,147 @@ func test_roster() -> void:
 	for v in vendors:
 		for id in vendors[v]:
 			t.check(ItemDB.has(id), "%s sells a real item (%s)" % [v, id])
+
+func test_weapon_carry_dynamics() -> void:
+	for id in ROSTER:
+		var carry := PlayerWeapons.Handling.Carry.new(id)
+		var start := carry.stride(0.0,1.0,0.0,1.0)
+		t.check(start.is_equal_approx(carry.stride(TAU,1.0,0.0,1.0)), id + " stride loops")
+		t.check(not start.is_equal_approx(carry.stride(PI,1.0,0.0,1.0)), id + " footfalls differ")
+		t.check(carry.stride(2.0,1.0,1.0,0.0).is_equal_approx(Transform3D.IDENTITY), id + " ADS removes carry")
+		for f in [0.0,1.0]:
+			var pose := carry.inspect(f)
+			t.check(pose[0].is_zero_approx() and pose[1].is_zero_approx(), id + " inspection starts and ends on grip")
+	for rate in [30,60,120]:
+		var dt := 1.0 / float(rate)
+		var compact := PlayerWeapons.Handling.Carry.new("rifle_mcx")
+		var heavy := PlayerWeapons.Handling.Carry.new("lmg_m249_field")
+		for i in 2*rate:
+			compact.advance(dt,true,0,1)
+			heavy.advance(dt,true,0,1.9)
+		t.check(compact.high_carry() == 1 and heavy.high_carry() == 0,"sustained sprint respects weight")
+		for i in ceili(.18*rate):
+			compact.advance(dt,false,0,1)
+		t.check(compact.high_carry() == 0,"support hand returns in time for aim")
+		compact.fire(1.0,-.5)
+		var peak := 0.0
+		var rebound := 0.0
+		for i in rate:
+			var pose := compact.shot(dt,0.0)
+			peak = maxf(peak,pose.origin.z)
+			rebound = minf(rebound,pose.origin.z)
+		t.check(peak > .03 and rebound < -.002 and compact.shot(dt,0).is_equal_approx(Transform3D.IDENTITY),
+			"kick, counterstroke and recovery at %d Hz" % rate)
+
+func test_local_ar15_motion() -> void:
+	var id := ItemDB.AR15.ID
+	t.eq(Trading.stock("ArmsDealer").has(id), ItemDB.AR15.installed(), "local availability follows the installation")
+	if not ItemDB.AR15.installed():
+		return
+	Profile.new_profile()
+	Profile.currency = Trading.price(id)
+	t.eq(Trading.buy("ArmsDealer", id), "", "local rifle can be purchased")
+	var arena := DPMArena.new()
+	t.add_child(arena)
+	var w := arena.player.weapons
+	var item := ItemStack.create(id)
+	item.ammo_type = "ammo_556_nato"
+	item.rounds = 3
+	var restored := ItemStack.from_dict(JSON.parse_string(JSON.stringify(item.to_dict())))
+	t.check(restored.id == id and restored.rounds == 3 and restored.parts.is_empty(), "fixed assembly survives a save")
+	arena.player.loadout.slots.primary = restored
+	w.equip_initial()
+	var take := w._ar15
+	var dt := 1.0/60.0
+	w._animate(dt)
+	t.check(take._clip == &"Draw" and w.draw_time() > 1.0, "loaded first draw")
+	t.eq(take.library.get_animation_list().size(),12,"all twelve takes are available")
+	for name in take.library.get_animation_list():
+		var clip := take.library.get_animation(name)
+		t.eq(clip.get_track_count(),78,"weapon, palm and finger tracks for " + name)
+		var valid := true
+		for track in clip.get_track_count():
+			for key in clip.track_get_key_count(track):
+				var sample = clip.track_get_key_value(track,key)
+				if not sample.is_finite() or (sample is Quaternion and not sample.is_normalized()):
+					valid = false
+					break
+		t.check(valid, "finite positions and unit rotations for " + name)
+	w.state = "idle"
+	for i in 20:
+		take.pose(w,dt,1,0,1)
+	t.eq(take._clip,&"Walk","walking loop")
+	for i in 95:
+		take.pose(w,dt,1,1,1)
+		if i == 30:
+			t.eq(take._clip,&"Sprint","first running steps")
+	t.check(take._clip == &"Tactical Sprint" and w.grip_hands.body_on_support, "camera raises while chase keeps support")
+	w.ads_t = 1.0
+	for i in 50:
+		w._animate(dt)
+	t.check(not w.grip_hands.body_on_support and w.grip_hands.hold > .99,"running grip recovers")
+	var aim := w.model.transform * (w.model.get_node("Sight") as Marker3D).position
+	t.check(w.can_aim() and Vector2(aim.x,aim.y).length() < .004 and aim.z < -.1, "offset reflex on the aim axis")
+	w.ads_t = 0.0
+	var bolt := w.model.get_node("Bolt") as Node3D
+	var closed := bolt.position.z
+	for i in 3:
+		w._fire()
+		w._animate(dt)
+		t.eq(take._clip,&"Fire Sequence" if i == 1 else &"Fire","one recoil stroke per trigger event")
+		for j in (4 if i == 0 else 18):
+			w._animate(dt)
+		t.eq(restored.rounds,2-i,"sampling never fires another shot")
+		if i == 1:
+			t.check(absf(bolt.position.z-closed) < .001,"partial burst ends in battery")
+	t.check(bolt.position.z-closed > .05,"last round locks back")
+	var mag := w.model.get_node("Mag") as Node3D
+	var seated := mag.position
+	arena.player.loadout.add_auto(ItemStack.create(item.ammo_type,50))
+	w.start_reload()
+	for i in 50:
+		w.state_t = w.reload_total()*i/100.0
+		w._process_reload()
+		w._animate(dt)
+	w.interrupt_for_sprint()
+	t.eq(w.state,"reloading","sprint preserves a magazine exchange")
+	w.interrupt_for_swim()
+	for i in 22:
+		w._animate(dt)
+	t.check(w.state == "idle" and w._reload_events.is_empty() and restored.rounds == 0,
+		"interrupted reload cancels pending events")
+	t.check(mag.position.distance_to(seated)<.002 and bolt.position.z-closed>.05, "empty magazine and lock recover")
+	for empty in [true,false]:
+		restored.rounds = 0 if empty else 5
+		w.start_reload()
+		for i in 101:
+			w.state_t = w.reload_total()*i/100.0
+			w._process_reload()
+			w._animate(dt)
+			if i == 40:
+				t.check(mag.position.distance_to(seated) > .1,"magazine clears the well")
+			if i == 61:
+				t.eq(restored.rounds,0 if empty else 5,"no early transfer")
+			if i == 62:
+				t.check(restored.rounds > 5 and mag.position.distance_to(seated)<.002,"seat coincides with inventory transfer")
+			if i == 86:
+				t.check(absf(bolt.position.z-closed)<.002,"bolt closes at the cue")
+	w._start_inspect()
+	for i in 48:
+		w.state_t = i*dt
+		w._animate(dt)
+	t.eq(take._clip,&"Inspect","authored inspection")
+	w.request_slot("secondary")
+	w._animate(dt)
+	t.check(w.state=="holstering" and w.model.transform.is_finite(),"interrupted inspect lowers the occupied hands")
+	w._set_weapon("secondary")
+	t.check(w._ar15 == null and w.grip_hands.authored.is_empty(),"no rifle tracks on the next weapon")
+	w._set_weapon("primary")
+	w.state = "drawing"
+	w.state_t = 0.0
+	w._animate(dt)
+	t.check(w._ar15._clip == &"Draw 2" and w.draw_time() < .6,"quick draw after a switch")
+	arena.free()
 
 ## Stats as they were before attachments existed. A bare gun must keep them exactly.
 func test_bare_weapons_match_the_recorded_stats() -> void:

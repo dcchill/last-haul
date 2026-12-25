@@ -1,0 +1,108 @@
+{
+  "signal": {
+    "title": "Further Instructions",
+    "lead": "The watch keeps getting the same order. Check the receiver notes in bunker Operations. Compare the duty copy at Ellis AFB with the visitor desk at EDEN.",
+    "records": [
+      "qw_splice",
+      "qw_last",
+      "qw_ellis_orders",
+      "qw_tour_card"
+    ],
+    "sites": [
+      "bl_ellis",
+      "visitor"
+    ],
+    "finding": "The chair scrapes at the same place on three recordings. The two local orders make room for water and stretchers. Neither one mentions a new transmission.",
+    "choices": [
+      [
+        "East",
+        "Keep the watch on local orders",
+        "East accepts local signatures. The western freight desk holds the next load for review."
+      ],
+      [
+        "West",
+        "Require a signed dispatch",
+        "West clears the freight docket. The coast will have to wait for a countersignature."
+      ]
+    ]
+  },
+  "lifeline": {
+    "title": "Broken Lifeline",
+    "lead": "The garage has a slip for pump seals. Follow the allotment to the cable office and check the service account at the Whiteout powerhouse. Mercy Springs kept a driver’s copy.",
+    "records": [
+      "qw_gaskets",
+      "qw_blankets",
+      "qw_pump",
+      "qw_mercy_driver"
+    ],
+    "sites": [
+      "plant",
+      "bl_mercy"
+    ],
+    "finding": "There’s room for one more pallet. The pump crew can use the bearings today. The families on the driver’s list still need bedding.",
+    "choices": [
+      [
+        "Central",
+        "Send bedding to the families",
+        "Central takes the pallet at Mercy. The mountain crew keeps the old bearings another shift."
+      ],
+      [
+        "West",
+        "Send bearings up the cable",
+        "The pump crew gets its parts. Central has to cover the shelter run."
+      ]
+    ]
+  },
+  "property": {
+    "title": "American Property",
+    "lead": "Read the release list at EDEN headquarters. Compare the winter receipt with the claim on the C02 receiver at Whiteout. Keep the original names off the wire.",
+    "records": [
+      "qw_seizure",
+      "qw_receipt",
+      "qw_ledger"
+    ],
+    "sites": [
+      "headquarters",
+      "research"
+    ],
+    "finding": "The seal was good. The interviews were held back before the case ever left the mountain. One claimant still has the old number.",
+    "choices": [
+      [
+        "West",
+        "Seal the claim with Western custody",
+        "West assigns an escort. Eastern investigators lose the use of the truck."
+      ],
+      [
+        "East",
+        "Release the index to investigators",
+        "East gets the numbers, without the interviews. West holds its next transfer."
+      ]
+    ]
+  },
+  "human": {
+    "title": "The Human Question",
+    "lead": "Check the medical objection at EDEN headquarters against the C02 interview instructions. Find out how the ward at Camp Haven paired people with their files.",
+    "records": [
+      "qw_divergence",
+      "qw_c02",
+      "qw_haven_tags"
+    ],
+    "sites": [
+      "bl_haven",
+      "headquarters"
+    ],
+    "finding": "A man can fold his sheets and forget his daughter’s face. The charts count the work he can do. The ward kept the only copy of his name.",
+    "choices": [
+      [
+        "Central",
+        "Keep the names with the ward",
+        "Central agrees to direct inquiries to the ward. Eastern intake will have to send a runner."
+      ],
+      [
+        "East",
+        "Request individual screening",
+        "East sets aside an intake team. Central pulls a driver off the relief run."
+      ]
+    ]
+  }
+}

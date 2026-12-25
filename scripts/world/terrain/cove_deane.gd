@@ -123,25 +123,38 @@ func _footprint(item: MeshInstance3D) -> void:
 	footprints.append(Vector4(minf(bounds.size.x,bounds.size.z)*.43,maxf(bounds.size.z,bounds.size.x)*.48,0.,0.))
 
 
-# As at Meadow Cabin, diffuse throws start just inside the real display lights.
-# Use the existing sky clock, including weather, darkness and the GI setting.
+# Apertures in city_plan.compile_plan, in shop metres. The display on
+# the eastern return beyond the checkout is boarded. Keep its throw out.
+# The three high rear lights are behind blinds and face the service alley.
+const OPENINGS := [
+	[Vector3(-3.1,2.13,-.34),Vector3(.1,-.36,-1),6.1,1.05],
+	[Vector3(3.74,2.16,-.34),Vector3(-.4,-.35,-1),8.65,1.38],
+	[Vector3(6.84,2.14,-3.9),Vector3(-1,-.34,-.14),5.55,1.12],
+	[Vector3(-5.25,2.21,-15.12),Vector3(0,-.48,1),4.65,.34],
+	[Vector3(-1.12,2.21,-15.12),Vector3(0,-.48,1),4.65,.42],
+	[Vector3(3.32,2.21,-15.12),Vector3(0,-.48,1),4.65,.37],
+]
+var shop_inverse: Transform3D
+var adaptation := 0.
+
+
 func _daylight(host: Node3D) -> void:
-	# The long throw crosses the aisles. The soft returns end within
-	# the sales floor, before they can reach an adjoining room.
-	for opening in [[Vector3(-2.17,2.39,-.28),Vector3(.26,-.39,-1),5.1,false],
-			[Vector3(3.94,2.48,-.28),Vector3(-.33,-.46,-1),7.6,true],
-			[Vector3(6.88,2.37,-3.9),Vector3(-1,-.42,-.25),3.7,false]]:
+	shop_inverse = host.global_transform.affine_inverse()
+	for opening: Array in OPENINGS:
 		var light := SpotLight3D.new()
 		light.position = opening[0]
 		light.basis = Basis.looking_at(opening[1])
-		light.spot_angle = 64.
-		light.spot_angle_attenuation = .76
-		light.spot_attenuation = .67
+		light.spot_angle = 68. if opening[3]>1. else 41.
+		light.spot_angle_attenuation = .88
+		light.spot_attenuation = .72
 		light.spot_range = opening[2]
-		light.light_color = Color("fff6eb")
 		light.light_energy = 0.
-		light.light_specular = .08
-		light.shadow_enabled = opening[3]
+		# These represent the diffuse sky through openings. Don't inject a
+		# second bounce into SDFGI or produce bright specular point sources.
+		light.light_bake_mode = Light3D.BAKE_DISABLED
+		light.light_volumetric_fog_energy = 0.
+		light.light_specular = 0.
+		light.shadow_enabled = opening[2]>7.
 		light.shadow_blur = 3.
 		light.distance_fade_enabled = true
 		light.distance_fade_begin = 23.
@@ -151,30 +164,53 @@ func _daylight(host: Node3D) -> void:
 		spill.append(light)
 
 
+# Only advance on a live presentation tick. A time-of-day resample or a
+# graphics settings refresh must never count as another adaptation step.
+func adapt(grade: ZoneGrade, camera: Camera3D, dt: float) -> void:
+	var gain := 0.
+	if not spill.is_empty() and is_instance_valid(spill[0]):
+		var local := shop_inverse*camera.global_position
+		if absf(local.x)<7. and local.y>0. and local.y<4.1 and local.z<0. and local.z>-15.3:
+			var view := shop_inverse.basis*(-camera.global_basis.z)
+			var depth := minf(-local.z,7.-local.x)
+			var opening := maxf(view.z,view.x*.8)*(1.-smoothstep(5.,10.,-local.z))
+			gain = smoothstep(0.,3.,depth)*(1.-grade.night)*(.34-.23*maxf(0.,opening))
+	if gain==0. and adaptation==0.:
+		return
+	adaptation = move_toward(adaptation,gain,dt*(.58 if gain<adaptation else .22))
+	grade.env.tonemap_exposure = grade.zone.atmosphere.profile.exposure*(1.+adaptation)
+
+
 func bounce(grade: ZoneGrade, eye: Vector3, inside: float) -> void:
 	var env := grade.env
 	var air := grade.zone.atmosphere
-	var blend := (1.-smoothstep(22.,35.,eye.distance_to(Vector3(-2339.,227.,108.))))*(1.-grade.night)
-	var day := (1.-grade.night)*(1.-.51*grade.late)*(1.-.34*air.cover)
-	var energy := day*(.7 if env.sdfgi_enabled else 2.24)
-	if energy!=last_light and not spill.is_empty():
-		for light in spill:
-			if is_instance_valid(light):
-				light.light_energy = energy
-		last_light = energy
-	if blend==0. and baseline.is_empty():
+	var nearby := 1.-smoothstep(22.,35.,eye.distance_to(Vector3(-2339.,227.,108.)))
+	var day := (1.-grade.night)*(1.-.62*grade.late)*(1.-.24*air.cover)
+	var energy := day*(.84 if env.sdfgi_enabled else 2.92)
+	if not spill.is_empty() and is_instance_valid(spill[0]):
+		if energy!=last_light:
+			var sky := Color("e1edff").lerp(Color("fff4df"),.57*(1.-air.cover))
+			for i in spill.size():
+				spill[i].light_energy = energy*OPENINGS[i][3]
+				spill[i].light_color = sky
+			last_light = energy
+	if nearby==0. and baseline.is_empty():
 		return
+	var sun := grade.zone._sun
 	if baseline.is_empty():
-		baseline = {"radius":env.ssao_radius,"intensity":env.ssao_intensity,"affect":env.ssao_light_affect}
-	blend *= 1.-air.cover*.79
-	env.ambient_light_energy *= 1.-blend*lerpf(.16,.47,inside)
-	env.ambient_light_sky_contribution = lerpf(.78,1.,grade.night)-blend*lerpf(.12,.38,inside)
+		baseline = {"radius":env.ssao_radius,"intensity":env.ssao_intensity,"affect":env.ssao_light_affect,
+			"bias":sun.shadow_bias,"normal":sun.shadow_normal_bias}
+	var blend := nearby*(1.-grade.night)
+	sun.shadow_bias = lerpf(baseline.bias,.044,blend)
+	sun.shadow_normal_bias = lerpf(baseline.normal,1.12,blend)
+	env.ambient_light_energy *= 1.-nearby*lerpf(.32*(1.-grade.night)*(1.-air.cover*.54),.61,inside)
+	env.ambient_light_sky_contribution = lerpf(.78,1.,grade.night)-nearby*lerpf(.15,.56,inside)
 	var sky := Color("a0b8cf").lerp(Color("bac3c9"),smoothstep(.03,1.,air.cover)).lerp(Color("43556d"),grade.night)
-	env.ambient_light_color = sky.lerp(Color("bcbab2"),blend)
-	env.ssao_radius = baseline.radius-.24*blend
-	env.ssao_intensity = baseline.intensity+.91*blend
-	env.ssao_light_affect = baseline.affect+.31*blend
-	if blend==0.:
+	env.ambient_light_color = sky.lerp(Color("ccd1d4"),blend)
+	env.ssao_radius = baseline.radius-.15*blend
+	env.ssao_intensity = baseline.intensity+.43*blend
+	env.ssao_light_affect = baseline.affect+.12*blend
+	if nearby==0.:
 		baseline.clear()
 
 

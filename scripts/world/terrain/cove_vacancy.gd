@@ -37,7 +37,7 @@ func _place(host: Node3D, key: String, x: float, z: float, yaw: float, y := .001
 	_part(host,_mesh(key),Vector3(x,y,z),Basis(Vector3.UP,deg_to_rad(yaw)))
 
 
-func blackout(host: Node3D) -> void:
+func blackout(host: Node3D, market := false) -> void:
 	# Run before access readers are attached. Their power is independent.
 	for lamp: Light3D in host.find_children("*","Light3D",true,false):
 		lamp.visible = false
@@ -51,6 +51,19 @@ func blackout(host: Node3D) -> void:
 			continue
 		for i in mesh.get_surface_count():
 			var mat: Material = item.get_active_material(i) if item is MeshInstance3D else mesh.surface_get_material(i)
+			# The stock contact shader is unique to each installed run.
+			if market and mat is ShaderMaterial and mat.shader == preload("res://shaders/cove_shelf.gdshader"):
+				mat.set_shader_parameter("sheltered",true)
+			# The desk shade and range hood share a palette shader. Hiding
+			# their lights alone leaves a bright luminous face after dark.
+			if market and item is MeshInstance3D and mat == Mats.still("light_warm"):
+				if not cold.has(mat):
+					var lens: ShaderMaterial = mat.duplicate()
+					lens.set_shader_parameter("emission_energy",0.)
+					lens.set_shader_parameter("albedo",Color("b4b0a0"))
+					cold[mat] = lens
+				item.set_surface_override_material(i,cold[mat])
+				continue
 			if not mat is BaseMaterial3D or not mat.emission_enabled:
 				continue
 			if not cold.has(mat):
@@ -121,7 +134,7 @@ func _ceiling(kit: MeshKit) -> void:
 
 
 func retail(layer: Node3D, p: Dictionary) -> void:
-	blackout(layer)
+	blackout(layer,p.id=="main_1801")
 	if p.id!="main_1801":
 		return
 	var kit := MeshKit.new()

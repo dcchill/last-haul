@@ -160,6 +160,7 @@ func test_haha_visor_follows_the_equipped_helmet() -> void:
 	t.add_child(arena)
 	await t.get_tree().physics_frame
 	var p := arena.player
+	p.view.set_third_person(false)  # HAHA requires the first-person camera.
 	var cam := p.camera
 	var mask := cam.cull_mask
 	var env := cam.environment

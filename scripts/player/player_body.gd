@@ -88,6 +88,7 @@ var _hold_w := Vector2.ZERO
 var _anchor := Vector3.ZERO
 var _turns: Array[Basis] = []
 var _points: PackedVector3Array = []
+var fitting_stance := false
 var _rest_frame := {}
 var _rest_hand: Array[Basis] = []
 var _parts: Dictionary = {}
@@ -456,6 +457,8 @@ func _solve(s: DPMState, dt: float) -> void:
 	_points[A.HIPS] = mid + _turns[A.HIPS] * (anim.rest[A.HIPS] - anim.hip_mid)
 	_chain(range(1, A.BONES.size()))
 	_fit_legs(hips)
+	if fitting_stance:
+		_present_kit(hips)
 	if _near:
 		_feet.fit(self, dt)
 	else:
@@ -561,6 +564,28 @@ func _fit_legs(hips: Basis) -> void:
 		_points[up + 1] = new_knee
 		_points[up + 2] = goal
 		_chain([up + 3])
+
+## The detached wardrobe rig rests on the rear foot. Offset the pelvis before
+## solving the arms so the grip and worn pieces follow the chest together.
+func _present_kit(hips: Basis) -> void:
+	var shift := hips * Vector3(.032,-.027,.018)
+	for b in A.BONES.size():
+		_points[b] += shift
+	for i in 2:
+		var thigh := A.THIGH_L + 4*i
+		var root := _points[thigh]
+		var knee := _points[thigh+1]
+		var foot := _points[thigh+2]
+		var delta := Vector3(-.064,0,-.105) if i==0 else Vector3(.038,0,.065)
+		var length_a := root.distance_to(knee)
+		var length_b := knee.distance_to(foot)
+		var goal := DPMIK.reach_point(root,foot-shift+hips*delta,length_a,length_b)
+		var bend := DPMIK.solve(root,goal,length_a,length_b,hips*(Vector3.FORWARD+Vector3.RIGHT*delta.x*3.))
+		_turns[thigh] = Basis(Quaternion((knee-root).normalized(),(bend-root).normalized())) * _turns[thigh]
+		_turns[thigh+1] = Basis(Quaternion((foot-knee).normalized(),(goal-bend).normalized())) * _turns[thigh+1]
+		_points[thigh+1] = bend
+		_points[thigh+2] = goal
+		_chain([thigh+3])
 
 ## Places each bone's joint from its parent.
 func _chain(bones: Array) -> void:
@@ -874,7 +899,23 @@ func _build_meshes() -> void:
 	add_child(skin)
 	if not player.remote:
 		skin.set_view_layers(UPPER_LAYER)
+	if player.loadout:
+		player.loadout.changed.connect(_dress)
+		_dress()
 	_vest_built_in = bool(SurvivorLook.entry(SurvivorLook.OUTFITS, skin.look.outfit).get("vest", false))
+
+const Cloth := preload("res://scripts/art/field_cloth.gd")
+
+func refresh_cloth(dyes: Dictionary) -> void:
+	if skin:
+		Cloth.dress(skin.body_mesh,"body",player.loadout,dyes)
+		Cloth.dress(skin.lower_mesh,"lower",player.loadout,dyes)
+	if player.weapons and player.weapons.arms:
+		Cloth.dress(player.weapons.arms.rig.get_node("Arms"),"arms",player.loadout,dyes)
+
+func _dress() -> void:
+	var colors := preload("res://scripts/inventory/outfit.gd").colors() if player.loadout == Profile.loadout else {}
+	refresh_cloth(colors)
 
 func _set_layer(root: Node) -> void:
 	for mi in root.find_children("*", "MeshInstance3D", true, false):
@@ -948,7 +989,7 @@ func _update_gear(lo: Loadout) -> void:
 
 func _update_helmet(lo: Loadout) -> void:
 	var worn: ItemStack = lo.slots.get("helmet") if lo != null else null
-	if worn == null and lo != null and lo.slots.head != null and lo.slots.head.id in ["jcc_g2", "jcc_r4"]:
+	if worn == null and lo != null and lo.slots.head != null and lo.slots.head.id in ["jcc_g2", "jcc_r4","cloth_beanie","cloth_sunhat","cloth_redline_cap","cloth_redline_wrap"]:
 		worn = lo.slots.head
 	var id: String = worn.id if worn != null else ""
 	if id == _helmet_id:
@@ -998,7 +1039,9 @@ func _update_weapon(j: Dictionary) -> void:
 					dest.name = key
 					_weapon.add_child(dest)
 				if dest:
-					_moving_parts.append([current.profile.moving[key], dest, key in ["Mag","ReloadSpare"]])
+					# An independently animated round must travel with the
+					# magazine when its camera path is shortened to the waist.
+					_moving_parts.append([current.profile.moving[key], dest, key in ["Mag","ReloadSpare","Round"]])
 			if w.stack.id == "launcher_rook" and _weapon.has_node("Mag") and w._handling:
 				for sleeve in w._handling.mag.get_children():
 					_weapon.get_node("Mag").add_child(sleeve.duplicate(0))

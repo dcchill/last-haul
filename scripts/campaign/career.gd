@@ -18,7 +18,7 @@ static func fresh() -> Dictionary:
 	return {"schema":1,"last":0,"ticket":"","away":"","command":"","pins":[],"regions":{},"reports":[],"journal":[],
 		"jobs":0,"order":"","cooldown":{},"standing":{"East":0,"West":0,"Central":0,"JCC":0},
 		"mail":[],"surveys":{},"decisions":{},"operation":"","stage":0,"ending":"","issue_ticket":"",
-		"private_report":false,"milestones":{},"recovered":0,"trips":{},"letters":{}}
+		"private_report":false,"milestones":{},"completed":{},"order_snapshot":{},"operation_jobs":[],"active_orders":{},"recovered":0,"trips":{},"letters":{}}
 
 static func restore(raw: Variant, serial: int) -> Dictionary:
 	var c := fresh()
@@ -65,9 +65,15 @@ static func restore(raw: Variant, serial: int) -> Dictionary:
 	c.reports = c.reports.filter(func(row): return row is Dictionary and row.get("text") is String and row.has("raid")).slice(0,24)
 	c.journal = c.journal.filter(func(row): return row is Dictionary and row.has_all(["raid","zone","outcome","value"]) and row.zone is String and row.outcome in ["extracted","mia","died"] and (row.value is int or row.value is float)).slice(0,32)
 	c.mail = c.mail.filter(func(m): return m is Dictionary and m.has_all(["due","command","change"]) and m.command in COMMANDS).slice(0,12)
-	if c.order!="" and not Orders.eligible(c.order):
+	if c.order!="" and not Orders.snapshot_eligible(c.order,Orders.active(c)):
 		c.order = ""
+		c.order_snapshot = {}
 		report(c,serial,"Dispatch closed. The destination is no longer available.")
+	for id in c.active_orders.keys():
+		var job = c.active_orders[id]
+		if not job is Dictionary or not Orders.snapshot_eligible(id,job):
+			c.active_orders.erase(id)
+			report(c,serial,"Dispatch closed. The destination is no longer available.")
 	return c
 
 static func report(c: Dictionary, no: int, text: String) -> void:
@@ -161,9 +167,12 @@ static func _events(p, result: Dictionary, zone: String) -> void:
 	# Two quiet returns can also get freight moving. A paid dispatch and
 	# passive recovery cannot both claim the same journey.
 	if seen.is_empty() and r.pressure>0 and result.outcome=="extracted":
-		var current := Story.current(c) if c.order=="" else Orders.WORK[c.order] as Dictionary
+		var current := Story.current(c) if c.order=="" else Orders.active(c)
 		if not current.is_empty() and result.has("conditions") and Orders.met(current,result,p):
 			return
+		for id in c.active_orders:
+			if Orders.met(c.active_orders[id],result,p):
+				return
 		r.quiet = int(r.get("quiet",0))+1
 		if r.quiet>=2:
 			route(p,zone,-1,"Return crew   /   One more truck got through.")
@@ -173,6 +182,7 @@ static func _assignment(p, result: Dictionary, zone: String, host: bool) -> void
 	var final_job := Story.current(c)
 	if not final_job.is_empty() and Orders.met(final_job,result,p):
 		Orders.hand_over(final_job,p)
+		Orders.grant(final_job,p)
 		var job_id: String = Story.FINALS[c.operation].jobs[c.stage]
 		c.cooldown[job_id] = p.raid_counter+3
 		if host:
@@ -184,18 +194,28 @@ static func _assignment(p, result: Dictionary, zone: String, host: bool) -> void
 		result.dispatch = "One Nation   /   "+final_job.title+" filed. "+("Review the final order in Operations." if c.stage==2 else "Check the return leg in Operations.")
 		report(c,p.raid_counter,result.dispatch)
 		return
-	if c.order=="" or not Orders.eligible(c.order):
+	for id in Orders.active_ids(c):
+		_settle_order(p,result,zone,host,id)
+
+static func _settle_order(p, result: Dictionary, zone: String, host: bool, id: String) -> void:
+	var c: Dictionary = p.career
+	var job := Orders.active(c,id)
+	if job.is_empty():
 		return
-	var id: String = c.order
-	var job: Dictionary = Orders.WORK[id]
-	var spec: Array = Orders.SITES[job.site]
+	var spec: Array = Orders.spec(job)
 	if spec[0]!=zone:
 		return
 	if not Orders.met(job,result,p):
-		result.dispatch = job.title+" remains open. "+Orders.terms(job,p)
+		_dispatch_note(result,job.title+" remains open. Check Operations for the return terms." if job.get("studio",false) else job.title+" remains open. "+Orders.terms(job,p))
 		return
 	Orders.hand_over(job,p)
-	c.order = ""
+	Orders.grant(job,p)
+	c.completed[id] = int(c.completed.get(id,0))+1
+	if c.order == id:
+		c.order = ""
+		c.order_snapshot = {}
+	else:
+		c.active_orders.erase(id)
 	c.cooldown[id] = p.raid_counter+3
 	c.jobs += 1
 	var r: Dictionary = c.regions[zone]
@@ -206,12 +226,16 @@ static func _assignment(p, result: Dictionary, zone: String, host: bool) -> void
 		credit(c,p.raid_counter,command,10 if c.command==command else 8)
 	p.currency += int(job.fee)
 	var sender: String = "Relief desk" if civilian else command+" dispatch"
-	result.dispatch = "%s   /   %s   /   +%d scrip\n%s" % [sender,job.title,job.fee,job.reply]
-	report(c,p.raid_counter,result.dispatch)
+	var note := "%s   /   %s   /   +%d scrip\n%s" % [sender,job.title,job.fee,job.reply]
+	_dispatch_note(result,note)
+	report(c,p.raid_counter,note)
 	c.milestones.get_or_add("First dispatch",p.raid_counter)
 	c.pins.erase("order/"+id)
 	if host:
 		route(p,zone,-1,sender+"   /   "+job.title+" cleared.",false)
+
+static func _dispatch_note(result: Dictionary, note: String) -> void:
+	result.dispatch = note if not result.has("dispatch") else result.dispatch + "\n\n" + note
 
 static func settle(p, result: Dictionary, host: bool) -> void:
 	var c: Dictionary = p.career
@@ -317,12 +341,23 @@ static func _change(p, action: String, key: String, choice: int) -> String:
 				c.command = key
 				return ""
 		"accept":
-			if c.operation=="" and c.order=="" and key in Orders.offers(p):
-				c.order = key
-				return ""
+			if c.operation=="" and key not in Orders.active_ids(c) and Orders.active_ids(c).size()<20 and key in Orders.offers(p):
+				var definition: Dictionary = Orders.WORK[key].duplicate(true)
+				if definition.get("studio",false):
+					c.active_orders[key] = definition
+					return ""
+				if c.order=="":
+					c.order = key
+					c.order_snapshot = definition
+					return ""
 		"cancel":
+			if c.active_orders.has(key):
+				c.active_orders.erase(key)
+				c.pins.erase("order/"+key)
+				return ""
 			if c.order!="" and c.order==key:
 				c.order = ""
+				c.order_snapshot = {}
 				c.pins.erase("order/"+key)
 				return ""
 		"pin":
@@ -355,13 +390,15 @@ static func _change(p, action: String, key: String, choice: int) -> String:
 				report(c,no,"Reyes   /   I read your account twice. I need someone who can cross that line and come back able to tell me what happened. Keep this channel to yourself.")
 				return ""
 		"start":
-			if c.order=="" and Story.blocker(c,key)=="":
+			if Orders.active_ids(c).is_empty() and Story.blocker(c,key)=="":
 				c.operation = key
+				c.operation_jobs = Story.FINALS[key].jobs.map(func(id): return Orders.WORK[id].duplicate(true))
 				c.stage = 0
 				return ""
 		"withdraw":
 			if c.operation!="" and c.operation==key:
 				c.operation = ""
+				c.operation_jobs = []
 				c.stage = 0
 				return ""
 		"sign":
@@ -369,6 +406,7 @@ static func _change(p, action: String, key: String, choice: int) -> String:
 				var ending: Dictionary = Story.FINALS[key]
 				c.ending = key
 				c.operation = ""
+				c.operation_jobs = []
 				c.stage = 0
 				c.milestones[ending.title] = no
 				for side in COMMANDS:

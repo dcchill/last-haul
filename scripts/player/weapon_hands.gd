@@ -6,6 +6,9 @@ const Resolver := preload("res://scripts/player/grip_resolver.gd")
 const Channel := preload("res://scripts/player/animation_ik_bridge.gd")
 const ClipIK := preload("res://scripts/player/clip_hand_ik.gd")
 var clip: ClipIK
+## Optional full digit tracks, in the same rest frames as the grip library.
+var authored: Array[Resolver.Pose] = []
+var body_on_support := false
 const M4Motion := preload("res://scripts/player/m4_motion.gd")
 var profile: Resolver
 var channels: Array[Channel] = [Channel.new(), Channel.new()]
@@ -15,7 +18,18 @@ var pouch_exchange := false
 var pouch_magazine := false
 var support: Transform3D
 var firing: Transform3D
-var carry: Transform3D
+var load_grip: Resolver.Pose
+var seat_grip: Resolver.Pose
+var seating := 0.0
+var _retarget_load := false
+var carry: Transform3D:
+	get:
+		if seating > 0.0:
+			var frame := load_grip.wrist.interpolate_with(seat_grip.wrist, seating)
+			# Follow the front edge around the corner of the base plate.
+			frame.origin.z -= 0.004 * 4.0 * seating * (1.0 - seating)
+			return frame
+		return load_grip.wrist if load_grip else Transform3D.IDENTITY
 var handle: Transform3D
 var reload_handle: Transform3D
 var top_grip: Resolver.Pose
@@ -51,7 +65,11 @@ func _init(item: ItemStack, model: Node3D, motion_rig: Skeleton3D = null) -> voi
 			ch.digit(i, profile.poses[side].fingers[i])
 			ch.digit(i, profile.poses[side].body_fingers[i], true)
 	if _poses.has("mag"):
-		carry = _frame(_poses.mag, Vector3.ZERO)
+		load_grip = Resolver.load_pose(item, "mag")
+		# All three AKs keep the original survivor curl and shared rock-in grip.
+		_retarget_load = item.def().weapon.reload_style == "mag" and Resolver.pose_id(item.id) != "rifle_ak47"
+		if _retarget_load:
+			seat_grip = Resolver.load_pose(item, "seat")
 	if _poses.has("action"):
 		handle = _frame(_poses.action, Vector3.ZERO)
 		reload_handle = _frame(_poses.reload_action, Vector3.ZERO) if _poses.has("reload_action") else handle
@@ -117,7 +135,9 @@ func resume_action() -> void:
 
 func body_target(side: int) -> Transform3D:
 	var frame := left if side == 0 else right
-	if side == 0 and (_m4 or pouch_exchange):
+	if side == 0 and body_on_support and channels[0].owner == &"":
+		frame = support
+	elif side == 0 and (_m4 or pouch_exchange):
 		frame.origin.y += _pouch_lift(left.origin.y)
 	elif side == 0 and top_grip and lift > 0.0:
 		# The free palm waits beside the swinging stock. The view rig
@@ -147,11 +167,29 @@ func _top_curl(digit: int) -> float:
 		return 1.0 - smoothstep(0.55, 0.63, handle_phase)
 	return 1.0 - smoothstep(0.56, 0.67, handle_phase)
 
+func _load_digit(index: int, body: bool, opened: Quaternion) -> Quaternion:
+	var q := load_grip.body_fingers[index] if body else load_grip.fingers[index]
+	if seating > 0.0:
+		# Thumb and index guide the box. Ease the other fingers off the
+		# wall, then fold the ring and little fingers under the passing lip.
+		var roll := seating * seating if index >= 9 else seating
+		q = q.slerp(seat_grip.body_fingers[index] if body else seat_grip.fingers[index], roll)
+		if index >= 6:
+			var loosen := 0.42 if index < 9 else 0.54
+			q = q.slerp(opened, loosen * 4.0 * seating * (1.0 - seating))
+	return q
+
 func body_digit(side: int, index: int, angle: float) -> Quaternion:
+	if not authored.is_empty():
+		return channels[side].digit(index,authored[side].body_fingers[index],true)
 	var rotation := profile.poses[side].body_fingers[index]
 	if side == 0 and hold < 1.0:
-		var reach := lerpf(Fingers.OPEN[index / 3], 0.85, maxf(grasp, maxf(pinch, hook)))
-		rotation = Quaternion(Vector3.RIGHT, angle * reach).slerp(rotation,hold)
+		var bend := maxf(pinch, hook) if _retarget_load else maxf(grasp, maxf(pinch, hook))
+		var reach := Quaternion(Vector3.RIGHT, angle * lerpf(Fingers.OPEN[index / 3], 0.85, bend))
+		if _retarget_load and grasp > 0.0:
+			var delay: float = Fingers.DELAY[index / 3] + 0.025 * (index % 3)
+			reach = reach.slerp(_load_digit(index, true, reach), smoothstep(delay, 0.75 + delay, grasp))
+		rotation = reach.slerp(rotation,hold)
 	elif side == 1:
 		if index >= 3 and index < 6 and trigger > 0.0:
 			rotation = rotation.slerp(Quaternion(Vector3.RIGHT, angle * 0.53),trigger)
@@ -171,6 +209,7 @@ func reset() -> void:
 	right = firing
 	hold = 1.0
 	grasp = 0.0
+	seating = 0.0
 	pinch = 0.0
 	lift = 0.0
 	handle_phase = 0.0
@@ -179,9 +218,16 @@ func reset() -> void:
 	slide_press = 0.0
 	trigger = 0.0
 
-func pose(arms, weapon: Transform3D) -> void:
-	var support_weight := hold * smoothstep(0.12, 0.24, support.origin.distance_to(firing.origin))
-	arms.hold_at(weapon, left, right, support_weight)
+func pose(arms, weapon: Transform3D, sprint = null) -> void:
+	# Only the camera raises the muzzle overhead. The chase rig keeps the
+	# stock across the chest, so it still needs the normal support grip.
+	var palm := left
+	var contact := hold
+	if sprint and sprint.high_carry() > 0.0 and channels[0].owner == &"":
+		palm = sprint.free_hand(left, weapon)
+		contact *= sprint.grip_weight()
+	var support_weight := contact * smoothstep(0.12, 0.24, support.origin.distance_to(firing.origin))
+	arms.hold_at(weapon, palm, right, support_weight)
 	var rig: Skeleton3D = arms.rig
 	for key in arms._finger_keys:
 		var digit: int = key[3]
@@ -189,11 +235,15 @@ func pose(arms, weapon: Transform3D) -> void:
 		var index := 2 + 3 * digit + segment
 		var rest: Quaternion = key[1]
 		var q: Quaternion
-		if key[4]:
+		if not authored.is_empty():
+			q = authored[0 if key[4] else 1].fingers[index-2]
+		elif key[4]:
 			q = profile.poses[0].fingers[index-2]
-			if hold < 1.0:
+			if contact < 1.0:
 				var delay: float = Fingers.DELAY[digit] + 0.025 * segment
 				var bend := lerpf(Fingers.OPEN[digit], Fingers.PRESS[digit], pinch)
+				if sprint:
+					bend = lerpf(bend, .36 + .055*digit, sprint.high_carry())
 				var reach := rest.slerp(key[2], bend)
 				if _m4:
 					var data := _m4.fingers.poses
@@ -201,11 +251,11 @@ func pose(arms, weapon: Transform3D) -> void:
 					var mq: Quaternion = data.insert[label].slerp(data.strip[label], _m4.fingers.strip)
 					delay = Fingers.DELAY[digit] + 0.035 * segment
 					reach = reach.slerp(mq, smoothstep(delay, 0.74 + delay, grasp))
-				elif grasp > 0.0 and _poses.has("mag"):
-					reach = reach.slerp(_poses.mag[index], smoothstep(delay, 0.75 + delay, grasp))
+				elif grasp > 0.0 and load_grip:
+					reach = reach.slerp(_load_digit(index-2, false, reach), smoothstep(delay, 0.75 + delay, grasp))
 				if hook > 0.0:
 					reach = reach.slerp(_poses.action[index], smoothstep(delay, 0.75 + delay, hook))
-				q = reach.slerp(q, smoothstep(delay, (0.74 if _m4 else 0.75) + delay, hold))
+				q = reach.slerp(q, smoothstep(delay, (0.74 if _m4 else 0.75) + delay, contact))
 			if digit == 0 and segment == 0 and slide_ready > 0.0:
 				var thumb: Quaternion = _poses.slide_ready
 				q = q.slerp(thumb.slerp(_poses.slide_press, slide_press), slide_ready)

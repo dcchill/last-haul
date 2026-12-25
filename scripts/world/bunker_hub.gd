@@ -4,6 +4,7 @@ extends Node3D
 const BUNKER := preload("res://scenes/maps/bunker/bunker_greybox.tscn")
 const Interaction := preload("res://scripts/world/bunker_interaction.gd")
 const Fieldwork := preload("res://scripts/lore/fieldwork.gd")
+var wardrobe
 var inventory_ui
 var initial_tab := ""
 var bunker: Node3D
@@ -132,6 +133,9 @@ func _ready() -> void:
 		party.show(),360))
 	buttons.add_child(UITheme.button("Save & Return to Main Menu", _return_to_menu, 360))
 	buttons.add_child(UITheme.button("Bunker storage", open_build_storage, 360))
+	if Coop.authority():
+		buttons.add_child(UITheme.button("Wardrobe & loadouts",open_wardrobe,360))
+	services.wardrobe_requested.connect(open_wardrobe)
 	pause_menu.hide()
 	_setup_build(layer)
 	add_child(preload("res://scripts/coop/world.gd").new())
@@ -145,7 +149,9 @@ func _ready() -> void:
 		close_service()
 		inventory_ui.open_inventory())
 	layer.move_child(hint, -1)
-	if initial_tab != "":
+	if initial_tab == "wardrobe" and Coop.authority():
+		open_wardrobe()
+	elif initial_tab != "":
 		open_service("Medical" if initial_tab == "medical" else initial_tab)
 		if initial_tab == "medical":
 			services.tabs.current_tab = 2
@@ -287,11 +293,16 @@ func _input(event: InputEvent) -> void:
 			focus.release_focus()
 			get_viewport().set_input_as_handled()
 		return
+	if wardrobe:
+		if event.is_action_pressed("pause"):
+			get_viewport().set_input_as_handled()
+			wardrobe.request_leave()
+		return
 	if build_ui != null:
 		if build_ui.is_open():
 			if event.is_action_pressed("pause"):
 				get_viewport().set_input_as_handled()
-				build_ui.close()
+				build_ui.request_leave()
 			return
 		build_mode.ui_open = player.ui_open
 		if not _visiting and build_mode.handle_input(event):
@@ -313,6 +324,24 @@ func _set_ui(open: bool) -> void:
 		player.velocity = Vector3.ZERO
 	Game.set_mouse_captured(not open and DisplayServer.get_name() != "headless")
 
+func open_wardrobe() -> void:
+	if wardrobe or _visiting or player.tablet_active or not preload("res://scripts/inventory/outfit.gd").allowed():
+		return
+	wardrobe = preload("res://scripts/ui/wardrobe.gd").new()
+	var tier := 0
+	for iid in build_world.pieces:
+		var rules := preload("res://scripts/gunsmith/order.gd").new(iid).rules()
+		if rules.get("tier",0) > tier:
+			tier = rules.tier
+			wardrobe.station = build_world.pieces[iid]
+	services.get_parent().add_child(wardrobe)
+	_set_ui(true)
+	wardrobe.closed.connect(func():
+		wardrobe.queue_free()
+		wardrobe = null
+		if not services.visible and not pause_menu.visible:
+			_set_ui(false))
+
 func open_service(service: String) -> void:
 	if inventory_ui and player.tablet_active:
 		inventory_ui.abort()
@@ -333,6 +362,9 @@ func refresh() -> void:
 	services.refresh()
 
 func close_service() -> void:
+	if wardrobe:
+		wardrobe.request_leave()
+		return
 	if player.tablet_active:
 		inventory_ui._set_open(false)
 		return

@@ -152,6 +152,21 @@ func test_secondary_camera_isolation() -> void:
 	preview.tonemap_exposure = 1.
 	t.eq(source.tonemap_exposure,1.25,"scope changes isolated")
 
+func test_ssao_uses_authored_light_affect() -> void:
+	var previous: int = Game.settings.ssao
+	var env := Environment.new()
+	env.ssao_light_affect = 0.3
+	env.ssao_radius = 0.86
+	env.ssao_intensity = 1.63
+	for tier in [3, 0, 2]:
+		Game.settings.ssao = tier
+		Graphics.apply_env(env)
+		t.eq(env.ssao_enabled, tier > 0, "SSAO follows live quality selection")
+		t.eq(env.ssao_ao_channel_affect, 1.0, "environment AO reaches directly lit materials")
+		t.check(is_equal_approx(env.ssao_light_affect, 0.3), "preserve authored light affect")
+		t.check(is_equal_approx(env.ssao_radius, 0.86) and is_equal_approx(env.ssao_intensity, 1.63), "preserve authored radius and intensity")
+	Game.settings.ssao = previous
+
 func test_one_second_windows() -> void:
 	var state := Pressure.new(32,16,60)
 	for i in 8:

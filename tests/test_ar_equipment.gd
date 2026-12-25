@@ -226,6 +226,9 @@ func _capture(suffix: String) -> void:
 		return
 	await t.get_tree().create_timer(0.7).timeout
 	await RenderingServer.frame_post_draw
+	if OS.get_environment("LH_STUDIO_REVIEW") == "1":
+		t.eq(t.get_viewport().get_texture().get_image().save_png(folder.path_join(suffix+".png")),OK,"studio capture")
+		return
 	t.eq(t.get_viewport().get_texture().get_image().save_jpg(folder.path_join(suffix+".jpg"), 0.95), OK, suffix)
 
 func test_stash_inspection() -> void:
@@ -376,6 +379,7 @@ func test_native_previews() -> void:
 	t.eq(panel.gun,weapon,"preview actual weapon")
 	t.eq(panel.slot,"optic","optic options")
 	t.eq(panel.rows.get_child_count(),2,"both tiers on compatible host")
+	var owned_row := panel.rows.get_child(0)
 	var before := Profile.currency
 	for id in [AROptic.SPECTRE, AROptic.SENTINEL]:
 		for button: Button in panel.rows.find_children("*","Button",true,false):
@@ -383,7 +387,22 @@ func test_native_previews() -> void:
 				button.pressed.emit()
 				break
 		t.eq(panel.d.parts.get("optic"),id,"preview "+id)
+		if id == AROptic.SPECTRE:
+			t.eq(panel.rows.get_child(0),owned_row,"unchanged owned option retains focus target")
 		t.check(AROptic.fitted(weapon) == null,"no preview item granted")
+		if OS.get_environment("LH_STUDIO_REVIEW") == "1" and DisplayServer.get_name() != "headless":
+			var tag := "sentinel" if id == AROptic.SENTINEL else "spectre"
+			panel.side_view.pressed.emit()
+			await t.get_tree().create_timer(.25).timeout
+			await _capture(tag+"_profile")
+			panel.preview.reset_view()
+			await t.get_tree().create_timer(.25).timeout
+			t.check(panel.preview.can_detail(),"inspect "+tag)
+			panel.preview.detail()
+			await t.get_tree().create_timer(.25).timeout
+			await _capture(tag+"_detail")
+			panel.preview.reset_view()
+			await t.get_tree().create_timer(.25).timeout
 		panel.action.pressed.emit()
 		var owned: bool = id == AROptic.SENTINEL
 		t.eq(panel.review,owned,"only owned stock can be confirmed")
