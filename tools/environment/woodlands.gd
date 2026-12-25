@@ -262,6 +262,27 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 		archive["redevelopment_county"] = [-1970,490,-175,-1970,235,-165]
 		archive["redevelopment_fields"] = [-2210,400,595,-2210,220,565]
 		order.append_array(["redevelopment_plan","redevelopment_oblique","redevelopment_county","redevelopment_fields"])
+	if args.has("fidelity"):
+		var details := {
+			"deane_wall":["main_1801",Vector3(6.8,1.65,4.2),Vector3(4.6,2.1,0.)],
+			"freshet_wall":["east_main_freshet",Vector3(-10.2,1.8,4.7),Vector3(-12.2,2.5,-.15)],
+			"davis_wall":["east_main_davis",Vector3(3.2,1.64,6.1),Vector3(.7,2.35,-.15)],
+			"hicks_wall":["east_cary_hicks",Vector3(2.0,1.64,4.3),Vector3(.1,2.15,-.15)]
+		}
+		for id: String in details:
+			var view: Array = details[id]
+			var pose: Transform3D = zone.lots[view[0]].inverse.affine_inverse()
+			var a: Vector3 = pose*view[1]
+			var b: Vector3 = pose*view[2]
+			archive[id] = [a.x,a.y,a.z,b.x,b.y,b.z]
+			order.append(id)
+		for id_view in [["cary_pavement",-2334.,99.,-2340.,99.7],
+			["county_verge",-1980.,-81.,-1980.,-86.],
+			["works_apron",-1917.,89.,-1920.,83.]]:
+			var p: Array = id_view
+			archive[p[0]] = [p[1],zone.terrain.height_at(p[1],p[2])+1.63,p[2],
+				p[3],zone.terrain.height_at(p[3],p[4])+.08,p[4]]
+			order.append(p[0])
 	if args.has("roads"):
 		# Face down the centre section of every surveyed ribbon.
 		var ground = zone.terrain

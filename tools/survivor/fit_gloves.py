@@ -36,14 +36,14 @@ TIPS = {
 
 class Model(Gltf):
     """Keep the original skins, embedded maps and animation buffers verbatim."""
-    def __init__(self, path):
+    def __init__(self, path, require_bare=True):
         super().__init__(path)
         self.views = []
         for view in self.doc["bufferViews"]:
             start = view.get("byteOffset", 0)
             self.views.append(self.bin[start:start+view["byteLength"]])
         self.primitives = self.doc["meshes"][0]["primitives"]
-        if len(self.primitives) != 1:
+        if require_bare and len(self.primitives) != 1:
             raise ValueError(f"Expected the bare, single-surface exporter output in {path}")
 
     def read(self, i):
@@ -85,6 +85,46 @@ def unit(v):
 def ramp(x, lo, hi):
     t = np.clip((x-lo)/(hi-lo), 0, 1)
     return t*t*(3-2*t)
+
+
+def refine_forearms(model):
+    """Reduce the prominent elbow-side bulge on the first-person skin."""
+    mesh = model.doc["meshes"][0]
+    extras = mesh.setdefault("extras", {})
+    if extras.get("forearm_fit") == 1:
+        return
+    skin = model.doc["skins"][0]
+    names = [model.doc["nodes"][i]["name"] for i in skin["joints"]]
+    bind = model.read(skin["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
+    joints = np.linalg.inv(bind)[:, :3, 3]
+    attrs = model.primitives[0]["attributes"]
+    points = model.read(attrs["POSITION"]).astype(float)
+    normals = model.read(attrs["NORMAL"]).astype(float)
+    for sign, side in ((1, "L"), (-1, "R")):
+        elbow = joints[names.index("DEF-forearm." + side)]
+        wrist = joints[names.index("DEF-hand." + side)]
+        length = np.linalg.norm(wrist-elbow)
+        axis = (wrist-elbow)/length
+        t = (points-elbow) @ axis / length
+        # Ease across the elbow and return to the original wrist and cuff.
+        start = np.clip((t+0.35)/0.35, 0, 1)
+        end = np.clip((t-0.25)/0.55, 0, 1)
+        a = ramp(t, -0.35, 0)
+        b = 1-ramp(t, 0.25, 0.8)
+        select = (sign*points[:, 0] > 0) & (a*b > 0)
+        scale = 1-0.18*a*b
+        slope = -0.18*(6*start*(1-start)/0.35*b-a*6*end*(1-end)/0.55)/length
+        radial = points-elbow-t[:, None]*length*axis
+        # Transform normals by the inverse transpose of the radial taper.
+        axial = normals @ axis
+        transverse = normals-axial[:, None]*axis
+        transverse /= scale[:, None]
+        corrected = transverse + (axial-slope*np.sum(transverse*radial, axis=1))[:, None]*axis
+        normals[select] = unit(corrected[select])
+        points[select] += (scale[select, None]-1)*radial[select]
+    model.put(points, attrs["POSITION"], bounds=True)
+    model.put(normals, attrs["NORMAL"])
+    extras["forearm_fit"] = 1
 
 
 def graph(faces, count):
@@ -241,6 +281,8 @@ def build(glove, path):
         "attributes": {"POSITION": model.put(positions/1000, bounds=True), "NORMAL": model.put(normals),
                        "TEXCOORD_0": model.put(glove.read(2)), "JOINTS_0": model.put(bones, kind=5121),
                        "WEIGHTS_0": model.put(weights)}})
+    if rig == "fists":
+        refine_forearms(model)
     print(rig, len(keep), "retained triangles +", len(faces), "glove triangles")
     return model
 
@@ -265,5 +307,11 @@ def main(source):
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]))
+    if sys.argv[1] == "--refine-forearms":
+        path = ROOT / "hands/fists.glb"
+        model = Model(path, require_bare=False)
+        refine_forearms(model)
+        model.save(path)
+    else:
+        main(Path(sys.argv[1]))
 

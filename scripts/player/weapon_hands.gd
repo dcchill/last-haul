@@ -180,7 +180,8 @@ func reset() -> void:
 	trigger = 0.0
 
 func pose(arms, weapon: Transform3D) -> void:
-	arms.hold_at(weapon, left, right)
+	var support_weight := hold * smoothstep(0.12, 0.24, support.origin.distance_to(firing.origin))
+	arms.hold_at(weapon, left, right, support_weight)
 	var rig: Skeleton3D = arms.rig
 	for key in arms._finger_keys:
 		var digit: int = key[3]

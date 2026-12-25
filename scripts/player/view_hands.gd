@@ -166,14 +166,14 @@ func _begin_hold() -> void:
 
 ## Calibrated wrist frames are relative to the assembled weapon. Arm and twist
 ## bones still belong to the same two-link solver as the other view poses.
-func hold_at(pose: Transform3D, left: Transform3D, right: Transform3D) -> void:
+func hold_at(pose: Transform3D, left: Transform3D, right: Transform3D, support_weight := 0.0) -> void:
 	_begin_hold()
 	_ak_held = false
 	_fitted_hold = true
 	var local := transform.affine_inverse() * pose
 	var down := local.basis * Vector3.DOWN
 	_arm(1, local * right.origin, local.basis * right.basis, false, down)
-	_arm(0, local * left.origin, local.basis * left.basis, false, down)
+	_arm(0, local * left.origin, local.basis * left.basis, false, down, 1.0, support_weight)
 
 func hold(pose: Transform3D, left: Vector3, right: Vector3, long: bool, ak: AKMotion = null,
 		wrist := Transform3D.IDENTITY, fingers: FingerPose = null) -> void:
@@ -227,12 +227,18 @@ func _seat_shoulder(shoulder: Vector3, wrist: Vector3) -> Vector3:
 	var height := maxf(-radius*0.995,span.dot(normal)-drop)
 	return wrist + normal*height + along.normalized()*sqrt(maxf(0,radius*radius-height*height))
 
-func _arm(i: int, wrist: Vector3, palm: Basis, lowered := false, stock_down := Vector3.ZERO, reach := 1.0) -> void:
+func _arm(i: int, wrist: Vector3, palm: Basis, lowered := false, stock_down := Vector3.ZERO, reach := 1.0,
+		support_weight := 0.0) -> void:
 	var chain: Array = _chains[i]
 	var shoulder := _rest[chain[0]].origin
 	var upper := _rest[chain[2]].origin - shoulder
 	var lower := _rest[chain[4]].origin - _rest[chain[2]].origin
 	var pole := Vector3(0.55 if i == 0 else -0.55, -1, -0.12)
+	# Keep the planted support elbow beneath the receiver. Blend back to the
+	# original reach direction as the hand leaves the weapon for an action.
+	if i == 0:
+		pole = pole.lerp(Vector3(-0.2, -1.0, -0.4), support_weight)
+		shoulder += Vector3.DOWN * 0.07 * support_weight
 	if lowered:
 		pole = Vector3(0.35 if i == 0 else -0.35, 0, -1)
 	if stock_down != Vector3.ZERO and reach > 0.0:

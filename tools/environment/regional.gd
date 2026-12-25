@@ -237,6 +237,19 @@ func _survey() -> void:
 				await _frame(key,"snow",hour,0.)
 				raid.zone.grade.base_density = .00132
 				raid.zone.snow.precipitation = 0.
+		if region=="woodlands" and args.has("fidelity-weather"):
+			# Reproduce a dry overcast and a genuinely wet surface state independently.
+			air.wet = 0.
+			air.storm = 0.
+			await _frame(key,"overcast",hour,.87)
+			await _frame(key,"wet",hour,.95,24.)
+			air.wet = 0.
+			air.storm = 0.
+			air.humidity = .52
+			await _frame(key,"twilight",18.45,.31)
+			await _frame(key,"night",23.,.18)
+			air.wet = 0.
+			air.storm = 0.
 		var file := FileAccess.open(folder.path_join("manifest.json"),FileAccess.WRITE)
 		file.store_string(JSON.stringify(meta,"\t"))
 		file.close()

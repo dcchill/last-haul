@@ -39,3 +39,8 @@ and keeps the shoulder openings outside the first-person view. The result has
 8,152 triangles and one matte skin material. The supplied texture has no matching
 normal map. Keep `fists.glb`, Godot's extracted `fists_new_diff.png` and both
 import files together. After both base exports, follow the [glove fitting step](../README.md#rebuild).
+
+The glove fitter also tapers the first-person skin around the elbow and proximal
+forearm, retaining the original wrist, glove geometry, skin weights and animation
+tracks. For an already fitted export, run
+`python tools/survivor/fit_gloves.py --refine-forearms` from the project root.
