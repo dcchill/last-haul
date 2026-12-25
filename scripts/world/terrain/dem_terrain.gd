@@ -1081,6 +1081,7 @@ func _load_meshes() -> void:
 	_reach = _foliage_reach()
 	_plants = WOODLOT.new(_reach)
 	RECOVERY.install(_plants,_reach)
+	_plants.meshes["windfall"] = preload("res://scripts/world/puas/city_history.gd").prop("broken_branches_and_twigs")
 	CANOPY.install(_plants,_tree_swap(),TREE_RANGE)
 	_tree_kinds = _plants.trees
 	_far_tuft = _plants.meshes.pasture_far
@@ -1154,7 +1155,7 @@ func _dress_aerial_tree(mmi: MultiMeshInstance3D, species: int) -> void:
 
 func _plan_grass(area: Rect2, distant := false) -> Array:
 	var groups := []
-	for i in RECOVERY.BRUSH+1:
+	for i in RECOVERY.TWIGS+1:
 		groups.append([])
 	if not distant:
 		# Authored regrowth codes survive changes to the mesh table.
@@ -1180,6 +1181,10 @@ func _dress_far_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 func _dress_grass(mmi: MultiMeshInstance3D, kind: int) -> void:
+	if kind==RECOVERY.TWIGS:
+		mmi.multimesh.mesh = _plants.meshes.windfall
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		return
 	if kind==RECOVERY.BRUSH:
 		mmi.multimesh.mesh = _plants.meshes.edge_brush
 		return

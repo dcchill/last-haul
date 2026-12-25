@@ -68,6 +68,8 @@ func compile(dem: DemTerrain, state: PhysicsDirectSpaceState3D, spec: Dictionary
 		_rail(line)
 	for row: Array in spec.equipment:
 		_place(row)
+	_main_street()
+	_aprons()
 	for pos: Vector3 in clusters:
 		var detail := MeshInstance3D.new()
 		detail.position = pos
@@ -194,3 +196,57 @@ func _place(row: Array) -> void:
 	var bounds := mesh.get_aabb()
 	if car or bounds.size.y>.55:
 		_hit(p+axes*bounds.get_center(),bounds.size*Vector3(.91,.98,.91),"metal" if car or utility else "wood",axes)
+
+
+func _main_street() -> void:
+	# The awning table and receiving stack need reproducible contact frames
+	# and navigation clearance even when this deck streams in from a distance.
+	var pose: Array = DATA.data.placements.main_1801
+	var lot := Transform3D(Basis(Vector3.UP,deg_to_rad(pose[3])),Vector3(pose[0],pose[1],pose[2]))
+	var frames := {}
+	for item in [["produce",-3.59,.74,-2.,Vector3(2.85,1.08,.8)],
+			["returns",7.97,-9.69,84.,Vector3(1.22,.91,1.01)]]:
+		var p := lot*Vector3(item[1],0.,item[2])
+		p = at(p.x,p.z)
+		var across := at(p.x+.44,p.z)-at(p.x-.44,p.z)
+		var along := at(p.x,p.z+.44)-at(p.x,p.z-.44)
+		var tilt := Basis(Quaternion(Vector3.UP,along.cross(across).normalized()))
+		var axes := tilt*lot.basis*Basis(Vector3.UP,deg_to_rad(item[3]))
+		frames[item[0]] = lot.affine_inverse()*Transform3D(axes,p)
+		_hit(p+axes.y*item[4].y*.5,item[4],"wood",axes)
+	root.set_meta("deane",frames)
+	for car in [["delivery_van",-2356.6,101.12,-1.5],["car_green",-2330.84,111.2,179.],
+			["pickup_truck",-2330.94,139.8,-87.],["car_rust",-2337.23,162.4,-3.],
+			["car_green",-2330.87,176.6,184.],["pickup_truck",-2303.8,96.36,2.]]:
+		_place(car)
+	# Service feed from the existing southern corner back through the
+	# vacant frontage, crossing Franklin at the end of the shop row.
+	_feed([[-2327.14,183.4,90.,0],[-2327.16,156.8,90.,1],[-2327.18,132.2,90.,0],
+		[-2327.11,107.,90.,0],[-2327.1,91.9,90.,1]])
+	_rail([[-2324.1,158.],[-2324.1,171.]])
+	_rail([[-2324.1,176.],[-2324.1,185.]])
+	_rail([[-2324.1,185.],[-2311.,185.]])
+
+
+func _aprons() -> void:
+	# Short lay-bys beside the service openings. Leave the surveyed drive
+	# and entry splines unobstructed, including the grass break on County.
+	for item in [["truck_box",-2040.66,6.29,5.6],["pallet_stack",-2032.08,1.97,4.],
+			["cable_spool_unwound",-2030.43,2.18,-12.],["pallet_stack",-2032.36,3.31,11.],
+			["broken_produce_crate",-2030.84,3.74,-18.],["tire_stack",-2019.65,24.86,0.],
+			["tire_stack",-2018.8,24.74,18.],["barrel",-2019.83,23.94,-3.],
+			["pickup_truck",-2013.81,21.19,-80.],["car_rust",-2110.36,12.42,5.],
+			["pallet_stack",-2118.91,10.26,3.],["cable_spool_unwound",-2117.26,10.44,-4.],
+			["delivery_van",-1996.23,1.54,89.],["tire_stack",-1998.16,-2.16,-14.],
+			["wheelbarrow",-2000.17,-77.48,48.],["nursery_pot_stack",-1999.43,-76.42,11.],
+			["car_green",-1977.65,-92.4,-10.],["car_rust",-2147.16,317.16,177.],
+			["delivery_van",-2139.11,295.65,-87.],["car_green",-2146.65,283.22,-2.],
+			["pickup_truck",-2227.87,560.11,7.],["car_rust",-2189.83,547.16,3.],
+			["pickup_truck",-2403.38,101.41,-3.],["car_green",-2362.81,192.94,87.],
+			["delivery_van",-2300.,199.,-1.],["car_rust",-2279.57,192.91,-87.],
+			["car_green",-2204.1,102.,-88.],["pickup_truck",-2218.,96.,-3.],
+			["pallet_stack",-2369.35,135.,8.],["barrel",-2368.18,135.35,-4.],
+			["cable_spool_unwound",-2370.92,135.61,-4.]]:
+		_place(item)
+	_rail([[-2003.,-78.9],[-1999.,-78.1]])
+	_rail([[-1994.2,-77.18],[-1991.61,-76.67]])

@@ -14,6 +14,20 @@ func _ready() -> void:
 	var local: Dictionary = JSON.parse_string(FileAccess.get_file_as_string("res://.godot/cove_streets.json"))
 	assert(local.layout==FileAccess.get_sha256(Data.resource_path),"Run the site survey before baking")
 	terrain.load_data()
+	if "sites-only" in OS.get_cmdline_user_args():
+		# Reuse the deployed deck when no terrain or road geometry changed.
+		var deck: Node3D = load(OUT+"streets.scn").instantiate()
+		add_child(deck)
+		await get_tree().physics_frame
+		await get_tree().physics_frame
+		terrain.grade_streets(load(OUT+"grade.res").get_meta("cuts"))
+		var scene := preload("cove_grounds.gd").new().compile(terrain,deck.get_world_3d().direct_space_state,local.grounds)
+		assert(ResourceSaver.save(scene,OUT+"sites.scn",ResourceSaver.FLAG_COMPRESS)==OK)
+		deck.free()
+		terrain.free()
+		packet.free()
+		get_tree().quit()
+		return
 	for key: String in Data.data.properties:
 		var path := "res://assets/puas/downtown/"+("east/" if key.begins_with("east_") else "")+key+".json"
 		var plan: Dictionary = load(path).data

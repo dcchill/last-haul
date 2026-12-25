@@ -99,6 +99,8 @@ func yards(blocks: Node3D, terrain: DemTerrain) -> void:
 	for key: String in DATA.data.grey:
 		var pin: Array = DATA.data.grey[key]
 		var site: Dictionary = DATA.data.sites[key]
+		if key.hash()%6!=5 or key in ["house_395_1055","house_474_1063","house_429_978","house_373_916"]:
+			_beds(blocks.get_node(key),terrain,site,key.hash())
 		if not pin[6]:
 			continue
 		rng.seed = key.hash()
@@ -266,3 +268,36 @@ func leaders(group: Dictionary) -> void:
 			break
 		if not found:
 			print("COVE fidelity leader omitted, no surveyed clear wall: ",key)
+
+
+# Planting beds under the drip edge, with a taller volunteer at the far
+# end. Keep the steps, loading doors and drive turning space clear.
+func _beds(body: Node3D,terrain: DemTerrain,site: Dictionary,seed_value: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var half: float = site.width*.5
+	var front: float = site.depth*.5
+	var home: bool = site.use=="house"
+	var plants: Dictionary = terrain._plants.meshes
+	for side in [-1.,1.]:
+		if side<0. and body.name==&"house_429_978":
+			continue
+		var density := rng.randf_range(.52,1.16)
+		for i in (19 if home else 8):
+			var x: float = side*(rng.randf_range(1.55,half+.29) if home else half-rng.randf_range(.21,.94))
+			var z := front+(rng.randf_range(1.84,2.95) if home else rng.randf_range(.34,.78))
+			if i<4:
+				x = side*(half-.27)
+				z = front+(.28 if not home else 1.86)+rng.randf_range(.13,.58)
+			var p := body.transform*Vector3(x,0.,z)
+			p.y = terrain.height_at(p.x,p.z)
+			if absf(p.y-body.position.y)>1.:
+				continue
+			var kind := "edge_brush" if i<3 else ("nettle1" if i%3==1 else "tuft0")
+			var reach := rng.randf_range(.79,1.53)*density
+			if not home:
+				reach *= .68
+			_queue(plants[kind],p-Vector3.UP*.035,Basis(Vector3.UP,rng.randf()*TAU),reach)
+		if home and half>3.:
+			var corner := Vector3(side*(half-1.06),-.003,front+.72)
+			_queue(_dry_leaves(),body.transform*corner,body.basis,.99)

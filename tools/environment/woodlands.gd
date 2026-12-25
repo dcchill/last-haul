@@ -65,6 +65,8 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 				archive[key] = [eye.x,eye.y,eye.z,aim.x,aim.y,aim.z]
 				order.append(key)
 		return order
+	if args.has("district-rooms"):
+		return _room_views(zone,archive)
 	if args.has("site-fronts"):
 		order.clear()
 		for id: String in zone.district.Data.data.grey:
@@ -246,6 +248,27 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 			"county_arrival":[-1831,-338,-1817,-278],
 			"county_grade_up":[-1821,-300,-1830,-349],
 			"county_grade_down":[-1830,-346,-1817,-278],
+			"county_porch":[-1995,-81,-1998,-70],
+			"county_gable":[-1988,-70,-1996,-66],
+			"county_garden":[-2003,-55,-1995,-67],
+			"county_return":[-2006,-89,-1979,-84],
+			"county_blue":[-1978,-89,-1973,-100],
+			"county_shop":[-2031,-110,-2011,-104],
+			"station_bay":[-2018,13,-2020,26],
+			"station_dock":[-2035,11,-2042,1],
+			"works_return":[-2050,16,-1996,13],
+			"works_west":[-2109,26,-2113,9],
+			"hotel_walk":[-2148,321,-2166,319],
+			"hotel_side":[-2144,309,-2154,319],
+			"lots":[-2336,190,-2322,161],
+			"deane_north":[-2332,87,-2340,111],
+			"service_court_detail":[-2372,138,-2369,135],
+			"service_entry":[-2371,130,-2364,137],
+			"mill_layby":[-2039,11,-2033,1],
+			"field_pickup":[-2224,553,-2226,562],
+			"county_wheel":[-2002,-80,-2000,-75],
+			"works_tires_detail":[-2018,22,-2019,25],
+			"deane_stand":[-2341,118,-2345,120],
 			"county_homes":[-1980,-81,-2035,-93],
 			"county_close":[-2026,-119,-2055,-173],
 			"works_approach":[-2136,24,-2048,18],
@@ -275,6 +298,20 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 		order.append_array(["redevelopment_plan","redevelopment_oblique","redevelopment_county","redevelopment_fields"])
 	if args.has("fidelity"):
 		var details := {
+			"market_front":["main_1801",Vector3(1.,1.35,12.),Vector3(0.,2.,0.)],
+			"market_loading":["main_1801",Vector3(13.,1.4,-16.),Vector3(7.,1.2,-10.)],
+			"market_in":["main_1801",Vector3(1.18,1.61,-.61),Vector3(.6,1.,-6.)],
+			"market_out":["main_1801",Vector3(.65,1.61,-6.93),Vector3(1.1,1.36,0.)],
+			"market_till":["main_1801",Vector3(2.97,1.61,-2.1),Vector3(4.55,.87,-5.)],
+			"market_aisles":["main_1801",Vector3(-1.86,1.61,-7.95),Vector3(1.35,1.,-4.45)],
+			"market_glass":["main_1801",Vector3(-2.,1.61,-7.2),Vector3(5.5,2.7,-3.)],
+			"market_prep":["main_1801",Vector3(-1.,1.61,-10.32),Vector3(-1.5,1.,-14.)],
+			"market_office":["main_1801",Vector3(-5.25,1.61,-10.67),Vector3(-5.5,1.,-14.)],
+			"market_stock":["main_1801",Vector3(3.22,1.61,-10.17),Vector3(4.,1.,-14.)],
+			"market_side":["main_1801",Vector3(9.3,1.48,1.8),Vector3(7.,1.2,-12.)],
+			"market_reverse":["main_1801",Vector3(1.,1.35,4.),Vector3(2.,1.4,26.)],
+			"market_close":["main_1801",Vector3(.7,1.61,-5.5),Vector3(-.6,.56,-4.1)],
+			"market_deli":["main_1801",Vector3(-1.87,1.61,-1.6),Vector3(-4.25,1.,-5.)],
 			"deane_wall":["main_1801",Vector3(6.8,1.65,4.2),Vector3(4.6,2.1,0.)],
 			"freshet_wall":["east_main_freshet",Vector3(-10.2,1.8,4.7),Vector3(-12.2,2.5,-.15)],
 			"davis_wall":["east_main_davis",Vector3(3.2,1.64,6.1),Vector3(.7,2.35,-.15)],
@@ -455,5 +492,36 @@ static func survey(zone, archive: Dictionary, args: PackedStringArray) -> Array:
 			order.append(id)
 	for key in ["farmhouse_front","farmhouse_clapboard","general_store_service"]:
 		if args.has(key) and not key in order:
+			order.append(key)
+	return order
+
+
+# One screening view per declared reachable room. Start just inside a
+# usable portal and aim toward the interior. Keep occlusions in the record.
+static func _room_views(zone,archive: Dictionary) -> Array:
+	var order := []
+	for id: String in zone.district.Data.data.properties:
+		var path := "res://assets/puas/downtown/"+("east/" if id.begins_with("east_") else "")+id+".json"
+		var plan: Dictionary = load(path).data
+		var pose: Transform3D = zone.lots[id].inverse.affine_inverse()
+		for room: Dictionary in plan.rooms:
+			if not room.reachable:
+				continue
+			var level: float = plan.floors.filter(func(f): return f.id==room.floor)[0].y
+			var r: Array = room.rect
+			var aim := Vector3((r[0]+r[2])*.5,level+1.16,(r[1]+r[3])*.5)
+			var eye := Vector3(aim.x,level+1.61,r[3]-.49)
+			for o: Dictionary in plan.openings:
+				if room.id not in [o.a,o.b] or o.state not in ["open","conditional","operable"]:
+					continue
+				eye.x = clampf(o.at[0],r[0]+.61,r[2]-.61)
+				eye.z = clampf(o.at[2],r[1]+.61,r[3]-.61)
+				break
+			if Vector2(eye.x-aim.x,eye.z-aim.z).length()<.38:
+				aim.z = r[1]+.08
+			var key := id+"__"+str(room.id)
+			var a := pose*eye
+			var b := pose*aim
+			archive[key] = [a.x,a.y,a.z,b.x,b.y,b.z]
 			order.append(key)
 	return order

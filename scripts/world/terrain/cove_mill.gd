@@ -56,6 +56,7 @@ func build_site() -> void:
 	_roller_line()
 	_collector()
 	_stock()
+	_chain_fall()
 	near = true
 	for z in [-11.2,0,11.2]:
 		_pendant(0.52,6.24,z,2.15)
@@ -181,3 +182,55 @@ func _stock() -> void:
 		var x := -5.39-i*0.73
 		_log(x,0.24,21.31+i*0.39,5.22,0.342)
 	solid("wood",Vector3(-6.11,0.23,21.7),Vector3(2.13,0.69,5.67))
+
+
+func _chain_fall() -> void:
+	# An unloading trolley traverses the existing last pair of mill frames.
+	# Keep the centre delivery opening and the roller operator's aisle clear.
+	for z in [11.2,16.8]:
+		for x in [-5.2,5.2]:
+			box("iron",x,5.87,z,.15,.94,.18)
+			for y in [6.19,5.38]:
+				box("zinc",x,y,z,.313,.067,.31)
+	for x in [-5.2,5.2]:
+		box("gold",x,5.214,14.,.089,.348,6.03)
+		for y in [5.05,5.365]:
+			box("iron",x,y,14.,.301,.049,6.09)
+	var z := 11.78
+	for x in [-5.2,5.2]:
+		box("iron",x,4.992,z,.34,.152,1.06)
+		for side in [-1,1]:
+			box("rust",x+side*.213,5.054,z,.067,.319,.951)
+			for t in [-1,1]:
+				var axle := Vector3(x+side*.06,5.153,z+t*.321)
+				tube("tar",axle,axle+Vector3.RIGHT*side*.104,.081)
+	box("gold",0,4.671,z,11.21,.446,.113)
+	for y in [4.445,4.89]:
+		box("oxide",0,y,z,11.29,.065,.396)
+	for i in 18:
+		box("iron",i*.618-5.25,4.647,z+.09,.038,.373,.106)
+	var x := -3.68
+	box("iron",x,4.246,z,.734,.335,.566)
+	tube("rust",Vector3(x-.43,4.087,z),Vector3(x+.45,4.087,z),.194)
+	for side in [-1,1]:
+		tube("tar",Vector3(x+side*.14,4.11,z),Vector3(x+side*.065,2.01,z),.019)
+		tube("iron",Vector3(x+side*.215,4.026,z),Vector3(x+side*.215,4.59,z),.033)
+	tube("gold",Vector3(x,2.06,z-.118),Vector3(x,2.06,z+.118),.143)
+	conduit("iron",[Vector3(x,1.98,z),Vector3(x,1.843,z),Vector3(x-.077,1.739,z),
+		Vector3(x-.051,1.646,z),Vector3(x+.063,1.645,z),Vector3(x+.107,1.743,z)],.032)
+	for i in 7:
+		var p := Vector3(-3.69,0.,5.17+i*1.386)
+		fitting("timberworks","sweepings",p,Basis(Vector3.UP,i*1.34))
+		box("board",p.x-.27,.027,p.z+.24,.08,.048,.73+.167*(i%4),false,Basis(Vector3.UP,sin(i)*.62))
+	# Off-cuts on timber bearers inside the east door return.
+	for zp in [18.13,21.06]:
+		box("aged",6.8,-.017,zp,2.48,.172,.174)
+	for level in 7:
+		for col in (6 if level<5 else 4):
+			var length := 3.88+.49*sin(11*col+level*29)
+			box("board" if (level+col)%3 else "oak",5.91+col*.343,.116+level*.095,19.57+.23*cos(7*col),
+				.337,.092,length)
+	solid("wood",Vector3(6.77,.342,19.58),Vector3(2.11,.814,4.06))
+	for i in 18:
+		var dx := 4.74+i*.281
+		planting("tuft1",dx,-.13,17.54+sin(i)*.21,i*2.63,.86+.32*sin(i*.78))

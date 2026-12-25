@@ -60,9 +60,10 @@ void fragment() {
 		vec2 patch_uv=plane/2.2;
 		vec3 exposed=texture(damaged_color,patch_uv).rgb;
 		float grey=dot(exposed,vec3(.2126,.7152,.0722));
-		exposed=mix(exposed,vec3(grey),.86)*.94;
+		// Keep the fractured aggregate within the value range of aged binder.
+		exposed=mix(exposed,vec3(grey),.86)*1.07/(1.+grey*3.4);
 		float broken=smoothstep(.37,.74,macro.g*.50+marks.r*.31+edge*.25+fine.b*.13);
-		color=mix(color,exposed,broken*.60);
+		color=mix(color,exposed,broken*.49);
 		packed_map=mix(packed_map,texture(damaged_arm,patch_uv).rgb,broken*.82);
 		bump=mix(bump,texture(damaged_normal,patch_uv).rgb,broken*.82);
 		// Sediment pools in the quiet margin and grazes cracks. The scuffed wheel
@@ -71,6 +72,8 @@ void fragment() {
 		color=mix(color,color*vec3(.88,.83,.70)+vec3(.033,.022,.013),grit*.42);
 		// The same fine aggregate crosses the irregular bitumen edge. The
 		// curb geometry remains sharp where a built curb is actually present.
+		float value=dot(color,vec3(.2126,.7152,.0722));
+		color*=1./(1.+max(0.,value-.069)*3.25);
 		float margin = smoothstep(.86,.997,UV.y+(marks.r-.5)*.065)*(.48+.52*fine.g);
 		vec2 run = plane/2.17;
 		vec3 shoulder = texture(paver_color,run).rgb*vec3(.76,.72,.66);

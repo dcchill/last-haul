@@ -13,6 +13,7 @@ var plan: Dictionary
 var state: String
 var seed_key: String
 var taken := 0
+var woodlands := false
 var traces := {}
 static var props := {}
 
@@ -69,6 +70,12 @@ func deplete(f: Dictionary) -> Dictionary:
 	var kept := []
 	var key := seed_key+str(f.room,"/",f.id)
 	var rate := int(TAKE[state])-5+int((seed_key+f.room).hash()%25)-12
+	# These are the decorative facings only. Search records live in the supports.
+	if woodlands and plan.id=="main_1801":
+		match f.id:
+			"aisle_0_1_1","aisle_1_2_-1","aisle_1_3_1","back_0": rate = 12
+			"aisle_0_3_1","aisle_0_2_-1","aisle_1_0_1": rate = 35
+			"aisle_0_0_1","aisle_1_0_-1","aisle_1_1_-1": rate = 97
 	for row: Array in f.stock:
 		var asset: String = row[0]
 		var goods := asset.begins_with("market/sku_") or asset.begins_with("merchants/sundry")
@@ -188,6 +195,14 @@ func scatter(shop) -> bool:
 			if placed.is_empty():
 				pivot = pt
 			var pose := Transform3D(Basis(Vector3.UP,rng.randf_range(-PI,PI)),pt)
+			if woodlands and (asset.begins_with("market/sku_") or asset=="merchants/paper_bag"):
+				var bank := asset.get_slice("/",0)
+				if not shop._libraries.has(bank):
+					shop._libraries[bank] = preload("res://scripts/world/terrain/cove_fittings.gd").acquire(bank)
+				var source: Mesh = shop._libraries[bank].meshes[asset.get_slice("/",1)]
+				pose.basis *= Basis(Vector3.RIGHT,PI*.5)
+				var bounds := Transform3D(pose.basis,Vector3.ZERO)*source.get_aabb()
+				pose.origin -= Vector3(bounds.get_center().x,bounds.position.y+.003,bounds.get_center().z)
 			if asset=="valley_props/chipped_ceramic_mug":
 				pose.basis *= Basis(Vector3.BACK,PI*.5)
 				pose.origin.y += .045

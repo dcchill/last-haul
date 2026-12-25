@@ -511,6 +511,13 @@ def extend_coverage(rows, structures):
     for row in rows[1:]:
         if row[0] == "woodlands":
             row[-1] += " Later regional material, lighting and landscape review in ../Environment/Photoreal/Woodlands/Fidelity/README.md."
+    repair = " ../Environment/Photoreal/Woodlands/Repair/README.md"
+    for row in rows[1:]:
+        if row[0] == "woodlands" and row[2] in {
+                "Mountain Hotel", "Sheriff", "Valley Bank", "Cove Diner", "Pharmacy", "Hardware",
+                "Post Office", "Barber", "Farmhouse", "Industrial Sawmill", "Hay Barn", "Ridge Cabin",
+                "Hollow Cabin", "Orchard Cottage", "Potter House", "Motor Service", "Small Town"}:
+            row[-1] += " Vacant lighting and site-specific repairs. See inspection limits in" + repair
     require(not kits, f"Unrecorded properties {list(kits)}")
     terrain = "scripts/world/terrain/dem_terrain.gd"
     with (PHOTO / "sectors.csv").open(newline="", encoding="utf8") as source:
@@ -567,6 +574,16 @@ def extend_coverage(rows, structures):
             + (" Road 34 divided at its northern junction; regional review open." if road["id"] == 34 else (" Original fork arm split at the new county turning connection." if road["id"] in (6,20) else ""))])
     fidelity = " ../Environment/Photoreal/Woodlands/Fidelity/README.md"
     structures.extend([
+        ["woodlands", "Deane and vacant properties", "scripts/world/terrain/cove_vacancy.gd",
+         "Shopfront, display lighting, returns, ceiling, threshold wear and co-op stock." + repair],
+        ["woodlands", "Sealed frontage variations", "tools/architecture/puas/cove_fronts.gd",
+         "Porch, roof and loading frontage changes. Studies remain closed." + repair],
+        ["woodlands", "West End parcel furnishings", "tools/architecture/puas/cove_grounds.gd",
+         "Market stall, roadside services, fence lines and parked fleet. Recheck baked routes." + repair],
+        ["woodlands", "Mill handling equipment", "scripts/world/terrain/cove_mill.gd",
+         "Chain trolley, load supports and cut waste." + repair],
+        ["woodlands", "Woodland margin succession", "scripts/world/terrain/cove_recovery.gd",
+         "Sheltered brush and fallen branches outside travel lanes." + repair],
         ["woodlands", "District finish and wet wear", "scripts/world/terrain/cove_fidelity.gd",
          "51 opening-led material atlases, 157 survey-grade sealed exterior finishes, wet asphalt and paving." + fidelity],
         ["woodlands", "Drainage and residential corners", "scripts/world/terrain/cove_fidelity_details.gd",

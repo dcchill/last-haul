@@ -365,6 +365,24 @@ func measure_district_grades(world: PhysicsDirectSpaceState3D, cam: Camera3D) ->
 func traverse(player: Player, cam: Camera3D) -> void:
 	var terrain: DemTerrain = raid.zone.terrain
 	var origin := Vector3(-2131,terrain.height_at(-2131,-86)+.12,-86)
+	var market := "market-walk" in OS.get_cmdline_user_args()
+	var film := market and "walk-frames" in OS.get_cmdline_user_args() and DisplayServer.get_name()!="headless"
+	var output := "res://.godot/repair/walk-"+("reverse" if "reverse" in OS.get_cmdline_user_args() else "forward")
+	var was_visible := player.visible
+	if film:
+		# The survey camera sits inside the third-person rig. Exclude the
+		# observer from these frames while leaving movement and collisions live.
+		player.visible = false
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output))
+		cam.fov = 80.
+		raid.zone.light_for_hour(10.25)
+	var store: Node3D = district.city.buildings.main_1801.host
+	if market:
+		origin = Vector3(-2334,227.6,99)
+		for id in ["staff","delivery"]:
+			var door: Door = store.get_node("Door_"+id)
+			check(not door.locked,"Deane "+id)
+			door.force_open(store.to_global(Vector3(2,0,-8)))
 	terrain._ensure_solid(origin,1,100)
 	player.global_position = origin
 	cam.global_position = origin+Vector3.UP*1.64
@@ -384,6 +402,21 @@ func traverse(player: Player, cam: Camera3D) -> void:
 			Vector2(-1936,-22),Vector2(-1945,-2),Vector2(-1965,8),
 			Vector2(-2005,12),Vector2(-2070,18),Vector2(-2135,24),
 			Vector2(-2137,107),Vector2(-2140,195),Vector2(-2143,263)]
+	if market:
+		route = [Vector2(-2334,114.5)]
+		# Sales floor, deli, staff office, prep, receiving and the side ramp.
+		for point in [Vector2(1.15,3),Vector2(1.15,-1.6),Vector2(.65,-2.2),
+				Vector2(.65,-8.3),Vector2(-5.25,-8.3),Vector2(-5.25,-11.5),
+				Vector2(-5.25,-8.3),Vector2(-1.08,-8.3),Vector2(-1.08,-11.8),
+				Vector2(-1.08,-8.3),Vector2(3.2,-8.3),Vector2(3.2,-12.32),
+				Vector2(10,-12.32),Vector2(10,1.7)]:
+			var goal := store.to_global(Vector3(point.x,0,point.y))
+			route.append(Vector2(goal.x,goal.z))
+		route.append(Vector2(-2334,99))
+		if "reverse" in OS.get_cmdline_user_args():
+			route.pop_back()
+			route.reverse()
+			route.append(Vector2(-2334,99))
 	var distance := 0.
 	var ticks := 0
 	var airborne := 0
@@ -405,6 +438,10 @@ func traverse(player: Player, cam: Camera3D) -> void:
 			distance += here.distance_to(previous)
 			previous = here
 			ticks += 1
+			if film and ticks%24==0:
+				await RenderingServer.frame_post_draw
+				var path := output.path_join("step_%04d.jpg"%ticks)
+				check(get_viewport().get_texture().get_image().save_jpg(path,.92)==OK,path)
 			airborne += int(not player.is_on_floor())
 			if player.dead or player.noclip:
 				break
@@ -414,6 +451,8 @@ func traverse(player: Player, cam: Camera3D) -> void:
 			break
 	player.intent_override.move = Vector2.ZERO
 	player.set_physics_process(false)
+	if film:
+		player.visible = was_visible
 
 
 func inspect_sites(map: RID, world: PhysicsDirectSpaceState3D, buildings: Dictionary) -> Dictionary:

@@ -27,6 +27,7 @@ var work_us := 0
 var worst_us := 0
 var _initialized := false
 var local_ranges := false
+var vacancy: RefCounted
 
 
 static func _solids(node: Node, root: Node) -> void:
@@ -93,6 +94,8 @@ func _step(cell: Dictionary, deadline: int) -> bool:
 		shop._coated = _weathered
 		shop._tubes = _strip
 		shop.begin(p,cell.host)
+		if vacancy and shop.history:
+			shop.history.woodlands = true
 		for group: String in shop.GROUPS.get(shop.family, []):
 			if not cell.host.get_node_or_null(group) is MeshInstance3D:
 				return false
@@ -125,6 +128,8 @@ func _step(cell: Dictionary, deadline: int) -> bool:
 				var span: float = node.get_aabb().size.length()
 				reach = 22. if span<.7 else (38. if span<3.5 else reach)
 			DistanceFade.settle(node,reach,5.)
+	if vacancy:
+		vacancy.retail(layer,p)
 	layer.name = "RetailDetail"
 	cell.host.add_child(layer)
 	cell.layer = layer

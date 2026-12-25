@@ -9,6 +9,7 @@ const BED := ["pasture0","pasture1","pasture2","bloom","scree"]
 const FIRST := 8
 const FAR := FIRST + 5
 const BRUSH := FAR+1
+const TWIGS := BRUSH+1
 const FLOWER := FIRST+3
 const SCREE := FIRST+4
 const CLOSE := Vector2(4.2,7.8)
@@ -146,7 +147,20 @@ static func plant(terrain, groups: Array, p: Vector2, f: Vector2, rng: RandomNum
 	var width := rng.randf_range(.86,1.23)
 	var height := width
 	var thicket := (woodland*.72+.58*damp+.51*refuge)*smoothstep(-.29,.29,patch+.23*lower)
-	if clearance<.53 or pick<(.011+.09*refuge+.06*damp):
+	# Break up the continuous exposed grass line. Along the sheltered
+	# side of a bank, coppice can extend out from the tree line. Broken
+	# branch tips accumulate below it, away from the travelled surface.
+	var verge := clearance>1.5 and clearance<6.5
+	var sheltered: bool = lower>-.16 and patch>.09 and not terrain._cleared(x,z)
+	if sheltered and verge and pick<.077 and slope<.51:
+		kind = BRUSH
+		width *= .83+woodland*.61+damp*.36
+		height = width*(.72+patch)
+	elif pick<.018 and slope<.29 and clearance>.84 and (woodland>.67 or (damp>.4 and verge)):
+		kind = TWIGS
+		width *= .89+patch*.31
+		height = width
+	elif clearance<.53 or pick<(.011+.09*refuge+.06*damp):
 		if pick>.36:
 			return
 		kind = SCREE
@@ -192,5 +206,5 @@ static func plant(terrain, groups: Array, p: Vector2, f: Vector2, rng: RandomNum
 	var dz: float = terrain.height_at(x,z-.32)-terrain.height_at(x,z+.32)
 	var up := Vector3(dx,.64,dz).normalized()
 	var frame := Basis(Quaternion(Vector3.UP,up))*Basis(Vector3.UP,rng.randf()*TAU)
-	var buried := .066 if kind==7 else (.002 if kind==SCREE else .013)
+	var buried := .066 if kind==7 else (.002 if kind in [SCREE,TWIGS] else .013)
 	groups[kind].append(Transform3D(frame.scaled_local(Vector3(width,height,width)),Vector3(x,y-buried,z)))

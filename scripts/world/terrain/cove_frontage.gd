@@ -8,6 +8,8 @@ var w: float
 var d: float
 var face := Transform3D.IDENTITY
 var paint: String
+# Only supplied by the sealed West End study compiler.
+var study := -1
 
 func _init(site) -> void:
 	lot = site
@@ -114,7 +116,9 @@ func _sash(x: float,sill: float,a: float,b: float) -> void:
 		if b > 1.32:
 			for k in [-1,1]:
 				_part(casement,middle,y+k*b*.25,-.081,span,.025,.058)
-	if not through and sill < 2. and lot.title!="Chapel":
+	if study>=0:
+		lot.shade(self,x,sill,a,b,study)
+	elif not through and sill < 2. and lot.title!="Chapel":
 		for j in 2:
 			_part("aged",x,y-.29+j*.47,.13,a+.238,.172,.04,false,Basis(Vector3.BACK,.097-j*.18))
 
@@ -124,15 +128,17 @@ func house(h: float,cladding: String) -> void:
 	var high := h>5.
 	var side_gable: bool = lot.title in ["Farmhouse","Orchard Cottage","Potter House","Mill House",
 		"Parsonage","Hunting Shack","Smokehouse","Riverside House","Orchard House"]
+	if study in [1,3,5]:
+		side_gable = true
 	if side_gable and not high and not small:
 		h = 3.24
 	var low := 3. if high else h
 	var front := [[0.,0.,1.6,2.48]]
 	if not small:
-		if lot.title in ["Orchard Cottage","Mill House","Tenant House"]:
+		if study in [2,5] or lot.title in ["Orchard Cottage","Mill House","Tenant House"]:
 			front.push_front([1.02-w,.98,1.06,1.19])
 			front.append([.56*w,.88,2.03,1.32])
-		elif lot.title in ["Hollow Cabin","Joinery","Potter House","Boarding House"]:
+		elif study==3 or lot.title in ["Hollow Cabin","Joinery","Potter House","Boarding House"]:
 			front.push_front([-.58*w,.91,2.25,1.36])
 			front.append([w-1.19,.98,1.04,1.22])
 		else:

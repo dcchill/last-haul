@@ -26,6 +26,7 @@ var complete := false
 var practice := false
 var network := Network.new()
 var fidelity := Fidelity.new()
+var vacancy := preload("cove_vacancy.gd").new()
 var details := Details.new()
 var retired := {}
 var regions: Array = []
@@ -82,6 +83,12 @@ func build(zone: Zone, terrain: DemTerrain) -> bool:
 		_lane(line,5.,terrain)
 	for tree: Array in grade.get_meta("trees"):
 		terrain.plant_tree(Vector2(tree[0],tree[1]),tree[2],tree[3],tree[4])
+	# Clear grass under the apron loads where the tyres leave the hardstand.
+	for rect in [Rect2(-2042.16,2.,3.,8.6),Rect2(-2015.65,18.,3.7,6.4),
+			Rect2(-1979.07,-94.96,2.86,5.19),Rect2(-2111.75,9.8,2.72,5.16),
+			Rect2(-2148.42,314.64,2.54,5.05),Rect2(-1997.67,-1.46,2.9,6.08),
+			Rect2(-2231.17,558.24,6.56,3.78),Rect2(-2191.2,544.53,2.8,5.29)]:
+		terrain.reserve_plot(rect)
 	for bed: Array in grade.get_meta("herbs"):
 		terrain.add_regrowth(Vector2(bed[0],bed[1]),bed[2],bed[3],bed[4])
 	index.map_data = zone.map_data
@@ -147,6 +154,7 @@ func _streets() -> bool:
 		push_error("Stale Woodlands sites")
 		return false
 	blocks.equip()
+	vacancy.deane = blocks.get_meta("deane")
 	fidelity.studies(blocks)
 	details.study_plants(blocks,owner_zone.terrain)
 	details.yards(blocks,owner_zone.terrain)
@@ -209,6 +217,7 @@ func _process(_dt: float) -> void:
 		city._cells = load("res://scripts/world/puas/city_cells.gd").new()
 		city._cells.name = "ShopCells"
 		city._cells.local_ranges = true
+		city._cells.vacancy = vacancy
 		city.add_child(city._cells)
 		palette = City.Palette.new()
 		pending = properties().duplicate()
@@ -228,6 +237,7 @@ func _process(_dt: float) -> void:
 			group[key] = city.buildings[key]
 		History.frontages(group,details.scanned_plants(owner_zone.terrain))
 		details.leaders(group)
+		vacancy.frontages(group,owner_zone.terrain,details)
 		return
 	palette.free()
 	palette = null
@@ -284,6 +294,7 @@ func _add_lot(key: String) -> bool:
 	var host: Node3D = row.host
 	var plan: Dictionary = row.plan
 	fidelity.property(host,plan)
+	vacancy.blackout(host)
 	if not Binding.station(host,plan,"woodlands",OUT) or not Access.doors(host,plan):
 		return false
 	var raid := owner_zone.get_parent() as Raid

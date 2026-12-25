@@ -188,7 +188,7 @@ func _survey() -> void:
 				await RenderingServer.frame_post_draw
 				if raid.zone.terrain._streamed_at.distance_to(Vector2(cam.position.x,cam.position.z))<1.:
 					break
-		if region=="woodlands" and (args.has("district-fronts") or args.has("site-fronts") or args.has("fidelity-recheck")):
+		if region=="woodlands" and (args.has("district-rooms") or args.has("district-fronts") or args.has("site-fronts") or args.has("fidelity-recheck")):
 			for step in 180:
 				if raid.zone.district.complete:
 					break

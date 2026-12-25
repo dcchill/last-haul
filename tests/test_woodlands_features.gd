@@ -400,6 +400,18 @@ func test_valley_routes_and_chart() -> void:
 		await _walk(p,lot,lot.d-2.3,0.0)
 		zone.update_visited(p.position)
 		t.check(zone.current_building>=0,"entered "+keys[i])
+		if keys[i]=="Small Town":
+			var stock := 0
+			var bays := 0
+			for batch in lot.get_children():
+				if batch is MultiMeshInstance3D:
+					var id: String = batch.multimesh.mesh.resource_name
+					if id.begins_with("sku_"):
+						stock += batch.multimesh.instance_count
+					if id=="wall_bay":
+						bays += batch.multimesh.instance_count
+			t.eq(bays,6,"cooperative display bays retained")
+			t.check(stock>5 and stock<100,"limited cooperative display stock")
 		if keys[i]=="Eidolon bunker":
 			for side in [-1.,1.]:
 				for z in [9.4,10.6,11.8,13.]:
@@ -410,6 +422,8 @@ func test_valley_routes_and_chart() -> void:
 						and hit.position.y>lot.position.y+.12,"solid earth beside wing wall "+str(z))
 	for name in ["Potter House","Orchard Cottage","Motor Service"]:
 		var annex = zone.get_node("Valley/"+name)
+		for fixture: Light3D in annex.find_children("*","Light3D",true,false):
+			t.check(not fixture.visible,"unpowered "+name+" fixture")
 		var start: Vector3 = annex.to_global(Vector3(0,0,annex.d+4.6))
 		if name=="Motor Service":
 			start.x -= 2.2
@@ -810,7 +824,7 @@ func test_recovery_bindings() -> void:
 			t.eq(batch,ground._plan_grass(bed,far),"repeatable bed "+str(center))
 			for group in batch:
 				var kind: int = group[0]
-				t.check(kind in [REGION.FAR,REGION.BRUSH] if far else kind in range(woods.ground.size()) or kind==REGION.BRUSH,"no previous grass/stone/shrub")
+				t.check(kind in [REGION.FAR,REGION.BRUSH] if far else kind in range(woods.ground.size()) or kind in [REGION.BRUSH,REGION.TWIGS],"no previous grass/stone/shrub")
 				var mmi := MultiMeshInstance3D.new()
 				mmi.multimesh = MultiMesh.new()
 				if far:
@@ -818,6 +832,8 @@ func test_recovery_bindings() -> void:
 				else:
 					ground._dress_grass(mmi,kind)
 				t.check(mmi.multimesh.mesh!=null,"stream dressing")
+				if kind==REGION.TWIGS:
+					t.check(not far and mmi.multimesh.mesh==woods.meshes.windfall,"close windfall mesh")
 				if kind==REGION.FAR:
 					t.eq(mmi.multimesh.mesh.resource_name,"pasture_far","no distant sod fallback")
 				if kind>=REGION.FIRST and kind<REGION.FLOWER:

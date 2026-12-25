@@ -1,5 +1,9 @@
 # Regional architecture, materials and landscape
 
+## Vacant Woodlands sites
+
+Use the [West End repair comparisons](Photoreal/Woodlands/Repair/README.md) to check vacancy alongside the approved references below. Trace lighting through fixtures, emission and separately streamed furnishings. Keep working access equipment and occupied buildings independent. Anchor loose goods to the resting face, preserve registered searches and check both shelf density and contact after a cell reload. Inspect one continuous street, threshold, workroom and service exit in both directions in daylight. Recheck wet surfaces and the nearest occupied exception. Reject a parcel change that obstructs its drive or depends on a missing collision or a single viewing angle. Sealed studies remain open for review.
+
 ## Source replacement
 
 Use all four [approved General Store views](../ARCHITECTURAL_AND_ENVIRONMENTAL_LOOT_STANDARD.md#approved-visual-standard) and the closest [approved Woodlands Checkpoint B views](Photoreal/Woodlands/Pass/index.html) with real regional studies. Match the level of construction and landscape detail at player height in the target climate. This floor applies to every playable sector, generator, terrain texture, plant, trail and built or natural transition. Preserve geographic character, quiet land, wildlife and travel. Check forests and clearings, relief and erosion, soils and exposed rock, natural drainage and banks, shoulders and wheel tracks, infrastructure and maintenance, cover and horizon at player height. Density must follow habitat and land use.

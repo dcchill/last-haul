@@ -240,9 +240,14 @@ func studies(blocks: Node3D) -> void:
 
 
 func rural(settlements: Node3D) -> void:
+	var vacancy := preload("cove_vacancy.gd").new()
 	for lot: Node in settlements.get_children():
 		if lot.name in [&"General Store",&"Meadow Cabin"] or (pilot and lot.name!=&"Farmhouse"):
 			continue
+		if lot.name in [&"Mountain Hotel",&"Sheriff",&"Valley Bank",&"Cove Diner",&"Pharmacy",
+				&"Hardware",&"Post Office",&"Barber",&"Farmhouse",&"Industrial Sawmill",&"Hay Barn",
+				&"Ridge Cabin",&"Hollow Cabin",&"Orchard Cottage",&"Potter House",&"Motor Service",&"Small Town"]:
+			vacancy.rural(lot)
 		for part: MeshInstance3D in lot.find_children("*","MeshInstance3D",true,false):
 			var key: String = part.get_meta("peds_slot","")
 			if key not in ["brick","umber","wash","stone","paving","basalt"]:

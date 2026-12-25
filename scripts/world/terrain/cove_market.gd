@@ -15,6 +15,7 @@ var stock := RandomNumberGenerator.new()
 var occlusion := Image.create_empty(18*128,5*64,false,Image.FORMAT_RGBA8)
 var footprints: Array[Image] = []
 var bay_count := 0
+var scavenged := false
 
 
 static func install(building,coop := false) -> void:
@@ -27,11 +28,17 @@ static func install(building,coop := false) -> void:
 	for size in [Vector2(7.75,2.8),Vector2(4.4,4.4),Vector2(5.3,1.5),Vector2(2.9,2.9)]:
 		market.footprints.append(_footprint(size))
 	if coop:
+		# This site has a separate display from the occupied Main Street shop.
+		# Preserve its shelf supports, labels and contact atlas.
+		market.scavenged = true
 		for i in 3:
 			market._wall_pair(Vector3(6.958,0,-4.63+i*2.54),-PI/2,i)
 		# Partial packets left on the sloping wooden trays.
-		for tray in [0,2,3,5,6]:
-			for j in 5:
+		for row in [[11,6.14,-4.87,.55],[9,6.04,-4.63,-.74],[2,6.33,-1.52,.33],
+				[7,6.29,-1.24,1.91],[4,6.03,-1.17,-.16]]:
+			market._fallen(row[0],Vector3(row[1],.002,row[2]),row[3])
+		for tray in [0,2,6]:
+			for j in (3 if tray==2 else 1):
 				var x: float = 2.72+tray%4*.87+(j%3-1)*.207
 				var place := Vector3(x,1.112,-1.2+tray/4*1.12)
 				var slope := Basis(Vector3.RIGHT,.24)
@@ -224,6 +231,9 @@ func _bay(xf: Transform3D, low: bool, index: int) -> void:
 		var stride: float = [.104,.109,.102,.093][family]
 		var first := stock.randi_range(0,7)
 		var picked := stock.randf()<(.035 if low else .08)
+		if scavenged:
+			# Canned food and the easiest rows to reach went first.
+			picked = (family == 1 or (j in [1,2,3] and index != 4) or stock.randf()<.43)
 		if (index==8 and j==3) or (index==10 and j==2):
 			_place("ration",xf.translated_local(Vector3(.277,y-.013,depth+.018)))
 		for side in 2:
@@ -231,12 +241,12 @@ func _bay(xf: Transform3D, low: bool, index: int) -> void:
 			var ticket := (id%8)+(8 if stock.randf()<.26 else 0)
 			var ticket_at := Vector3(-.446+.525*side,y-.005,depth+.013)
 			_place("ticket_%02d"%ticket,xf.translated_local(ticket_at))
-			if picked or stock.randf()<.126:
-				if j<3 and stock.randf()<.42:
+			if picked or stock.randf()<(.35 if scavenged else .126):
+				if j<3 and stock.randf()<(.12 if scavenged else .42):
 					var p := Vector3(-.265+.529*side,y,.271)
 					_fallen(10 if side==0 else 3,xf*p,xf.basis.get_euler().y+.472)
 				continue
-			var rows := stock.randi_range(2 if low else 1,3)
+			var rows := 1 if scavenged else stock.randi_range(2 if low else 1,3)
 			for col in range(columns/2):
 				var n := stock.randi_range(1,rows)
 				if stock.randf()<.126:
