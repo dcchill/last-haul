@@ -1,0 +1,60 @@
+id,slot,worn source,action,local sample,open visual check
+armor_soft,armor,assets/loot/armor_soft.res,retain and check fit,bounds only,strap contact in motion
+armor_plate,armor,assets/loot/armor_plate.res,retain and check fit,bounds only,strap contact in motion
+helmet_steel,helmet,assets/loot/helmet_steel.res,retain and check fit,bounds only,clearance during head turns
+helmet_ballistic,helmet,assets/loot/helmet_ballistic.res,retain and check fit,bounds only,clearance during head turns
+helmet_haha,helmet,assets/loot/helmet_haha.res,retain and check fit,bounds only,clearance during head turns
+rig_chest,rig,assets/loot/rig_chest.res,retain and check fit,bounds only,strap contact in motion
+bag_sling,backpack,assets/loot/bag_sling.res,retain and check fit,bounds only,strap contact in motion
+bag_hiker,backpack,assets/loot/bag_hiker.res,retain and check fit,Salvage,strap contact in motion
+bag_frame,backpack,assets/loot/bag_frame.res,retain and check fit,bounds only,strap contact in motion
+rig_outlaw,rig,assets/loot/rig_outlaw.res,retain and check fit,bounds only,strap contact in motion
+rig_trader,rig,assets/loot/rig_trader.res,retain and check fit,bounds only,strap contact in motion
+rig_hunter,rig,assets/loot/rig_hunter.res,retain and check fit,bounds only,strap contact in motion
+rig_militia,rig,assets/loot/rig_militia.res,retain and check fit,bounds only,strap contact in motion
+rig_survivalist,rig,assets/loot/rig_survivalist.res,retain and check fit,bounds only,strap contact in motion
+rig_scavenger,rig,assets/loot/rig_scavenger.res,retain and check fit,bounds only,strap contact in motion
+armor_leather,armor,assets/loot/armor_leather.res,retain and check fit,Salvage,strap contact in motion
+bag_trader,backpack,assets/loot/bag_trader.res,retain and check fit,bounds only,strap contact in motion
+bag_militia,backpack,assets/loot/bag_militia.res,retain and check fit,bounds only,strap contact in motion
+bag_survivalist,backpack,assets/loot/bag_survivalist.res,retain and check fit,bounds only,strap contact in motion
+bag_scavenger,backpack,assets/loot/bag_scavenger.res,retain and check fit,bounds only,strap contact in motion
+cloth_issue_shirt,base,buzzcut + fists / field_cloth,repair,cloth_issue_shirt,shared shirt topology and cuff transition
+cloth_issue_jacket,outer,buzzcut + fists / field_cloth,repair,cloth_issue_jacket,closure depth and shoulder seams under load
+cloth_thermal,base,buzzcut + fists / field_cloth,repair,cloth_thermal,shared shirt topology and cuff transition
+cloth_vent_shirt,base,buzzcut + fists / field_cloth,repair,cloth_vent_shirt,shared shirt topology and cuff transition
+cloth_parka,outer,buzzcut + fists / field_cloth,repair,cloth_parka,closure depth and shoulder seams under load
+cloth_fleece,outer,buzzcut + fists / field_cloth,repair,cloth_fleece,closure depth and shoulder seams under load
+cloth_rainshell,outer,buzzcut + fists / field_cloth,repair,cloth_rainshell,closure depth and shoulder seams under load
+cloth_hazmat,outer,buzzcut + fists / field_cloth,repair,cloth_hazmat,incomplete suit silhouette and hood
+cloth_beanie,head,assets/loot/cloth_beanie.res,repair,headwear/cloth_beanie,continuous motion and collar combinations
+cloth_sunhat,head,assets/loot/cloth_sunhat.res,repair,headwear/cloth_sunhat,continuous motion and collar combinations
+cloth_redline_cap,head,Redline scav item mesh,repair,headwear/cloth_redline_cap,continuous motion and collar combinations
+cloth_redline_wrap,head,neckwear.gd,replace worn mesh,headwear/cloth_redline_wrap,continuous motion and collar combinations
+cloth_redline_gloves,gloves,buzzcut + fists / fitted tactical gloves,repair,light,shared finger geometry and continuous grasp validation
+armor_redline_field,armor,assets/loot/armor_redline_field.res,retain and check fit,Contract,strap contact in motion
+armor_redline_heavy,armor,assets/loot/armor_redline_heavy.res,retain and check fit,bounds only,strap contact in motion
+rig_redline_field,rig,assets/loot/rig_redline_field.res,retain and check fit,bounds only,strap contact in motion
+rig_redline_recon,rig,assets/loot/rig_redline_recon.res,retain and check fit,Contract,strap contact in motion
+rig_redline_heavy,rig,assets/loot/rig_redline_heavy.res,retain and check fit,bounds only,strap contact in motion
+bag_redline,backpack,assets/loot/bag_redline.res,retain and check fit,Contract,strap contact in motion
+helmet_redline,helmet,assets/loot/helmet_redline.res,retain and check fit,Contract,clearance during head turns
+helmet_jcc_h7,helmet,assets/loot/helmet_jcc_h7.res,retain and check fit,Recon,clearance during head turns
+helmet_jcc_h7e,helmet,assets/loot/helmet_jcc_h7e.res,retain and check fit,bounds only,clearance during head turns
+helmet_jcc_h9,helmet,assets/loot/helmet_jcc_h9.res,retain and check fit,Heavy,clearance during head turns
+armor_jcc_pc2,armor,assets/loot/armor_jcc_pc2.res,retain and check fit,bounds only,strap contact in motion
+armor_jcc_pc3,armor,assets/loot/armor_jcc_pc3.res,retain and check fit,bounds only,strap contact in motion
+armor_jcc_pc4,armor,assets/loot/armor_jcc_pc4.res,retain and check fit,Heavy,strap contact in motion
+rig_jcc_cr1,rig,assets/loot/rig_jcc_cr1.res,retain and check fit,Recon,strap contact in motion
+rig_jcc_cr2,rig,assets/loot/rig_jcc_cr2.res,retain and check fit,bounds only,strap contact in motion
+rig_jcc_cr3,rig,assets/loot/rig_jcc_cr3.res,retain and check fit,Heavy,strap contact in motion
+bag_jcc_bp1,backpack,assets/loot/bag_jcc_bp1.res,retain and check fit,Recon,strap contact in motion
+bag_jcc_bp2,backpack,assets/loot/bag_jcc_bp2.res,retain and check fit,bounds only,strap contact in motion
+bag_jcc_bp3,backpack,assets/loot/bag_jcc_bp3.res,retain and check fit,bounds only,strap contact in motion
+bag_jcc_bp4,backpack,assets/loot/bag_jcc_bp4.res,retain and check fit,Heavy,strap contact in motion
+jcc_r4,head,assets/loot/jcc_r4.res,refit suspension,headwear/jcc_r4,continuous motion and collar combinations
+jcc_g2,head,assets/loot/jcc_g2.res,refit suspension,headwear/jcc_g2,continuous motion and collar combinations
+jcc_h2,backpack,assets/loot/jcc_h2.res,retain and check fit,bounds only,strap contact in motion
+cloth_gloves,gloves,buzzcut + fists / fitted tactical gloves,repair,raid,shared finger geometry and continuous grasp validation
+bag_collector,backpack,assets/loot/bag_collector.res,retain and check fit,bounds only,strap contact in motion
+fixed trousers and boots,body,buzzcut / field_cloth,repair,Heavy_side,pocket depth and kneeling folds

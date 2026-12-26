@@ -15,6 +15,8 @@ func _has_main_screen() -> bool:
 
 func _enter_tree() -> void:
 	studio = Studio.new()
+	studio.inspect_source = func(path): EditorInterface.get_file_system_dock().navigate_to_path(path)
+	studio.after_publish = func(): EditorInterface.get_resource_filesystem().scan()
 	EditorInterface.get_editor_main_screen().add_child(studio)
 	studio.hide()
 	if not OS.get_environment("LH_QUEST_STUDIO_EDITOR_CAPTURE").is_empty():

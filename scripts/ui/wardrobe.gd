@@ -193,14 +193,14 @@ func _refresh() -> void:
 		var caption: Label = headings[k][1]
 		nameplate.text = label.to_upper()
 		nameplate.add_theme_color_override("font_color",Art.GOLD if chosen or changed else Art.SOFT)
-		caption.text = ItemDB.display_name(item.id) if item else ("Base gloves" if k == "gloves" else "Empty")
+		caption.text = ItemDB.display_name(item.id) if item else ("Bare hands" if k == "gloves" else "Empty")
 		var full_name := caption.text
 		if Art.FACE.get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x > 133:
 			caption.text = caption.text.trim_prefix("Settlement ").trim_prefix("JCC ")
 		caption.add_theme_color_override("font_color",Art.WHITE if item else Art.SOFT)
 		b.tooltip_text = label+"   /   "+full_name
 		if k == "gloves" and not item:
-			b.tooltip_text += "\nStandard pair. Equip a glove item to customize the color."
+			b.tooltip_text += "\nEquip gloves to customize the color."
 		if draft.missing.has(k):
 			caption.text = draft.missing[k]
 			nameplate.text += "   !"

@@ -26,7 +26,7 @@ Use the **revised [Station 07 captures](Documentation/Woodlands/station07/README
 
 Use [`$last-haul-weapon-art-standard`](.agents/skills/last-haul-weapon-art-standard/SKILL.md) for new and revised fictional weapon art. Compare the candidate with the strongest relevant arsenal reference in Godot before gameplay integration. Repeat the matched views on the equipped build. The [Meridian review](Documentation/Meridian/README.md) shows both phases.
 
-The owner's **FPS AR15 rifle animation set** is the [gold standard for first-person weapon motion](Documentation/HumanAnimation/WeaponMotion.md). Follow the animation pipeline for handling, hand contacts and transitions. Keep the supplied assets, baked motion and review media local pending licence review.
+The owner's **FPS AR15 rifle animation set** is the [gold standard for first-person weapon motion](Documentation/HumanAnimation/WeaponMotion.md). Apply the [Last Haul Animation Gold Standard](Documentation/HumanAnimation/GoldStandard.md) and the animation pipeline for handling, hand contacts and transitions. Keep the supplied assets, baked motion and review media local pending licence review.
 
 The **[JCC standard issue set](Documentation/Loot/jcc/README.md) is the gold standard for all new and revised armor**, including helmets, carriers and chest rigs across factions. Open the closest JCC inspection and worn views before authoring, importing or prompting. Follow the [armor quality standard](Documentation/ArtDirection/LAST_HAUL_ART_BIBLE.md#armor-quality-standard) for construction, stitching, fit and verification. Preserve each faction's design and markings. Retire older in-game rigs and armor as visual references.
 

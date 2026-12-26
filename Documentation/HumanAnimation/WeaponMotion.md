@@ -4,6 +4,8 @@ The owner selected the **FPS AR15 rifle animation set** as Last Haul's gold stan
 
 The reference is private. The owner will provide licence information later. Keep the download, Blender scene, textures, sampled tracks, local weapon, icons and captures on the owner's machine. Leave them out of Git, exported games and distributed builds. The reference establishes the motion direction. Release approval for the assets remains open.
 
+Follow the [Last Haul Animation Gold Standard](GoldStandard.md) for new and revised takes. See the [audit and local reload review](Reconstruction.md#arsenal-reloads) before reusing earlier reviews.
+
 ## What to look for
 
 | Action | Review in the player's camera |

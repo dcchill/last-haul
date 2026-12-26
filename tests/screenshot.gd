@@ -640,6 +640,16 @@ func _view_raid(spec: String) -> void:
 	var a := spec.split(",")
 	Profile.save_path = "user://shot_profile.json"
 	Profile.new_profile()
+	for slot in ["base", "outer", "gloves"]:
+		var garment := OS.get_environment("LH_" + slot.to_upper())
+		if garment.is_empty():
+			continue
+		Profile.loadout.unequip(slot)
+		if garment != "none":
+			Profile.loadout.equip(slot, ItemStack.create(garment))
+	var apparel := OS.get_environment("LH_APPAREL") == "1"
+	if apparel:
+		Game.settings.start_third_person = false
 	# Weapon flags: R rifle, Q AK-47, G shotgun in the primary slot; P draws the pistol; A aims down sights.
 	var wflags: String = a[5] if a.size() > 5 else ""
 	for pair in [["R", "rifle_rem700", "ammo_762"], ["Q", "rifle_ak47", "ammo_762x39"], ["G", "shotgun_farmhand", "ammo_12buck"], ["M", "rifle_m4_carbine", "ammo_556_nato"], ["B", "rifle_m16_service", "ammo_556_nato"], ["L", "rifle_parallax", "ammo_762"]]:
@@ -807,6 +817,42 @@ func _view_raid(spec: String) -> void:
 	if "B" in flags:
 		await _draw_call_breakdown(r)
 	for i in 20:
+		await get_tree().process_frame
+
+	if apparel:
+		var weapon := r.player.weapons
+		await _apparel_frame("ready")
+		weapon._start_inspect()
+		await _apparel_motion(weapon, "inspecting", weapon.inspect_time())
+		weapon.stack.rounds = 1
+		weapon.start_reload()
+		await _apparel_motion(weapon, "reloading", weapon.reload_total())
+		await _apparel_frame("return")
+		var pair := r.player.loadout.unequip("gloves")
+		await _apparel_frame("unequipped")
+		if pair:
+			r.player.loadout.equip("gloves",pair)
+			await _apparel_frame("restored")
+		r.player.view.set_third_person(true)
+		await get_tree().create_timer(.6).timeout
+		await _apparel_frame("third_person")
+		r.player.view.set_third_person(false)
+
+func _apparel_frame(label: String) -> void:
+	await RenderingServer.frame_post_draw
+	var path := out.get_basename() + "_" + label + ".png"
+	print("Apparel ", label, " ", get_viewport().get_texture().get_image().save_png(path))
+
+func _apparel_motion(weapon: Node, phase: String, duration: float) -> void:
+	if weapon.state != phase:
+		push_error("Missing " + phase)
+		return
+	for fraction in [.22, .5, .8]:
+		while weapon.state == phase and weapon.state_t < duration * fraction:
+			await get_tree().process_frame
+		print(weapon.state, " ", weapon.state_t)
+		await _apparel_frame(phase + str(roundi(fraction * 100)))
+	while weapon.state == phase:
 		await get_tree().process_frame
 
 ## Draws the baked navmesh polygons as a translucent overlay (flag N).

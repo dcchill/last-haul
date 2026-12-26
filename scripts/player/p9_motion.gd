@@ -56,7 +56,9 @@ static func reload_frame(f: float, empty: bool) -> float:
 		return remap(f, 0.0, Handling.OUT, 0.0, 7.0)
 	if f < Handling.SEAT:
 		if f >= 0.55:
-			f = lerpf(0.55, Handling.SEAT, Handling.palm_stroke(f))
+			# Guide, catch briefly at the well, then drive the last two frames.
+			var guide := 0.55 + 0.042 * smoothstep(0.55, 0.593, f)
+			f = guide + 0.028 * pow(clampf(inverse_lerp(0.596, Handling.SEAT, f), 0, 1), 1.45)
 		return remap(f, Handling.OUT, Handling.SEAT, 7.0, 35.0)
 	if not empty:
 		return remap(f, Handling.SEAT, 1.0, 35.0, 74.0)
@@ -174,7 +176,8 @@ func _follow_through(w, walking: float, sprint: float, hip: float) -> Transform3
 			var f := clampf(w.state_t/w.reload_total(),0,1)
 			var open := smoothstep(0,.085,f)*(1.0-smoothstep(.085,.214,f))
 			var meet := smoothstep(.44,.56,f)*(1.0-smoothstep(.56,Handling.SEAT,f))
-			var seat := Handling.palm_impact(f)
+			var seat := smoothstep(.617,.64,f)*(1.0-smoothstep(.64,.68,f))
+			seat -= .14*smoothstep(.66,.68,f)*(1.0-smoothstep(.68,.72,f))
 			turn = Vector3(.084,-.13,.31)*open + Vector3(.056,.075,-.14)*meet + Vector3(.052,.016,.078)*seat
 			shift = Vector3(-.026,-.018,-.029)*open + Vector3(-.014,.01,.016)*meet + Vector3(.009,.014,-.01)*seat
 		"inspecting":
@@ -215,8 +218,9 @@ func _contacts(w, frame: float) -> void:
 			h.pinch = magazine * press
 		else:
 			var f: float = w.state_t / w.reload_total()
-			target = m.release_palm(target, f)
-			h.grasp *= 1.0 - smoothstep(Handling.SEAT, 0.688, f)
+			var release := remap(f, .634, .656, Handling.SEAT, .656) if f < .656 else f
+			target = m.release_palm(target, release)
+			h.grasp *= 1.0 - smoothstep(.634, 0.688, f)
 		h.left = h.left.interpolate_with(target, magazine)
 	if slide > 0.0:
 		# Seat the thumb and index finger on the rear serrations.

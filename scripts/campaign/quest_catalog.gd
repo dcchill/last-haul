@@ -8,6 +8,7 @@ const FAMILIES := {
 	"Ending": "res://data/campaign/finals.json",
 	"Letter": "res://data/campaign/letters.json",
 }
+static var project_root := String(ProjectSettings.get_setting("quest_studio/project_root", ""))
 static var CASE_DATA := read_json(FAMILIES.Inquiry)
 static var ENDING_DATA := read_json(FAMILIES.Ending)
 static var LETTER_DATA := read_json(FAMILIES.Letter)
@@ -36,7 +37,7 @@ const SITES := {
 	"school_aid": ["woodlands", "Elementary school aid desk", "East", "qw_east_stores"],
 	"school_clinic": ["woodlands", "Elementary school clinic", "East", "qw_east_clinic"],
 }
-const Ellis := preload("res://scripts/world/badlands/dispatch.gd")
+const Ellis := preload("res://scripts/world/badlands/dispatch_catalog.gd")
 const ENEMIES := {"drifter":"Drifter", "stalker":"Stalker", "brute":"Brute", "scavenger":"Scavenger", "redline":"Redline operative"}
 
 # Each card corresponds to a field consumed by Orders at the existing return boundary.
@@ -54,8 +55,21 @@ const CARDS := {
 	"reward_item": ["Stash delivery", "Requires sufficient stash capacity at settlement."],
 }
 
+## The desktop app sets a source project root in its own project settings.
+## All raw game data continues to resolve against the selected Last Haul checkout.
+static func source_path(path: String) -> String:
+	if project_root != "" and path.begins_with("res://"):
+		return project_root.path_join(path.trim_prefix("res://"))
+	return path
+
+static func family_paths() -> Dictionary:
+	var paths := {}
+	for family in FAMILIES:
+		paths[family] = source_path(FAMILIES[family])
+	return paths
+
 static func read_json(path: String) -> Dictionary:
-	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(source_path(path)))
 	if parsed is Dictionary:
 		return parsed
 	push_error("Invalid campaign catalogue: " + path)
@@ -63,7 +77,7 @@ static func read_json(path: String) -> Dictionary:
 
 static func evidence() -> Dictionary:
 	var out := {}
-	var rows = JSON.parse_string(FileAccess.get_file_as_string("res://data/lore/evidence.json"))
+	var rows = JSON.parse_string(FileAccess.get_file_as_string(source_path("res://data/lore/evidence.json")))
 	if rows is Array:
 		for row in rows:
 			out[row.id] = row

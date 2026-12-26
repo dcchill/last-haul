@@ -1,4 +1,4 @@
-extends SubViewportContainer
+extends Control
 ## Use the real third-person pose solver with detached items in a private world.
 ## No input, physics ticks, player group membership or gameplay camera.
 var vp := SubViewport.new()
@@ -13,15 +13,25 @@ var shown := {}
 var finishes := {}
 
 func _ready() -> void:
-	stretch = true
+	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	vp.own_world_3d = true
 	vp.gui_disable_input = true
 	vp.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	add_child(vp)
+	get_viewport().size_changed.connect(frame)
 	var lights := preload("res://scripts/art/item_studio.gd").light(vp,true)
 	vp.transparent_bg = true
 	preload("res://scripts/ui/armory_style.gd").light(lights,true)
-	draw.connect(_shadow)
+	vp.mesh_lod_threshold = 0.0
+	vp.msaa_3d = Viewport.MSAA_2X
+	# Use a filtered shadow instead of a noisy area-light penumbra on the moving rig.
+	var key := lights.get_child(0) as DirectionalLight3D
+	key.light_angular_distance = 0.0
+	key.shadow_blur = 2.
+	lights.get_child(2).light_energy = 1.35
+	key.light_energy = 1.12
+	lights.get_child(1).light_energy = .44
+	lights.environment.ambient_light_energy = .24
 	camera.cull_mask = 1
 	camera.fov = 26
 	vp.add_child(camera)
@@ -80,7 +90,7 @@ func _process(dt: float) -> void:
 		idle_time = 0.
 		vp.render_target_update_mode = SubViewport.UPDATE_ONCE
 
-func _shadow() -> void:
+func _draw() -> void:
 	if not camera.is_inside_tree() or size.y < 1 or vp.size.x == 0:
 		return
 	var ground := camera.unproject_position(Vector3.ZERO)*size/Vector2(vp.size)
@@ -88,6 +98,7 @@ func _shadow() -> void:
 	for i in range(1,22):
 		draw_circle(Vector2.ZERO,zoom*size.y*(.033+.012*i),Color(0,0,0,.055))
 	draw_set_transform(Vector2.ZERO)
+	draw_texture_rect(vp.get_texture(),Rect2(Vector2.ZERO,size),false)
 
 func inspect(slot: String) -> void:
 	var head := slot in ["head","helmet"]
@@ -123,6 +134,15 @@ func face(angle: float) -> void:
 	frame()
 
 func frame() -> void:
+	if size.x > 1 and size.y > 1:
+		# UI units can be much smaller than screen pixels at high DPI.
+		# Supersample the fitting alone and bound its render target on large screens.
+		var to_screen := get_viewport().get_final_transform() * get_global_transform_with_canvas()
+		var pixels := size * to_screen.get_scale().abs()
+		var scale_factor := minf(1.25,1440.0 / maxf(1.0,maxf(pixels.x,pixels.y)))
+		var resolution := Vector2i((pixels * scale_factor).round()).maxi(2)
+		if vp.size != resolution:
+			vp.size = resolution
 	var center := Vector3.UP * target
 	var distance := 4.105 * maxf(1.0, .59 * size.y / maxf(1,size.x)) / zoom
 	var eye := Vector3(0,0,-distance).rotated(Vector3.RIGHT,elevation).rotated(Vector3.UP,yaw)

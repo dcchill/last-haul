@@ -20,12 +20,16 @@ uniform bool chemlight = false;
 uniform bool issued = false;
 uniform int helmet = 0;
 uniform vec3 drift = vec3(0.0);
+instance uniform float layer_depth = 0.0;
 varying vec3 local;
 varying vec3 local_normal;
 
 void vertex() {
 	local = VERTEX;
 	local_normal = NORMAL;
+	if (layer_depth > 0.) {
+		VERTEX.z += layer_depth * (2.*smoothstep(-.084,.084,local.z)-1.);
+	}
 }
 
 void fragment() {

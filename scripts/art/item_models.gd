@@ -147,17 +147,16 @@ static func _redline_clothing(id: String) -> Node3D:
 ## have independent origins, so swapping helmets never stretches the harness.
 static func worn_helmet(id: String) -> Node3D:
 	var holder := Node3D.new()
+	if id == "cloth_redline_wrap":
+		holder.add_child(preload("res://scripts/art/neckwear.gd").fitted("wrap",Color("74584b")))
+		return holder
 	var gear := build(id) if id.begins_with("cloth_") else _product(id)
 	gear.rotation.y = PI
-	if id.begins_with("cloth_"):
-		var box := visual_bounds(gear)
-		var wrap := id == "cloth_redline_wrap"
-		var brim := id == "cloth_sunhat"
-		gear.scale = Vector3(.38 if brim else .217,.15 if wrap else (.111 if brim else .167),.424 if brim else .241) / box.size
-		gear.position = Vector3(0,-.068 if wrap else (.102 if brim else .081),-.012) - Vector3(box.get_center().x,box.position.y,box.get_center().z) * gear.scale
+	if id in ["cloth_beanie","cloth_redline_cap","cloth_sunhat","jcc_g2","jcc_r4"]:
+		preload("res://scripts/art/head_fit.gd").mount(id,gear)
 		holder.add_child(gear)
 		return holder
-	var height: float = OPEN_HELMETS.get(id, {"jcc_g2": .019513, "jcc_r4": -.063, "helmet_overseer": -.055}.get(id, -.054))
+	var height: float = OPEN_HELMETS.get(id, {"helmet_overseer": -.055}.get(id, -.054))
 	gear.position = Vector3(0, height, -.022)
 	holder.add_child(gear)
 	if OPEN_HELMETS.has(id):
@@ -191,14 +190,14 @@ static func place_issue_drop(model: Node3D, id: String) -> Vector3:
 
 ## Standalone rigs have a full harness. Layered rigs clip to the bare
 ## carrier, while a backpack shares the existing shoulder straps.
-static func worn_gear(id: String, layered := false) -> Node3D:
+static func worn_gear(id: String, layered := false, clearance := .0) -> Node3D:
 	var holder := Node3D.new()
 	var pack := PACK_MOUNTS.has(id)
 	var piece := _product(id+"_bare" if not pack and layered else id)
 	piece.scale = Vector3.ONE / 1.15
 	if pack:
 		var mount: Vector2 = PACK_MOUNTS[id]
-		piece.position = Vector3(0,mount.x,mount.y + (.033 if layered else 0.0)) / 1.15
+		piece.position = Vector3(0,mount.x,mount.y + (.033 if layered else 0.0) + clearance*1.15) / 1.15
 		if not layered:
 			var straps := _product("bag_sling_harness" if id=="bag_sling" else "jcc_harness")
 			straps.scale = piece.scale
@@ -211,6 +210,12 @@ static func worn_gear(id: String, layered := false) -> Node3D:
 			piece.position.y += .02
 			piece.scale *= Vector3(1.06, 1, 1.17)
 	holder.add_child(piece)
+	if clearance > 0.:
+		# The pack shell translates intact. Harness bridges stretch across
+		# the shoulder while the plate and pouch islands move as units.
+		for mi: MeshInstance3D in holder.find_children("*","MeshInstance3D",true,false):
+			if not pack or not piece.is_ancestor_of(mi):
+				mi.set_instance_shader_parameter("layer_depth",clearance*1.15)
 	return holder
 
 ## A weapon part lying on its side, centred over the spot.

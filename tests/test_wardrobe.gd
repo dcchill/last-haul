@@ -121,6 +121,28 @@ func test_earned_cloth() -> void:
 	t.eq(Outfit.colors(),{},"unknown finishes ignored")
 	Profile.new_profile()
 
+func test_unarmed_fitting() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	Profile.new_profile()
+	Profile.loadout.clear()
+	Profile.loadout.equip("outer",ItemStack.create("cloth_rainshell"))
+	var panel := Wardrobe.new()
+	t.add_child(panel)
+	await t.get_tree().process_frame
+	var view := panel.preview
+	view.face(0.0)
+	await RenderingServer.frame_post_draw
+	var pixels := view.size * view.get_viewport().get_final_transform().get_scale()
+	var longest := maxi(view.vp.size.x,view.vp.size.y)
+	t.check(longest >= floori(minf(1440.0,maxf(pixels.x,pixels.y))),"fit to display pixels")
+	t.check(longest <= 1440,"limit operator preview allocation")
+	await _capture("unarmed_front")
+	view._move(Vector3(0.0,1.05,1.34))
+	await _capture("unarmed_shell")
+	panel.free()
+	Profile.new_profile()
+
 const KITS := {
 	"Recon":["helmet_jcc_h7","","rig_jcc_cr1","bag_jcc_bp1","cloth_rainshell","Moss","Riverbed"],
 	"Heavy":["helmet_jcc_h9","armor_jcc_pc4","rig_jcc_cr3","bag_jcc_bp4","cloth_parka","Riverbed","Clay"],
@@ -320,4 +342,142 @@ func test_assembly() -> void:
 	await _capture("purchased")
 	bench.free()
 	piece.free()
+	Profile.new_profile()
+
+func test_apparel_swaps() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	Profile.new_profile()
+	Profile.loadout.clear()
+	var panel := Wardrobe.new()
+	t.add_child(panel)
+	await t.get_tree().process_frame
+	var view := panel.preview
+	var slots := Profile.loadout.slots.duplicate()
+	var actor := view.actor
+	var mesh := actor.body.skin.body_mesh
+	var skin := mesh.skin
+	var bare := mesh.mesh
+	t.eq(bare.get_surface_count(),1,"bare skin without tactical gloves")
+	var outfits := [
+		["cloth_issue_shirt","cloth_redline_cap",""],
+		["cloth_vent_shirt","cloth_sunhat","cloth_redline_gloves"],
+		["cloth_thermal","cloth_beanie","cloth_gloves"],
+		["cloth_issue_jacket","cloth_redline_wrap",""],
+		["cloth_parka","cloth_beanie","cloth_gloves"],
+		["cloth_fleece","cloth_redline_cap","cloth_redline_gloves"],
+		["cloth_rainshell","cloth_sunhat",""],
+		["cloth_hazmat","","cloth_gloves"]
+	]
+	for outfit in outfits:
+		var garment := ItemStack.create(outfit[0])
+		slots.base = ItemStack.create("cloth_issue_shirt")
+		slots.outer = null
+		slots[garment.def().clothing.slot] = garment
+		slots.head = ItemStack.create(outfit[1]) if outfit[1] else null
+		slots.gloves = ItemStack.create(outfit[2]) if outfit[2] else null
+		view.present(slots,{"Trousers":"Clay"})
+		t.eq(mesh.skin,skin,"preserve skin on swap")
+		t.eq(mesh.mesh.get_surface_count(),2 if slots.gloves else 1,"hand coverage "+outfit[0])
+		t.eq(mesh.get_surface_override_material(0).get_shader_parameter("gloved"),slots.gloves != null,"wrist "+outfit[0])
+		view._move(Vector3(-.54,1.27,1.48))
+		await _capture(outfit[0])
+	slots.gloves = null
+	view.present(slots,{})
+	t.eq(mesh.mesh,bare,"restore cached bare mesh")
+	panel.free()
+	Profile.new_profile()
+
+func test_apparel_mounts() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	for id: String in ItemDB.items:
+		var category := ItemDB.category(id)
+		var head: bool = category == "helmet" or (category == "clothing" and ItemDB.get_def(id).clothing.slot == "head")
+		if not head and category not in ["rig","armor","backpack"]:
+			continue
+		for layered in ([false] if head else [false,true]):
+			var worn := ItemModels.worn_helmet(id) if head else ItemModels.worn_gear(id,layered)
+			var bounds := ItemModels.visual_bounds(worn)
+			t.check(bounds.is_finite() and bounds.has_volume(),id+" worn bounds")
+			if head:
+				t.check(bounds.intersects(AABB(Vector3(-.081,-.06,-.136),Vector3(.162,.25,.21))),id+" meets head envelope")
+			else:
+				t.check(bounds.intersects(AABB(Vector3(-.22,-.26,-.20),Vector3(.44,.55,.40))),id+" meets torso envelope")
+			worn.free()
+
+func test_apparel_bindings() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var pair := Loadout.new()
+	for key in ["body","arms"]:
+		var path := "hands/fists" if key == "arms" else "buzzcut"
+		var rig := (load("res://assets/survivor/"+path+".glb") as PackedScene).instantiate()
+		var node := rig.find_children("*","MeshInstance3D",true,false)[0] as MeshInstance3D
+		for id in ["cloth_gloves","","cloth_redline_gloves",""]:
+			pair.slots.gloves = ItemStack.create(id) if id else null
+			preload("res://scripts/art/field_cloth.gd").dress(node,key,pair,{})
+			t.eq(node.mesh.get_surface_count(),2 if id else 1,key+" coverage")
+			for i in node.mesh.get_surface_count():
+				var arrays := node.mesh.surface_get_arrays(i)
+				var bones: PackedInt32Array = arrays[Mesh.ARRAY_BONES]
+				var weights: PackedFloat32Array = arrays[Mesh.ARRAY_WEIGHTS]
+				var valid: bool = bones.size() == weights.size() and weights.size() == node.mesh.surface_get_array_len(i)*4
+				var total := 0.
+				for n in weights.size():
+					valid = valid and bones[n] >= 0 and bones[n] < node.skin.get_bind_count() and weights[n] >= 0.
+					total += weights[n]
+					if n%4 == 3:
+						valid = valid and absf(total-1.) < .001
+						total = 0.
+				t.check(valid,key+" skin indices and weights "+id)
+		await RenderingServer.frame_post_draw
+		rig.free()
+
+func test_head_fit() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	Profile.new_profile()
+	Profile.loadout.clear()
+	var panel := Wardrobe.new()
+	t.add_child(panel)
+	await t.get_tree().process_frame
+	var view := panel.preview
+	view.set_process(false)
+	var slots := Profile.loadout.slots.duplicate()
+	var path := OS.get_environment("LH_HEAD_FIT")
+	for id in ["","cloth_beanie","cloth_redline_cap","cloth_sunhat","cloth_redline_wrap","jcc_r4","jcc_g2"]:
+		view.actor.dpm.state.camera_pitch = 0.
+		slots.head = ItemStack.create(id) if id else null
+		view.present(slots,{})
+		var body := view.actor.body
+		if id:
+			t.check(body._helmet != null,id+" fitted")
+			var bounds := ItemModels.visual_bounds(body._helmet)
+			match id:
+				"cloth_beanie","cloth_redline_cap","cloth_sunhat":
+					t.check(bounds.end.y >= .182 and bounds.end.y < .21,id+" crown follows scalp")
+					t.check(bounds.position.y < .08 and bounds.end.z > .068,id+" covers rear of head")
+				"cloth_redline_wrap":
+					t.check(bounds.position.z < -.14 and bounds.end.y < .059,"nose clearance and open eye line")
+					t.check(bounds.end.z < .07,"wrap clears shoulder")
+				"jcc_r4":
+					t.check(bounds.position.y < -.04 and bounds.end.y < .20,"respirator seated around chin and crown")
+				"jcc_g2":
+					t.check(bounds.position.y > .03 and bounds.end.y > .10,"goggles centred on eyes")
+					t.check(bounds.size.y < .074 and bounds.position.z > -.15,"compact G-2 height and projection %s" % bounds)
+		if path.is_empty():
+			continue
+		for angle in [0,45,90,180,135,-90]:
+			if angle in [135,-90]:
+				view.actor.dpm.state.camera_yaw = .76 if angle == 135 else -.55
+				view.actor.dpm.state.camera_pitch = -.48 if angle == 135 else .49
+				body.update_pose(.25,Vector3.ZERO)
+			view._move(Vector3(deg_to_rad(angle),1.64,4.6))
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var image := view.vp.get_texture().get_image()
+			image.resize(420,roundi(420.*image.get_height()/image.get_width()),Image.INTERPOLATE_LANCZOS)
+			t.eq(image.save_png(path.path_join(id+str(angle)+".png")),OK,id+" portrait")
+	panel.free()
 	Profile.new_profile()

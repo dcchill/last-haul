@@ -1,12 +1,12 @@
 # Quest Studio
 
-Quest Studio is enabled as a native Godot main-screen editor for Last Haul. It creates and edits the actual campaign definitions used by FIELD OS and the existing return transaction.
+Quest Studio is a standalone desktop application for Last Haul. It creates and edits the actual campaign definitions used by FIELD OS and the existing return transaction. The Godot editor does not need to be open.
 
-![Quest Studio in the Godot editor](editor.jpg)
+![Quest Studio standalone desktop application](desktop.jpg)
 
 ## Quick start
 
-1. Open the existing Last Haul Godot project. Select **Quest Studio** in the main editor toolbar. If the tab was disabled, enable Quest Studio under Project Settings → Plugins.
+1. Open **Last Haul Quest Studio** from the Linux application menu. From a terminal, run python3 tools/quest_studio/launch.py from the repository root. The optional native Godot plugin can still be enabled under Project Settings → Plugins.
 2. Choose **New quest** or start from **Templates**. Give the dispatch a title, choose an office and an extraction-capable region, and optionally edit its brief and return message.
 3. Select **Add objective**. Choose field station inspection, another station, personal enemy elimination, recovered item, supply surrender, quiet return or vehicle return. Target pickers search actual definitions and show available existing images. Every dispatch includes a safe extraction.
 4. Set quantities and rewards. Scrip uses the existing 1–400 dispatch fee range. Skill experience and a single stack of ordinary stash delivery are optional. Leave room for a stash delivery before deploying.
@@ -25,7 +25,7 @@ Quest Studio is enabled as a native Godot main-screen editor for Last Haul. It c
 
 ### Editing and recovery
 
-The native editor works on a local copy. Edits are recoverable from user://quest_studio_draft.json after a short debounce. Ctrl+Z and Ctrl+Y or toolbar Undo/Redo restore document and graph edits. Ctrl+S opens publication. Invalid drafts remain local. Duplicate creates a fresh ID and deliberately removes prerequisite links and the original repeatable offer policy. It does not copy survivor state.
+The desktop application works on a local copy. Its draft is stored separately by checkout in the Quest Studio user data directory after a short debounce. When available, the previous editor draft is imported once. The optional editor plugin retains its existing local draft. Ctrl+Z and Ctrl+Y or toolbar Undo/Redo restore document and graph edits. Ctrl+S opens publication. Invalid drafts remain local. Duplicate creates a fresh ID and deliberately removes prerequisite links and the original repeatable offer policy. It does not copy survivor state.
 
 Publication checks the source hashes, then writes a temporary file beside the canonical file and renames it after flushing. Saving an unchanged catalogue is a byte-for-byte no-op. A change made outside the tool blocks publication. Reload preserves the unpublished draft in a local recovery file, and **Recover selected as copy** creates a separate dispatch when the old source conflicts. Archive stops future authored offers, preserves completed history and accepted agreements, and refuses dependencies pointing to the archived dispatch. Discard deletes only an unreferenced unpublished draft.
 
@@ -61,10 +61,23 @@ The shared [quest catalog](../../scripts/campaign/quest_catalog.gd) supplies the
 
 Game runtime has no new autoload or per-frame quest scan. Combat events update a bounded raid-local tally keyed by actual enemy kind. Quest settlement occurs within the original profile return transaction, before found-in-raid flags are cleared. Authored offers use the existing FIELD OS path. All editor preview assets, graph layouts and test process code remain outside the exported gameplay path. Cooperative verified death tallies are carried by the existing authoritative host return payload. The solo path was tested and end-to-end cooperative verification remains open.
 
+## Desktop launch
+
+The standalone project runs using the installed Godot 4.7 engine, without game autoloads, a running editor or an asset import. The launcher assembles a small versioned app in the local cache from the shared workbench and catalog validation scripts. The campaign catalogues and preview assets resolve against the actual connected Last Haul checkout. The app writes approved changes directly to that checkout.
+
+On Linux, register or refresh the application-menu entry with:
+
+    python3 tools/quest_studio/launch.py --install-launcher
+
+Launch another checkout using the --project argument. Set GODOT_BIN to the engine executable if it is not on PATH or installed as the supported Godot Flatpak. The launcher can run from any working directory. The Linux launcher uses a per-checkout instance lock while supervising the application. The game playtest opens a separate normal game process using an isolated profile.
+
+The repository contains the optional editor plugin for users who want it. The default project configuration leaves it disabled now that the desktop application is available.
+
 ## Reproduce the checks
 
 From the repository root using Godot 4.7.2 (use flatpak run org.godotengine.Godot in place of godot on the development machine):
 
+    python3 tools/quest_studio/launch.py --smoke --headless
     godot --headless --path . res://tools/quest_studio/validate.tscn
     LH_SUITES=quest_studio,campaign,field_os godot --headless --path . res://tests/test_runner.tscn
     godot --headless --path . res://tools/quest_studio/review.tscn

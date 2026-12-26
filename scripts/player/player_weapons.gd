@@ -36,6 +36,8 @@ const AR15Motion := preload("res://scripts/player/ar15_motion.gd")
 var _ar15: AR15Motion
 const Handling := preload("res://scripts/player/weapon_handling.gd")
 var _handling: Handling
+const ReloadMotion := preload("res://scripts/player/reload_motion.gd")
+var _reload_motion: ReloadMotion
 ## Sampled once, even when only the third-person model is visible.
 var grip_hands: Handling.Hands
 var arms: ViewHands
@@ -468,6 +470,7 @@ func _set_weapon(s: String, initial := false) -> void:
 	_p9 = null
 	_ar15 = null
 	_handling = null
+	_reload_motion = null
 	held_meshes.clear()
 	var previous_hands := grip_hands
 	grip_hands = null
@@ -503,6 +506,10 @@ func _set_weapon(s: String, initial := false) -> void:
 	if stack.id == AR15Motion.Kit.ID:
 		_ar15 = AR15Motion.new(model, grip_hands, initial and stack.rounds > 0)
 	grip_hands.inherit_pose(previous_hands)
+	if ReloadMotion.installed(self):
+		var clip := ReloadMotion.new()
+		if clip.bind(self, ReloadMotion.LOCAL + stack.id + ".res"):
+			_reload_motion = clip
 	var left := model.get_node_or_null("GripL") as Node3D
 	var right := model.get_node_or_null("GripR") as Node3D
 	_arm_r = right.position if right else Vector3.ZERO
@@ -567,6 +574,8 @@ func _pose_view_arms() -> void:
 		arms.empty(player.body)
 	elif model.visible and grip_hands:
 		grip_hands.pose(arms, model.transform, _handling.carry if _handling and not _ar15 else null)
+		if _reload_motion:
+			_reload_motion.pose(self)
 	elif model.visible:
 		arms.hold(model.transform, _arm_l, _arm_r, _arm_l_base.distance_to(_arm_r) > 0.12,
 			_ak, _m4.wrist if _m4 else Transform3D.IDENTITY, _m4.fingers if _m4 else null)
@@ -1625,6 +1634,10 @@ func _animate(dt: float) -> void:
 		motion = _ar15.pose(self, dt, walk, _sprint_w, hip)
 	elif _p9:
 		motion = _p9.pose(self, dt, walk, _sprint_w, hip)
+	elif _reload_motion and state == "reloading":
+		# The take owns the receiver path. Keep the normal hip spring for
+		# handling inertia, wall clearance and live aim.
+		motion = Transform3D.IDENTITY
 	elif _ak and state == "drawing":
 		motion = _ak.draw(state_t / draw_time())
 	elif _ak and not _handling and state == "reloading":
@@ -1686,6 +1699,8 @@ func _animate(dt: float) -> void:
 		model.transform = Transform3D(mb, mp)
 	if not _p9 and not _ar15:
 		_animate_parts(dt)
+	if _reload_motion:
+		_reload_motion.apply(self)
 	if grip_hands:
 		if _m4:
 			grip_hands.sample_m4(_m4)

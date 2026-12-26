@@ -1,5 +1,7 @@
 # First-person M4 inspection candidate
 
+For current first-person skeletal review, see the [motion lab](MotionLab.md) and [arsenal reload findings](../../Documentation/HumanAnimation/Reconstruction.md#arsenal-reloads).
+
 ## Seven motion variants
 
 [M4 variants](m4_variants.gd) extends the earlier candidate. Set check_index or reload_index before a preview and keep that selection for the entire state. The [review scene](variants.tscn) exercises each choice in order at 60 Hz. It never changes the production player script. Each preview includes 24 frames of settling after the state. The inspection notice uses the existing event queue. The reload preview drives the visual clock directly and keeps the model intact. The action is implied below the frame. No live reload, inventory change or networking is simulated.

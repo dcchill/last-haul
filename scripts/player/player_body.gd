@@ -94,6 +94,7 @@ var _rest_hand: Array[Basis] = []
 var _parts: Dictionary = {}
 var _pack: Node3D
 var _armor: Node3D
+var _collar: MeshInstance3D
 var _helmet: Node3D
 var _helmet_id := ""
 ## Worn gear models by slot: slot -> {id, node}.
@@ -910,8 +911,24 @@ func refresh_cloth(dyes: Dictionary) -> void:
 	if skin:
 		Cloth.dress(skin.body_mesh,"body",player.loadout,dyes)
 		Cloth.dress(skin.lower_mesh,"lower",player.loadout,dyes)
+		if player.loadout and DisplayServer.get_name() != "headless":
+			_update_collar(player.loadout.slots.outer,dyes)
 	if player.weapons and player.weapons.arms:
 		Cloth.dress(player.weapons.arms.rig.get_node("Arms"),"arms",player.loadout,dyes)
+
+func _update_collar(item: ItemStack, dyes: Dictionary) -> void:
+	var id := item.id if item else ""
+	var tone := Color(Cloth.TONES.get(dyes.get("Jacket","Issue"),Cloth.ISSUE.get(id,"333333")))
+	if _collar:
+		if _collar.get_meta("fit") == [id,tone]:
+			return
+		_collar.queue_free()
+		_collar = null
+	if id in ["cloth_parka","cloth_rainshell","cloth_fleece","cloth_hazmat"]:
+		_collar = preload("res://scripts/art/neckwear.gd").fitted(id,tone)
+		_collar.set_meta("fit",[id,tone])
+		_collar.layers = 1 if player.remote else UPPER_LAYER
+		add_child(_collar)
 
 func _dress() -> void:
 	var colors := preload("res://scripts/inventory/outfit.gd").colors() if player.loadout == Profile.loadout else {}
@@ -925,6 +942,8 @@ func _draw() -> void:
 	var j := joints
 	_parts.torso.transform = Transform3D(j.torso, j.gear)
 	_parts.head.transform = Transform3D(j.head_basis, j.head)
+	if _collar:
+		_collar.transform = Transform3D(j.torso,j.neck)
 	if skin != null:
 		skin.apply(j)
 	var lo := player.loadout
@@ -933,6 +952,9 @@ func _draw() -> void:
 	_pack.visible = back != null and not ItemModels.has_worn_gear(back.id)
 	_armor.visible = body_armor != null and not _vest_built_in and not ItemModels.has_worn_gear(body_armor.id)
 	_update_helmet(lo)
+	if _helmet_id == "cloth_redline_wrap":
+		var neck := (_turns[A.HEAD].inverse()*_turns[A.NECK]).get_rotation_quaternion()
+		_helmet.get_child(0).set_instance_shader_parameter("neck_turn",Vector4(neck.x,neck.y,neck.z,neck.w))
 	_update_gear(lo)
 	if _issue_mount and _issue_mount.get_child_count() > 0:
 		# Span the entire spine. Following only the top vertebra rotates the
@@ -955,6 +977,9 @@ func _draw() -> void:
 
 ## Rebuild only the slots whose item or harness configuration changed.
 func _update_gear(lo: Loadout) -> void:
+	var outer: ItemStack = lo.slots.outer if lo else null
+	# The cloth shader compresses loft to 32 percent under webbing.
+	var clearance := float(Cloth.LOFT.get(outer.id,.0)) * .32 if outer else .0
 	for slot in ["armor", "rig", "backpack"]:
 		var worn: ItemStack = lo.slots.get(slot) if lo != null else null
 		var id: String = worn.id if worn != null else ""
@@ -970,14 +995,14 @@ func _update_gear(lo: Loadout) -> void:
 			if slot=="backpack" and not layered and lo.slots.rig != null:
 				layered = ItemModels.has_worn_gear(lo.slots.rig.id)
 		var entry: Dictionary = _gear.get(slot, {})
-		if String(entry.get("id", "")) == id and entry.get("layered", false) == layered:
+		if String(entry.get("id", "")) == id and entry.get("layered", false) == layered and entry.get("clearance",.0) == clearance:
 			continue
 		var old: Node3D = entry.get("node")
 		if old != null:
 			old.queue_free()
 		var node: Node3D = null
 		if ItemModels.has_worn_gear(id):
-			node = ItemModels.worn_gear(id, layered)
+			node = ItemModels.worn_gear(id, layered, clearance)
 			node.position = Vector3(0, spine * TORSO_GEAR_Y, 0)
 			node.scale = Vector3.ONE * clampf(spine / TORSO_GEAR_SPINE, 0.9, 1.15)
 			if _issue_mount == null:
@@ -985,7 +1010,7 @@ func _update_gear(lo: Loadout) -> void:
 				add_child(_issue_mount)
 			_issue_mount.add_child(node)
 			_set_layer(node)
-		_gear[slot] = {"id": id, "node": node, "layered": layered}
+		_gear[slot] = {"id": id, "node": node, "layered": layered, "clearance": clearance}
 
 func _update_helmet(lo: Loadout) -> void:
 	var worn: ItemStack = lo.slots.get("helmet") if lo != null else null

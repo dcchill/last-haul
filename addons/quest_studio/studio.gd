@@ -10,7 +10,9 @@ const GOOD := Color("#9ac591")
 const BAD := Color("#e5a08b")
 const PREVIEW_LIMIT := 80
 
-var paths: Dictionary = Catalog.FAMILIES.duplicate()
+var paths: Dictionary = Catalog.family_paths()
+var inspect_source: Callable
+var after_publish: Callable
 var draft_path := DRAFT
 var data: Dictionary = {}
 var saved: Dictionary = {}
@@ -407,7 +409,7 @@ func show_form() -> void:
 			label(basics,item_defs.get(id,{}).get("name",id)+"  ·  "+" / ".join(entry.items[id]),14,GOLD)
 		label(basics,entry.report,14)
 		label(basics,"Specialist physical custody handler. Source-inspection only.",13,MUTED)
-		button(basics,"Open handler",func(): EditorInterface.get_file_system_dock().navigate_to_path("res://scripts/world/badlands/dispatch.gd"))
+		button(basics,"Open handler",open_source.bind("res://scripts/world/badlands/dispatch.gd"))
 		return
 	text_field(basics,"Title","title")
 	if family != "Dispatch":
@@ -538,7 +540,7 @@ func show_form() -> void:
 	var details := card(form,"Source")
 	label(details,"Stable ID   " + selected,12,MUTED)
 	button(details,"Copy ID",func(): DisplayServer.clipboard_set(selected))
-	button(details,"Open canonical file",func(): EditorInterface.get_file_system_dock().navigate_to_path(paths[family]))
+	button(details,"Open canonical file",open_source.bind(paths[family]))
 	scroll.set_deferred("scroll_vertical",previous_scroll)
 
 func objective(kind: String, extra := "", removable := true) -> VBoxContainer:
@@ -647,6 +649,14 @@ func add_objective(kind: String) -> void:
 	changed()
 	show_form()
 
+func open_source(path: String) -> void:
+	if inspect_source.is_valid():
+		inspect_source.call(path)
+	else:
+		var error := OS.shell_open(ProjectSettings.globalize_path(Catalog.source_path(path)))
+		if error != OK:
+			status.text = "Unable to open source file."
+
 func preview_for(kind: String, key: String) -> Texture2D:
 	var path := ""
 	match kind:
@@ -656,7 +666,7 @@ func preview_for(kind: String, key: String) -> Texture2D:
 			path = "res://assets/ui/items/%s.png" % key
 		"map":
 			path = "res://data/field_maps/%s_aerial.res" % key
-			if not ResourceLoader.exists(path):
+			if not ResourceLoader.exists(Catalog.source_path(path)):
 				path = "res://data/field_maps/%s_relief.res" % key
 		"site":
 			path = "res://Documentation/Lore/captures/after_%s_approach.jpg" % key
@@ -669,10 +679,11 @@ func preview_for(kind: String, key: String) -> Texture2D:
 			path = portraits.get(key,"")
 	if path.is_empty():
 		return null
+	path = Catalog.source_path(path)
 	if cache.has(path):
 		return cache[path]
 	var texture: Texture2D
-	if path.ends_with(".res") or (kind == "item" and ResourceLoader.exists(path)):
+	if path.ends_with(".res") or (kind == "item" and Catalog.project_root == "" and ResourceLoader.exists(path)):
 		if ResourceLoader.exists(path):
 			var original := ResourceLoader.load(path,"",ResourceLoader.CACHE_MODE_IGNORE) as Texture2D
 			if original:
@@ -1164,23 +1175,32 @@ func show_tests() -> void:
 	test_result = label(box,"",15)
 	evaluate(facts)
 
-func launch_playtest() -> void:
+func prepare_playtest() -> String:
 	if family != "Dispatch" or job().is_empty():
-		return
+		return ""
 	var errors := Catalog.job_errors(selected,job(),data.Dispatch,item_defs,skill_defs,records)
 	if not errors.is_empty():
 		status.text = "Fix selected dispatch: "+errors[0]
-		return
+		return ""
 	# The separate game process receives a copy and a disposable profile path.
 	var nonce := Crypto.new().generate_random_bytes(8).hex_encode()
 	var path := "user://quest_studio_playtest_"+nonce+".json"
 	var file := FileAccess.open(path,FileAccess.WRITE)
 	if file == null:
 		status.text = "Could not prepare the isolated playtest."
-		return
+		return ""
 	file.store_string(JSON.stringify({"id":selected,"job":job(),"nonce":nonce}))
 	file.close()
-	var pid := OS.create_process(OS.get_executable_path(),["--path",ProjectSettings.globalize_path("res://"),"res://tools/quest_studio/playtest.tscn","--",ProjectSettings.globalize_path(path)])
+	return ProjectSettings.globalize_path(path)
+
+func playtest_arguments(path: String) -> PackedStringArray:
+	return ["--path",ProjectSettings.globalize_path(Catalog.source_path("res://")),"res://tools/quest_studio/playtest.tscn","--",path]
+
+func launch_playtest() -> void:
+	var path := prepare_playtest()
+	if path.is_empty():
+		return
+	var pid := OS.create_process(OS.get_executable_path(),playtest_arguments(path))
 	status.text = "Isolated game launched with the selected dispatch accepted." if pid>0 else "Unable to start the Godot playtest process."
 
 func sim_count(parent: Node, caption: String, action: Callable) -> void:
@@ -1268,8 +1288,8 @@ func write_family(type: String) -> void:
 	refresh_list()
 	update_status()
 	status.text = "%s published successfully. Available on the next game launch." % type
-	if Engine.is_editor_hint():
-		EditorInterface.get_resource_filesystem().scan()
+	if after_publish.is_valid():
+		after_publish.call()
 
 func reload_dialog() -> void:
 	var confirmation := ConfirmationDialog.new()

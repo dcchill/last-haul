@@ -75,3 +75,10 @@ The following goal features remain open: a fully general ordered/optional object
 Woodlands is explicitly exploration-only in scripts/world/zone_woodlands.gd and has no extraction exits in Raid.zone_exit_lines. It is shown with its actual limitation. Invalid return-only dispatches cannot publish for that map. No new map exit or anchor was invented. The deployed baseline also reports the missing Linux latency extension, existing map UID/navmesh warnings and seven texture RIDs at process teardown. These remain open outside this tool change.
 
 No changes were staged or pushed. The existing dirty workspace and separately staged development remain intact.
+
+
+## Standalone application follow-up
+
+The launcher prepares the independent desktop project from the shared Quest Studio source, game catalog validator, and pure Ellis definition catalog. The game profile and other game autoloads are absent. The native editor plugin remains optional and disabled by default.
+
+The Linux application-menu entry was installed. A rendered standalone capture at 1440×900 is available in [desktop.jpg](desktop.jpg). The headless desktop smoke test loaded the actual 23 dispatches and four Ellis recovery entries from the connected checkout, showed the existing map and item preview, published a new contract to an isolated external catalogue, verified the live dispatches remained byte-identical, and launched the real game in a disposable selected-contract check-only profile with exit code zero. The expanded game regression (Quest Studio, campaign, FIELD OS and Badlands encounters) passed 738 checks. The original shared workbench review also passed all 16 checks after the desktop changes. This is an application launcher using the installed Godot engine. No self-contained export binary was produced.

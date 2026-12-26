@@ -58,3 +58,7 @@ godot --headless --path . --import
 ```
 
 Each `*_palette.png.import` must keep `mipmaps/generate=false` and `detect_3d/compress_to=0`, so the 16 px colour swatches stay exact.
+
+## Empty glove slot
+
+The two equipped source scenes still include tactical gloves. PlayerBody selects the geometry-only [body](bare_body.res) and [arms](bare_arms.res) with intact hands for an empty slot. The same skeletons and atlas materials drive both states. See the [apparel review and recovery commands](../../Documentation/Apparel/README.md).
