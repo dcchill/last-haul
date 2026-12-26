@@ -563,7 +563,7 @@ func eligible(raid: Raid,s: ItemStack) -> bool:
 	# found-in-raid flag cleared. Only the bunker can dispatch wildlife.
 	if ItemDB.has_tag(s.id,"wildlife"):
 		return false
-	if s.total_weight()>5 or s.footprint(false).x>3 or s.footprint(false).y>3 or s.contents or ItemDB.is_bulky(s.id):
+	if s.total_weight()>5 or s.footprint(false).x>3 or s.footprint(false).y>3 or s.storage_grids() or ItemDB.is_bulky(s.id):
 		return false
 	for g in raid.player.loadout.carried_grids():
 		if g.contains(s):
@@ -871,7 +871,7 @@ func barter(bag: Array,wanted: String) -> Array:
 			if s.id!=id or s.count!=1:
 				continue
 			var payload: Dictionary = s.to_dict() if s is ItemStack else s
-			if payload.has("contents") or not payload.get("parts",{}).is_empty():
+			if payload.has("contents") or payload.get("modules",{}) or not payload.get("parts",{}).is_empty():
 				continue
 			out.append(s)
 			available.erase(s)

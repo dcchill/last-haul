@@ -113,8 +113,14 @@ static func build_stack(s: ItemStack) -> Node3D:
 		holder.add_child(w)
 		w.position.y -= visual_bounds(w).position.y
 		return holder
-	if ResourceLoader.exists(LOOT+id+".res"):
-		return _product(id)
+	if ResourceLoader.exists(LOOT+id+".res") or id == "armor_jcc_pc4r":
+		var piece := _mounted_piece(id)
+		if d.has("mounts") or id.begins_with("armor_jcc_pc") or id.begins_with("helmet_jcc_h"):
+			var worn := Profile.loadout != null and s in Profile.loadout.slots.values()
+			configure(piece,s,preload("res://scripts/inventory/outfit.gd").colors() if worn else {})
+			if piece.get_child_count()>1:
+				piece.position.y -= visual_bounds(piece).position.y
+		return piece
 	var root := Node3D.new()
 	if not _mesh_cache.has(id):
 		var mk := MeshKit.new()
@@ -193,7 +199,7 @@ static func place_issue_drop(model: Node3D, id: String) -> Vector3:
 static func worn_gear(id: String, layered := false, clearance := .0) -> Node3D:
 	var holder := Node3D.new()
 	var pack := PACK_MOUNTS.has(id)
-	var piece := _product(id+"_bare" if not pack and layered else id)
+	var piece := _mounted_piece(id,not pack and layered)
 	piece.scale = Vector3.ONE / 1.15
 	if pack:
 		var mount: Vector2 = PACK_MOUNTS[id]
@@ -696,3 +702,102 @@ static func _case(mk: MeshKit, size: Vector3, mat: String) -> void:
 		mk.box("steel", Vector3(sx * size.x * 0.32, size.y * 0.72, size.z * 0.5 + 0.004), Vector3(0.03, 0.05, 0.012))
 		mk.box("rubber", Vector3(sx * 0.05, size.y + 0.015, 0), Vector3(0.014, 0.03, 0.025))
 	mk.box("rubber", Vector3(0, size.y + 0.035, 0), Vector3(0.12, 0.016, 0.028))
+
+## All offsets are relative to the authored product, before its player mount.
+## Keep the original meshes, channel packing and reduced index buffers shared.
+const TABS := {"Rook 07":"rook","Switchback":"ridge","Night Watch":"watch"}
+const PACK_TABS := {"bag_jcc_bp1":Vector3(0,.141,.125),"bag_jcc_bp2":Vector3(0,.326,.144),
+	"bag_jcc_bp3":Vector3(0,.334,.156),"bag_jcc_bp4":Vector3(0,.299,.187)}
+
+static func _mounted_piece(id: String, bare := false) -> Node3D:
+	var product := "armor_jcc_pc4" if id == "armor_jcc_pc4r" else id
+	var piece := _product(product+("_bare" if bare else ""))
+	if id == "armor_jcc_pc4r":
+		var guard := _product("jcc_apron")
+		guard.position = Vector3(0,-.152,.154)
+		guard.rotation.x = .16
+		piece.add_child(guard)
+	return piece
+
+static func _attachment(parent: String, id: String) -> Node3D:
+	if id in ["jcc_g2","jcc_r4"]:
+		var mask := _product(id)
+		preload("res://scripts/art/head_fit.gd").mount(id,mask)
+		mask.position = Vector3(0,.054,-.022)
+		return mask
+	var child := _product(id)
+	if id == "jcc_visor":
+		child.position.y = .0651
+	elif id == "jcc_comms":
+		child.position.y = .0443
+	else:
+		var radio := id == "jcc_r7"
+		var side := -1. if radio else 1.
+		if parent == "jcc_belt":
+			child.position = Vector3(side*(.18 if radio else .195),-.048 if radio else -.055,-.037)
+			child.rotation.y = side*1.87
+		else:
+			var width: float = {"bag_jcc_bp1":.167,"bag_jcc_bp2":.18,"bag_jcc_bp3":.194,"bag_jcc_bp4":.206}[parent]
+			child.position = Vector3(side*(width+(.002 if radio else .022)),.181 if radio else .143,0)
+			child.rotation.y = side*PI*.5
+	return child
+
+static func _fabric(mesh: MeshInstance3D, tone: String, cover: bool) -> void:
+	const Cloth := preload("res://scripts/art/field_cloth.gd")
+	var base := mesh.material_override as ShaderMaterial
+	if not base or mesh.get_meta("finish","Issue") == tone:
+		return
+	if not mesh.has_meta("source"):
+		mesh.set_meta("source",base)
+		mesh.material_override = base.duplicate()
+	mesh.set_meta("finish",tone)
+	if not Cloth.TONES.has(tone):
+		mesh.material_override = mesh.get_meta("source")
+		mesh.remove_meta("source")
+		return
+	var mat := mesh.material_override as ShaderMaterial
+	mat.set_shader_parameter("kit_color",Color(Cloth.TONES[tone]))
+	mat.set_shader_parameter("print_index",maxi(0,Cloth._pattern(tone)))
+	mat.set_shader_parameter("cover",cover)
+
+static func configure(piece: Node3D, item: ItemStack, dyes: Dictionary) -> void:
+	var id := item.id
+	var carrier := id.begins_with("armor_jcc_pc")
+	var pack := PACK_TABS.has(id)
+	var helmet := id.begins_with("helmet_jcc_h")
+	if not (carrier or pack or helmet or id == "jcc_belt"):
+		return
+	var region := "Carrier" if carrier else ("Cover" if helmet else "Pack")
+	var tone: String = dyes.get(region,"Issue") if id != "jcc_belt" else "Issue"
+	var patch: String = dyes.get(region+" patch","Issue") if carrier or pack else "Issue"
+	var mi := piece.get_child(0) as MeshInstance3D
+	_fabric(mi,tone,helmet)
+	if id == "armor_jcc_pc4r":
+		_fabric(piece.get_child(1).get_child(0),tone,false)
+	var mounts: Dictionary = item.def().get("mounts",{})
+	for mount in mounts.keys()+["tab"]:
+		var child_id: String = patch if mount == "tab" else (item.parts[mount].id if item.parts.has(mount) else "")
+		var previous := piece.get_node_or_null(NodePath(mount))
+		if previous:
+			if previous.get_meta("model") == child_id:
+				continue
+			piece.remove_child(previous)
+			previous.queue_free()
+		var child: Node3D
+		if mount == "tab" and TABS.has(patch):
+			child = _product("operator_tab")
+			child.position = PACK_TABS[id] if pack else Vector3(0,.230 if id.ends_with("pc2") else .255,.184)
+			if carrier:
+				child.rotation.x = -.09
+			var tab := child.get_child(0) as MeshInstance3D
+			var mat := tab.material_override.duplicate() as ShaderMaterial
+			mat.set_shader_parameter("artwork",load(LOOT+"tab_"+TABS[patch]+".png"))
+			mat.set_shader_parameter("issued",true)
+			tab.material_override = mat
+		elif mount != "tab" and ItemStack.accepts_module(id,mount,child_id):
+			child = _attachment(id,child_id)
+		else:
+			continue
+		child.name = mount
+		child.set_meta("model",child_id)
+		piece.add_child(child)

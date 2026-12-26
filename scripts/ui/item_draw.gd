@@ -156,10 +156,21 @@ static func _optic_lines(lines: Array, s: ItemStack, detailed := false) -> void:
 		lines.append("Reticle [%s] · Color [%s]" % [Game.key_hint("ar_reticle"), Game.key_hint("ar_color")])
 		lines.append("Brightness [%s] [%s] · Auto [%s]" % [Game.key_hint("magnify_out"), Game.key_hint("magnify_in"), Game.key_hint("ar_auto")])
 
+static func _module_lines(lines: Array, s: ItemStack) -> void:
+	for mount in s.def().get("mounts",{}):
+		var part: ItemStack = s.parts.get(mount)
+		if not part:
+			continue
+		var line := "Fitted · "+ItemDB.display_name(part.id)
+		if part.contents:
+			line += " · %d × %d · %.1f kg inside" % [part.contents.width,part.contents.height,part.contents.total_weight()]
+		lines.append(line)
+
 static func summary(s: ItemStack, loadout: Loadout) -> String:
 	var d := s.def()
 	var lines := ["%s · %d × %d · %.2f kg" % [ItemDB.CATEGORY_LABEL.get(d.category,d.category),d.w,d.h,s.total_weight()]]
 	_optic_lines(lines, s)
+	_module_lines(lines, s)
 	if not s.service.is_empty():
 		lines.append(Log.summary(s.service))
 	if d.has("weapon"):
@@ -204,6 +215,7 @@ static func summary(s: ItemStack, loadout: Loadout) -> String:
 static func describe(s: ItemStack) -> String:
 	var d := s.def()
 	var lines := []
+	_module_lines(lines, s)
 	if Log.tracks(d):
 		lines.append(Log.summary(s.service, true))
 	lines.append("%s · %s · %s" % [ItemDB.CATEGORY_LABEL.get(d.category, d.category), String(d.rarity).capitalize(), "%dx%d" % [int(d.w), int(d.h)]])

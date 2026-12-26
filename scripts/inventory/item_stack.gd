@@ -48,7 +48,8 @@ var battery := 1.0
 var optic := 1.0
 var ar: Dictionary
 var ar_boot := 0.0
-## Weapons with swappable parts: slot -> ItemStack. See WeaponParts.
+## Physical children. Weapon slots use WeaponParts. Wearable mounts accept
+## a single leaf item per authored socket and never share weapon records.
 var parts: Dictionary = {}
 ## Keep unrecognized saved records inert. Serialize them back in their original
 ## slots until the item definition is available again. Never grant substitutes.
@@ -93,15 +94,32 @@ func def() -> Dictionary:
 func is_thermal_case() -> bool:
 	return contents != null and bool(def().get("container", {}).get("thermal_case", false))
 
+static func accepts_module(parent: String, mount: String, child: String) -> bool:
+	var d := ItemDB.get_def(child)
+	return child in ItemDB.get_def(parent).get("mounts",{}).get(mount,[]) \
+		and not d.is_empty() and not d.has("mounts") and not d.has("weapon") and not d.has("part") \
+		and int(d.get("stack",1)) == 1
+
+func storage_grids() -> Array:
+	var grids := [contents] if contents else []
+	if parts and def().has("mounts"):
+		for module: ItemStack in parts.values():
+			if module.contents:
+				grids.append(module.contents)
+	return grids
+
+func set_holder(grid: InvGrid) -> void:
+	for child in storage_grids():
+		child._holder = weakref(grid) if grid and (grid.max_weight > 0.0 or grid._holder != null) else null
+
 ## Whether `g` is this stack's grid or a grid nested anywhere inside it.
 func holds_grid(g: InvGrid) -> bool:
-	if contents == null:
-		return false
-	if contents == g:
-		return true
-	for e in contents.entries:
-		if e.stack.holds_grid(g):
+	for grid in storage_grids():
+		if grid == g:
 			return true
+		for e in grid.entries:
+			if e.stack.holds_grid(g):
+				return true
 	return false
 
 func max_stack() -> int:
@@ -210,6 +228,12 @@ func to_dict() -> Dictionary:
 		d["finish"] = finish
 	if tag != "":
 		d["tag"] = tag
+	if not def().has("weapon") and (parts or unresolved_parts):
+		d.modules = unresolved_parts.duplicate(true)
+		for mount in parts:
+			# Member assignment can create a StringName. The preview uses
+			# this dictionary directly, before JSON normalises the keys.
+			d.modules[String(mount)] = parts[mount].to_dict()
 	if contents != null:
 		d["contents"] = contents.to_dict()
 	if moisture > 0.005:
@@ -336,6 +360,19 @@ static func from_dict(d: Dictionary) -> ItemStack:
 	if AROptic.is_ar(item_id):
 		s.ar = AROptic.settings(d.get("ar"))
 	s.jam = String(d.get("jam", ""))
+	if not s.def().has("weapon") and d.get("modules") is Dictionary:
+		for mount in d.modules:
+			var record = d.modules[mount]
+			if not (mount is String and record is Dictionary and record.get("id") is String \
+					and accepts_module(item_id,mount,record.id) and not record.has("modules")):
+				s.unresolved_parts[mount] = record
+				continue
+			var container: Dictionary = ItemDB.get_def(record.id).get("container",{})
+			if container and (not record.get("contents") is Dictionary or record.contents.get("w") != container.w \
+					or record.contents.get("h") != container.h or record.contents.get("bulky",false)):
+				s.unresolved_parts[mount] = record
+				continue
+			s.parts[mount] = ItemStack.from_dict(record)
 	# A saved build is exact: an empty slot stays empty.
 	if WeaponParts.moddable(s) and d.get("parts") is Dictionary:
 		s.parts.clear()

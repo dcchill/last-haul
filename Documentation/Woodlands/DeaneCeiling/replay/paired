@@ -1,0 +1,5 @@
+		if key in ["market_in","market_out","market_aisles"]:
+			var lamps: Array = raid.zone.district.deane.spill
+			for k in [0,2]: lamps[k].shadow_enabled = true
+			await _frame(key,"occluded",hour,0.)
+			for k in [0,2]: lamps[k].shadow_enabled = false

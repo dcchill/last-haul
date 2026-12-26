@@ -2,8 +2,13 @@ extends Control
 const Art := preload("res://scripts/ui/armory_style.gd")
 const Cloth := preload("res://scripts/art/field_cloth.gd")
 signal closed
+signal course_requested
+var course: Button
+var redo := UITheme.button("Redo",func():
+	draft.redo()
+	_refresh())
 const Outfit := preload("res://scripts/inventory/outfit.gd")
-const ORDER := ["helmet","head","armor","rig","backpack","base","outer","gloves","primary","secondary"]
+const ORDER := ["helmet","head","armor","rig","backpack","belt","base","outer","legs","boots","gloves","primary","secondary"]
 var draft := Outfit.new()
 var preview := preload("res://scripts/ui/operator_preview.gd").new()
 var slot := "outer"
@@ -44,7 +49,9 @@ func _ready() -> void:
 	modes.dyes = Art.tab(bar,"Fabric",_select.bind("dyes"))
 	modes.recipes = Art.tab(bar,"Saved kits",_select.bind("recipes"))
 	Art.gap(bar)
+	course = _button(bar,"Movement test",func(): course_requested.emit())
 	bar.add_child(undo)
+	bar.add_child(redo)
 	_button(bar,"Reset",_reset)
 	_button(bar,"Back",request_leave)
 	var body := Art.row(main,20)
@@ -89,6 +96,7 @@ func _ready() -> void:
 	preview.size_flags_horizontal = SIZE_EXPAND_FILL
 	preview.mouse_default_cursor_shape = CURSOR_DRAG
 	body.add_child(preview)
+	preview.picked.connect(_select)
 	var right := Art.column(body,8)
 	right.custom_minimum_size.x = 330
 	eyebrow = Art.label(right,"",13,Art.GOLD,true)
@@ -182,7 +190,7 @@ func _refresh() -> void:
 	var changes := []
 	for k in buttons:
 		var b: Button = buttons[k]
-		var item: ItemStack = draft.slots[k]
+		var item: ItemStack = draft.shown()[k]
 		var label: String = Loadout.SLOT_LABEL[k]
 		if item != draft.original[k]:
 			label += "   •"
@@ -193,7 +201,9 @@ func _refresh() -> void:
 		var caption: Label = headings[k][1]
 		nameplate.text = label.to_upper()
 		nameplate.add_theme_color_override("font_color",Art.GOLD if chosen or changed else Art.SOFT)
-		caption.text = ItemDB.display_name(item.id) if item else ("Bare hands" if k == "gloves" else "Empty")
+		caption.text = ItemDB.display_name(item.id) if item else {"gloves":"Bare hands","legs":"Work trousers","boots":"Work boots"}.get(k,"Empty")
+		if item and item.def().has("mounts") and item.parts:
+			nameplate.text += "   +%d" % item.parts.size()
 		var full_name := caption.text
 		if Art.FACE.get_string_size(caption.text,HORIZONTAL_ALIGNMENT_LEFT,-1,14).x > 133:
 			caption.text = caption.text.trim_prefix("Settlement ").trim_prefix("JCC ")
@@ -207,7 +217,7 @@ func _refresh() -> void:
 			b.tooltip_text += "\n"+draft.missing[k]
 		headings[k][2].texture = ItemIcons.for_stack(item) if item else null
 		_fabric_icon(headings[k][2],item,k)
-		var region: String = {"outer":"Jacket","gloves":"Gloves"}.get(k,"")
+		var region: String = {"outer":"Jacket","gloves":"Gloves","legs":"Trousers","boots":"Boot leather","base":"Shirt"}.get(k,"")
 		if item and region and draft.dyes.get(region,"Issue") != "Issue":
 			nameplate.text += "   /   "+str(draft.dyes[region]).to_upper()
 		b.set_pressed_no_signal(chosen)
@@ -224,15 +234,23 @@ func _refresh() -> void:
 	for i in 4:
 		var fmt: String = ["%.1f kg","%d cells","%.2f clo","Class %d"][i]
 		Art.metric(stats,["Weight","Storage","Insulation","Protection"][i],fmt%old[i],fmt%now[i])
-	preview.present(draft.slots,draft.dyes)
+	preview.present(draft.shown(),draft.dyes)
+	redo.disabled = draft.redo_stack.is_empty()
+	course.visible = course_requested.get_connections().size() > 0
+	course.disabled = draft.dirty() or not Outfit.allowed()
+	course.tooltip_text = "Equip changes first. Walk, sprint, crouch and check storage in the bunker."
 	undo.disabled = draft.history.is_empty()
 	partial.visible = not draft.missing.is_empty()
 	partial.set_pressed_no_signal(draft.partial)
 	var plan := draft.plan()
 	apply.disabled = not draft.dirty() or plan.error != ""
 	apply.text = "Equip available" if draft.partial else ("Equip changes" if draft.dirty() else "Equipped")
-	status.text = plan.error if plan.error != "" else ("Changing   /   " + ", ".join(changes) if changes else "Select gear to try it on.")
-	if draft.dyes != Outfit.colors() and plan.error == "":
+	status.text = plan.error if plan.error != "" else ("Changing   /   " + ", ".join(changes) if changes else "Click gear or drag to rotate.")
+	if plan.returns and not plan.error:
+		status.text = "To stash · "+", ".join(plan.returns.map(func(s): return ItemDB.display_name(s.id)))
+		if plan.returns.any(func(s): return s.def().has("mounts") and s.parts or s.storage_grids().any(func(g): return not g.is_empty())):
+			status.text += " with contents"
+	elif draft.dyes != Outfit.colors() and plan.error == "":
 		status.text = "Previewing cloth finish"
 	if draft.missing:
 		status.text += "   /   " + ", ".join(draft.missing.values())
@@ -249,7 +267,7 @@ func _refresh() -> void:
 		_equipment()
 
 func _fabric_icon(image: TextureRect, item: ItemStack, key: String) -> void:
-	var region: String = {"outer":"Jacket","gloves":"Gloves"}.get(key,"")
+	var region: String = {"outer":"Jacket","gloves":"Gloves","legs":"Trousers","boots":"Boot leather","base":"Shirt"}.get(key,"")
 	var tone: String = draft.dyes.get(region,"Issue")
 	if not item or region.is_empty() or (tone == "Issue" and not Cloth.ISSUE.has(item.id)):
 		image.material = null
@@ -260,7 +278,7 @@ func _fabric_icon(image: TextureRect, item: ItemStack, key: String) -> void:
 		mat.shader = preload("res://shaders/kit_swatch.gdshader")
 		image.material = mat
 	mat.set_shader_parameter("dye",Color(Cloth.TONES.get(tone,Cloth.ISSUE.get(item.id,"343538"))))
-	mat.set_shader_parameter("pattern",Cloth._pattern(tone) if key == "outer" else 0)
+	mat.set_shader_parameter("pattern",Cloth._pattern(tone) if key in ["outer","base","legs"] else 0)
 
 func _equipment() -> void:
 	var current: ItemStack = draft.slots[slot]
@@ -279,13 +297,22 @@ func _equipment() -> void:
 		desc.max_lines_visible = 3
 		desc.tooltip_text = desc.text
 		Art.rule(options)
+	if current:
+		var regions := Outfit.REGIONS.keys().filter(func(r): return Outfit.REGIONS[r] == slot and Outfit.supports(r,draft.slots))
+		if regions:
+			_button(options,"Fabric   /   "+" · ".join(regions).replace("Carrier patch","Patch").replace("Pack patch","Patch"),_select.bind("dyes"))
+		if current.def().has("mounts"):
+			_mounts(current)
+		if WeaponParts.moddable(current) and is_instance_valid(station) and Outfit.Order.new(station.iid).rules().get("tier",0) >= 2:
+			_button(options,"Test at range",_range.bind(current)).disabled = draft.dirty() or current != draft.original[slot]
 	var choices := draft.options(slot)
 	for pair in choices:
 		var item: ItemStack = pair[0]
 		var detail: String = ("Trying on" if current == item and current != draft.original[slot] else str(pair[1]).trim_prefix("Settlement ").capitalize())
-		detail += "   ·   %.2f kg" % item.total_weight()
+		var projected: ItemStack = draft.shown()[slot] if current == item else item
+		detail += "   ·   %.2f kg" % projected.total_weight()
 		if item.def().has("armor"):
-			detail += "\nClass %d   ·   %d durability" % [item.def().armor["class"],int(item.durability)]
+			detail += "\nClass %d · %d%% · %d durability" % [item.def().armor["class"],roundi(100*item.def().armor.reduction),int(item.durability)]
 		if item.contents:
 			detail += "\n%d cells   ·   %d carried" % [item.contents.width*item.contents.height,item.contents.stacks().size()]
 		if item.def().has("weapon"):
@@ -305,7 +332,53 @@ func _equipment() -> void:
 	if choices.is_empty():
 		options.add_child(UITheme.wrapped("No matching gear. Move items from carried bags to the stash or check the trading post.",UITheme.DIM,280))
 
-func _open_bench(item: ItemStack) -> void:
+func _range(item: ItemStack) -> void:
+	if is_instance_valid(station) and Outfit.Order.new(station.iid).rules().get("tier",0) >= 2:
+		_open_bench(item,true)
+
+func _mounts(parent: ItemStack) -> void:
+	for mount in parent.def().mounts:
+		var key: String = slot+"."+mount
+		var current: ItemStack = draft.shown()[slot].parts.get(mount)
+		Art.label(options,Outfit.MOUNTS[mount].to_upper(),14,Art.GOLD,true)
+		if parent.unresolved_parts.has(mount):
+			options.add_child(UITheme.wrapped("Unavailable module preserved on this mount.",UITheme.WARN,280))
+			continue
+		if draft.missing.has(key):
+			options.add_child(UITheme.wrapped(draft.missing[key],UITheme.WARN,280))
+		var candidates := draft.modules(slot,mount)
+		for pair in candidates:
+			var part: ItemStack = pair[0]
+			var info := ("Fitted" if part == current else str(pair[1]))+" · %.2f kg"%part.total_weight()
+			if part.contents:
+				info += " · %d cells"%(part.contents.width*part.contents.height)
+			var unavailable := current==part and not draft.missing.has(key)
+			for other in ["belt","backpack"]:
+				var worn: ItemStack = draft.shown()[other]
+				if other != slot and worn and part in worn.parts.values():
+					unavailable = true
+					info = "In use · "+Loadout.SLOT_LABEL[other]
+			var b := Art.item_button(options,part,ItemDB.display_name(part.id),info,_fit.bind(mount,part),current==part,66)
+			b.disabled = unavailable
+			b.tooltip_text = part.def().desc+"   #%d"%part.uid
+			b.custom_minimum_size.y = 61
+		if current:
+			_button(options,"Detach to stash",_fit.bind(mount,null))
+		if not candidates:
+			var names := PackedStringArray()
+			for id in parent.def().mounts[mount]:
+				names.append(ItemDB.display_name(id))
+			options.add_child(UITheme.wrapped("Apparel / Armor · "+", ".join(names)+". Move to stash to fit.",Art.SOFT,280))
+		Art.rule(options)
+
+func _fit(mount: String,item: ItemStack) -> void:
+	var why := draft.fit(slot,mount,item)
+	if why.is_empty():
+		_refresh()
+	else:
+		status.text = why
+
+func _open_bench(item: ItemStack, firing := false) -> void:
 	if bench or draft.dirty() or Profile.loadout.get_slot(slot) != item or not is_instance_valid(station):
 		return
 	if Outfit.Order.new(station.iid).rules().is_empty():
@@ -313,6 +386,7 @@ func _open_bench(item: ItemStack) -> void:
 		return
 	bench = preload("res://scripts/gunsmith/panel.gd").new()
 	bench.preferred = item
+	bench.committed_range = firing
 	bench.setup(station,_close_bench)
 	preview.set_process(false)
 	add_child(bench)
@@ -322,6 +396,7 @@ func _close_bench() -> void:
 	remove_child(bench)
 	bench.queue_free()
 	bench = null
+	draft.reset()
 	preview.set_process(true)
 	preview.shown.clear()
 	_refresh()
@@ -336,6 +411,7 @@ func _modify(item: ItemStack) -> void:
 	modify.setup(item,Profile.loadout,Profile.stash,null)
 	modify.closed.connect(func():
 		modify = null
+		draft.reset()
 		preview.set_process(true)
 		preview.shown.clear()
 		_refresh()
@@ -343,28 +419,46 @@ func _modify(item: ItemStack) -> void:
 			status.text = "Could not save weapon changes.")
 
 func _palette() -> void:
+	var first := []
+	var rest := []
 	for region in Outfit.REGIONS:
-		Art.label(options,region.to_upper(),14,Art.SOFT,true)
-		if region == "Gloves" and not draft.slots.gloves:
-			Art.label(options,"Equip gloves to tint them.",15)
-			continue
+		if Outfit.supports(region,draft.slots):
+			(first if Outfit.REGIONS[region] == selected_slot else rest).append(region)
+	for region in first+rest:
+		var caption: String = region.to_upper()
+		if region == "Shirt" and draft.slots.outer:
+			caption += "   /   UNDER JACKET"
+		Art.label(options,caption,14,Art.SOFT,true)
 		var grid := GridContainer.new()
 		grid.columns = 2
 		options.add_child(grid)
-		for id in Outfit.DYES:
-			var print_id := 0 if region=="Gloves" else Cloth._pattern(id)
-			var b := Art.swatch(grid,id,Color(Cloth.TONES.get(id,"414142")),draft.dyes.get(region,"Issue")==id,_tint.bind(region,id),print_id)
-			b.tooltip_text = "Glove trim uses the base color only." if region=="Gloves" else id
-			if not Outfit.unlocked(id):
+		var palette := Outfit.palette(region)
+		for id in palette:
+			var pattern := 0 if region in ["Boot leather","Gloves"] else Cloth._pattern(id)
+			var b := Art.swatch(grid,id,Color(Cloth.TONES.get(id,"414142")),draft.dyes.get(region,"Issue")==id,_tint.bind(region,id),pattern)
+			if ItemModels.TABS.has(id):
+				var tab := TextureRect.new()
+				tab.texture = load(ItemModels.LOOT+"tab_"+ItemModels.TABS[id]+".png")
+				tab.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tab.mouse_filter = MOUSE_FILTER_IGNORE
+				tab.position = Vector2(6,9)
+				tab.size = Vector2(33,20)
+				b.add_child(tab)
+			b.tooltip_text = "Restore issue finish" if id=="Issue" else id
+			if not Outfit.unlocked(id,region):
 				b.disabled = true
-				b.text += "  /  %d" % Outfit.DYES[id]
-	options.add_child(UITheme.wrapped("Riverbed unlocks at 1 extraction. Night pine unlocks at 5. Finishes are free.",Art.SOFT,280))
+				b.text += "  /  %d" % palette[id]
+				b.tooltip_text = "Earn after %d successful extractions"%palette[id]
+	options.add_child(UITheme.wrapped("Numbers show extractions needed. Earned designs stay with you. Finishes are free.",Art.SOFT,280))
 
 func _tint(region: String,id: String) -> void:
 	draft.tint(region,id)
 	_refresh()
 
 func _library() -> void:
+	if draft.missing:
+		for key in draft.missing:
+			options.add_child(UITheme.wrapped(draft.missing[key],UITheme.WARN,280))
 	var row := _row(options)
 	_button(row,"Save new",_edit.bind("new")).disabled = not draft.missing.is_empty()
 	if selected >= 0:

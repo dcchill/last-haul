@@ -399,7 +399,8 @@ func _try_slide(i: DPMIntent) -> void:
 	if hv.length() < cfg.slide_min_speed or body.stamina < cost:
 		return
 	body._spend_stamina(cost)
-	body.character.award("slide", {"source": body.tracker.cell()})
+	if not body.safe_mode:
+		body.character.award("slide", {"source": body.tracker.cell()})
 	var boosted := minf(hv.length() + cfg.slide_boost * mods.handling, cfg.slide_max_speed)
 	hv = hv.normalized() * boosted
 	body.velocity.x = hv.x
@@ -422,7 +423,8 @@ func _try_dive(i: DPMIntent, wish: Vector3, on_floor: bool) -> void:
 		_tell("Too exhausted to dive")
 		return
 	body._spend_stamina(cost)
-	body.character.award("dive", {"source": body.tracker.cell()})
+	if not body.safe_mode:
+		body.character.award("dive", {"source": body.tracker.cell()})
 	var dir := _forward(i)
 	if wish.length() > 0.1:
 		dir = wish.normalized()
@@ -545,7 +547,7 @@ func _end_route(completed: bool) -> void:
 	s.fall_speed = 0.0
 	_coyote = 0.0
 	body.velocity = _route_exit if completed else Vector3.ZERO
-	if completed:
+	if completed and not body.safe_mode:
 		if body.helix.combat.route!="": body.helix.credit(body.helix.combat.route)
 		body.character.award("traverse", {"source": body.tracker.cell()})
 

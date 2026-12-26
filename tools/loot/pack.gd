@@ -1,7 +1,9 @@
 extends SceneTree
 ## Convert studio arrays to single-surface compressed resources with native mesh LODs.
-const STAGE := "res://.tmp/loot_export/"
+var STAGE := "res://.tmp/loot_export/"
 func _initialize() -> void:
+	if "operator" in OS.get_cmdline_user_args():
+		STAGE = "res://.godot/buildcraft/meshes/"
 	var jobs = JSON.parse_string(FileAccess.get_file_as_string(STAGE+"jobs.json"))
 	for key in jobs:
 		var f := FileAccess.open(STAGE+key+".bin", FileAccess.READ)

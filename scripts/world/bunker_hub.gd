@@ -5,6 +5,10 @@ const BUNKER := preload("res://scenes/maps/bunker/bunker_greybox.tscn")
 const Interaction := preload("res://scripts/world/bunker_interaction.gd")
 const Fieldwork := preload("res://scripts/lore/fieldwork.gd")
 var wardrobe
+var _course := -1
+var _travel := 0.
+var _last_step := Vector3.ZERO
+var _course_weight := 0.
 var inventory_ui
 var initial_tab := ""
 var bunker: Node3D
@@ -278,6 +282,8 @@ func _process(dt: float) -> void:
 	hint.text = "BUNKER   /   %s     [%s] Inventory    [%s] Build    [Esc] Menu" % [UITheme.money(Profile.currency),Game.key_hint("inventory"),Game.key_hint("build_toggle")]
 	if player.focus_prompt!="" and not player.world_prompt:
 		hint.text = player.interaction_text()
+	if _course >= 0 and not player.ui_open and not building:
+		_course_hint()
 	if save_error != "":
 		hint.text = save_error
 	if player.position.y < -10.0:
@@ -292,6 +298,11 @@ func _input(event: InputEvent) -> void:
 		if event.is_action_pressed("pause"):
 			focus.release_focus()
 			get_viewport().set_input_as_handled()
+		return
+	if _course >= 0 and not player.ui_open and event.is_action_pressed("pause"):
+		get_viewport().set_input_as_handled()
+		_course = -1
+		open_wardrobe()
 		return
 	if wardrobe:
 		if event.is_action_pressed("pause"):
@@ -334,6 +345,8 @@ func open_wardrobe() -> void:
 		if rules.get("tier",0) > tier:
 			tier = rules.tier
 			wardrobe.station = build_world.pieces[iid]
+	_course = -1
+	wardrobe.course_requested.connect(_start_course)
 	services.get_parent().add_child(wardrobe)
 	_set_ui(true)
 	wardrobe.closed.connect(func():
@@ -383,3 +396,36 @@ func _return_to_menu() -> void:
 		Game.goto_menu()
 	else:
 		save_error = "Could not save. Resume and try again."
+
+
+## A guided circuit on the existing safe bunker floor. Measure actual movement
+## instead of simulating speed or spawning equipment, rewards or a second player.
+func _start_course() -> void:
+	if not wardrobe or wardrobe.draft.dirty() or not wardrobe.draft.allowed() or not player.safe_mode:
+		return
+	if services.visible and not services.prepare_to_close():
+		return
+	pause_menu.hide()
+	services.hide()
+	active_service = ""
+	wardrobe.closed.emit()
+	_course = 0
+	_travel = 0.
+	_last_step = player.global_position
+	_course_weight = player.loadout.total_weight()
+
+func _course_hint() -> void:
+	var now := player.global_position
+	var distance := Vector2(now.x,now.z).distance_to(Vector2(_last_step.x,_last_step.z))
+	_last_step = now
+	if _course < 3 and distance < 1. and player.is_on_floor():
+		var correct := [not player.crouching and not player.sprinting,player.sprinting,player.crouching]
+		if correct[_course]:
+			_travel += distance
+		if _travel >= [3.,6.,2.][_course]:
+			_course += 1
+			_travel = 0.
+	var action: String = ["Walk 3 m","Sprint 6 m  ["+Game.key_hint("sprint")+"]",
+		"Crouch and move 2 m  ["+Game.key_hint("crouch")+"]","Check carried storage  ["+Game.key_hint("inventory")+"]"][_course]
+	hint.text = "KIT TEST   /   %.1f kg    %d/4   %s%s    [Esc] Wardrobe" % [_course_weight,_course+1,action,
+		"   %.1f m"%_travel if _course < 3 else ""]

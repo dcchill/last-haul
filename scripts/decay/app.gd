@@ -203,8 +203,8 @@ func _packed_optics(item: ItemStack, panel: Control) -> void:
 	var unit := item if Optic.is_ar(item.id) else Optic.fitted(item)
 	if unit:
 		page.body(panel, ItemDB.display_name(unit.id) + "   /   " + Order.condition(unit))
-	if item.contents:
-		for nested in item.contents.stacks():
+	for grid: InvGrid in item.storage_grids():
+		for nested in grid.stacks():
 			_packed_optics(nested, panel)
 
 func inspect(s: ItemStack,panel: Control) -> void:
@@ -225,8 +225,8 @@ func inspect(s: ItemStack,panel: Control) -> void:
 	page.body(panel,"%.1f kg    /    Grade %s    /    Estimate $%d" % [s.total_weight(),DeCay.eco.grade(data),DeCay.eco.value(data,region)])
 	if Optic.is_ar(s.id):
 		page.body(panel, "Battery   /   " + Optic.percent(s.battery))
-	if s.contents:
-		for item in s.contents.stacks():
+	for grid: InvGrid in s.storage_grids():
+		for item in grid.stacks():
 			page.body(panel,"Inside • %s ×%d" % [ItemDB.display_name(item.id),item.count])
 			_packed_optics(item, panel)
 	for part in s.parts.values():

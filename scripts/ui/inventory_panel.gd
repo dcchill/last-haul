@@ -147,7 +147,7 @@ func _column(parent: Control, title: String, width: float, side := "", model := 
 		var page := _scroll_page(tabs)
 		_pages[entry.grid] = page
 		var index := tabs.get_tab_count() - 1
-		tabs.set_tab_title(index, entry.stack.def().get("short", entry.title))
+		tabs.set_tab_title(index, entry.stack.def().get("short", entry.title) if entry.grid == entry.stack.contents else "Pouch")
 		tabs.set_tab_tooltip(index, entry.title)
 		tabs.set_tab_metadata(index, entry.grid)
 		if entry.grid == _active[side]:
@@ -195,8 +195,10 @@ func _display_model() -> Array:
 		var g: InvGrid = out[i].grid
 		var side: String = out[i].side
 		for e in g.entries:
-			if e.stack in _opened and e.stack.contents != null:
-				_model_add(out, shown, e.stack.contents, ItemDB.display_name(e.stack.id) + " contents", side, e.stack)
+			if e.stack in _opened:
+				for child in e.stack.storage_grids():
+					var title := ItemDB.display_name(e.stack.id) + (" contents" if child == e.stack.contents else " · pouch")
+					_model_add(out, shown, child, title, side, e.stack)
 		i += 1
 	return out
 
@@ -240,7 +242,7 @@ func rebuild() -> void:
 	_left = _column(left, "Equipment", 296)
 	(_left.get_parent().get_parent().get_parent() as Control).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	var rack := Control.new()
-	rack.custom_minimum_size = Vector2(266,448)
+	rack.custom_minimum_size = Vector2(266,521)
 	_left.add_child(rack)
 	var body := preload("res://scripts/ui/helix/helix_body.gd").new()
 	body.position = Vector2(57,36)
@@ -249,11 +251,13 @@ func rebuild() -> void:
 	body.clip_contents = true
 	rack.add_child(body)
 	body.show_infection(0,false)
-	var slots := ["helmet","armor","rig","hands","secondary","head","outer","base","gloves","backpack","primary"]
+	var slots := ["helmet","armor","rig","hands","secondary","head","outer","base","gloves","backpack","primary","belt","legs","boots"]
 	for i in slots.size():
 		var slot := SlotView.new()
-		slot.setup(slots[i], loadout, self, Vector2(2,1.27) if i<10 else Vector2(6.6,1.23))
+		slot.setup(slots[i], loadout, self, Vector2(2,1.27) if i!=10 else Vector2(6.6,1.23))
 		slot.position = Vector2(0 if i<5 or i==10 else 186, 375 if i==10 else (i%5)*75)
+		if i > 10:
+			slot.position = Vector2((i-11)*92,449)
 		rack.add_child(slot)
 		_views.append(slot)
 	# Carried and other-side grids, plus any opened bags.
@@ -323,7 +327,7 @@ func rebuild() -> void:
 		displayed[entry.grid] = true
 	var kept := []
 	for st in _opened:
-		if st.contents != null and displayed.has(st.contents):
+		if st.storage_grids().any(func(g): return displayed.has(g)):
 			kept.append(st)
 	_opened = kept
 	for key in _offsets.keys():
@@ -408,9 +412,10 @@ func _grid(g: InvGrid, title: String) -> GridView:
 func _close_tab(stack: ItemStack, side: String) -> void:
 	_active[side] = null
 	for parent in _opened:
-		if parent.contents.contains(stack):
-			_active[side] = parent.contents
-			break
+		for grid in parent.storage_grids():
+			if grid.contains(stack):
+				_active[side] = grid
+				break
 	_opened.erase(stack)
 	rebuild()
 
@@ -849,7 +854,7 @@ func open_context(s: ItemStack, view: Control, gpos: Vector2) -> void:
 			_menu.popup()
 			return
 	var d := s.def()
-	if view is GridView and s.contents != null and s.contents != other_grid and s.contents not in loadout.carried_grids():
+	if view is GridView and s.storage_grids().any(func(g): return g != other_grid and g not in loadout.carried_grids()):
 		_menu.add_item("Close" if s in _opened else "Open", M_OPEN)
 	if d.has("medical") or d.has("treatment") or d.has("consumable") or d.has("maintenance"):
 		_menu.add_item("Use", M_USE)
@@ -988,7 +993,7 @@ func _on_menu(id: int) -> void:
 				_close_tab(s, _side_of(_menu_view))
 				return
 			_opened.append(s)
-			_active[_side_of(_menu_view)] = s.contents
+			_active[_side_of(_menu_view)] = s.storage_grids().front()
 			Sfx.ui("ui_click", -12.0)
 			rebuild()
 			return

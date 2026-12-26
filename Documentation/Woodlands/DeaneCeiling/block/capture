@@ -1,0 +1,7 @@
+		if key=="market_in":
+			extract(raid.zone.district)
+			cam.global_position = Vector3(-2341.125488,227.638169,114.574516)
+			cam.rotation = Vector3(0,-1.56033552,0)
+			cam.fov = 80.
+			for j in 30: await RenderingServer.frame_post_draw
+			await _frame("street","clear",hour,0.)

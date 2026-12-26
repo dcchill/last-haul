@@ -1,0 +1,34 @@
+
+const WINDOWS = """
+float projected(vec3 sample_position, vec3 n, vec3 center, vec3 face, float area) {
+	vec3 r = center-sample_position;
+	float d2 = max(dot(r,r),0.001);
+	// Approximate each rectangular aperture by a disk of equal area.
+	return max(dot(r,n),0.)*max(dot(-r,face),0.)/d2*area/(PI*d2+area);
+}
+"""
+const WEIGHT = """
+	vec3 q=(INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz-vec3(-2344.681,226.52,115.7528);
+	mat3 local_frame=mat3(vec3(-.008055,0.,.999968),vec3(0.,1.,0.),vec3(-.999968,0.,-.008055));
+	vec3 receiver=local_frame*q;
+	vec3 facing=local_frame*mat3(INV_VIEW_MATRIX)*NORMAL;
+	float f=projected(receiver,facing,vec3(-3.10,2.13,-.34),vec3(0.,0.,-1.),9.)
+	       +projected(receiver,facing,vec3(3.74,2.16,-.34),vec3(0.,0.,-1.),9.)
+	       +projected(receiver,facing,vec3(6.84,2.14,-3.9),vec3(-1.,0.,0.),6.);
+	float room=step(receiver.y,4.05)*step(receiver.z,-.1)*step(-10.,receiver.z);
+	IRRADIANCE=vec4(vec3(0.),room*(1.-clamp(f/.2,0.,1.)));
+"""
+
+func run(review,site):
+	install(site,["cove_sales_floor.gdshader","cove_weathered_surface.gdshader","coating.gdshader"],WINDOWS,WEIGHT)
+	var eye = review.cam.global_transform
+	for flag in [false,true]:
+		toggle(flag)
+		review.cam.global_transform = eye
+		await snap(review,"entry"+str(int(flag)))
+		review.cam.global_position = site.to_global(Vector3(.75,1.61,-3.35))
+		review.cam.look_at(site.to_global(Vector3(1.1,.25,-5.65)))
+		await snap(review,"tray"+str(int(flag)))
+	toggle(false)
+	review.cam.global_transform = eye
+	await measure(review,"entry")

@@ -87,7 +87,7 @@ func restriction(stack: ItemStack) -> String:
 		return "Item unavailable"
 	if not allow_bulky and ItemDB.is_bulky(stack.id):
 		return "Bulky item · needs free hands or cargo space"
-	if no_containers and stack.contents != null:
+	if no_containers and not stack.storage_grids().is_empty():
 		return "This storage cannot hold containers"
 	if stack.holds_grid(self):
 		return "A bag cannot go inside itself"
@@ -141,8 +141,7 @@ func place(stack: ItemStack, pos: Vector2i, rot: bool) -> bool:
 	var existing := find_entry(stack)
 	if not existing.is_empty():
 		entries.erase(existing)
-	if stack.contents != null:
-		stack.contents._holder = weakref(self) if max_weight > 0.0 or _holder != null else null
+	stack.set_holder(self)
 	entries.append({"stack": stack, "pos": pos, "rot": rot})
 	changed.emit()
 	return true
@@ -152,8 +151,7 @@ func remove(stack: ItemStack) -> bool:
 	if e.is_empty():
 		return false
 	entries.erase(e)
-	if stack.contents != null:
-		stack.contents._holder = null
+	stack.set_holder(null)
 	changed.emit()
 	return true
 

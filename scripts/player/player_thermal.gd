@@ -61,11 +61,11 @@ func _gather() -> void:
 	if player.loadout == null:
 		return
 	for slot in ThermalBody.WORN_SLOTS:
-		var s: ItemStack = player.loadout.slots.get(slot)
+		var s: ItemStack = player.loadout.worn_layer(slot)
 		if s != null and s.def().has("clothing"):
 			_worn.append(s)
 	for slot in ThermalBody.LAYER_ORDER:
-		var s: ItemStack = player.loadout.slots.get(slot)
+		var s: ItemStack = player.loadout.worn_layer(slot)
 		if s != null and s.def().has("clothing"):
 			_layers.append(s)
 

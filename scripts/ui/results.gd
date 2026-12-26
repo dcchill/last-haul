@@ -187,8 +187,15 @@ func _ready() -> void:
 		kits.offset_top = -62
 		kits.offset_bottom = -20
 		add_child(kits)
-		if outcome == "extracted" and int(Profile.stats.extracts) in [1,5]:
-			mast.add_child(UITheme.label("Cloth finish unlocked  /  " + ("Riverbed" if int(Profile.stats.extracts) == 1 else "Night pine"),16,UITheme.ACCENT))
+		if outcome == "extracted":
+			const Outfit := preload("res://scripts/inventory/outfit.gd")
+			var earned := PackedStringArray()
+			for designs in [Outfit.DYES,Outfit.PATCHES]:
+				for design in designs:
+					if designs[design] > 0 and designs[design] == int(Profile.stats.extracts):
+						earned.append(design)
+			if earned:
+				mast.add_child(UITheme.label("Wardrobe unlocked  /  " + " · ".join(earned),16,UITheme.ACCENT))
 	Sfx.ui("extract_done" if outcome == "extracted" else "ui_error", -6.0)
 
 # Arrival, interrupted contact and loss have different silhouettes, even on a

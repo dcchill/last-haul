@@ -1745,6 +1745,7 @@
       }
     },
     "helmet_jcc_h7": {
+      "mounts": {"face": ["jcc_g2", "jcc_visor", "jcc_r4"], "ears": ["jcc_comms"]},
       "name": "JCC H-7 Combat Helmet",
       "short": "H-7",
       "category": "helmet",
@@ -1770,6 +1771,7 @@
       }
     },
     "helmet_jcc_h7e": {
+      "mounts": {"face": ["jcc_g2"]},
       "name": "JCC H-7E Modular Helmet",
       "short": "H-7E",
       "category": "helmet",
@@ -1856,6 +1858,180 @@
         "class": 2,
         "reduction": 0.5,
         "durability": 120
+      },
+      "clothing": {
+        "insulation": 0.1,
+        "ventilation": 0.55,
+        "water_resistance": 0.3,
+        "retention": 0.4,
+        "coverage": 0.45
+      }
+    },
+    "cloth_field_trousers": {
+      "name": "Ripstop Field Trousers",
+      "short": "FIELD",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.57,
+      "value": 270,
+      "rarity": "common",
+      "desc": "Double knees and pleated cargo pockets. Bound cuffs keep the mud out.",
+      "clothing": {
+        "slot": "legs",
+        "insulation": 0.38,
+        "ventilation": 0.83,
+        "water_resistance": 0.38,
+        "retention": 0.32,
+        "coverage": 0.38
+      }
+    },
+    "cloth_lined_trousers": {
+      "name": "Lined Work Trousers",
+      "short": "LINED",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.92,
+      "value": 420,
+      "rarity": "uncommon",
+      "desc": "Brushed lining and a heavy canvas seat. Warm, slow to dry.",
+      "clothing": {
+        "slot": "legs",
+        "insulation": 0.98,
+        "ventilation": 0.58,
+        "water_resistance": 0.38,
+        "retention": 0.32,
+        "coverage": 0.38
+      }
+    },
+    "cloth_trail_boots": {
+      "name": "Trail Boots",
+      "short": "TRAIL",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 0.76,
+      "value": 220,
+      "rarity": "common",
+      "desc": "Oil-darkened leather with a low padded collar and a flexible sole.",
+      "clothing": {
+        "slot": "boots",
+        "insulation": 0.36,
+        "ventilation": 0.8,
+        "water_resistance": 0.38,
+        "retention": 0.32,
+        "coverage": 0.12
+      }
+    },
+    "cloth_insulated_boots": {
+      "name": "Lined Patrol Boots",
+      "short": "PATROL",
+      "category": "clothing",
+      "w": 2,
+      "h": 2,
+      "weight": 1.28,
+      "value": 430,
+      "rarity": "uncommon",
+      "desc": "High quarters, felt lining and a reinforced toe for long winter shifts.",
+      "clothing": {
+        "slot": "boots",
+        "insulation": 0.96,
+        "ventilation": 0.46,
+        "water_resistance": 0.38,
+        "retention": 0.32,
+        "coverage": 0.12
+      }
+    },
+    "jcc_belt": {
+      "name": "JCC B-1 Duty Belt",
+      "short": "B-1",
+      "category": "clothing",
+      "w": 2,
+      "h": 1,
+      "weight": 0.32,
+      "value": 320,
+      "rarity": "common",
+      "desc": "Bound webbing with a quick release. Takes a utility pouch and a radio.",
+      "clothing": {
+        "slot": "belt"
+      },
+      "mounts": {
+        "utility": [
+          "jcc_zip",
+          "jcc_roll"
+        ],
+        "radio": [
+          "jcc_r7"
+        ]
+      }
+    },
+    "jcc_zip": {
+      "name": "JCC Dispatch Pouch",
+      "short": "ZIP",
+      "category": "gear_module",
+      "w": 2,
+      "h": 1,
+      "weight": 0.17,
+      "value": 215,
+      "rarity": "common",
+      "desc": "Two cells on a B-1 belt or BP pack. Fit at the wardrobe.",
+      "container": {
+        "w": 2,
+        "h": 1
+      }
+    },
+    "jcc_roll": {
+      "name": "JCC Resupply Pouch",
+      "short": "ROLL",
+      "category": "gear_module",
+      "w": 2,
+      "h": 2,
+      "weight": 0.36,
+      "value": 480,
+      "rarity": "uncommon",
+      "desc": "Four cells on a B-1 belt or BP pack. Fit at the wardrobe.",
+      "container": {
+        "w": 2,
+        "h": 2
+      }
+    },
+    "jcc_comms": {
+      "name": "JCC Rail Headset",
+      "short": "CUPS",
+      "category": "gear_module",
+      "w": 2,
+      "h": 1,
+      "weight": 0.34,
+      "value": 450,
+      "rarity": "uncommon",
+      "desc": "Salvaged ear cups with a wired boom. Fits the H-7. No live channel."
+    },
+    "jcc_visor": {
+      "name": "JCC Dust Visor",
+      "short": "VISOR",
+      "category": "gear_module",
+      "w": 2,
+      "h": 1,
+      "weight": 0.29,
+      "value": 410,
+      "rarity": "uncommon",
+      "desc": "Smoked wraparound shield for the H-7. No ballistic rating."
+    },
+    "armor_jcc_pc4r": {
+      "name": "JCC PC-4R Recovery Set",
+      "short": "PC-4R",
+      "category": "armor",
+      "w": 3,
+      "h": 4,
+      "weight": 11.9,
+      "value": 5200,
+      "rarity": "rare",
+      "desc": "Recovery team armor. Fixed shoulder wings, collar and lower apron. Heavy even before the pack goes on.",
+      "armor": {
+        "class": 2,
+        "reduction": 0.56,
+        "durability": 165
       },
       "clothing": {
         "insulation": 0.1,
@@ -1956,6 +2132,7 @@
       }
     },
     "bag_jcc_bp1": {
+      "mounts": {"utility": ["jcc_zip", "jcc_roll"], "radio": ["jcc_r7"]},
       "name": "JCC BP-1 Daypack",
       "short": "BP-1",
       "category": "backpack",
@@ -1971,6 +2148,7 @@
       }
     },
     "bag_jcc_bp2": {
+      "mounts": {"utility": ["jcc_zip", "jcc_roll"], "radio": ["jcc_r7"]},
       "name": "JCC BP-2 Patrol Pack",
       "short": "BP-2",
       "category": "backpack",
@@ -1986,6 +2164,7 @@
       }
     },
     "bag_jcc_bp3": {
+      "mounts": {"utility": ["jcc_zip", "jcc_roll"], "radio": ["jcc_r7"]},
       "name": "JCC BP-3 Field Pack",
       "short": "BP-3",
       "category": "backpack",
@@ -2001,6 +2180,7 @@
       }
     },
     "bag_jcc_bp4": {
+      "mounts": {"utility": ["jcc_zip", "jcc_roll"], "radio": ["jcc_r7"]},
       "name": "JCC BP-4 Hauler",
       "short": "BP-4",
       "category": "backpack",

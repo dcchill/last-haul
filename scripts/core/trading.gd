@@ -39,7 +39,11 @@ const VENDORS := {
 		"fot_storage1", "fot_positioning1", "fot_communications1", "fot_interface1",
 		"maint_lube_general", "maint_lube_cold", "maint_clean", "maint_desiccant", "maint_warmer"],
 	"Doc Varga — Medic": ["med_bandage", "med_kit", "treat_suppressant", "treat_stabilizer", "treat_catalyst", "treat_serum"],
-	"Marta — Outfitter": ["cloth_vent_shirt", "cloth_thermal", "cloth_fleece", "cloth_rainshell", "cloth_parka", "cloth_hazmat", "cloth_beanie", "cloth_sunhat", "cloth_gloves",
+	"Marta — Outfitter": ["cloth_field_trousers","cloth_lined_trousers","cloth_trail_boots","cloth_insulated_boots",
+		"jcc_belt","jcc_zip","jcc_roll","jcc_comms","jcc_visor","jcc_g2","jcc_r4","jcc_r7",
+		"helmet_jcc_h7","helmet_jcc_h7e","helmet_jcc_h9","armor_jcc_pc2","armor_jcc_pc3","armor_jcc_pc4","armor_jcc_pc4r",
+		"bag_jcc_bp1","bag_jcc_bp2","bag_jcc_bp3","bag_jcc_bp4",
+		"cloth_vent_shirt", "cloth_thermal", "cloth_fleece", "cloth_rainshell", "cloth_parka", "cloth_hazmat", "cloth_beanie", "cloth_sunhat", "cloth_gloves",
 		"food_ration", "food_canned", "drink_water", "drink_electrolyte", "drink_thermos",
 		"case_improvised", "case_med", "case_weapon", "case_cooler",
 		"book_survival_1", "book_fieldcraft_1", "book_scavenging_1", "book_maintenance_1", "book_medicine_1"],
@@ -70,7 +74,7 @@ static func stock(shop: String) -> Array:
 				owner = "ArmsDealer"
 			elif cat in ["weapon_part", "maintenance"] or id.begins_with("part_"):
 				owner = "Gunsmith"
-			elif cat in ["armor", "helmet", "rig", "backpack", "clothing"]:
+			elif id == "jcc_r7" or cat in ["gear_module", "armor", "helmet", "rig", "backpack", "clothing"]:
 				owner = "ApparelArmor"
 			elif id.begins_with("med_") or id.begins_with("treat_"):
 				owner = "Medical"
@@ -115,6 +119,10 @@ static func price(id: String) -> int:
 	return cost
 
 static func locked(id: String) -> String:
+	var runs := int({"armor_jcc_pc4r":5,"helmet_jcc_h9":3,"bag_jcc_bp4":3,"armor_jcc_pc4":3,
+		"armor_jcc_pc3":1,"jcc_roll":1,"helmet_jcc_h7e":1}.get(id,0))
+	if runs > int(Profile.stats.get("extracts",0)):
+		return "Recovery stock opens after %d successful extractions." % runs
 	if id == "treat_serum" and not Profile.has_discovery("ex7_notes"):
 		return "EX-7 Serum needs the pharmacy formula from MedTac Central."
 	if id == "treat_catalyst" and Profile.adaptations.is_empty():

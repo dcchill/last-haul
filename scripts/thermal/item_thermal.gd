@@ -60,10 +60,11 @@ static func step_carried(l: Loadout, env: ThermalSample, dt: float) -> void:
 	var skin := float(cfg().get("body_surface_c", 30.0))
 	var air := env.effective_c()
 	_step_grid(l.pockets, carry.get("pockets", {}), air, skin, env.wind, dt)
-	for slot in ["rig", "backpack"]:
+	for slot in ["rig", "backpack", "belt"]:
 		var bag: ItemStack = l.slots.get(slot)
-		if bag != null and bag.contents != null:
-			_step_grid(bag.contents, carry.get(slot, {}), air, skin, env.wind, dt)
+		if bag:
+			for grid in bag.storage_grids():
+				_step_grid(grid, carry.get(slot, {}), air, skin, env.wind, dt)
 	# Bulky salvage held in both hands is fully exposed to the air.
 	if l.hands != null:
 		step_stack(l.hands, air, 0.0, env.wind, dt)
@@ -76,15 +77,15 @@ static func _step_grid(g: InvGrid, how: Dictionary, air: float, skin: float, win
 			step_case(e.stack, target, ins, wind, dt)
 		else:
 			step_stack(e.stack, target, ins, wind, dt)
-			if e.stack.contents != null:
-				_step_grid(e.stack.contents, how, air, skin, wind, dt)
+			for child in e.stack.storage_grids():
+				_step_grid(child, how, air, skin, wind, dt)
 
 ## Loot takes the temperature of the place it was found, the first time it's opened.
 static func expose_loot(g: InvGrid, air_c: float) -> void:
 	for e in g.entries:
 		e.stack.temp_c = air_c
-		if e.stack.contents != null:
-			expose_loot(e.stack.contents, air_c)
+		for child in e.stack.storage_grids():
+			expose_loot(child, air_c)
 
 ## Stoppage multiplier from the temperature of the loaded rounds.
 static func ammo_mult(ammo_id: String, temp: float) -> float:

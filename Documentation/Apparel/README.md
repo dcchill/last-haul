@@ -1,6 +1,8 @@
 # Operator apparel review · 25 December 2026
 
-**Open visual review.** The [catalog ledger](apparel.csv) covers all 58 clothing, armor, rig, helmet and pack records plus the fixed trouser and boot mesh. The eight garment tests exercise the preview actor directly. Use the named kits to check matching UI, ownership and statistics. The extra JCC clothing records are the respirator and goggles. The catalog has no separate fingerless glove, trouser or boot item.
+See [Operator equipment and saved kits](Operator.md) for the subsequent trouser, boot, belt, armor, finish and module work, including the raid and persistence checks.
+
+**Earlier visual review.** The [catalog ledger](apparel.csv) covers all 58 clothing, armor, rig, helmet and pack records plus the fixed trouser and boot mesh. The eight garment tests exercise the preview actor directly. Use the named kits to check matching UI, ownership and statistics. The extra JCC clothing records are the respirator and goggles. At that point the catalog contained no separate fingerless glove, trouser or boot item.
 
 ## What changed
 

@@ -171,6 +171,13 @@ static func item(data, depth: int) -> bool:
 			"contents":
 				if not def.has("container") or not grid(data.contents,def.container.w,def.container.h,depth+1,def.container.get("thermal_case",false)):
 					return false
+			"modules":
+				if not def.has("mounts") or not data.modules is Dictionary:
+					return false
+				for mount in data.modules:
+					var module = data.modules[mount]
+					if not mount is String or not item(module,depth+1) or not ItemStack.accepts_module(data.id,mount,module.id):
+						return false
 			"parts_version":
 				if not data.has("parts") or not def.get("weapon", {}).has("separated_factory") or not integer(data[key], 1, WeaponParts.parts_version(data.id)):
 					return false

@@ -247,12 +247,16 @@ func _ready() -> void:
 			_helmet_model = _model.outfit_piece(helmet_stack.id)
 			if _helmet_model == null:
 				_helmet_model = ItemModels.worn_helmet(helmet_stack.id)
+				if helmet_stack.parts:
+					ItemModels.configure(_helmet_model.get_child(0),helmet_stack,{})
 				_model.wear(_helmet_model)
 		var has_rig := gear_stacks.any(func(item: ItemStack): return ItemDB.category(item.id) == "rig")
 		for stack in gear_stacks:
 			var gear_node := _model.outfit_piece(stack.id)
 			if gear_node == null:
 				gear_node = ItemModels.worn_gear(stack.id, has_rig and ItemDB.category(stack.id) == "backpack")
+				if stack.parts:
+					ItemModels.configure(gear_node.get_child(-1),stack,{})
 				_model.wear_gear(gear_node)
 			_gear_models[stack] = gear_node
 	else:

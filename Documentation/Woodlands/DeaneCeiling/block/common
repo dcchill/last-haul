@@ -1,0 +1,60 @@
+extends RefCounted
+var saved := []
+var variants := {}
+var shaders := {}
+const PATH := "res://.godot/gap/probes/"
+
+func install(root, paths, prefix, term):
+	for obj in root.find_children("*","MeshInstance3D",true,false):
+		if not obj.mesh or not obj.is_visible_in_tree(): continue
+		for i in obj.mesh.get_surface_count():
+			var src = obj.get_active_material(i)
+			if not src is ShaderMaterial or not src.shader or not src.shader.resource_path.get_file() in paths: continue
+			if not variants.has(src):
+				if not shaders.has(src.shader):
+					var sh := Shader.new()
+					var code := FileAccess.get_file_as_string(src.shader.resource_path)
+					assert(code.count("void fragment()")==1)
+					sh.code = code.replace("void fragment()",prefix+"\nvoid fragment()").strip_edges().trim_suffix("}")+term+"\n}"
+					shaders[src.shader] = sh
+				var mat := ShaderMaterial.new()
+				mat.shader = shaders[src.shader]
+				mat.render_priority = src.render_priority
+				for param in src.shader.get_shader_uniform_list():
+					var v = src.get_shader_parameter(param.name)
+					if v!=null: mat.set_shader_parameter(param.name,v)
+				variants[src] = mat
+			saved.append([obj,i,obj.get_surface_override_material(i),variants[src]])
+	print("OVERRIDES ",saved.size()," ",variants.size())
+
+func toggle(active):
+	for r in saved: r[0].set_surface_override_material(r[1],r[3] if active else r[2])
+
+func snap(review, label):
+	var vp = review.get_viewport()
+	var rid = vp.get_viewport_rid()
+	for j in 3: await RenderingServer.frame_post_draw
+	var im = vp.get_texture().get_image()
+	im.save_png(PATH+label+".png")
+	print("SAMPLE ",label," ",review.cam.global_transform," ",review.grade.env.tonemap_exposure," ",RenderingServer.viewport_get_measured_render_time_cpu(rid)," ",RenderingServer.viewport_get_measured_render_time_gpu(rid)," ",Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME)," ",Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED))
+	return im
+
+func measure(review,id):
+	var f = FileAccess.open(PATH+id+".csv",FileAccess.WRITE)
+	f.store_line("block,b,frame,total_us,gpu_ms,cpu_ms,vram,calls,primitives,cells")
+	var rid = review.get_viewport().get_viewport_rid()
+	var block := 0
+	for flag in [false,true,true,false,false,true]:
+		toggle(flag)
+		for j in 12: await RenderingServer.frame_post_draw
+		var t = Time.get_ticks_usec()
+		var rows := []
+		for j in 40:
+			await RenderingServer.frame_post_draw
+			var now = Time.get_ticks_usec()
+			rows.append([block,int(flag),j,now-t,RenderingServer.viewport_get_measured_render_time_gpu(rid),RenderingServer.viewport_get_measured_render_time_cpu(rid),Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),review.raid.zone.district.city._cells.stats().resident])
+			t = now
+		for row in rows: f.store_csv_line(PackedStringArray(row))
+		f.flush()
+		block += 1
+	toggle(false)

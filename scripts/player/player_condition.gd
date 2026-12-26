@@ -581,7 +581,8 @@ func _set_underwater_audio(on: bool) -> void:
 func contamination_protection() -> float:
 	var best := 0.0
 	if player.loadout:
-		for s in player.loadout.slots.values():
+		for slot in player.loadout.slots:
+			var s: ItemStack = player.loadout.worn_layer(slot)
 			if s != null:
 				best = maxf(best, float(s.def().get("contamination_protection", 0.0)))
 	return clampf(best, 0.0, 1.0)

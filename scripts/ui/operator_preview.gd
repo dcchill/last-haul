@@ -102,6 +102,9 @@ func _draw() -> void:
 
 func inspect(slot: String) -> void:
 	var head := slot in ["head","helmet"]
+	if slot in ["legs","boots","belt"]:
+		_animate(Vector3(-.42,{"legs":.56,"boots":.25,"belt":.95}[slot],1.89))
+		return
 	var rear := slot == "backpack"
 	_animate(Vector3(PI+.37 if rear else -.42,1.58 if head else (1.07 if slot=="gloves" else 1.18),3.12 if head else 1.89))
 
@@ -153,8 +156,21 @@ func frame() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and event.button_mask or event is InputEventMouseButton:
 		if motion: motion.kill()
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_press = event.position if not event.double_click else Vector2.INF
+			_dragging = false
+		else:
+			if not _dragging and event.position.distance_to(_press) <= 5.:
+				var k := pick(event.position)
+				if k:
+					picked.emit(k)
+			_press = Vector2.INF
 	if event is InputEventMouseMotion:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			if not _dragging and event.position.distance_to(_press) <= 5.:
+				return
+			_dragging = true
 			yaw -= event.relative.x * .011
 			elevation = clampf(elevation + event.relative.y * .008,-.7,.7)
 		elif event.button_mask & MOUSE_BUTTON_MASK_RIGHT:
@@ -168,3 +184,66 @@ func _gui_input(event: InputEvent) -> void:
 		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP,MOUSE_BUTTON_WHEEL_DOWN]:
 			zoom = clampf(zoom * (1.15 if event.button_index == MOUSE_BUTTON_WHEEL_UP else .87),.75,3.4)
 			frame()
+
+## Only project the live pose on mouse release. Resolve overlaps by depth so
+## sleeves, hands and the pack still win on the far side of a full turn.
+signal picked(slot: String)
+var _press := Vector2.INF
+var _dragging := false
+
+func pick(at: Vector2) -> String:
+	if not actor or not Rect2(Vector2.ZERO,size).has_point(at):
+		return ""
+	var pixel := at*Vector2(vp.size)/size
+	var origin := camera.project_ray_origin(pixel)
+	var ray := camera.project_ray_normal(pixel)
+	var body := actor.body
+	var j := body.joints
+	var hits := []
+	var top := "outer" if shown.outer else "base"
+	var chest: Vector3 = j.pelvis.lerp(j.neck,.61)
+	var front: Vector3 = -j.torso.z
+	var areas := [
+		["helmet" if shown.helmet else "head",j.head+Vector3.UP*.035,Vector3(.133,.166,.152)],
+		[top,chest,Vector3(.17,.238,.12)],
+		["legs",j.pelvis-Vector3.UP*.074,Vector3(.18,.138,.13)]]
+	if shown.belt:
+		areas.append(["belt",j.pelvis+Vector3.UP*.077,Vector3(.212,.059,.165)])
+	if shown.armor:
+		areas.append(["armor",chest,Vector3(.21,.219,.172)])
+	if shown.rig:
+		areas.append(["rig",chest+front*.165-Vector3.UP*.065,Vector3(.195,.115,.086)])
+	for side in ["l","r"]:
+		var hip: Vector3 = j["hip_"+side]
+		var ankle: Vector3 = j["ankle_"+side]
+		var elbow: Vector3 = j["elbow_"+side]
+		var wrist: Vector3 = j["wrist_"+side]
+		areas.append(["legs",hip.lerp(ankle,.46),Vector3(.111,.371,.119)])
+		areas.append(["boots",ankle+front*.044,Vector3(.09,.114,.156)])
+		areas.append([top,elbow.lerp(wrist,.36),Vector3(.084,.105,.09)])
+		areas.append(["gloves",wrist+(wrist-elbow).normalized()*.06,Vector3.ONE*.09])
+	for area in areas:
+		var center: Vector3 = body.to_global(area[1])
+		var radii: Vector3 = area[2]
+		var space := Transform3D(body.global_basis.scaled_local(radii),center).affine_inverse()
+		var hit := Geometry3D.segment_intersects_sphere(space*origin,space*(origin+ray*20.),Vector3.ZERO,1.)
+		if not hit.is_empty():
+			hits.append([origin.distance_squared_to(space.affine_inverse()*hit[0]),area[0]])
+	# Back plate, external storage and belt use the real mounted bounds.
+	for slot in ["backpack","belt","primary"]:
+		var root: Node3D = body._gear.get(slot,{}).get("node")
+		if slot == "belt": root = body._belt
+		if slot == "primary": root = body._weapon
+		if not root or not root.is_visible_in_tree():
+			continue
+		for mesh: MeshInstance3D in root.find_children("*","MeshInstance3D",true,false):
+			if not mesh.is_visible_in_tree() or not mesh.mesh or mesh.mesh.resource_name == "jcc_harness":
+				continue
+			var local := mesh.global_transform.affine_inverse()
+			var point = mesh.get_aabb().intersects_ray(local*origin,local.basis*ray)
+			if point != null:
+				hits.append([origin.distance_squared_to(mesh.to_global(point)),slot])
+	if hits.is_empty():
+		return ""
+	hits.sort_custom(func(a,b): return a[0]<b[0])
+	return hits.front()[1]

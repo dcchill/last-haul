@@ -94,7 +94,7 @@ static func kit_warnings(f: Dictionary, l: Loadout) -> Array:
 	var out: Array = []
 	var worn: Array = []
 	for slot in ThermalBody.WORN_SLOTS:
-		var s: ItemStack = l.slots.get(slot)
+		var s: ItemStack = l.worn_layer(slot)
 		if s != null and s.def().has("clothing"):
 			worn.append(s)
 	var cl := ThermalBody.Clothing.new()

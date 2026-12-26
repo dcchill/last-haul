@@ -1,0 +1,89 @@
+
+var panel
+var original
+var holder
+var lights
+var old_masks := []
+var baseline
+var mapped
+const CHANNEL := 1<<17
+const UNIFORMS = """
+uniform sampler2D factors : filter_linear, repeat_disable;
+uniform vec3 source_energy;
+uniform vec3 source_rgb;
+"""
+const TRANSFER = """
+	vec3 d = w_pos-vec3(-2344.681,226.52,115.7528);
+	vec2 at = vec2(-.008055*d.x-.999968*d.z+7.2,-.999968*d.x+.008055*d.z);
+	vec3 form = texture(factors,at/vec2(14.4,10.)).rgb;
+	// Baked diffuse exitance from the three apertures, excluding the spots.
+	EMISSION = ALBEDO * source_rgb * dot(form,source_energy) * max(0.,-w_n.y);
+"""
+
+func configure(site, spill):
+	lights = spill
+	for lamp in lights: old_masks.append(lamp.light_cull_mask)
+	for obj in site.find_children("*","MeshInstance3D",true,false):
+		if not obj.mesh or obj.mesh.get_surface_count()!=7: continue
+		var mat = obj.get_active_material(2)
+		if mat and mat.resource_name=="pbr_drywall_white@aged":
+			original = obj
+			baseline = mat
+			break
+	assert(original!=null)
+	# Isolate just the panel surface, retaining the other six surfaces.
+	panel = MeshInstance3D.new()
+	holder = MeshInstance3D.new()
+	for item in [holder,panel]:
+		item.mesh = ArrayMesh.new()
+		item.transform = original.transform
+		item.layers = original.layers
+		item.cast_shadow = original.cast_shadow
+		original.get_parent().add_child(item)
+	for i in 7:
+		var target = panel if i==2 else holder
+		var mesh = original.mesh
+		target.mesh.add_surface_from_arrays(mesh.surface_get_primitive_type(i),mesh.surface_get_arrays(i))
+		target.mesh.surface_set_material(target.mesh.get_surface_count()-1,original.get_active_material(i))
+	original.visible = false
+	var weights = FileAccess.get_file_as_bytes("res://.godot/gap/transfer.bin")
+	assert(weights.size()==72*50*12)
+	var field = Image.create_from_data(72,50,false,Image.FORMAT_RGBF,weights)
+	var sh := Shader.new()
+	sh.code = FileAccess.get_file_as_string(baseline.shader.resource_path).replace("void fragment()",UNIFORMS+"\nvoid fragment()").strip_edges().trim_suffix("}")+TRANSFER+"\n}"
+	mapped = ShaderMaterial.new()
+	mapped.shader = sh
+	for p in baseline.shader.get_shader_uniform_list():
+		var value = baseline.get_shader_parameter(p.name)
+		if value!=null: mapped.set_shader_parameter(p.name,value)
+	mapped.set_shader_parameter("factors",ImageTexture.create_from_image(field))
+	var color = lights[0].light_color.srgb_to_linear()
+	mapped.set_shader_parameter("source_rgb",Vector3(color.r,color.g,color.b))
+	update_energy()
+	print("RECEIVER ",panel.mesh.get_aabb()," ",mapped.get_shader_parameter("source_energy"))
+
+func update_energy():
+	mapped.set_shader_parameter("source_energy",Vector3(lights[0].light_energy,lights[1].light_energy,lights[2].light_energy))
+
+func toggle(active):
+	panel.layers = CHANNEL if active else original.layers
+	for i in lights.size():
+		lights[i].light_cull_mask = (old_masks[i]&~CHANNEL) if active else old_masks[i]
+	panel.set_surface_override_material(0,mapped if active else null)
+
+func run(review,site):
+	configure(site,review.raid.zone.district.deane.spill)
+	var eye = review.cam.global_transform
+	for label in ["0","off","1"]:
+		toggle(label!="0")
+		if label=="off": panel.set_surface_override_material(0,null)
+		review.cam.global_transform = eye
+		await snap(review,"ceiling"+label)
+		review.cam.global_position = site.to_global(Vector3(.75,1.61,-3.35))
+		review.cam.look_at(site.to_global(Vector3(3.6,3.58,-4.65)))
+		await snap(review,"bay"+label)
+	review.cam.global_transform = eye
+	await measure(review,"ceiling")
+	panel.queue_free()
+	holder.queue_free()
+	original.visible = true

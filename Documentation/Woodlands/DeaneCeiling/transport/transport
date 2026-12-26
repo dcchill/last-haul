@@ -1,0 +1,120 @@
+extends RefCounted
+var bindings: Array = []
+var programs := {}
+var variants := {}
+var local: ImageTexture3D
+var field: ImageTexture3D
+const ROOT = "res://.godot/transport/"
+const PATHS = ["cove_shelf.gdshader","cove_sales_floor.gdshader","coating.gdshader","pbr.gdshader","cove_weathered_surface.gdshader"]
+const PREFIX = """
+uniform sampler3D lh_transfer : filter_linear, repeat_disable;
+uniform float lh_block;
+uniform vec3 lh_reference;
+vec4 lh_face(vec3 coord, float i) {
+	return textureLod(lh_transfer,vec3((coord.x+i)/18.,coord.yz),0.);
+}
+vec4 lh_gather(vec3 coord,vec3 direction,float start) {
+	vec3 cell=clamp(coord/vec3(14.4,10.,3.6),.5/vec3(36.,25.,9.),1.-.5/vec3(36.,25.,9.));
+	vec3 index=vec3(0.,1.,2.)+start+3.*step(direction,vec3(0.));
+	vec3 w=direction*direction;
+	return lh_face(cell,index.x)*w.x+lh_face(cell,index.y)*w.y+lh_face(cell,index.z)*w.z;
+}
+"""
+const FRAME = """
+	mat3 lh_axes=mat3(vec3(-.008055,-.999968,0.),vec3(0.,0.,1.),vec3(-.999968,.008055,0.));
+	vec3 lh_pos=lh_axes*((INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz-vec3(-2344.681,226.52,115.7528))+vec3(7.2,0.,0.);
+	vec3 lh_normal=normalize(lh_axes*mat3(INV_VIEW_MATRIX)*NORMAL);
+	vec3 lh_fetch=lh_pos+.105*lh_normal;
+	float lh_inside=smoothstep(.0,.65,lh_pos.y)*(1.-smoothstep(8.7,9.9,lh_pos.y))*(1.-smoothstep(3.65,3.95,lh_pos.z));
+"""
+const DIFFUSE = """
+	vec3 lh_lit=lh_gather(lh_fetch,lh_normal,min(lh_block,6.)).rgb;
+	vec3 lh_field=lh_block>10. ? lh_lit : lh_lit/vec3(.037376,.044103,.054945);
+	IRRADIANCE=vec4(lh_reference*lh_field,lh_inside*.65);
+"""
+const SPEC = """
+	vec3 lh_ray=normalize(lh_axes*mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL));
+	vec4 lh_return=lh_gather(lh_fetch,lh_ray,12.);
+	float lh_lobe=ROUGHNESS*ROUGHNESS;
+	vec3 lh_local=mix(lh_return.rgb,lh_gather(lh_fetch,lh_ray,0.).rgb,lh_lobe);
+	RADIANCE=vec4(lh_local,lh_inside*(1.-lh_return.a*.5));
+"""
+
+func material(src, spec):
+	var id = [src,spec]
+	if variants.has(id): return variants[id]
+	var key = [src.shader,spec]
+	if not programs.has(key):
+		var code = FileAccess.get_file_as_string(src.shader.resource_path)
+		assert(code.count("void fragment()")==1)
+		var sh = Shader.new()
+		sh.code=code.replace("void fragment()",PREFIX+"\nvoid fragment()").strip_edges().trim_suffix("}")+FRAME+([DIFFUSE,SPEC,DIFFUSE+SPEC][spec])+"\n}"
+		programs[key]=sh
+	var mat = ShaderMaterial.new()
+	mat.shader=programs[key]
+	mat.render_priority=src.render_priority
+	for param in src.shader.get_shader_uniform_list():
+		var v=src.get_shader_parameter(param.name)
+		if v!=null: mat.set_shader_parameter(param.name,v)
+	mat.set_shader_parameter("lh_transfer",field)
+	variants[id]=mat
+	return mat
+
+func volume(path):
+	var slices: Array[Image]=[]
+	var f=FileAccess.open(ROOT+path,FileAccess.READ)
+	for z in 9:
+		slices.append(Image.create_from_data(648,25,false,Image.FORMAT_RGBAH,f.get_buffer(648*25*8)))
+	var texture=ImageTexture3D.new()
+	var result=texture.create(Image.FORMAT_RGBAH,648,25,9,false,slices)
+	assert(result==OK)
+	return texture
+
+func install(site):
+	field=volume("field.bin")
+	local=volume("local.bin")
+	var counts={}
+	for obj in site.find_children("*","GeometryInstance3D",true,false):
+		if not obj.is_visible_in_tree(): continue
+		var mm = obj is MultiMeshInstance3D
+		if not mm and not obj is MeshInstance3D: continue
+		var mesh = obj.multimesh.mesh if mm else obj.mesh
+		if mesh==null: continue
+		var bounds: AABB=site.global_transform.affine_inverse()*obj.global_transform*obj.get_aabb()
+		if not bounds.intersects(AABB(Vector3(-7.15,-.1,-10.),Vector3(14.3,4.,10.))): continue
+		var private_mesh=false
+		for i in mesh.get_surface_count():
+			var src=obj.material_override if obj.material_override else (mesh.surface_get_material(i) if mm else obj.get_active_material(i))
+			if not src is ShaderMaterial or src.shader.resource_path.get_file() not in PATHS: continue
+			var path=src.shader.resource_path.get_file()
+			if mm and mesh.get_surface_count()>1 and obj.material_override==null:
+				if not private_mesh:
+					var batch=obj.multimesh.duplicate()
+					mesh=mesh.duplicate()
+					batch.mesh=mesh
+					batch.buffer=obj.multimesh.buffer
+					obj.multimesh=batch
+					private_mesh=true
+				bindings.append([mesh,i,src,material(src,0),material(src,1),material(src,2)])
+				counts[path]=counts.get(path,0)+1
+				continue
+			var whole=mm or obj.material_override!=null
+			var old=obj.material_override if whole else obj.get_surface_override_material(i)
+			bindings.append([obj,-1 if whole else i,old,material(src,0),material(src,1),material(src,2)])
+			counts[path]=counts.get(path,0)+1
+			if whole: break
+	print("BOUND ",counts)
+
+func apply(mode,env):
+	var c=env.ambient_light_color.srgb_to_linear()
+	var ref=Vector3(c.r,c.g,c.b)*env.ambient_light_energy
+	for mat in variants.values():
+		mat.set_shader_parameter("lh_transfer",local if mode in ["local","joint"] else field)
+		mat.set_shader_parameter("lh_reference",ref)
+		mat.set_shader_parameter("lh_block",12. if mode in ["local","joint"] else (6. if mode=="visibility" else 0.))
+	for row in bindings:
+		var mat=row[2 if mode=="base" else (5 if mode=="joint" else (4 if mode=="spec" else 3))]
+		if row[0] is Mesh: row[0].surface_set_material(row[1],mat)
+		elif row[1]==-1: row[0].material_override=mat
+		else: row[0].set_surface_override_material(row[1],mat)
+	print("MODE ",mode," reference ",ref)

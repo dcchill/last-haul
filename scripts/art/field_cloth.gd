@@ -1,7 +1,7 @@
 extends RefCounted
 ## One shared bind-space coordinate channel per rig, no per-colour copies.
 const CLOTH := preload("res://shaders/field_cloth.gdshader")
-const TONES := {"Moss":"666842","Clay":"996f50","Slate":"46525a","Riverbed":"807756","Night pine":"394942"}
+const TONES := {"Moss":"666842","Clay":"996f50","Slate":"46525a","Riverbed":"807756","Night pine":"394942","Frost":"a5a9a1","Ash block":"515961","Dune":"947859","Charcoal":"353539"}
 const ISSUE := {"cloth_parka":"817a69","cloth_rainshell":"4e625c","cloth_fleece":"735547",
 	"cloth_hazmat":"a7833d","cloth_thermal":"606660","cloth_vent_shirt":"9d8e72","cloth_issue_jacket":"555844"}
 # Uncompressed thickness in metres. The harness bears on the chest and back.
@@ -46,7 +46,7 @@ static func _mapped(source: ArrayMesh, key: String) -> ArrayMesh:
 	return result
 
 static func _pattern(dye: String) -> int:
-	return ["Issue","Riverbed","Night pine"].find(dye)
+	return ["Issue","Riverbed","Night pine","Frost","Ash block","Dune"].find(dye)
 
 static func dress(node: MeshInstance3D, key: String, l: Loadout, dyes: Dictionary) -> void:
 	if not node or not l or DisplayServer.get_name() == "headless":
@@ -55,12 +55,16 @@ static func dress(node: MeshInstance3D, key: String, l: Loadout, dyes: Dictionar
 	var shirt: ItemStack = l.slots.base
 	var gloves: ItemStack = l.slots.gloves
 	var id := outer.id if outer else (shirt.id if shirt else "")
-	var top: String = dyes.get("Jacket","Issue")
+	var top: String = dyes.get("Jacket","Issue") if outer else dyes.get("Shirt","Issue")
+	var yoke: String = dyes.get("Yoke","Issue")
+	var boot: String = dyes.get("Boot leather","Issue")
+	var shoes: String = l.slots.boots.id if l.slots.boots else ""
+	var legs: String = l.slots.legs.id if l.slots.legs else ""
 	var pants: String = dyes.get("Trousers","Issue")
 	var glove: String = dyes.get("Gloves","Issue")
 	var harness := l.slots.armor != null or l.slots.rig != null
 	var pack := l.slots.backpack != null
-	var signature := [id,harness,pack,top,pants,glove,gloves.id if gloves else ""]
+	var signature := [id,harness,pack,top,pants,yoke,boot,shoes,legs,glove,gloves.id if gloves else ""]
 	if node.get_meta("cloth",[]) == signature:
 		return
 	node.set_meta("cloth",signature)
@@ -94,10 +98,16 @@ static func dress(node: MeshInstance3D, key: String, l: Loadout, dyes: Dictionar
 	mat.set_shader_parameter("pile",id in ["cloth_fleece","cloth_thermal"])
 	mat.set_shader_parameter("sheen",.22 if id in ["cloth_rainshell","cloth_hazmat"] else 0.0)
 	mat.set_shader_parameter("top",Color(TONES.get(top,ISSUE.get(id,"343538"))))
-	mat.set_shader_parameter("pants",Color(TONES.get(pants,"393738")))
+	mat.set_shader_parameter("pants",Color(TONES.get(pants,"716451" if legs == "cloth_lined_trousers" else "636449")))
+	mat.set_shader_parameter("workwear",legs == "cloth_lined_trousers")
+	mat.set_shader_parameter("boots",Color(TONES.get(boot,"4c473b" if shoes == "cloth_insulated_boots" else "79533e")))
+	mat.set_shader_parameter("tinted_boots",boot != "Issue" or shoes != "")
+	mat.set_shader_parameter("high_boot",shoes == "cloth_insulated_boots")
+	mat.set_shader_parameter("yoke_color",Color(TONES[yoke]) if TONES.has(yoke) else Color.TRANSPARENT)
+	mat.set_shader_parameter("yoke_print",_pattern(yoke))
 	mat.set_shader_parameter("top_print",_pattern(top))
 	mat.set_shader_parameter("leg_print",_pattern(pants))
-	mat.set_shader_parameter("tinted_legs",pants != "Issue")
+	mat.set_shader_parameter("tinted_legs",pants != "Issue" or legs != "")
 	node.set_surface_override_material(0,mat)
 	if gloves and node.mesh.get_surface_count() > 1:
 		var base := node.mesh.surface_get_material(1) as StandardMaterial3D

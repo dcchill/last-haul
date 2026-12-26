@@ -1,0 +1,145 @@
+extends Node
+const OUT = "res://.godot/transport/"
+class Tap extends CompositorEffect:
+	var armed := false
+	var linear: Image
+	func _init():
+		effect_callback_type = EFFECT_CALLBACK_TYPE_POST_TRANSPARENT
+		access_resolved_color = true
+	func _render_callback(_stage, data):
+		if not armed: return
+		armed = false
+		var buffers = data.get_render_scene_buffers()
+		var rid = buffers.get_color_layer(0)
+		var size = buffers.get_internal_size()
+		var rd = RenderingServer.get_rendering_device()
+		var src = RDShaderSource.new()
+		src.source_compute = """#version 450
+layout(local_size_x=8,local_size_y=8) in;
+layout(set=0,binding=0,rgba16f) uniform readonly image2D source;
+layout(set=0,binding=1,std430) buffer Values {vec4 value[];};
+void main(){
+	ivec2 p=ivec2(gl_GlobalInvocationID.xy);
+	value[p.x+imageSize(source).x*p.y]=imageLoad(source,p);
+}"""
+		var shader = rd.shader_create_from_spirv(rd.shader_compile_spirv_from_source(src))
+		var pipeline = rd.compute_pipeline_create(shader)
+		var buf = rd.storage_buffer_create(size.x*size.y*16)
+		var image = RDUniform.new()
+		image.uniform_type = RenderingDevice.UNIFORM_TYPE_IMAGE
+		image.binding=0
+		image.add_id(rid)
+		var storage=RDUniform.new()
+		storage.uniform_type=RenderingDevice.UNIFORM_TYPE_STORAGE_BUFFER
+		storage.binding=1
+		storage.add_id(buf)
+		var group = rd.uniform_set_create([image,storage],shader,0)
+		var cl = rd.compute_list_begin()
+		rd.compute_list_bind_compute_pipeline(cl,pipeline)
+		rd.compute_list_bind_uniform_set(cl,group,0)
+		rd.compute_list_dispatch(cl,size.x/8,size.y/8,1)
+		rd.compute_list_end()
+		linear=Image.create_from_data(size.x,size.y,false,Image.FORMAT_RGBAF,rd.buffer_get_data(buf))
+		for r in [group,buf,pipeline,shader]: rd.free_rid(r)
+
+func card(x,y,z,w,h,d,code):
+	var obj := MeshInstance3D.new()
+	obj.mesh = BoxMesh.new()
+	obj.mesh.size = Vector3(w,h,d)
+	obj.position = Vector3(x,y,z-d/2.)
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = """shader_type spatial;
+uniform sampler2D pigment:source_color;
+uniform sampler2D arm;
+uniform sampler2D normal_rgb;
+void fragment(){
+	ALBEDO=vec3(0.); SPECULAR=0.; ROUGHNESS=1.;
+""" + code.replace(",UV)",",UV*vec2(3.,2.))")+"}"
+	for pair in [["pigment","diffuse"],["arm","arm"],["normal_rgb","nor_gl"]]:
+		mat.set_shader_parameter(pair[0],load("res://assets/terrain/cove/market/brick_wall_001_"+pair[1]+".jpg"))
+	obj.material_override = mat
+	add_child(obj)
+	return obj
+
+func _ready():
+	ScreenFx._layer.visible=false
+	get_window().size=Vector2i(576,288)
+	var cam:=Camera3D.new()
+	add_child(cam)
+	cam.position=Vector3(0,0,6)
+	var near_test = OS.get_cmdline_user_args().has("near")
+	if near_test: cam.position.z=2.5
+	cam.projection=Camera3D.PROJECTION_ORTHOGONAL
+	cam.size=3.
+	var env:=Environment.new()
+	env.background_mode=Environment.BG_COLOR
+	env.background_color=Color(.65,.78,1).linear_to_srgb()
+	env.ambient_light_source=Environment.AMBIENT_SOURCE_BG
+	env.reflected_light_source=Environment.REFLECTION_SOURCE_BG
+	env.tonemap_mode=Environment.TONE_MAPPER_AGX
+	cam.environment=env
+	var tap:=Tap.new()
+	cam.compositor=Compositor.new()
+	cam.compositor.compositor_effects=[tap]
+	var sun:=DirectionalLight3D.new()
+	add_child(sun)
+	sun.look_at(-Vector3(.466082,.609293,.641506))
+	sun.shadow_enabled=true
+	sun.directional_shadow_max_distance=12.
+	var grey="ALBEDO=vec3(.18);"
+	for i in 5: card(i-2.5,1,0,.9,.9,.03,"EMISSION=vec3("+[".02",".18",".5","1.","2."][i]+");")
+	card(-2.5,0,0,.9,.9,.03,grey)
+	card(-1.5,0,0,.9,.9,.03,"ALBEDO=vec3(.85); METALLIC=1.; ROUGHNESS=.22; SPECULAR=.5;")
+	card(-.5,0,0,.9,.9,.03,"EMISSION=vec3(.5);")
+	var glass=card(-.5,0,.04,.9,.9,.001,"ALPHA=.15;")
+	card(.5,0,0,.9,.9,.03,"EMISSION=texture(pigment,UV).rgb;")
+	card(1.5,0,0,.9,.9,.03,"EMISSION=vec3(texture(arm,UV).g);")
+	card(2.5,0,0,.9,.9,.03,"EMISSION=texture(normal_rgb,UV).rgb;")
+	for i in 3:
+		var x=i*2.-2.
+		var depth=[.03,.55,1.25][i]
+		card(x,-1,0,1.8,.9,.03,grey)
+		for s in [-1.,1.]:
+			card(x+s*.88,-1,depth,.04,.9,depth,grey)
+			card(x,-1+s*.43,depth,1.8,.04,depth,grey)
+	var close = OS.get_cmdline_user_args().has("detail")
+	if close:
+		for node in get_children():
+			if node is MeshInstance3D:
+				node.material_override.shader.code=node.material_override.shader.code.replace(",UV*",",vec2(.37,.49)+UV*.05*")
+	for item in [["sky",.782,0.,1.],["sun",0.,3.03,1.],["both",.782,3.03,1.],["exposure",.782,3.03,1.27],["bright",3.03,3.03,1.27],["open",.782,3.03,1.27],["dome",.782,3.03,1.27],["unit",1.,0.,1.27],["matched",1.,3.03/PI,1.27],["film",1.,3.03/PI,1.27],["store",1.,3.03/PI,1.27]]:
+		if near_test and item[0]!="sun": continue
+		if close and item[0]!="sky": continue
+		if item[0]=="film":
+			var real=ShaderMaterial.new()
+			real.shader=load("res://shaders/cove_glazing_fidelity.gdshader")
+			real.set_shader_parameter("wear",load("res://assets/materials/shared/wear_mask.jpg"))
+			real.set_shader_parameter("strikes",PackedVector4Array([Vector4(10,10,10,1),Vector4(10,10,10,1),Vector4(10,10,10,1),Vector4(10,10,10,1),Vector4(10,10,10,1),Vector4(10,10,10,1)]))
+			glass.material_override=real
+		if item[0]=="store": glass.material_override.set_shader_parameter("storefront",true)
+		if item[0]=="unit":
+			var sky=ShaderMaterial.new()
+			sky.shader=Shader.new()
+			sky.shader.code="shader_type sky; void sky(){COLOR=vec3(.65,.78,1.)*.782;}"
+			env.sky=Sky.new()
+			env.sky.sky_material=sky
+		if item[0]=="dome":
+			var dome=ShaderMaterial.new()
+			dome.shader=Shader.new()
+			dome.shader.code="shader_type sky; void sky(){COLOR=vec3(.65,.78,1.);}"
+			env.sky=Sky.new()
+			env.sky.sky_material=dome
+			env.background_mode=Environment.BG_SKY
+		glass.visible=item[0]!="open"
+		env.background_energy_multiplier=item[1]
+		sun.light_energy=item[2]
+		env.tonemap_exposure=item[3]
+		for j in 5: await RenderingServer.frame_post_draw
+		tap.linear=null
+		tap.armed=true
+		for j in 3: await RenderingServer.frame_post_draw
+		if tap.linear: tap.linear.save_exr(OUT+"g_"+("near" if near_test else ("detail" if close else item[0]))+".exr")
+		get_viewport().get_texture().get_image().save_png(OUT+"g_"+("near" if near_test else ("detail" if close else item[0]))+".png")
+		print("CHART ",item[0]," ",tap.linear)
+	get_tree().quit()

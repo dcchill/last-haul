@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deane Market • Window light study</title>
+<style>
+*{box-sizing:border-box}body{background:#161918;color:#ede9df;font:16px/1.5 system-ui;margin:auto;max-width:1440px;padding:2vw}small,a{color:#d6bf92}small{letter-spacing:.14em}h1{font:normal clamp(28px,4vw,56px) Georgia;margin:.25em 0}p{max-width:78ch}nav,.row{display:flex;align-items:center;gap:.6em;flex-wrap:wrap}button{font:inherit;background:#282f2d;border:1px solid #555e5b;color:inherit;padding:.45em .85em;cursor:pointer}button[aria-pressed=true]{background:#dec79e;color:#191b1a}figure{position:relative;margin:1em 0 .5em;background:black;aspect-ratio:16/9}img,video{width:100%;display:block}figure img{position:absolute;inset:0}#top{clip-path:inset(0 50% 0 0)}#bar{position:absolute;top:0;bottom:0;left:50%;width:2px;background:white}input{accent-color:#d6bf92;flex:1;min-width:80px}section{display:grid;grid-template-columns:1fr 1fr;gap:.8em}h2{font-weight:500}footer{margin:2em 0}a{overflow-wrap:anywhere}
+</style>
+<small>WOODLANDS &nbsp; / &nbsp; EAST MAIN &nbsp; / &nbsp; 10:15</small>
+<h1>Where does the window light fall?</h1>
+<p>Keep the current build. Two extra shadow maps change the edges of the shelves, but the same broad patch stays on the ceiling. Compare the racks, the aisle floor and the return to daylight.</p>
+<nav id="views"></nav>
+<figure><img id="under" alt="Right comparison"><img id="top" alt="Left comparison"><div id="bar"></div></figure>
+<div class="row"><a id="left">A</a><input id="split" aria-label="Reveal left image" type="range" min="0" max="100" value="50"><a id="right">B</a></div>
+<p id="note"></p>
+<h2>Street to aisle and back</h2>
+<section><div>A · Current<video muted playsinline preload="metadata" src="A.mp4"></video></div><div>B · Extra shadows<video muted playsinline preload="metadata" src="B.mp4"></video></div></section>
+<div class="row"><button id="play">Play pair</button><input type="range" id="time" aria-label="Walk time" min="0" max="16.5" value="0" step=".1"><output id="clock">0.0 s</output></div>
+<p>10 frames per second. Compare the doorway around 8 s and the return down the aisle at 11 s. The player drives the route with an eye-height follower camera. Equipment is hidden.</p>
+<footer><a href="README.md">Findings and limitations</a> · <a href="deane_corner_clear.jpg">Crossing</a> · <a href="market_front_clear.jpg">Frontage</a> · <a href="samples.csv">Timing data</a> · <a href="sun.csv">Sun paths</a></footer>
+<script>
+const el=id=>document.getElementById(id), a='market_in_clear.jpg';
+const views=[['Entrance',a,'market_in_occluded.jpg'],['Aisles','market_aisles_clear.jpg','market_aisles_occluded.jpg'],['Exit','market_out_clear.jpg','market_out_occluded.jpg'],['Offline comparison',a,'offline.png'],['Grey fixture','g1.png','o1.png']];
+function split(){const v=el('split').value;el('top').style.clipPath='inset(0 '+(100-v)+'% 0 0)';el('bar').style.left=v+'%'}
+el('split').oninput=split;
+views.forEach(([label,x,y],i)=>{
+ const b=document.createElement('button');b.textContent=label;el('views').append(b);
+ b.onclick=()=>{
+ for(const item of el('views').children)item.setAttribute('aria-pressed',item===b);
+ el('top').src=el('left').href=x;el('under').src=el('right').href=y;
+ el('left').textContent=i<3?'A · Current':'Godot';el('right').textContent=i<3?'B · Extra shadows':'Cycles';
+ el('note').textContent=i<3?'Drag the divider or use arrow keys. Open either label for the full 1440p image.':'Diagnostic only. The sky, surface models and exposure response differ. Compare where light falls, not absolute brightness. The grey fixture isolates background ambient plus SSAO against traced visibility.';
+ };
+});
+el('views').firstChild.click();
+const [one,two]=document.querySelectorAll('video'),time=el('time');
+function stop(){one.pause();two.pause();el('play').textContent='Play pair'}
+el('play').onclick=async()=>{if(!one.paused)return stop();if(one.ended)one.currentTime=0;two.currentTime=one.currentTime;try{await Promise.all([one.play(),two.play()]);el('play').textContent='Pause'}catch{stop()}};
+one.onended=stop;
+one.ontimeupdate=()=>{time.value=one.currentTime;el('clock').value=one.currentTime.toFixed(1)+' s';if(!one.paused&&Math.abs(two.currentTime-one.currentTime)>.12)two.currentTime=one.currentTime};
+time.oninput=()=>{stop();one.currentTime=two.currentTime=+time.value};
+</script></html>

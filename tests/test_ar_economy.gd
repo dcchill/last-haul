@@ -187,6 +187,12 @@ func test_market_prices_and_escrow() -> void:
 		var lot := DeCay.eco.offer("0", bag.to_dict(), 0, 1, "sale", 12)
 		t.check(lot.price >= expected * 0.8, "bag cannot bypass reserve")
 		t.eq(lot.dark, id == Optic.SPECTRE, "restricted access follows packed prototype")
+		var belt := ItemStack.create("jcc_belt")
+		belt.parts.utility = ItemStack.create("jcc_roll")
+		t.check(belt.parts.utility.contents.add_auto(_unit(id)), "optic inside fitted storage")
+		lot = DeCay.eco.offer("0", belt.to_dict(), 0, 1, "sale", 12)
+		t.check(lot.price >= expected * 0.8, "utility pouch retains reserve")
+		t.eq(lot.dark, id == Optic.SPECTRE, "restricted access follows belt contents")
 
 func test_consignments_are_finite() -> void:
 	for id in IDS:

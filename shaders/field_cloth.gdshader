@@ -9,6 +9,12 @@ uniform vec3 top : source_color;
 uniform vec3 pants : source_color;
 uniform bool view_arms;
 uniform bool tinted_legs;
+uniform vec3 boots : source_color;
+uniform bool tinted_boots;
+uniform bool high_boot;
+uniform bool workwear;
+uniform vec4 yoke_color : source_color;
+uniform int yoke_print;
 uniform bool sleeve;
 uniform bool jacket;
 uniform bool harness;
@@ -66,7 +72,11 @@ void vertex() {
 	// Fill the inset below the short sleeve, tapering back toward the glove.
 	fullness += a*.40*smoothstep(.12,.28,cuff)*(1.-smoothstep(.35,.46,cuff));
 	// Field trousers have a double front and a gathered cuff above the boot.
+	if (!view_arms && high_boot && y < .224) {
+		VERTEX += NORMAL * .006*smoothstep(.09,.18,y);
+	}
 	if (trousers(UV2) && y < .94) {
+		if (workwear) { VERTEX += NORMAL*.005*smoothstep(.24,.35,y); }
 		float knee = 1.-smoothstep(.082,.136,abs(y-.505));
 		float gusset = smoothstep(.56,.67,y)*(1.-smoothstep(.78,.88,y));
 		float hem = 1.-smoothstep(.02,.067,abs(y-.304));
@@ -117,11 +127,23 @@ void fragment() {
 	// Follow the scoop of the undershirt instead of a straight cut through the neck.
 	float neck = 1.465 + .082 * smoothstep(.0,.143,x);
 	bool leg = trousers(UV2);
+	if (tinted_boots && !view_arms && y < .22 && y > .04) {
+		float upper = smoothstep(.04,.073,y)*(1.-smoothstep(.208,.22,y));
+		float leather = clamp(dot(base,vec3(.22,.7,.08))*18.,.23,1.52);
+		float grain = dye_noise(UV*113.);
+		float collar = high_boot ? .183 : .144;
+		float welt = 1.-smoothstep(.001,.004,abs(y-collar));
+		ALBEDO = mix(base,boots*leather*(.79+.31*grain+.18*welt),upper*(1.-smoothstep(.1,.33,orm.b)));
+	}
 	bool torso = !view_arms && y >= .99 && y < neck;
 	bool long_arm = sleeve && a > .5 && cuff > .0;
 	if ((leg && tinted_legs) || (torso && (a < .5 || y > 1.32)) || long_arm) {
 		vec3 tint = leg ? pants : top;
 		int print_id = leg ? leg_print : top_print;
+		if (!leg && jacket && yoke_color.a > .5 && (y > 1.405-.17*x || (long_arm && cuff>.30))) {
+			tint = yoke_color.rgb;
+			print_id = yoke_print;
+		}
 		float light = dot(base,vec3(.21,.72,.07));
 		// Keep the original shadowing in the folds. Sleeves cover exposed arms.
 		float value = clamp(sqrt(light) * 5.6,.28,1.75);
@@ -136,6 +158,8 @@ void fragment() {
 		vec3 dye = tint * (.84 + .26*fade);
 		if (print_id > 0) {
 			vec2 q = print_id == 1 ? cloth*vec2(.61,1.25) : cloth*vec2(1.4,.66);
+			if (print_id == 4) { q = floor(q*2.8)/2.8; }
+			if (print_id == 3 || print_id == 5) { q *= vec2(1.7,.73); }
 			float m = dye_noise(q*.51)*.55 + dye_noise(q*1.42)*.3 + dye_noise(q*4.3)*.15;
 			float edge = max(.012, fwidth(m));
 			dye *= mix(vec3(.33,.39,.39),vec3(1.),smoothstep(.42-edge,.42+edge,m));

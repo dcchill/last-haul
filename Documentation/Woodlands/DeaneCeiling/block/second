@@ -1,0 +1,45 @@
+
+const PREFIX = """
+uniform sampler2D opposite : source_color, filter_linear_mipmap, repeat_disable;
+"""
+const REFLECT = """
+	vec3 world_hit = (INV_VIEW_MATRIX*vec4(VERTEX,1.)).xyz;
+	vec3 ray = mat3(INV_VIEW_MATRIX)*reflect(-VIEW,NORMAL);
+	float t = (-2344.68-world_hit.x)/min(ray.x,-.001);
+	vec3 v = world_hit + ray*t - vec3(-2332.69,227.87,114.6562);
+	vec3 source_x=vec3(-.091071,0.,-.995844);
+	vec3 source_y=vec3(.053677,.998546,-.004909);
+	vec3 source_z=vec3(.994397,-.053901,-.090938);
+	vec2 uv=.5+vec2(dot(v,source_x)*.5625,-dot(v,source_y))/(1.6782*max(.1,-dot(v,source_z)));
+	float edge_fade=1.-smoothstep(.4,.5,max(abs(uv.x-.5),abs(uv.y-.5)));
+	float coverage=edge_fade*step(.05,-ray.x)*step(.1,t);
+	// Replace environment reflection only. No second specular term.
+	RADIANCE=vec4(textureLod(opposite,uv,ROUGHNESS*5.).rgb,coverage);
+"""
+
+func run(review,site):
+	var eye = review.cam.global_transform
+	review.cam.global_position = Vector3(-2341.125488,227.638169,114.574516)
+	review.cam.rotation = Vector3(0,-1.56033552,0)
+	review.raid.zone.light_for_hour(10.25)
+	review.grade.snap()
+	var street = review.cam.global_transform
+	var buildings = review.raid.zone.district.city.buildings
+	for key in ["east_cary_harbor","east_cary_wick","east_cary_elm"]:
+		if buildings.has(key): install(buildings[key].host,["cove_glazing_fidelity.gdshader"],PREFIX,REFLECT)
+	var im := Image.load_from_file("res://Documentation/Woodlands/DeaneCeiling/block/market_front_clear.jpg")
+	im.generate_mipmaps()
+	var texture := ImageTexture.create_from_image(im)
+	for material in variants.values(): material.set_shader_parameter("opposite",texture)
+	for flag in [false,true]:
+		toggle(flag)
+		review.cam.global_transform = street
+		await snap(review,"road"+str(int(flag)))
+		review.cam.global_position = Vector3(-2328.25,228.36,114.65)
+		review.cam.look_at(Vector3(-2324.9,228.36,116.7))
+		await snap(review,"pane"+str(int(flag)))
+	review.cam.global_transform = street
+	await measure(review,"road")
+	toggle(false)
+	review.cam.global_transform = eye
+	review.grade.snap()

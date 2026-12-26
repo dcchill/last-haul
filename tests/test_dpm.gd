@@ -220,6 +220,19 @@ func test_slide_inherits_and_bleeds_speed() -> void:
 	t.eq(p.dpm.state.stance, Stance.CROUCH, "slide settles into a crouch")
 	await _done(a)
 
+func test_safe_slide_keeps_progression() -> void:
+	var a: DPMArena = await _arena()
+	var p := a.player
+	p.safe_mode = true
+	var before := p.character.to_dict()
+	await _run_up_from_flat(a)
+	p.intent_override.crouch = true
+	p.intent_override.crouch_pressed = true
+	await _run(a, 3)
+	t.eq(p.dpm.state.action, Action.SLIDE, "safe movement keeps the slide")
+	t.eq(p.character.to_dict(), before, "no safe area mobility credit")
+	await _done(a)
+
 func _slide_length(a: DPMArena, surface: String) -> float:
 	var p := a.player
 	var i: DPMIntent = p.intent_override

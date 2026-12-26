@@ -70,6 +70,9 @@ var undo_button: Button
 var redo_button: Button
 var prompt: ConfirmationDialog
 var preferred: ItemStack
+## Wardrobe range shortcut starts with the live build. Preserve any unfinished
+## work order until the player returns to the normal editing tabs.
+var committed_range := false
 
 # Stream the first owned candidates while the player reads the browser.
 # Keep references only for this open bench. The normal builder owns fitted scenes.
@@ -292,13 +295,15 @@ func _select(i: int) -> void:
 	undo.clear()
 	redo.clear()
 	comparison = null
-	var draft = book.drafts.get(gun.id,Order.design(gun))
+	var draft = Order.design(gun) if committed_range else book.drafts.get(gun.id,Order.design(gun))
 	invalid_draft = not draft is Dictionary or draft.get("id") != gun.id or not Order.preview_design(draft)
 	d = Order.design(gun) if invalid_draft else draft.duplicate(true)
 	slot = ""
 	batch.max_value = guns.filter(func(g): return g.id == gun.id).size()
 	batch.value = 1
 	_tab("Parts")
+	if committed_range:
+		_tab("Range")
 
 func _group() -> Array:
 	var out := [gun]
@@ -343,6 +348,11 @@ func _history(a: Array,b: Array) -> void:
 		_refresh()
 
 func _tab(t: String) -> void:
+	if committed_range and tab == "Range" and t != "Range":
+		committed_range = false
+		_select(picker.selected)
+		if t == "Parts":
+			return
 	queries[tab] = search.text
 	tab = t
 	for k in tabs:
@@ -469,7 +479,7 @@ func _refresh() -> void:
 	if d != Order.design(gun):
 		invalid_draft = false
 		book.drafts[gun.id] = d.duplicate(true)
-	elif not invalid_draft:
+	elif not invalid_draft and not committed_range:
 		book.drafts.erase(gun.id)
 	var r: Dictionary = order.plan(_group(),d,book.budget,gun in references)
 	if r.jobs.is_empty():

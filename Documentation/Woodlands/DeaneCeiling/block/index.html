@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deane Market · Matched views</title>
+<style>
+body{margin:3vw auto;background:#141819;color:#e4e6df;font:16px/1.5 system-ui;width:94vw;max-width:1900px}
+a{color:#f2ba84} h1,h2{font-weight:550;letter-spacing:-.025em;margin:1em 0 .25em}
+p{max-width:82ch;margin:.4em 0 1em}small,figcaption{color:#b5c4c5}
+section{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vw}
+figure{margin:0} figure a{overflow:hidden;display:block;aspect-ratio:16/9;background:#070909}
+img{width:100%;display:block} button{background:#283234;color:inherit;border:1px solid #536663;padding:.6em 1em;margin:.4em .45em .6em 0;cursor:pointer}
+button[aria-pressed=true]{background:#f2ba84;color:#171415}
+@media(max-width:700px){section{display:block}figure{margin-bottom:.75em}}
+</style>
+<small>WOODLANDS &nbsp; / &nbsp; WEST END &nbsp; / &nbsp; fbad3133</small>
+<h1>Where daylight reaches</h1>
+<p>Two views at 10:15. Open an image for native pixels. Detail buttons magnify identical regions on both sides. The camera and display images stay fixed.</p>
+<a href="README.md">Findings and limits</a> · <a href="decision.md">Decision</a> · <a href="../A.mp4">Current walk</a> · <a href="../B.mp4">Rejected shadow walk</a> · <a href="../market_in_occluded.jpg">Rejected entrance</a>
+<main></main>
+<script>
+function pair(title,desc,paths,labels,crops){
+ const main=document.querySelector('main');
+ const heading=document.createElement('h2'); heading.textContent=title;
+ const note=document.createElement('p');note.textContent=desc;
+ const controls=document.createElement('div'),row=document.createElement('section');
+ main.append(heading,note,controls,row);
+ const images=paths.map((path,i)=>{
+   const figure=document.createElement('figure'),link=document.createElement('a'),image=new Image(),caption=document.createElement('figcaption');
+   link.href=image.src=path; image.alt=title+' · '+labels[i];caption.textContent=labels[i];
+   link.append(image);figure.append(link,caption);row.append(figure);return image;
+ });
+ for(const [key,[x,y,z]] of Object.entries({'Full frame':[50,50,1],...crops})){
+   const control=document.createElement('button'); control.textContent=key;controls.append(control);
+   control.onclick=()=>{
+    for(const el of controls.children)el.setAttribute('aria-pressed',String(el===control));
+    for(const image of images){image.style.transformOrigin=x+'% '+y+'%';image.style.transform='scale('+z+')'}
+   };
+ }
+ controls.firstChild.click();
+}
+const shop={'Ceiling':[53,6,3],'Tray contact':[28,69,4],'Tile and light':[48,95,4],'Window':[98,34,4]};
+const street={'Brick and cornice':[48,21,4],'Glass and frames':[56,44,5],'Road contact':[29,63,4],'Distant trees':[39,46,7]};
+const labels=['Godot High · 1920 × 1080','Cycles · 1920 × 1080'];
+pair('01 / Sales floor','Follow the ceiling from the window to the back wall. Both views retain the same stock spacing.',['market_in_clear.jpg','market_in.png'],labels,shop);
+pair('02 / Across the street','Compare Harbor Griddle and the recessed shopfronts to its right. Road markings and distant scenery do not transfer completely.',['street_clear.jpg','street.png'],labels,street);
+pair('03 / Sensitivity · street','The dimmer sky and thin pane change together. Compare the street shadow before judging the brick.',['street.png','street_pane.png'],['Cycles · constant sky 3.03, clear openings','Cycles · sky .782, thin pane'],street);
+pair('04 / Sensitivity · interior','The second bracket obscures the back of the room. Neither is a target exposure.',['market_in.png','market_in_pane.png'],['Cycles · constant sky 3.03, clear openings','Cycles · sky .782, thin pane'],shop);
+pair('05 / Neutral shop','Earlier bounded fixture, constant environment and identical grey surfaces. Omits the surrounding street.',['../g1.png','../o1.png'],['Godot · SSAO','Cycles · diffuse transport'],shop);
+const comparison=['Current · 2560 × 1440','Test · 2560 × 1440'];
+pair('06 / Apparent window area','Neutral control. The change is conspicuous on the ceiling grid. Look at the discontinuity near the rear doors.',['neutral0.png','neutral1.png'],['Uniform environment','Projected opening area'],shop);
+pair('07 / Entrance · rejected','The room goes dark behind the displays. The overhead patch and shelf spacing remain.',['entry0.png','entry1.png'],comparison,shop);
+pair('08 / Inside the aisle','The box and lower shelf appear detached from the darkened tile.',['tray0.png','tray1.png'],comparison,{'Box':[50,74,3],'End wall':[54,8,4]});
+pair('09 / Opposing façade · rejected','Compare the three central shopfronts. Look for a reflection you could recognize during the crossing.',['road0.png','road1.png'],comparison,street);
+pair('10 / At the pane','The recessed booths dominate. The view across the street is barely legible in the glass.',['pane0.png','pane1.png'],comparison,{'Window':[37,47,3],'Frames':[58,28,4]});
+pair('11 / Ceiling transfer · rejected','Only the drywall receives the aperture map. The broad patch changes little at entry.',['ceiling0.png','ceiling1.png'],comparison,shop);
+pair('12 / Over the right aisle','The darkest edge moves toward the fixture. The grid and housing still use the original illumination.',['bay0.png','bay1.png'],comparison,{'Tile edge':[66,48,3]});
+pair('13 / Contribution check','Remove the opening spots from the tiles only. Then restore the light through the computed map.',['bayoff.png','bay1.png'],['No spill on tile','Mapped contribution'],{'Fitting':[58,47,3]});
+</script>
+<h2>14 / Isolated reflection</h2>
+<p>This debug view shows only the projected image on the glass. It is excluded from the measured gameplay frames.</p>
+<a href="projection.png"><img src="projection.png" loading="lazy" alt="Opposite façade projection isolated on the three storefronts"></a>
+<h2>15 / Return walk</h2>
+<p>Real player path, 60 simulation ticks per second, sampled at 10 fps. Use the entrance to judge floor separation and the walk back to judge glass.</p>
+<button id="indoor">Window area</button><button id="outdoor">Glass</button><button id="tiles">Ceiling</button><button id="play">Play both</button><button id="pause">Pause both</button>
+<section>
+<figure><video width="100%" controls muted preload="metadata" src="../A.mp4"></video><figcaption>Current</figcaption></figure>
+<figure><video width="100%" controls muted preload="metadata" src="portal.mp4"></video><figcaption id="mode">Window area</figcaption></figure>
+</section>
+<script>
+const [a,b]=document.querySelectorAll('video');
+function stopBoth(){a.pause();b.pause()}
+function selectClip(path,title){stopBoth();a.currentTime=0;b.src=path;document.getElementById('mode').textContent=title}
+document.getElementById('indoor').onclick=()=>selectClip('portal.mp4','Window area');
+document.getElementById('outdoor').onclick=()=>selectClip('reflection.mp4','Glass');
+document.getElementById('tiles').onclick=()=>selectClip('transfer.mp4','Ceiling');
+document.getElementById('play').onclick=()=>{b.currentTime=a.currentTime;a.play();b.play()};
+document.getElementById('pause').onclick=stopBoth;
+a.addEventListener('seeked',()=>{b.currentTime=a.currentTime});
+</script>
+</html>

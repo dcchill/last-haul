@@ -1,0 +1,53 @@
+var done := false
+var finishes := {}
+var directory := "res://.godot/ceiling/"
+func extract(district) -> void:
+	if done: return
+	done = true
+	var site: Node3D = district.city.buildings.main_1801.host
+	var root := Node3D.new()
+	var inverse := site.global_transform.affine_inverse()
+	print("SITE ",site.global_transform)
+	var archive := {}
+	for node in site.find_children("*","GeometryInstance3D",true,false):
+		if not node.is_visible_in_tree(): continue
+		var transforms := [inverse*node.global_transform]
+		var mesh: Mesh
+		if node is MeshInstance3D:
+			mesh = node.mesh
+		elif node is MultiMeshInstance3D:
+			var mm: MultiMesh = node.multimesh
+			mesh = mm.mesh
+			transforms.clear()
+			for i in (mm.instance_count if mm.visible_instance_count<0 else mm.visible_instance_count):
+				transforms.append(inverse*node.global_transform*mm.get_instance_transform(i))
+		if not mesh: continue
+		var materials := []
+		for i in mesh.get_surface_count():
+			var mat: Material = node.get_active_material(i) if node is MeshInstance3D else mesh.surface_get_material(i)
+			if not finishes.has(mat):
+				var simple := StandardMaterial3D.new()
+				simple.resource_name = "slot"+str(finishes.size())
+				var record := {"name":mat.resource_name if mat else ""}
+				if mat is ShaderMaterial:
+					record.shader = mat.shader.resource_path
+					for param in mat.shader.get_shader_uniform_list():
+						var v = mat.get_shader_parameter(param.name)
+						if v is Texture2D: record[param.name] = v.resource_path
+						elif v is Color or v is Vector3 or v is float: record[param.name] = str(v)
+				archive[simple.resource_name] = record
+				finishes[mat] = simple
+			materials.append(finishes[mat])
+		for xf in transforms:
+			var inst := MeshInstance3D.new()
+			inst.mesh = mesh
+			inst.transform = xf
+			for i in materials.size(): inst.set_surface_override_material(i,materials[i])
+			root.add_child(inst)
+	print("EXPORT ",root.get_child_count()," ",finishes.size())
+	FileAccess.open(directory+"slots.json",FileAccess.WRITE).store_string(JSON.stringify(archive,"\t"))
+	var doc := GLTFDocument.new()
+	var state := GLTFState.new()
+	print("APPEND ",doc.append_from_scene(root,state))
+	print("WRITE ",doc.write_to_filesystem(state,directory+"market.glb"))
+	root.free()

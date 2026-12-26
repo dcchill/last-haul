@@ -97,6 +97,9 @@ var _armor: Node3D
 var _collar: MeshInstance3D
 var _helmet: Node3D
 var _helmet_id := ""
+var _belt: Node3D
+var _kit_dirty := true
+var _finishes := {}
 ## Worn gear models by slot: slot -> {id, node}.
 var _gear: Dictionary = {}
 var _issue_mount: Node3D
@@ -908,6 +911,8 @@ func _build_meshes() -> void:
 const Cloth := preload("res://scripts/art/field_cloth.gd")
 
 func refresh_cloth(dyes: Dictionary) -> void:
+	_finishes = dyes.duplicate()
+	_kit_dirty = true
 	if skin:
 		Cloth.dress(skin.body_mesh,"body",player.loadout,dyes)
 		Cloth.dress(skin.lower_mesh,"lower",player.loadout,dyes)
@@ -956,6 +961,28 @@ func _draw() -> void:
 		var neck := (_turns[A.HEAD].inverse()*_turns[A.NECK]).get_rotation_quaternion()
 		_helmet.get_child(0).set_instance_shader_parameter("neck_turn",Vector4(neck.x,neck.y,neck.z,neck.w))
 	_update_gear(lo)
+	if _kit_dirty and lo:
+		_kit_dirty = false
+		if _helmet and lo.slots.helmet:
+			ItemModels.configure(_helmet.get_child(0),lo.slots.helmet,_finishes)
+			_set_layer(_helmet)
+		for k in ["armor","backpack"]:
+			var node: Node3D = _gear.get(k,{}).get("node")
+			if node:
+				ItemModels.configure(node.get_child(-1),lo.slots[k],_finishes)
+				_set_layer(node)
+		if lo.slots.belt:
+			if not _belt:
+				_belt = ItemModels._product(lo.slots.belt.id)
+				add_child(_belt)
+			ItemModels.configure(_belt,lo.slots.belt,_finishes)
+			_set_layer(_belt)
+		elif _belt:
+			_belt.queue_free()
+			_belt = null
+	if _belt:
+		var waist: Basis = j.pelvis_basis * Basis(Vector3.UP,PI)
+		_belt.transform = Transform3D(waist.scaled_local(Vector3(1.075,1.,1.105)),j.pelvis+waist*Vector3(0,.065,0))
 	if _issue_mount and _issue_mount.get_child_count() > 0:
 		# Span the entire spine. Following only the top vertebra rotates the
 		# lower pouches into the abdomen when the player bends forward.
@@ -997,6 +1024,7 @@ func _update_gear(lo: Loadout) -> void:
 		var entry: Dictionary = _gear.get(slot, {})
 		if String(entry.get("id", "")) == id and entry.get("layered", false) == layered and entry.get("clearance",.0) == clearance:
 			continue
+		_kit_dirty = true
 		var old: Node3D = entry.get("node")
 		if old != null:
 			old.queue_free()
@@ -1019,6 +1047,7 @@ func _update_helmet(lo: Loadout) -> void:
 	var id: String = worn.id if worn != null else ""
 	if id == _helmet_id:
 		return
+	_kit_dirty = true
 	_helmet_id = id
 	if _helmet != null:
 		_helmet.queue_free()

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Deane Market · Directional light transport</title>
+<style>
+body{margin:auto;background:#121514;color:#edeae3;font:16px/1.5 system-ui;max-width:1460px;padding:3vw}header,nav{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem}
+h1,h2{font-weight:520;line-height:1.2}h1{margin:.3em 0;font-size:clamp(28px,4vw,56px)}h2{margin-top:2em}p{max-width:80ch;color:#c5cbc6}a,small{color:#a2d9c4}small{letter-spacing:.15em}button{background:#272f2c;padding:.5em .8em;border:1px solid #526059;color:inherit;border-radius:5px;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#bde1cf;color:#11221c}nav{margin:.8em 0}
+#stage{position:relative}img,video{width:100%;display:block}#over{position:absolute;inset:0;clip-path:inset(0 0 0 50%)}
+#rule{position:absolute;left:50%;height:100%;top:0;border-left:1px solid white}
+input{width:100%;margin:10px 0;accent-color:#a2d9c4}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:.65em}figure{margin:0}figcaption{padding:.5em 0}#links{display:flex;justify-content:space-between}
+@media(max-width:680px){.pair{grid-template-columns:1fr}button{font-size:14px}}
+</style>
+<small>LAST HAUL　/　WOODLANDS　 /　MAIN 1801</small>
+<h1>Deane Market · Directional light transport</h1>
+<header><a href="README.md">Research notes</a> · <a href="views.csv">Visibility</a> · <a href="time.csv">GPU timings</a> · <a href="../block/index.html">Earlier Cycles comparison</a></header>
+<p>Keep the current build. Local redistribution retains more aisle detail than the room-wide field. The reflection pass loses detail under the counter. Check the enamel lips, the floor between shelves and the wall above the doorway.</p>
+<nav id=pose aria-label=Camera></nav><nav id=mode aria-label=Variant></nav>
+<div id=links><a id=before>Current build</a><a id=after></a></div>
+<div id=stage><img id=under alt="Current Godot view"><img id=over alt="Trial view"><div id=rule></div></div>
+<input id=slider type=range min=0 max=100 value=50 aria-label="Current build on left, trial on right">
+<nav><button onclick="split(100)">Current only</button><button onclick="split(50)">Split</button><button onclick="split(0)">Trial only</button></nav>
+<p id=note></p>
+<h2>Threshold to back wall and return</h2>
+<p>52 camera samples at 10 fps, with a fixed grade. The replay follows recorded positions and yaw. Use the shared scrubber to inspect the same moment. <a href="joint.mp4">Watch the combined trial</a>.</p>
+<div class=pair><figure><video src="base.mp4" muted playsinline preload=auto></video><figcaption>Current</figcaption></figure><figure><video src="local.mp4" muted playsinline preload=auto></video><figcaption>Local redistribution</figcaption></figure></div>
+<button id=play>Play both</button><input id=seek type=range min=0 max=51 value=0 aria-label="Replay frame">
+<h2>Where the renderers disagree</h2>
+<div class=pair><figure><img src="g_matched.png" alt="Godot controls"><figcaption>Godot · matched open card</figcaption></figure><figure><img src="c_exposure.png" alt="Cycles controls"><figcaption>Cycles · matched open card</figcaption></figure></div>
+<p>The top row measures exposure. The middle checks diffuse, metal, transmission and three brick maps. The bottom shows increasing recess depth. With only sky light, the deepest card reads 0.114 in Godot and 0.027 in Cycles. An independent 192-direction calculation with three returns gives 0.026.</p>
+<a href="chart.csv">Linear samples</a> · <a href="cavity.csv">Sky-only calculation</a> · <a href="g_store.png">Storefront film</a> · <a href="c_film.png">Export substitute</a>
+<script>
+const el=id=>document.getElementById(id)
+const poses={entry:'Entry',aisle:'Aisle',return:'Looking out'}
+const modes={local:'Local redistribution',visibility:'Visibility alone',bounce:'Three bounces',spec:'Specular alone',joint:'Combined'}
+const notes={local:'Preserves the angular average at every probe. Look at opposite faces of the shelving.',visibility:'Only directions escaping the building contribute. The lower aisle loses detail.',bounce:'Three diffuse returns restore some light. The room-wide reference still leaves the aisle too dark.',spec:'The reflected direction samples nearby color and clearance. Inspect the counter and floor.',joint:'Local diffuse redistribution plus the specular test. Look for lost detail at the entry.'}
+let choice={pose:'entry',mode:'local'}
+function split(n){el('slider').value=n;el('rule').style.left=n+'%';el('over').style.clipPath='inset(0 0 0 '+n+'%)'}
+el('slider').oninput=e=>split(e.target.value)
+function update(){
+ const {pose,mode}=choice
+ el('under').src=el('before').href=pose+'_base.jpg'
+ el('over').src=el('after').href=pose+'_'+mode+'.jpg'
+ el('after').textContent=modes[mode]
+ el('note').textContent=notes[mode]
+ for(const k of ['pose','mode'])for(const b of el(k).children)b.setAttribute('aria-pressed',b.value===choice[k])
+}
+for(const [k,list] of Object.entries({pose:poses,mode:modes}))for(const [key,name] of Object.entries(list)){
+ const b=document.createElement('button');b.value=key;b.textContent=name
+ b.onclick=()=>{choice[k]=key;update()};el(k).append(b)
+}
+update()
+const vids=[...document.querySelectorAll('video')]
+function pause(){vids.forEach(v=>v.pause());el('play').textContent='Play both'}
+el('play').onclick=()=>{if(!vids[0].paused)return pause();vids.forEach(v=>v.play());el('play').textContent='Pause'}
+vids[0].onended=()=>{pause();vids.forEach(v=>v.currentTime=0)}
+vids[0].ontimeupdate=()=>{if(!vids[0].paused)el('seek').value=Math.floor(vids[0].currentTime*10)}
+el('seek').oninput=e=>{pause();vids.forEach(v=>v.currentTime=e.target.value/10+.01)}
+</script></html>

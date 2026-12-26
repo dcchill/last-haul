@@ -7,6 +7,9 @@ uniform sampler2D artwork : source_color, filter_linear_mipmap_anisotropic, repe
 uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
 uniform bool legacy_gear = false;
 uniform bool shell = false;
+uniform vec4 kit_color : source_color = vec4(0.);
+uniform int print_index = 0;
+uniform bool cover = false;
 uniform bool dyed = false;
 uniform bool leather = false;
 uniform sampler2D dye : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -52,6 +55,24 @@ void fragment() {
 	float rough = legacy_gear ? (shell || leather ? .53 : .79) : UV2.x;
 	float ink = float(code>=4.0);
 	float cloth = float(material==1.0);
+	// Tint only woven stock and the outer H-series composite under its cover.
+	// Exclude printed marks, hardware, rubber, lenses, the lining and retention.
+	if (kit_color.a > .5 && code < 4. && (cover ?
+			(material == 0. && metal < .01 && abs(rough-.64)<.008 && local.y > .105) :
+			(cloth > .5 && COLOR.r > .25))) {
+		vec3 fabric = kit_color.rgb;
+		if (print_index > 0) {
+			vec3 q = local * (print_index == 2 ? vec3(3.1,1.7,2.3) : vec3(1.9,3.6,2.7));
+			if (print_index == 4) { q = floor(q*15.)/15.; }
+			float c = surface_sample(patina,q,w).r;
+			float edge = max(.015,fwidth(c));
+			fabric *= mix(.42,1.,smoothstep(.44-edge,.44+edge,c));
+			fabric *= mix(vec3(1.),vec3(1.65,1.43,1.26),smoothstep(.59-edge,.59+edge,c));
+		}
+		albedo = fabric * clamp(dot(albedo,vec3(.21,.72,.07))*6.3,.34,1.54);
+		cloth = 1.;
+		rough = .84;
+	}
 	float shell_cloth = cloth * float(helmet==0);
 	float textile = shell_cloth * float(!leather && !coated);
 	float wood = float(material==3.0);

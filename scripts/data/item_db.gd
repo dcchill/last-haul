@@ -9,6 +9,7 @@ const LOOT_PATH := "res://data/loot_tables.json"
 const ATTACHMENTS_PATH := "res://data/attachments.json"
 
 const CATEGORY_LABEL := {
+	"gear_module": "Equipment Module",
 	"weapon": "Weapon", "ammo": "Ammunition", "medical": "Medical", "treatment": "Infection Treatment",
 	"armor": "Armor", "rig": "Chest Rig", "backpack": "Backpack", "electronics": "Electronics",
 	"industrial": "Industrial", "biological": "Biological", "valuable": "Valuable",
@@ -16,6 +17,7 @@ const CATEGORY_LABEL := {
 	"material": "Construction Material", "blueprint": "Blueprint", "vehicle": "Vehicle Supplies",
 }
 const CATEGORY_COLOR := {
+	"gear_module": Color(0.39, 0.38, 0.29),
 	"weapon": Color(0.36, 0.38, 0.34), "ammo": Color(0.55, 0.45, 0.22), "medical": Color(0.62, 0.62, 0.58),
 	"treatment": Color(0.30, 0.52, 0.50), "armor": Color(0.36, 0.40, 0.28), "rig": Color(0.34, 0.38, 0.26),
 	"backpack": Color(0.40, 0.36, 0.26), "electronics": Color(0.24, 0.34, 0.42), "industrial": Color(0.52, 0.34, 0.20),

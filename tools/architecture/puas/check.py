@@ -263,6 +263,7 @@ def extend_coverage(rows):
             spec["regional_work"] += " Sales floor, opening light, glazing, local reflections and adaptation."
             spec["regional_work"] += " Deane shopfront, sales floor, service route and display stock repaired."
             spec["regional_work"] += " Deane crossing, service poles, fleet, display glazing, awning and curb trial."
+            spec["regional_review"] = "Window shadow trial rejected. See ../Woodlands/DeaneCeiling/README.md. Matched street and interior study open at ../Woodlands/DeaneCeiling/block/README.md. Directional transport pilot at ../Woodlands/DeaneCeiling/transport/README.md. " + spec["regional_review"]
             spec["regional_review"] += ". Owner decision open in Documentation/Environment/Photoreal/Woodlands/Deane/README.md"
         spec["regional_review"] += ". Frontage, vacancy and applicable room screens in " + repair
         rows.append([spec.get(col,"") for col in rows[0]])

@@ -5,9 +5,10 @@ extends RefCounted
 
 signal changed
 
-const SLOTS := ["primary", "secondary", "helmet", "armor", "rig", "backpack", "head", "base", "outer", "gloves"]
-const CLOTHING_SLOTS := ["head", "base", "outer", "gloves"]
-const SLOT_LABEL := {"primary": "Primary", "secondary": "Sidearm", "helmet": "Helmet", "armor": "Body Armor", "rig": "Chest Rig", "backpack": "Backpack", "hands": "Hands", "head": "Headwear", "base": "Base Layer", "outer": "Outerwear", "gloves": "Gloves"}
+const LEGACY_SLOTS := ["primary", "secondary", "helmet", "armor", "rig", "backpack", "head", "base", "outer", "gloves"]
+const SLOTS := LEGACY_SLOTS + ["legs", "boots", "belt"]
+const CLOTHING_SLOTS := ["head", "base", "outer", "gloves", "legs", "boots", "belt"]
+const SLOT_LABEL := {"primary": "Primary", "secondary": "Sidearm", "helmet": "Helmet", "armor": "Body Armor", "rig": "Chest Rig", "backpack": "Backpack", "hands": "Hands", "head": "Headwear", "base": "Base Layer", "outer": "Outerwear", "gloves": "Gloves", "legs":"Trousers", "boots":"Boots", "belt":"Belt"}
 
 var slots: Dictionary = {}
 var pockets: InvGrid
@@ -23,6 +24,13 @@ func _init() -> void:
 func get_slot(slot: String) -> ItemStack:
 	if slot == "hands":
 		return hands
+	return slots.get(slot)
+
+## For clothing effects a helmet-mounted mask occupies the otherwise
+## exclusive head layer. Inventory ownership stays with the helmet.
+func worn_layer(slot: String) -> ItemStack:
+	if slot == "head" and not slots.head and slots.helmet:
+		return slots.helmet.parts.get("face")
 	return slots.get(slot)
 
 ## Why a stack cannot go into a slot, or "" if it can. Helmet and headwear are mutually exclusive.
@@ -52,7 +60,7 @@ func slot_accepts(slot: String, stack: ItemStack) -> bool:
 			return d.get("category") == "backpack"
 		"hands":
 			return ItemDB.is_bulky(stack.id)
-		"head", "base", "outer", "gloves":
+		"head", "base", "outer", "gloves", "legs", "boots", "belt":
 			return String(d.get("clothing", {}).get("slot", "")) == slot
 	return false
 
@@ -68,9 +76,7 @@ func equip(slot: String, stack: ItemStack) -> bool:
 		hands = stack
 	else:
 		slots[slot] = stack
-		if stack.contents != null:
-			if not stack.contents.changed.is_connected(_on_child_changed):
-				stack.contents.changed.connect(_on_child_changed)
+		watch(stack,true)
 	changed.emit()
 	return true
 
@@ -82,10 +88,17 @@ func unequip(slot: String) -> ItemStack:
 		hands = null
 	else:
 		slots[slot] = null
-		if s.contents != null and s.contents.changed.is_connected(_on_child_changed):
-			s.contents.changed.disconnect(_on_child_changed)
+		watch(s,false)
 	changed.emit()
 	return s
+
+func watch(stack: ItemStack, active: bool) -> void:
+	for grid in stack.storage_grids():
+		if active != grid.changed.is_connected(_on_child_changed):
+			if active:
+				grid.changed.connect(_on_child_changed)
+			else:
+				grid.changed.disconnect(_on_child_changed)
 
 func _on_child_changed() -> void:
 	changed.emit()
@@ -93,10 +106,10 @@ func _on_child_changed() -> void:
 ## Carried grids in the order the UI shows them.
 func carried_grids() -> Array:
 	var out := [pockets]
-	for slot in ["rig", "backpack"]:
+	for slot in ["rig", "backpack", "belt"]:
 		var s: ItemStack = slots[slot]
-		if s != null and s.contents != null:
-			out.append(s.contents)
+		if s:
+			out.append_array(s.storage_grids())
 	# Thermal cases carried in those grids stay reachable.
 	for i in out.size():
 		for e in out[i].entries:
@@ -116,8 +129,7 @@ func all_grids() -> Array:
 		seen[g] = true
 		out.append(g)
 		for e in g.entries:
-			if e.stack.contents != null:
-				pending.append(e.stack.contents)
+			pending.append_array(e.stack.storage_grids())
 	return out
 
 ## Display title for one of carried_grids().
@@ -128,7 +140,12 @@ func grid_title(g: InvGrid) -> String:
 		return "Chest Rig"
 	if slots.backpack != null and g == slots.backpack.contents:
 		return "Backpack"
-	for owner_grid in [pockets, slots.rig.contents if slots.rig != null else null, slots.backpack.contents if slots.backpack != null else null]:
+	for slot in ["belt","backpack"]:
+		if slots[slot]:
+			for part: ItemStack in slots[slot].parts.values():
+				if part.contents == g:
+					return SLOT_LABEL[slot]+" · "+ItemDB.display_name(part.id)
+	for owner_grid in carried_grids():
 		if owner_grid == null:
 			continue
 		for e in owner_grid.entries:
@@ -145,6 +162,11 @@ func _grids_for(stack: ItemStack) -> Array:
 		order = [rig, pockets, bag]
 	else:
 		order = [bag, pockets, rig]
+	for slot in ["belt","backpack"]:
+		if slots[slot]:
+			for part: ItemStack in slots[slot].parts.values():
+				if part.contents:
+					order.append(part.contents)
 	return order.filter(func(g): return g != null)
 
 ## Auto-stores a picked-up stack. Returns true if it was fully stored.
@@ -254,6 +276,8 @@ func is_empty() -> bool:
 
 func clear() -> void:
 	for slot in SLOTS:
+		if slots[slot]:
+			watch(slots[slot],false)
 		slots[slot] = null
 	hands = null
 	pockets.clear()

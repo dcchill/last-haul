@@ -6,7 +6,7 @@ static func sewn(id: String, category: String) -> bool:
 	if id in ["eframe_stabilizer","eframe_mobility","jcc_r4","jcc_g2"]:
 		return false
 	return category in ["clothing","armor","rig","backpack"] or id in [
-		"med_kit","med_jcc_mk3","med_jcc_tq1","jcc_pouches","jcc_s2"]
+		"med_kit","med_jcc_mk3","med_jcc_tq1","jcc_pouches","jcc_s2","jcc_zip","jcc_roll"]
 
 static func check(model: Node3D, id: String, expect: Callable) -> void:
 	var category: String = ItemDB.get_def(id).category
@@ -28,7 +28,7 @@ static func check(model: Node3D, id: String, expect: Callable) -> void:
 				var chart := mat.get_shader_parameter("sewing") as Texture2D
 				stitched = stitched or (mat.get_shader_parameter("tailored") == true
 					and mat.get_shader_parameter("fibre") is Texture2D
-					and chart != null and chart.resource_path == "res://assets/loot/wear/"+id+".png"
+					and chart != null and chart.resource_path == "res://assets/loot/wear/"+("armor_jcc_pc4" if id == "armor_jcc_pc4r" else id)+".png"
 					and chart.get_height()==2*chart.get_width())
 	if needs_sewing:
 		expect.call(stitched,id+" missing sewing map. Run the loot audit, studio and weather.py, then reimport.")

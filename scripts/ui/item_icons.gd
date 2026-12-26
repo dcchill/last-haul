@@ -33,6 +33,10 @@ static func for_stack(s: ItemStack, rot := false) -> Texture2D:
 
 static func _custom(stack: ItemStack) -> bool:
 	var definition := stack.def()
+	if definition.has("mounts") and stack.parts:
+		return true
+	if stack in Profile.loadout.slots.values() and (definition.has("mounts") or stack.id.begins_with("armor_jcc_") or stack.id == "helmet_jcc_h9"):
+		return not Profile.wardrobe.get("dyes",{}).is_empty()
 	if not (definition.has("weapon") or definition.has("part")):
 		return false
 	if WeaponModels.condition_key(stack) != "":
@@ -52,6 +56,13 @@ static func _custom(stack: ItemStack) -> bool:
 
 ## Cosmetic changes should only invalidate renders, never a pending gameplay action.
 static func preview_key(stack: ItemStack) -> String:
+	if stack.def().has("mounts") or stack.id.begins_with("armor_jcc_") or stack.id == "helmet_jcc_h9":
+		var key := stack.id
+		for mount in stack.parts:
+			key += "|"+stack.parts[mount].id
+		if stack in Profile.loadout.slots.values():
+			key += str(Profile.wardrobe.get("dyes",{}))
+		return key
 	var hd := stack.id == "rifle_ak47" and WeaponModels.hd
 	return WeaponParts.signature(stack) + ("#hd" if hd else "") + ":" + WeaponModels.condition_key(stack)
 

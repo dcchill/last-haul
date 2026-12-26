@@ -481,3 +481,261 @@ func test_head_fit() -> void:
 			t.eq(image.save_png(path.path_join(id+str(angle)+".png")),OK,id+" portrait")
 	panel.free()
 	Profile.new_profile()
+
+func test_operator_storage() -> void:
+	Profile.new_profile()
+	Profile.stash = InvGrid.new(18,20)
+	var draft := Outfit.new()
+	var pack := ItemStack.create("bag_jcc_bp2")
+	var belt := ItemStack.create("jcc_belt")
+	var helmet := ItemStack.create("helmet_jcc_h7")
+	var pouch := ItemStack.create("jcc_roll")
+	var spare := ItemStack.create("jcc_zip")
+	var radio := ItemStack.create("jcc_r7")
+	var lens := ItemStack.create("jcc_visor")
+	var phones := ItemStack.create("jcc_comms")
+	var meds := ItemStack.create("med_bandage")
+	var existing_meds := Profile.loadout.count_item("med_bandage")
+	pouch.contents.add_auto(meds)
+	for item in [pack,belt,helmet,pouch,spare,radio,lens,phones]:
+		t.check(Profile.stash.add_auto(item),"real source "+item.id)
+	var before := Profile.to_dict()
+	for pair in [["backpack",pack],["helmet",helmet],["belt",belt]]:
+		t.eq(draft.choose(pair[0],pair[1]),"","try parent")
+	var base := draft.stats(draft.slots)
+	t.check(draft.fit("armor","utility",pouch) != "","no carrier modules")
+	t.check(draft.fit("helmet","ears",lens) != "","mount mismatch")
+	t.check(draft.fit("backpack","utility",pack) != "","self cycle")
+	t.eq(draft.fit("backpack","utility",pouch),"","real occupied pouch")
+	t.check(draft.fit("belt","utility",pouch) != "","no double assignment")
+	t.eq(draft.fit("belt","utility",spare),"","belt cells")
+	t.eq(draft.fit("backpack","radio",radio),"","radio")
+	t.eq(draft.fit("helmet","face",lens),"","visor")
+	t.eq(draft.fit("helmet","ears",phones),"","headset")
+	var expected := draft.stats(draft.slots)
+	t.eq(expected[1],base[1]+6,"two module grids")
+	t.check(is_equal_approx(expected[0],base[0]+pouch.total_weight()+spare.total_weight()+radio.total_weight()+lens.total_weight()+phones.total_weight()),"exact module mass")
+	t.eq(Profile.to_dict(),before,"fitting side effects")
+	draft.choose("backpack",null)
+	t.check(not draft.edits.has("backpack"),"remove parent in one step")
+	draft.undo()
+	t.eq(draft.shown().backpack.parts.utility,pouch,"undo restores selection")
+	draft.redo()
+	t.eq(draft.shown().backpack,null,"redo")
+	draft.undo()
+	var path: String = Profile.save_path
+	Profile.save_path = "user://no-directory/failed.json"
+	t.check(draft.apply() != "","fail after validation")
+	Profile.save_path = path
+	t.eq(Profile.to_dict(),before,"rollback includes child identities and occupied grids")
+	t.check(pack.parts.is_empty() and Profile.stash.contains(pouch),"physical source restored")
+	Profile.wardrobe.recipes = [draft.recipe("Freight")]
+	t.eq(draft.apply(),"","commit all")
+	t.check(draft.apply() != "","no repeat")
+	t.eq(Profile.loadout.count_item("med_bandage"),existing_meds+1,"accessible from carried storage")
+	t.check(not pouch.contents.add_auto(pack),"reject parent inside its own pouch")
+	t.eq(Profile.loadout.carried_grids().count(pouch.contents),1,"one carried grid")
+	t.check(preload("res://scripts/coop/manifest.gd").item(pack.to_dict(),0),"valid physical tree")
+	t.check(Profile.load_save(),"reload from disk")
+	var loaded: ItemStack = Profile.loadout.slots.backpack
+	t.eq(loaded.parts.utility.contents.count_of("med_bandage"),1,"retained pouch contents")
+	draft.reset()
+	t.eq(draft.recall(Profile.wardrobe.recipes[0]),"","round trip recipe")
+	t.check(not draft.dirty() and draft.missing.is_empty(),"no changes for identical kit")
+	var partial := draft.recipe("unavailable")
+	partial.modules.helmet.face = "missing_visor"
+	t.eq(draft.recall(partial),"","removed child")
+	t.check(draft.missing.has("helmet.face") and draft.plan().error != "","review unavailable child")
+	draft.reset()
+	t.eq(draft.fit("backpack","utility",null),"","detach occupied")
+	t.eq(draft.apply(),"","detached")
+	t.eq(Profile.loadout.count_item("med_bandage"),existing_meds,"no ghost access")
+	var old: ItemStack = Profile.stash.stacks().filter(func(s): return s.id == "jcc_roll").front()
+	t.eq(old.contents.count_of("med_bandage"),1,"moves with grid")
+	t.eq(draft.fit("backpack","utility",old),"","replace")
+	t.eq(draft.apply(),"","reattach")
+	t.eq(draft.choose("backpack",null),"","swap whole parent")
+	t.eq(draft.apply(),"","return parent")
+	t.check(Profile.stash.contains(loaded) and loaded.parts.utility == old,"same parent and module")
+	t.eq(old.contents.count_of("med_bandage"),1,"stash preserves contents")
+	var record := loaded.to_dict()
+	record.modules.utility.id = "retired_storage"
+	var inactive := ItemStack.from_dict(record)
+	t.check(not inactive.parts.has("utility") and inactive.to_dict().modules.utility == record.modules.utility,"retired module inert and preserved")
+	Profile.new_profile()
+
+func test_operator_face_and_displacement() -> void:
+	Profile.new_profile()
+	var helmet := ItemStack.create("helmet_jcc_h7")
+	var mask := ItemStack.create("jcc_r4")
+	var visor := ItemStack.create("jcc_visor")
+	var loadout := Profile.loadout
+	t.check(loadout.equip("helmet",helmet),"open helmet")
+	t.check(Profile.stash.add_auto(mask) and Profile.stash.add_auto(visor),"store face options")
+	var draft := Outfit.new()
+	var clo: float = draft.stats(draft.original)[2]
+	t.eq(draft.fit("helmet","face",mask),"","mask fits")
+	t.check(draft.stats(draft.slots)[2]>clo,"fitted mask insulation")
+	mask.moisture = .4
+	t.check(draft.apply() != "" and Profile.stash.contains(mask),"recheck changed module")
+	draft.reset()
+	draft.fit("helmet","face",mask)
+	t.eq(draft.apply(),"","fit respirator")
+	t.eq(loadout.worn_layer("head"),mask,"one effective layer")
+	var wearer := Player.new()
+	wearer.loadout = loadout
+	var condition := PlayerCondition.new()
+	condition.player = wearer
+	t.eq(condition.contamination_protection(),mask.def().contamination_protection,"filter works on mount")
+	var stash := Profile.stash
+	Profile.stash = InvGrid.new(1,1)
+	draft.fit("helmet","face",null)
+	t.check(draft.apply() != "" and helmet.parts.face == mask,"full stash protects module")
+	Profile.stash = stash
+	t.eq(draft.fit("helmet","face",visor),"","replace mask")
+	t.eq(draft.apply(),"","exchange")
+	t.check(Profile.stash.contains(mask) and helmet.parts.face == visor,"retain original face item")
+	t.eq(condition.contamination_protection(),0.0,"visor has no filter")
+	condition.free()
+	wearer.free()
+	Profile.new_profile()
+
+func test_operator_legacy_and_collection() -> void:
+	Profile.new_profile()
+	var draft := Outfit.new()
+	var legacy := draft.recipe("Old kit")
+	legacy.erase("version")
+	legacy.erase("modules")
+	for k in ["boots","legs","belt"]:
+		legacy.ids.erase(k)
+	var original := Profile.loadout.to_dict()
+	t.eq(draft.recall(legacy),"","old kit format")
+	t.eq(Profile.loadout.to_dict(),original,"no migration grants")
+	t.check(not Outfit.unlocked("Night Watch","Pack patch"),"patch locked")
+	t.check(Trading.buy("ApparelArmor","armor_jcc_pc4r") != "","recovery tier")
+	t.eq(Trading.buy("ApparelArmor","jcc_belt"),"","buy belt")
+	var price := Trading.price("jcc_zip")
+	t.check(Trading.buy("ApparelArmor","jcc_zip",price-1) != "","stale quote")
+	t.eq(Trading.buy("ApparelArmor","jcc_zip",price),"","buy module")
+	var part := Profile.loadout.find_stack(func(s): return s.id == "jcc_zip")
+	t.check(part != null and Profile.loadout.remove_stack(part) and Profile.stash.add_auto(part),"store purchase")
+	draft.reset()
+	t.eq(draft.fit("belt","utility",part),"","fit purchase")
+	Profile.wardrobe.recipes = [draft.recipe("Courier")]
+	t.eq(draft.apply(),"","apply purchase")
+	Profile.begin_raid()
+	Profile.apply_raid_result({"outcome":"extracted","kills":{}})
+	t.check(Outfit.unlocked("Switchback","Pack patch"),"achievement patch")
+	draft.reset()
+	draft.tint("Pack patch","Switchback")
+	t.eq(draft.apply(),"","keep earned design")
+	Profile.begin_raid()
+	Profile.apply_raid_result({"outcome":"died","kills":{}})
+	t.check(Profile.load_save(),"reload loss")
+	draft.reset()
+	t.eq(draft.dyes.get("Pack patch"),"Switchback","kept earned patch")
+	t.eq(draft.recall(Profile.wardrobe.recipes[0]),"","lost parent and child")
+	t.check(draft.missing.has("belt.utility") and not draft.slots.belt,"no free replacement")
+	Profile.new_profile()
+
+const BUILDS := {
+	"Recon":["cloth_vent_shirt","","cloth_field_trousers","cloth_trail_boots","cloth_sunhat","","bag_jcc_bp1","",""],
+	"Contractor":["cloth_issue_shirt","cloth_fleece","cloth_lined_trousers","cloth_trail_boots","cloth_beanie","armor_leather","bag_hiker","jcc_belt","jcc_zip"],
+	"Assault":["cloth_thermal","cloth_rainshell","cloth_field_trousers","cloth_trail_boots","helmet_jcc_h7","armor_jcc_pc3","bag_jcc_bp2","jcc_belt","jcc_zip"],
+	"Juggernaut":["cloth_vent_shirt","cloth_parka","cloth_lined_trousers","cloth_insulated_boots","helmet_jcc_h7","armor_jcc_pc4r","bag_jcc_bp4","jcc_belt","jcc_roll"]
+}
+
+func test_operator_examples() -> void:
+	for label in BUILDS:
+		Profile.new_profile()
+		Profile.stats.extracts = 6
+		Profile.stash = InvGrid.new(24,22)
+		Profile.loadout.unequip("rig")
+		var draft := Outfit.new()
+		var ids: Array = BUILDS[label]
+		for i in 8:
+			var slot: String = ["base","outer","legs","boots","helmet" if ids[4].begins_with("helmet") else "head","armor","backpack","belt"][i]
+			var item: ItemStack
+			if ids[i]:
+				item = ItemStack.create(ids[i])
+				Profile.stash.add_auto(item)
+			t.eq(draft.choose(slot,item),"","select "+slot)
+		if ids[8]:
+			var module := ItemStack.create(ids[8])
+			Profile.stash.add_auto(module)
+			t.eq(draft.fit("belt","utility",module),"","utility")
+		if draft.slots.helmet:
+			var face := ItemStack.create("jcc_g2" if label=="Assault" else "jcc_visor")
+			Profile.stash.add_auto(face)
+			t.eq(draft.fit("helmet","face",face),"","head setup")
+		var numbers := draft.stats(draft.slots)
+		draft.tint("Trousers",{"Recon":"Moss","Contractor":"Slate","Assault":"Riverbed","Juggernaut":"Ash block"}[label])
+		if draft.slots.helmet:
+			draft.tint("Carrier","Riverbed" if label=="Assault" else "Charcoal")
+			draft.tint("Cover","Moss" if label=="Assault" else "Slate")
+			draft.tint("Carrier patch","Rook 07" if label=="Assault" else "Night Watch")
+		if Outfit.supports("Pack",draft.slots):
+			draft.tint("Pack","Night pine")
+		t.eq(draft.stats(draft.slots),numbers,"cosmetic only")
+		t.eq(draft.apply(),"","equip "+label)
+		t.eq(draft.stats(draft.original),numbers,"real stats")
+		print("OPERATOR ",label," ",numbers)
+		var panel := Wardrobe.new()
+		t.add_child(panel)
+		panel.preview.face(-.25)
+		await _capture("build_"+label)
+		if panel.preview.actor:
+			var view := panel.preview
+			view.face(0)
+			t.eq(view.pick(view.size*Vector2(.5,.105)),"helmet" if draft.slots.helmet else "head","head pick")
+			view.face(PI)
+			t.eq(view.pick(view.size*Vector2(.5,.34)),"backpack","rear pick")
+			if label == "Juggernaut":
+				view.face(PI*.5)
+				await _capture("build_profile")
+		panel.free()
+	Profile.new_profile()
+
+func test_operator_products() -> void:
+	const Surfaces := preload("res://tools/loot/surfaces.gd")
+	var assembled := ItemStack.create("helmet_jcc_h7")
+	assembled.parts.face = ItemStack.create("jcc_r4")
+	t.check(ItemStack.from_dict(assembled.to_dict()).parts.has("face"),"preview preserves named mounts without JSON")
+	for id in ItemDB.items:
+		var definition := ItemDB.get_def(id)
+		if not definition.has("mounts"):
+			continue
+		t.check(definition.category in ["helmet","backpack"] or definition.get("clothing",{}).get("slot")=="belt","restricted parent "+id)
+		for mount in definition.mounts:
+			for child in definition.mounts[mount]:
+				t.check(ItemDB.has(child) and ItemStack.accepts_module(id,mount,child),"registered leaf "+child)
+				t.check(child in Trading.stock("ApparelArmor"),"obtainable "+child)
+	if DisplayServer.get_name()=="headless":
+		return
+	for id in ["cloth_field_trousers","cloth_lined_trousers","cloth_trail_boots","cloth_insulated_boots",
+			"jcc_belt","jcc_zip","jcc_roll","jcc_visor","jcc_comms","armor_jcc_pc4r"]:
+		var model := ItemModels.build_stack(ItemStack.create(id))
+		Surfaces.check(model,id,t.check)
+		t.check(ItemIcons.small(id)!=null and ItemIcons.large(id)!=null,"both icons "+id)
+		var bounds := ItemModels.visual_bounds(model)
+		t.check(bounds.is_finite() and bounds.has_volume() and absf(bounds.position.y)<.002,id+" grounded world item")
+		model.free()
+	Profile.new_profile()
+	var panel := Wardrobe.new()
+	t.add_child(panel)
+	var view := panel.preview
+	view.set_process(false)
+	for pair in [["helmet_jcc_h7","jcc_r4"],["helmet_jcc_h7e","jcc_g2"]]:
+		var helmet := ItemStack.create(pair[0])
+		helmet.parts.face = ItemStack.create(pair[1])
+		if helmet.def().mounts.has("ears"):
+			helmet.parts.ears = ItemStack.create("jcc_comms")
+		Profile.stash.add_auto(helmet)
+		panel.preview.face(0.)
+		panel._choose("helmet",helmet)
+		panel._select("helmet")
+		view._move(Vector3(-.48,1.58,3.4))
+		await _capture(pair[0]+"_face")
+		t.check(view.actor.body._helmet.get_child(0).has_node("face"),"fitted "+pair[1])
+	panel.free()
+	Profile.new_profile()

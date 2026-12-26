@@ -1,0 +1,21 @@
+		if key=="market_in":
+			var lamps: Array = raid.zone.district.deane.spill
+			var rid := get_viewport().get_viewport_rid()
+			var file := FileAccess.open(folder+"/samples.csv",FileAccess.WRITE)
+			file.store_line("block,b,frame,total_us,gpu_ms,cpu_ms,vram,calls,primitives,cells")
+			var block := 0
+			for flag in [false,true,true,false,false,true]:
+				for k in [0,2]: lamps[k].shadow_enabled = flag
+				for j in 24: await RenderingServer.frame_post_draw
+				var samples := []
+				var previous := Time.get_ticks_usec()
+				for j in 100:
+					await RenderingServer.frame_post_draw
+					var now := Time.get_ticks_usec()
+					samples.append([block,int(flag),j,now-previous,RenderingServer.viewport_get_measured_render_time_gpu(rid),RenderingServer.viewport_get_measured_render_time_cpu(rid),Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED),Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),raid.zone.district.city._cells.stats().resident])
+					previous = now
+				for sample in samples: file.store_csv_line(PackedStringArray(sample))
+				file.flush()
+				print("BLOCK ",block)
+				block += 1
+			for k in [0,2]: lamps[k].shadow_enabled = false

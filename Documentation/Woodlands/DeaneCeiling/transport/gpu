@@ -1,0 +1,18 @@
+#!/bin/bash
+set -eu
+out=$PWD/.godot/transport
+exec 9>"$out/fixture.lock"
+flock 9
+export DISPLAY=:231
+if [[ $1 = logic ]]; then
+ shift; args=(--headless)
+else
+ if [[ -e /tmp/.X11-unix/X231 ]]; then echo busy; exit 3; fi
+ ${XVFB:-/tmp/woodsite/virtual/usr/bin/Xvfb} :231 -screen 0 576x288x24 -nolisten tcp -noreset >"$out/display" 2>&1 &
+ x=$!
+ trap 'kill "$x" || :; wait "$x" || :' EXIT
+ sleep .4
+ kill -0 $x
+ args=(--display-driver x11 --disable-vsync --resolution 576x288 --max-fps 45)
+fi
+nice -n 15 taskset -c 2-13 flatpak run --filesystem="$PWD" --nosocket=wayland --socket=x11 --env=DISPLAY=:231 --command=env org.godotengine.Godot XDG_DATA_HOME="$out/user" APPDATA="$out/user" /app/bin/godot-bin --path "${ROOT:-.}" --audio-driver Dummy "${args[@]}" "$@"

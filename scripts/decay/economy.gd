@@ -162,7 +162,7 @@ static func optic_terms(s: Dictionary) -> Dictionary:
 	if Optic.is_ar(s.id):
 		terms.reserve = roundi(ItemDB.buy_price(s.id) * 0.8)
 		terms.prototype = s.id == Optic.SPECTRE
-	for part in s.get("parts", {}).values():
+	for part in s.get("parts", {}).values() + s.get("modules", {}).values():
 		if not part is Dictionary or not part.has("id"):
 			continue # A previous version may have preserved an unresolved slot.
 		var fitted := optic_terms(part)
@@ -197,7 +197,7 @@ func value(s: Dictionary,r: int) -> int:
 	var base := ItemStack.from_dict(s).total_value()
 	var rarity: float = {"rare":1.04,"epic":1.07,"legendary":1.12,"experimental":1.16}.get(ItemDB.get_def(s.id).get("rarity",""),1.0)
 	var estimate := maxi(1,roundi(base*factor*rarity*d.get("scarcity",{}).get(str(r)+s.id,1.0)*(0.3+quality(s)*0.7)))
-	if s.has("parts") or s.has("contents"):
+	if s.has("parts") or s.has("modules") or s.has("contents"):
 		return maxi(estimate, optic_terms(s).reserve)
 	return estimate
 
@@ -243,7 +243,7 @@ func post(a: Dictionary,now: int) -> void:
 	if not row.has("reserve") and row.claim<0.95 and rng.randf()<(100-a.rep)/350.0:
 		row.claim = minf(1,row.claim+0.2)
 	row.description = ("Clearing stock after a bad run." if a.cash<300 else ("Pulled from a field kit. Check the wear." if row.claim<0.6 else "Surplus from "+REGIONS[a.region]+"."))
-	if s.get("parts",{}).size()>0:
+	if s.get("parts",{}) or s.get("modules",{}):
 		row.description += " Fitted parts included."
 
 func tick(world := {}) -> void:

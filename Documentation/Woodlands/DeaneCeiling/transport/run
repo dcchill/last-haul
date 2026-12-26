@@ -1,0 +1,17 @@
+#!/bin/bash
+set -eu
+here=$(dirname "$0")
+out=$PWD/.godot/transport
+python3 "$here/prepare.py" "${1:-pilot}"
+exec 9>"$out/lock"
+flock 9
+export DISPLAY=:241
+if [[ -e /tmp/.X11-unix/X241 ]]; then exit 3; fi
+${XVFB:-/tmp/woodsite/virtual/usr/bin/Xvfb} :241 -screen 0 2560x1440x24 -nolisten tcp -noreset >"$out/display" 2>&1 &
+x=$!
+trap 'kill "$x" || :; wait "$x" || :' EXIT
+sleep .4
+kill -0 $x
+folder="$out/${1:-pilot}"
+mkdir -p "$folder"
+nice -n 15 taskset -c 2-13 flatpak run --filesystem="$PWD" --nosocket=wayland --socket=x11 --env=DISPLAY=:241 --command=env org.godotengine.Godot XDG_DATA_HOME="$out/user" APPDATA="$out/user" /app/bin/godot-bin --path . --audio-driver Dummy --display-driver x11 --disable-vsync --resolution 2560x1440 --max-fps 90 res://.godot/transport/pilot.tscn -- "$folder" woodlands high range select district town sites city-profile regional-roads redevelopment fidelity roads deane-review preview deane_corner market_front market_in
